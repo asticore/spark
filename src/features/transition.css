@@ -2,7 +2,7 @@
 .spark-transition__curtain {
   position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; opacity: 0;
   background: var(--spark-color, var(--sh-primary, #6366f1));
-  transition: opacity var(--spark-tr-dur, 400ms) var(--spark-ease), transform var(--spark-tr-dur, 400ms) var(--spark-ease), clip-path var(--spark-tr-dur, 400ms) var(--spark-ease);
+  transition: opacity var(--spark-tr-dur, 400ms) var(--spark-ease, cubic-bezier(.22, 1, .36, 1)), transform var(--spark-tr-dur, 400ms) var(--spark-ease, cubic-bezier(.22, 1, .36, 1)), clip-path var(--spark-tr-dur, 400ms) var(--spark-ease, cubic-bezier(.22, 1, .36, 1));
 }
 .spark-transition__curtain.is-cover { opacity: 1; pointer-events: auto; }
 .spark-transition__curtain.is-instant { transition: none; }

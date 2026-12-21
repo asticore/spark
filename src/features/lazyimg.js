@@ -15,17 +15,18 @@ export default {
     const prev = isImg ? [el.getAttribute('src'), el.getAttribute('srcset')] : el.style.backgroundImage;
     if (blur) { el.style.setProperty('--spark-blur', o.blur + 'px'); el.classList.add('is-lazy'); }
     let img = null;
-    const stop = onVisible(el, v => {
+    let stop = () => {}; // assigned below; onVisible may call back synchronously
+    stop = onVisible(el, v => {
       if (!v) return;
       stop();
       img = new Image();
       img.onload = () => {
         if (isImg) { el.srcset = el.dataset.sparkSrcset || ''; if (el.dataset.sparkSrc) el.src = el.dataset.sparkSrc; if (!el.dataset.sparkSrcset) el.removeAttribute('srcset'); }
-        else el.style.backgroundImage = `url("${bg}")`;
+        else el.style.backgroundImage = `url("${bg.replace(/["\\\n]/g, '\\$&')}")`;
         el.classList.add('is-loaded');
         el.classList.remove('is-lazy');
       };
-      img.onerror = () => el.classList.add('is-error');
+      img.onerror = () => { el.classList.add('is-error'); el.classList.remove('is-lazy'); }; // never leave a failed image blurred
       if (isImg && el.dataset.sparkSizes) img.sizes = el.dataset.sparkSizes;
       if (isImg && el.dataset.sparkSrcset) img.srcset = el.dataset.sparkSrcset;
       img.src = isImg ? el.dataset.sparkSrc || (el.dataset.sparkSrcset || '').split(/[ ,]/)[0] : bg;

@@ -1,6 +1,6 @@
 /* tilt — 3D tilt toward the pointer.
    <div class="card spark-tilt" data-spark-glare data-spark-max="12">…</div> */
-import { on, rafThrottle, motionOK, finePointer } from '../core.js';
+import { on, onVisible, rafThrottle, motionOK, finePointer } from '../core.js';
 
 export default {
   name: 'tilt',
@@ -30,7 +30,7 @@ export default {
     const move = rafThrottle(e => {
       if (!rect) enter();
       const r = rect;
-      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      const x = (e.clientX - r.left) / (r.width || 1), y = (e.clientY - r.top) / (r.height || 1);
       el.style.setProperty('--spark-ry', ((x - .5) * 2 * o.max).toFixed(2) + 'deg');
       el.style.setProperty('--spark-rx', ((.5 - y) * 2 * o.max).toFixed(2) + 'deg');
       el.classList.add('is-tilting');
@@ -48,13 +48,20 @@ export default {
     };
     const offs = fine ? [on(el, 'pointerenter', enter), on(el, 'pointermove', move), on(el, 'pointerleave', reset)] : [];
     // gyro (touch): same vars from device tilt. Never prompts; on iOS events only flow once the page itself got permission.
-    if (gy) offs.push(on(window, 'deviceorientation', e => {
-      if (e.beta == null) return;
-      const k = v => Math.max(-1, Math.min(1, v / 40));
-      el.classList.add('is-tilt-active', 'is-tilting');
-      el.style.setProperty('--spark-ry', (k(e.gamma) * o.max).toFixed(2) + 'deg');
-      el.style.setProperty('--spark-rx', (-k(e.beta - 45) * o.max).toFixed(2) + 'deg');
-    }, { passive: true }));
+    // The listener only exists while the element is on screen, and writes are coalesced to one per frame.
+    if (gy) {
+      const k = v => Math.max(-1, Math.min(1, (v || 0) / 40));
+      const tiltTo = rafThrottle(e => {
+        el.classList.add('is-tilt-active', 'is-tilting');
+        el.style.setProperty('--spark-ry', (k(e.gamma) * o.max).toFixed(2) + 'deg');
+        el.style.setProperty('--spark-rx', (-k(e.beta - 45) * o.max).toFixed(2) + 'deg');
+      });
+      let off = null;
+      offs.push(onVisible(el, v => {
+        if (v && !off) off = on(window, 'deviceorientation', e => { if (e.beta != null) tiltTo(e); }, { passive: true });
+        else if (!v && off) { off(); off = null; tiltTo.cancel(); }
+      }), () => { off && off(); off = null; tiltTo.cancel(); });
+    }
     return () => {
       offs.forEach(f => f()); move.cancel();
       ['--spark-rx', '--spark-ry', '--spark-persp', '--spark-tscale'].forEach(v => el.style.removeProperty(v));

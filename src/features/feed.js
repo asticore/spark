@@ -48,7 +48,7 @@ export default {
       while (shown.length > lim) leave(newest ? shown.pop() : shown.shift());
       run();
     };
-    const run = () => { if (vis && !hid && !timer) timer = setTimeout(tick, o.interval); };
+    const run = () => { if (vis && !hid && !timer) timer = setTimeout(tick, Math.max(500, o.interval)); };
     const halt = () => { clearTimeout(timer); timer = 0; };
     const offs = [
       onVisible(el, v => { vis = v; v ? run() : halt(); }),

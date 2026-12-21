@@ -12,6 +12,10 @@ const subscribe = fn => {
   return () => { subs.delete(fn); if (!subs.size && docOff) { docOff(); docOff = null; } };
 };
 
+// split into grapheme clusters when the browser can, so emoji / combining marks stay whole
+const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+const chars = w => (seg ? [...seg.segment(w)].map(s => s.segment) : [...w]);
+
 export default {
   name: 'proximity',
   selector: '.spark-proximity',
@@ -22,7 +26,7 @@ export default {
     if (o.mode === 'items') pieces = [...el.querySelectorAll('[data-spark-item]')];
     else {
       const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if (!text || text.length > 300) return;
+      if (!text || text.length > 300 || el.querySelector('a,button,input,select,textarea,img,svg,video')) return; // flattening would destroy interactive/embedded content
       saved = el.innerHTML;
       const sr = document.createElement('span');
       sr.className = 'spark-proximity__sr'; sr.textContent = text;
@@ -32,7 +36,7 @@ export default {
         if (k) vis.append(' ');
         const wrap = document.createElement('span');
         wrap.className = 'spark-proximity__w';
-        [...w].forEach(c => { const s = document.createElement('span'); s.className = 'spark-proximity__c'; s.textContent = c; wrap.append(s); });
+        chars(w).forEach(c => { const s = document.createElement('span'); s.className = 'spark-proximity__c'; s.textContent = c; wrap.append(s); });
         vis.append(wrap);
       });
       el.textContent = '';
@@ -40,6 +44,7 @@ export default {
       pieces = [...vis.querySelectorAll('.spark-proximity__c')];
     }
     if (!pieces.length) return;
+    const rad = Math.max(1, o.radius);
     const base = parseFloat(getComputedStyle(el).fontWeight) || 400;
     const keep = pieces.map(p => ({ t: p.style.translate, s: p.style.scale, w: p.style.fontWeight }));
     if (o.color) { el.style.setProperty('--spark-pcolor', o.color); el.classList.add('has-pcolor'); }
@@ -54,14 +59,14 @@ export default {
     const frame = () => {
       raf = 0;
       const r = el.getBoundingClientRect();
-      const near = px > r.left - o.radius && px < r.right + o.radius && py > r.top - o.radius && py < r.bottom + o.radius;
+      const near = px > r.left - rad && px < r.right + rad && py > r.top - rad && py < r.bottom + rad;
       if (!near && !dirty) return;
       dirty = near;
       const rects = pieces.map(p => p.getBoundingClientRect()); // all reads, then writes
       pieces.forEach((p, i) => {
         const b = rects[i];
-        const d = near ? Math.hypot(px - (b.left + b.width / 2), py - (b.top + b.height / 2)) : o.radius;
-        const t = Math.max(0, 1 - d / o.radius);
+        const d = near ? Math.hypot(px - (b.left + b.width / 2), py - (b.top + b.height / 2)) : rad;
+        const t = Math.max(0, 1 - d / rad);
         paint(p, t * t * (3 - 2 * t));
       });
     };

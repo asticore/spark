@@ -1,4 +1,4 @@
 /* lazyimg — blur only while JS holds the placeholder (.is-lazy); reduced motion never gets it */
 .spark-lazyimg.is-lazy { filter: blur(var(--spark-blur, 12px)); }
-.spark-lazyimg.is-loaded { filter: none; transition: filter var(--spark-duration) var(--spark-ease); }
+.spark-lazyimg.is-loaded { filter: none; transition: filter var(--spark-duration, .4s) var(--spark-ease, cubic-bezier(.22, 1, .36, 1)); }
 .spark-lazyimg[data-spark-bg] { background-size: cover; background-position: center; }

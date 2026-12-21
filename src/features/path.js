@@ -38,8 +38,8 @@ export default {
       path = t && (t.matches('path') ? t : t.querySelector('path'));
       ref = path;
     }
-    if (!path || !items.length || !path.getTotalLength) return;
-    const len = path.getTotalLength();
+    const len = path && path.getTotalLength ? path.getTotalLength() : 0;
+    if (!items.length || !(len > 0)) { made.forEach(n => n.remove()); return; } // nothing to move / empty path: leave no orphan svg
     // progressive stroke: a copy of the path drawn up to the leading item
     let trail = null;
     if (o.showPath) {
@@ -87,7 +87,7 @@ export default {
     };
     const render = p => { const w = measure(p); if (w) w(); };
 
-    const offs = [];
+    const offs = [], dur = Math.max(1, o.duration);
     if (!motionOK()) {
       render(1); // static end state
       offs.push(on(window, 'resize', () => render(1)));
@@ -102,7 +102,7 @@ export default {
       let raf = 0, acc = 0, t0 = 0, done = false;
       const frame = now => {
         acc += now - t0; t0 = now;
-        const x = acc / o.duration;
+        const x = acc / dur;
         if (o.mode === 'view') { render(ease(clamp(x))); if (x >= 1) { done = true; return; } }
         else render(x % 1);
         raf = requestAnimationFrame(frame);

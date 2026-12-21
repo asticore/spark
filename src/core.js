@@ -196,7 +196,12 @@ export function destroy(root = doc, name) {
   if (!root) return api;
   const sel = '[data-spark-ready], [data-spark-lazy]';
   const els = root.nodeType === 1 ? [root, ...root.querySelectorAll(sel)] : [...root.querySelectorAll(sel)];
-  for (const el of els) teardown(el, name);
+  for (const el of els) {
+    teardown(el, name);
+    // An explicit destroy also stops responsive re-mounting (data-spark-media) for this element.
+    const w = mediaWatch.get(el);
+    if (w && !name) { w.mql.removeEventListener('change', w.onChange); mediaWatch.delete(el); }
+  }
   return api;
 }
 
@@ -221,21 +226,24 @@ function teardown(el, name) {
 /* ------------------------------------------------- responsive gating */
 // <div class="spark-particles" data-spark-media="(min-width: 768px)"> runs only while the query matches;
 // it starts and stops as the viewport crosses the breakpoint.
-const mediaWatch = new WeakMap();
+const mediaWatch = new WeakMap(); // el -> { mql, onChange }
 function mediaOK(el) {
   const q = el.getAttribute('data-spark-media');
   if (!q || typeof matchMedia === 'undefined') return true;
-  let mql = mediaWatch.get(el);
-  if (!mql) {
+  let w = mediaWatch.get(el);
+  if (!w) {
+    let mql;
     try { mql = matchMedia(q); } catch (e) { return true; }
-    mediaWatch.set(el, mql);
-    mql.addEventListener('change', () => {
-      if (!el.isConnected) return;
+    const onChange = () => {
+      if (!el.isConnected || el.closest('[data-spark-skip]')) return;
       if (mql.matches) for (const def of registry.values()) { if (el.matches(def.selector)) def.lazy ? queueLazy(el, def) : mount(el, def); }
       else teardown(el);
-    });
+    };
+    mql.addEventListener('change', onChange);
+    w = { mql, onChange };
+    mediaWatch.set(el, w);
   }
-  return mql.matches;
+  return w.mql.matches;
 }
 
 /** Re-read options: destroy then init again (e.g. after a visual editor changes data-spark-*). */

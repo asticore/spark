@@ -7,5 +7,5 @@ export const vSpark = {
   updated: el => { Spark.refresh(el); },
   unmounted: el => { Spark.destroy(el); },
 };
-export const SparkPlugin = { install(app) { app.directive('@asticore/spark', vSpark); } };
+export const SparkPlugin = { install(app) { app.directive('spark', vSpark); } };
 export default SparkPlugin;

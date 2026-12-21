@@ -19,7 +19,8 @@ export default {
     // lazy sources: only set when near the viewport
     const lazy = [el, ...el.querySelectorAll('[data-spark-src]')].filter(n => n.dataset.sparkSrc);
     if (lazy.length) {
-      const s = onVisible(el, v => {
+      let s = () => {}; // assigned below; onVisible may call back synchronously
+      s = onVisible(el, v => {
         if (!v) return;
         s();
         lazy.forEach(n => { n.src = n.dataset.sparkSrc; });

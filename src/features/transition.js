@@ -64,6 +64,7 @@ export default {
       curtain.classList.remove('is-leave');
       curtain.classList.add('is-cover');
       setTimeout(() => { location.href = u.href; }, o.duration);
+      setTimeout(() => curtain.classList.remove('is-cover'), o.duration + 4000); // navigation cancelled (beforeunload prompt): don't leave the page covered
     }));
     if (o.prefetch) {
       const done = new Set(), links = [];

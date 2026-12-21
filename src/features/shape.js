@@ -73,7 +73,7 @@ export default {
     const split = s => s.split('|').map(t => t.trim()).filter(Boolean);
     const toks = o.shapes ? split(o.shapes) : o.d ? split(o.d) : o.to ? [own, ...split(o.to)].filter(Boolean) : [];
     if (!toks.length) return;
-    const n = Math.max(8, Math.round(o.points) || 64);
+    const n = Math.min(400, Math.max(8, Math.round(o.points) || 64)), dur = Math.max(1, o.duration), pause = Math.max(0, o.pause);
     const shapes = toks.map(t => sample(t, svg, n)).filter(Boolean);
     if (!shapes.length) return;
     const closed = shapes.every(s => s.closed), m = shapes.length;
@@ -103,7 +103,7 @@ export default {
         const host = (o.target && document.querySelector(o.target)) || el.closest('a,button,[tabindex]') || el;
         let prog = 0, dir = 0, last = 0;
         const tick = now => {
-          prog = clamp(prog + (dir ? 1 : -1) * Math.max(0, now - last) / o.duration); last = now;
+          prog = clamp(prog + (dir ? 1 : -1) * Math.max(0, now - last) / dur); last = now;
           draw(0, e(prog));
           raf = dir ? (prog < 1 ? requestAnimationFrame(tick) : 0) : (prog > 0 ? requestAnimationFrame(tick) : 0);
         };
@@ -123,10 +123,10 @@ export default {
         offs.push(() => stop && stop());
       } else {
         let acc = 0, t0 = 0;
-        const cyc = o.pause + o.duration;
+        const cyc = pause + dur;
         const frame = now => {
-          acc += now - t0; t0 = now;
-          draw(Math.floor(acc / cyc) % m, e(clamp((acc % cyc - o.pause) / o.duration)));
+          acc += Math.max(0, now - t0); t0 = now; // rAF timestamps can precede performance.now(): a negative acc indexed T[-1] and threw
+          draw(Math.floor(acc / cyc) % m, e(clamp((acc % cyc - pause) / dur)));
           raf = requestAnimationFrame(frame);
         };
         offs.push(onVisible(el, v => { cancelAnimationFrame(raf); if (v) { t0 = performance.now(); raf = requestAnimationFrame(frame); } }));
