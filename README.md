@@ -224,6 +224,11 @@ init();
 | Components | Smooth collapse | `spark-collapse` | 0.7 KB |
 | Components | Spinners | `spark-spinner` `spark-spinner-ring / -dots / -bars / -pulse / -orbit / -wave / -square` | 1.2 KB |
 | Components | Toast | `spark-toast` | 1.5 KB |
+| Data | Calendar & date picker | `spark-calendar` `is-selected / is-start / is-end` `has-events` `calendar / calendar-head / calendar-grid / calendar-dow / calendar-day / calendar-dots` | 3.9 KB |
+| Data | Data table | `spark-table` `spark-table__bar` `spark-table__pager` `spark-table__sort` `spark-table__filters` `spark-table__empty` `is-selected` `dt / dt-toolbar / dt-search / dt-pagebar / dt-info / dt-empty / table-wrap / table-sticky-head` | 4.4 KB |
+| Data | Star rating | `spark-rating` `spark-rating__star` `is-readonly` `rating / rating-input / rating-half` | 1.8 KB |
+| Data | Stepper (multi-step) | `spark-steps` `spark-step` `spark-steps__list / __item / __btn / __num / __title` `spark-steps__bar` `spark-steps__nav / __back / __next` | 2.5 KB |
+| Media | Lottie player | `spark-lottie` `is-ready / is-error` | 1.1 KB |
 | Page | Page transitions | `spark-transition` `spark-transition__curtain` | 1.3 KB |
 | Time | Countdown | `spark-countdown` | 1.2 KB |
 | Charts | Bar chart | `spark-chart-bar` | 2.5 KB |
@@ -265,11 +270,6 @@ init();
 | Visualisations | Network graph | `spark-viz-network` | 3.0 KB |
 | Visualisations | Parallel coordinates | `spark-viz-parallel` | 2.6 KB |
 | Visualisations | Word cloud | `spark-viz-wordcloud` | 2.1 KB |
-| Data | Calendar & date picker | `spark-calendar` `is-selected / is-start / is-end` `has-events` `calendar / calendar-head / calendar-grid / calendar-dow / calendar-day / calendar-dots` | 3.9 KB |
-| Data | Data table | `spark-table` `spark-table__bar` `spark-table__pager` `spark-table__sort` `spark-table__filters` `spark-table__empty` `is-selected` `dt / dt-toolbar / dt-search / dt-pagebar / dt-info / dt-empty / table-wrap / table-sticky-head` | 4.4 KB |
-| Media | Lottie player | `spark-lottie` `is-ready / is-error` | 1.1 KB |
-| Data | Star rating | `spark-rating` `spark-rating__star` `is-readonly` `rating / rating-input / rating-half` | 1.8 KB |
-| Data | Stepper (multi-step) | `spark-steps` `spark-step` `spark-steps__list / __item / __btn / __num / __title` `spark-steps__bar` `spark-steps__nav / __back / __next` | 2.5 KB |
 <!-- features:end -->
 
 The [docs](https://asticore.github.io/spark/docs/) list every option, CSS variable and event. Every example there is live, and you can edit it to try options.
@@ -319,6 +319,34 @@ Every chart reads `{ labels: [...], series: [{ name, data: [...], color? }] }`. 
 5. **JavaScript:** `Spark.setData('#chart', { labels, series })`. Use this for API data and live updates.
 
 Scatter, candlestick, timeline, flow and the heatmap calendar take their own row formats. Each one is shown in a blue *Data format* box in the docs.
+
+## Data widgets (UI add-on)
+
+Six behaviour widgets live in `src/ui`. Each is a class plus `data-spark-*` options, like any effect.
+
+| Class | What it does |
+|---|---|
+| `spark-table` | Sort, search, per-column filter, paging, sticky header, column menu, row select, stacked mobile layout, CSV download. Rows can come from JSON, CSV or a URL (`data-spark-data`). |
+| `spark-rating` | Star rating, read-only or editable, half stars, optional hidden form field. |
+| `spark-calendar` | Month view with events (JSON or `.ics`), single-date or range picker, keyboard navigation. |
+| `spark-steps` + `spark-step` | Multi-step form or flow: progress list, bar, Back / Next / Finish, validation, URL hash sync. |
+| `spark-timeline` + `spark-timeline__item` | Vertical, alternating or horizontal content timeline that reveals on scroll. |
+| `spark-lottie` | Lazy dotLottie / Lottie player. The player library is fetched only when the element nears the viewport. |
+
+```html
+<table class="table spark-table" data-spark-search data-spark-page-size="10">…</table>
+<div class="spark-rating" data-spark-value="3.5" data-spark-half></div>
+<form class="spark-steps"><section class="spark-step" data-spark-title="Account">…</section>…</form>
+```
+
+**With Shine:** when Shine's widgets stylesheet (`shine-widgets.css`) is on the page, the widgets emit Shine's own markup (`.dt`, `.rating`, `.calendar`, `.stepper`, `.timeline`) and Shine draws the look. Without it they use their own `spark-*` classes and CSS. Both modes behave the same and fire the same events.
+
+**Loading:**
+- Auto-loader: `spark.auto.min.js` fetches `features/<name>.min.js` (plus `.min.css`) only for the widgets found on the page.
+- By hand: load `dist/features/<name>.min.js` per widget.
+- One add-on file: `dist/spark-ui.min.js` and `dist/spark-ui.min.css` (all six). Load it after `spark.min.js` or `spark.core.min.js`, in any order. From npm: `@asticore/spark/ui` and `@asticore/spark/ui.css`.
+
+Options, events and CSS variables for each widget are in the [docs](https://asticore.github.io/spark/docs/) under *Data* and *Media*.
 
 ## Extending
 
@@ -405,6 +433,7 @@ npm test                                        # Playwright smoke test (chromiu
 |---|---|
 | `dist/spark.min.js` | Minified bundle: `window.Spark`, starts itself |
 | `dist/spark-charts.min.js` / `spark-diagrams.min.js` | Charts add-on and diagrams add-on (tree, flow, sequence, cycle, fishbone); the auto-loader fetches each only when used |
+| `dist/spark-ui.min.js` | Data widgets add-on: table, rating, calendar, steps, timeline, lottie |
 | `dist/spark.esm.js` | ES module build |
 | `dist/spark.min.css` | Styles, in `@layer spark` (ordered after Shine's layers) |
 | `src/core.js`, `src/features/*.js` | ES sources for per-feature imports |

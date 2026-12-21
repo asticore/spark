@@ -3162,6 +3162,355 @@ window.SPARK_PLAYGROUND = {
    "example": "<div class=\"stack gap-3 p-6 text-center\" style=\"min-height:300px;align-content:center\">\n  <div class=\"spark-toast\" id=\"toast-demo\" data-spark-tone=\"success\" data-spark-duration=\"4000\" hidden><strong>Saved!</strong> Your changes are live.</div>\n  <div class=\"cluster gap-3\" style=\"justify-content:center\">\n    <button class=\"btn tone-primary\" data-spark-toast=\"#toast-demo\">Show toast</button>\n    <button class=\"btn\" onclick=\"document.dispatchEvent(new CustomEvent('spark:toast',{detail:{text:'Ad-hoc <b>escaped</b> toast',tone:'warning',position:'top-center'}}))\">Ad-hoc toast</button>\n  </div>\n</div>"
   },
   {
+   "name": "calendar",
+   "title": "Calendar & date picker",
+   "group": "Data",
+   "kind": "effect",
+   "classes": [
+    "spark-calendar"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-events",
+     "def": "",
+     "desc": "JSON array [{ date, end?, title, color? }], or a URL to an .ics / .json file. An inline  child also works.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-picker",
+     "def": "true",
+     "desc": "false = view-only (days are not selectable).",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-range",
+     "def": "false",
+     "desc": "Pick a start and end date instead of one date.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-value",
+     "def": "",
+     "desc": "\"2026-11-20\" or \"2026-11-20/2026-11-25\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-month",
+     "def": "",
+     "desc": "Month to show first, \"2026-11\" (default: value or today).",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-first-day",
+     "def": "0",
+     "desc": "First day of the week: 0 = Sunday, 1 = Monday…",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-locale",
+     "def": "",
+     "desc": "BCP 47 locale for month and weekday names (default: the browser).",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-min",
+     "def": "",
+     "desc": "Earliest / latest selectable date (YYYY-MM-DD).",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-max",
+     "def": "",
+     "desc": "Earliest / latest selectable date (YYYY-MM-DD).",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-name",
+     "def": "",
+     "desc": "Writes the picked date (or \"start/end\") to a hidden input for forms.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-label",
+     "def": "Calendar",
+     "desc": "Accessible name.",
+     "type": "text"
+    }
+   ],
+   "example": "<div class=\"card p-6\"><div class=\"spark-calendar\" data-spark-first-day=\"1\" data-spark-month=\"2026-11\" data-spark-events='[{\"date\":\"2026-11-12\",\"title\":\"Team offsite\",\"end\":\"2026-11-13\"},{\"date\":\"2026-11-20\",\"title\":\"Launch\",\"color\":\"#ef4444\"}]'></div></div>"
+  },
+  {
+   "name": "table",
+   "title": "Data table",
+   "group": "Data",
+   "kind": "effect",
+   "classes": [
+    "spark-table"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-sort",
+     "def": "true",
+     "desc": "Click a header to sort (numbers, then text, natural order). Cells may set data-spark-value for the sort key.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-search",
+     "def": "false",
+     "desc": "Search box above the table.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-filters",
+     "def": "false",
+     "desc": "A filter box under each header.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-page-size",
+     "def": "0",
+     "desc": "Rows per page (0 = no paging).",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-sticky",
+     "def": "false",
+     "desc": "Sticky header (to the page scroll).",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-height",
+     "def": "",
+     "desc": "Scroll the body inside this height (px or any CSS length); header stays sticky.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-columns",
+     "def": "false",
+     "desc": "Column visibility menu.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-select",
+     "def": "false",
+     "desc": "Row checkboxes with select all; fires a change event.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-stack",
+     "def": "false",
+     "desc": "Stack cells as label/value pairs under 640px.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-csv",
+     "def": "false",
+     "desc": "Download CSV button (filtered rows, visible columns; selected rows if any).",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-filename",
+     "def": "table",
+     "desc": "CSV file name (no extension).",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-empty",
+     "def": "No results",
+     "desc": "Text for the empty state.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-placeholder",
+     "def": "Search…",
+     "desc": "Search box placeholder.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-data",
+     "def": "",
+     "desc": "Replace the rows: JSON array of objects or arrays, a CSV string, or a URL (.json / .csv).",
+     "type": "json"
+    }
+   ],
+   "example": "<table class=\"table table-hover spark-table\" data-spark-search data-spark-filters data-spark-page-size=\"3\" data-spark-select data-spark-columns data-spark-csv data-spark-filename=\"plans\">\n  <thead><tr><th>Plan</th><th>Seats</th><th>Price</th></tr></thead>\n  <tbody>\n    <tr><td>Starter</td><td>3</td><td>$9</td></tr>\n    <tr><td>Team</td><td>10</td><td>$49</td></tr>\n    <tr><td>Business</td><td>50</td><td>$199</td></tr>\n    <tr><td>Enterprise</td><td>500</td><td>$999</td></tr>\n    <tr><td>Hobby</td><td>1</td><td>$0</td></tr>\n  </tbody>\n</table>"
+  },
+  {
+   "name": "rating",
+   "title": "Star rating",
+   "group": "Data",
+   "kind": "effect",
+   "classes": [
+    "spark-rating"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-value",
+     "def": "0",
+     "desc": "Current value (0 – count).",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-count",
+     "def": "5",
+     "desc": "Number of stars.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-half",
+     "def": "false",
+     "desc": "Allow half stars.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-readonly",
+     "def": "true",
+     "desc": "false = user can click / use arrow keys, Home, End.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-name",
+     "def": "",
+     "desc": "Writes the value to a hidden input with this name (for forms).",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-label",
+     "def": "Rating",
+     "desc": "Accessible name.",
+     "type": "text"
+    }
+   ],
+   "example": "<div class=\"stack gap-3\"><div class=\"spark-rating\" data-spark-value=\"3.5\" data-spark-half data-spark-label=\"Average rating\"></div>\n<div class=\"spark-rating\" data-spark-readonly=\"false\" data-spark-half data-spark-value=\"2\" data-spark-name=\"score\"></div></div>"
+  },
+  {
+   "name": "steps",
+   "title": "Stepper (multi-step)",
+   "group": "Data",
+   "kind": "effect",
+   "classes": [
+    "spark-steps",
+    "spark-step"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-start",
+     "def": "0",
+     "desc": "Step to open first (0-based).",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-hash",
+     "def": "false",
+     "desc": "Sync the step with the URL hash as #= (id = the container id, else \"step\").",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-linear",
+     "def": "true",
+     "desc": "Progress list buttons only go back or to steps already reached.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-native",
+     "def": "true",
+     "desc": "Check native form validity of the step's fields before moving forward.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-validate",
+     "def": "",
+     "desc": "Name of a validator: Spark.add(\"step-validate\", name, (panel, index) => boolean).",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-back",
+     "def": "Back / Next / Finish",
+     "desc": "Button labels.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-next",
+     "def": "Back / Next / Finish",
+     "desc": "Button labels.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-finish",
+     "def": "Back / Next / Finish",
+     "desc": "Button labels.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-label",
+     "def": "Progress",
+     "desc": "Accessible name of the progress list.",
+     "type": "text"
+    }
+   ],
+   "example": "<form class=\"spark-steps card p-6\" onsubmit=\"return false\">\n  <section class=\"spark-step\" data-spark-title=\"Account\"><label class=\"field\">Email <input class=\"input\" type=\"email\" required></label></section>\n  <section class=\"spark-step\" data-spark-title=\"Plan\"><label class=\"field\">Plan <select class=\"select\"><option>Starter</option><option>Team</option></select></label></section>\n  <section class=\"spark-step\" data-spark-title=\"Confirm\"><p class=\"m-0\">All set. Press Finish.</p></section>\n</form>"
+  },
+  {
+   "name": "lottie",
+   "title": "Lottie player",
+   "group": "Media",
+   "kind": "effect",
+   "classes": [
+    "spark-lottie"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-src",
+     "def": "",
+     "desc": ".lottie (dotLottie) or .json animation URL. Required.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-trigger",
+     "def": "auto",
+     "desc": "auto · visible (play in view, pause out) · hover · click · scroll (scrub with scroll position).",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-autoplay",
+     "def": "true",
+     "desc": "With trigger=auto: false shows a still frame.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-loop",
+     "def": "true",
+     "desc": "Loop the animation.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-speed",
+     "def": "1",
+     "desc": "Playback speed.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-still",
+     "def": "0",
+     "desc": "Which frame (0–1 through the animation) to show when not playing / reduced motion.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-label",
+     "def": "",
+     "desc": "Accessible name. Empty = decorative (aria-hidden).",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-lib",
+     "def": "jsDelivr @lottiefiles/dotlottie-web",
+     "desc": "ES module URL exporting DotLottie (self-host it for privacy / offline).",
+     "type": "text"
+    }
+   ],
+   "example": "<div class=\"spark-lottie\" data-spark-src=\"https://lottie.host/embed/placeholder.lottie\" data-spark-trigger=\"visible\" data-spark-label=\"Animation\" style=\"width:200px\"><p class=\"m-0 text-sm\">Animation placeholder</p></div>"
+  },
+  {
    "name": "transition",
    "title": "Page transitions",
    "group": "Page",
@@ -7372,355 +7721,6 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"card p-6\">\n  <h3 class=\"m-0 mb-3\">What people talk about</h3>\n  <div class=\"spark-viz-wordcloud\" data-spark-rotate=\"0|90\" data-spark-data=\"[{&quot;text&quot;:&quot;design&quot;,&quot;value&quot;:46},{&quot;text&quot;:&quot;motion&quot;,&quot;value&quot;:38},{&quot;text&quot;:&quot;speed&quot;,&quot;value&quot;:31},{&quot;text&quot;:&quot;tiny&quot;,&quot;value&quot;:27},{&quot;text&quot;:&quot;charts&quot;,&quot;value&quot;:24},{&quot;text&quot;:&quot;accessible&quot;,&quot;value&quot;:20},{&quot;text&quot;:&quot;keyboard&quot;,&quot;value&quot;:17},{&quot;text&quot;:&quot;theme&quot;,&quot;value&quot;:15},{&quot;text&quot;:&quot;css&quot;,&quot;value&quot;:14},{&quot;text&quot;:&quot;shine&quot;,&quot;value&quot;:13},{&quot;text&quot;:&quot;svg&quot;,&quot;value&quot;:11},{&quot;text&quot;:&quot;zero-dependency&quot;,&quot;value&quot;:9},{&quot;text&quot;:&quot;tooltip&quot;,&quot;value&quot;:8},{&quot;text&quot;:&quot;legend&quot;,&quot;value&quot;:7},{&quot;text&quot;:&quot;dark&quot;,&quot;value&quot;:7},{&quot;text&quot;:&quot;resize&quot;,&quot;value&quot;:6},{&quot;text&quot;:&quot;lazy&quot;,&quot;value&quot;:5}]\"></div>\n</div>"
-  },
-  {
-   "name": "calendar",
-   "title": "Calendar & date picker",
-   "group": "Data",
-   "kind": "effect",
-   "classes": [
-    "spark-calendar"
-   ],
-   "options": [
-    {
-     "attr": "data-spark-events",
-     "def": "",
-     "desc": "JSON array [{ date, end?, title, color? }], or a URL to an .ics / .json file. An inline  child also works.",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-picker",
-     "def": "true",
-     "desc": "false = view-only (days are not selectable).",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-range",
-     "def": "false",
-     "desc": "Pick a start and end date instead of one date.",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-value",
-     "def": "",
-     "desc": "\"2026-11-20\" or \"2026-11-20/2026-11-25\".",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-month",
-     "def": "",
-     "desc": "Month to show first, \"2026-11\" (default: value or today).",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-first-day",
-     "def": "0",
-     "desc": "First day of the week: 0 = Sunday, 1 = Monday…",
-     "type": "number"
-    },
-    {
-     "attr": "data-spark-locale",
-     "def": "",
-     "desc": "BCP 47 locale for month and weekday names (default: the browser).",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-min",
-     "def": "",
-     "desc": "Earliest / latest selectable date (YYYY-MM-DD).",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-max",
-     "def": "",
-     "desc": "Earliest / latest selectable date (YYYY-MM-DD).",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-name",
-     "def": "",
-     "desc": "Writes the picked date (or \"start/end\") to a hidden input for forms.",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-label",
-     "def": "Calendar",
-     "desc": "Accessible name.",
-     "type": "text"
-    }
-   ],
-   "example": "<div class=\"card p-6\"><div class=\"spark-calendar\" data-spark-first-day=\"1\" data-spark-month=\"2026-11\" data-spark-events='[{\"date\":\"2026-11-12\",\"title\":\"Team offsite\",\"end\":\"2026-11-13\"},{\"date\":\"2026-11-20\",\"title\":\"Launch\",\"color\":\"#ef4444\"}]'></div></div>"
-  },
-  {
-   "name": "table",
-   "title": "Data table",
-   "group": "Data",
-   "kind": "effect",
-   "classes": [
-    "spark-table"
-   ],
-   "options": [
-    {
-     "attr": "data-spark-sort",
-     "def": "true",
-     "desc": "Click a header to sort (numbers, then text, natural order). Cells may set data-spark-value for the sort key.",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-search",
-     "def": "false",
-     "desc": "Search box above the table.",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-filters",
-     "def": "false",
-     "desc": "A filter box under each header.",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-page-size",
-     "def": "0",
-     "desc": "Rows per page (0 = no paging).",
-     "type": "number"
-    },
-    {
-     "attr": "data-spark-sticky",
-     "def": "false",
-     "desc": "Sticky header (to the page scroll).",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-height",
-     "def": "",
-     "desc": "Scroll the body inside this height (px or any CSS length); header stays sticky.",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-columns",
-     "def": "false",
-     "desc": "Column visibility menu.",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-select",
-     "def": "false",
-     "desc": "Row checkboxes with select all; fires a change event.",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-stack",
-     "def": "false",
-     "desc": "Stack cells as label/value pairs under 640px.",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-csv",
-     "def": "false",
-     "desc": "Download CSV button (filtered rows, visible columns; selected rows if any).",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-filename",
-     "def": "table",
-     "desc": "CSV file name (no extension).",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-empty",
-     "def": "No results",
-     "desc": "Text for the empty state.",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-placeholder",
-     "def": "Search…",
-     "desc": "Search box placeholder.",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-data",
-     "def": "",
-     "desc": "Replace the rows: JSON array of objects or arrays, a CSV string, or a URL (.json / .csv).",
-     "type": "json"
-    }
-   ],
-   "example": "<table class=\"table table-hover spark-table\" data-spark-search data-spark-filters data-spark-page-size=\"3\" data-spark-select data-spark-columns data-spark-csv data-spark-filename=\"plans\">\n  <thead><tr><th>Plan</th><th>Seats</th><th>Price</th></tr></thead>\n  <tbody>\n    <tr><td>Starter</td><td>3</td><td>$9</td></tr>\n    <tr><td>Team</td><td>10</td><td>$49</td></tr>\n    <tr><td>Business</td><td>50</td><td>$199</td></tr>\n    <tr><td>Enterprise</td><td>500</td><td>$999</td></tr>\n    <tr><td>Hobby</td><td>1</td><td>$0</td></tr>\n  </tbody>\n</table>"
-  },
-  {
-   "name": "lottie",
-   "title": "Lottie player",
-   "group": "Media",
-   "kind": "effect",
-   "classes": [
-    "spark-lottie"
-   ],
-   "options": [
-    {
-     "attr": "data-spark-src",
-     "def": "",
-     "desc": ".lottie (dotLottie) or .json animation URL. Required.",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-trigger",
-     "def": "auto",
-     "desc": "auto · visible (play in view, pause out) · hover · click · scroll (scrub with scroll position).",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-autoplay",
-     "def": "true",
-     "desc": "With trigger=auto: false shows a still frame.",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-loop",
-     "def": "true",
-     "desc": "Loop the animation.",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-speed",
-     "def": "1",
-     "desc": "Playback speed.",
-     "type": "number"
-    },
-    {
-     "attr": "data-spark-still",
-     "def": "0",
-     "desc": "Which frame (0–1 through the animation) to show when not playing / reduced motion.",
-     "type": "number"
-    },
-    {
-     "attr": "data-spark-label",
-     "def": "",
-     "desc": "Accessible name. Empty = decorative (aria-hidden).",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-lib",
-     "def": "jsDelivr @lottiefiles/dotlottie-web",
-     "desc": "ES module URL exporting DotLottie (self-host it for privacy / offline).",
-     "type": "text"
-    }
-   ],
-   "example": "<div class=\"spark-lottie\" data-spark-src=\"https://lottie.host/embed/placeholder.lottie\" data-spark-trigger=\"visible\" data-spark-label=\"Animation\" style=\"width:200px\"><p class=\"m-0 text-sm\">Animation placeholder</p></div>"
-  },
-  {
-   "name": "rating",
-   "title": "Star rating",
-   "group": "Data",
-   "kind": "effect",
-   "classes": [
-    "spark-rating"
-   ],
-   "options": [
-    {
-     "attr": "data-spark-value",
-     "def": "0",
-     "desc": "Current value (0 – count).",
-     "type": "number"
-    },
-    {
-     "attr": "data-spark-count",
-     "def": "5",
-     "desc": "Number of stars.",
-     "type": "number"
-    },
-    {
-     "attr": "data-spark-half",
-     "def": "false",
-     "desc": "Allow half stars.",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-readonly",
-     "def": "true",
-     "desc": "false = user can click / use arrow keys, Home, End.",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-name",
-     "def": "",
-     "desc": "Writes the value to a hidden input with this name (for forms).",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-label",
-     "def": "Rating",
-     "desc": "Accessible name.",
-     "type": "text"
-    }
-   ],
-   "example": "<div class=\"stack gap-3\"><div class=\"spark-rating\" data-spark-value=\"3.5\" data-spark-half data-spark-label=\"Average rating\"></div>\n<div class=\"spark-rating\" data-spark-readonly=\"false\" data-spark-half data-spark-value=\"2\" data-spark-name=\"score\"></div></div>"
-  },
-  {
-   "name": "steps",
-   "title": "Stepper (multi-step)",
-   "group": "Data",
-   "kind": "effect",
-   "classes": [
-    "spark-steps",
-    "spark-step"
-   ],
-   "options": [
-    {
-     "attr": "data-spark-start",
-     "def": "0",
-     "desc": "Step to open first (0-based).",
-     "type": "number"
-    },
-    {
-     "attr": "data-spark-hash",
-     "def": "false",
-     "desc": "Sync the step with the URL hash as #= (id = the container id, else \"step\").",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-linear",
-     "def": "true",
-     "desc": "Progress list buttons only go back or to steps already reached.",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-native",
-     "def": "true",
-     "desc": "Check native form validity of the step's fields before moving forward.",
-     "type": "bool"
-    },
-    {
-     "attr": "data-spark-validate",
-     "def": "",
-     "desc": "Name of a validator: Spark.add(\"step-validate\", name, (panel, index) => boolean).",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-back",
-     "def": "Back / Next / Finish",
-     "desc": "Button labels.",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-next",
-     "def": "Back / Next / Finish",
-     "desc": "Button labels.",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-finish",
-     "def": "Back / Next / Finish",
-     "desc": "Button labels.",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-label",
-     "def": "Progress",
-     "desc": "Accessible name of the progress list.",
-     "type": "text"
-    }
-   ],
-   "example": "<form class=\"spark-steps card p-6\" onsubmit=\"return false\">\n  <section class=\"spark-step\" data-spark-title=\"Account\"><label class=\"field\">Email <input class=\"input\" type=\"email\" required></label></section>\n  <section class=\"spark-step\" data-spark-title=\"Plan\"><label class=\"field\">Plan <select class=\"select\"><option>Starter</option><option>Team</option></select></label></section>\n  <section class=\"spark-step\" data-spark-title=\"Confirm\"><p class=\"m-0\">All set. Press Finish.</p></section>\n</form>"
   }
  ]
 };
