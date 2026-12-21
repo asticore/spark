@@ -9,7 +9,7 @@ import { s, esc, palette } from './_lib.js';
 const own = li => [...li.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
 const norm = d => {
   d = d && typeof d === 'object' ? d : {};
-  return { problem: d.problem != null ? String(d.problem) : '', causes: (Array.isArray(d.causes) ? d.causes : []).map(c => ({ name: String(c && c.name != null ? c.name : c || ''), items: ((c && c.items) || []).map(String) })) };
+  return { problem: d.problem != null ? String(d.problem) : '', causes: (Array.isArray(d.causes) ? d.causes : []).map(c => ({ name: String(c && c.name != null ? c.name : c || ''), items: (c && Array.isArray(c.items) ? c.items : []).map(String) })) };
 };
 const wrap = (t, n) => { const out = []; let cur = ''; String(t).split(/\s+/).forEach(w => { if (cur && (cur + ' ' + w).length > n) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); out.push(cur); return out.slice(0, 3); };
 

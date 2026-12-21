@@ -45,7 +45,7 @@ export default {
       if (!nd || !rows.length) return [];
       const pad = deco ? { t: 4, r: 4, b: 4, l: 4 } : { t: 30, r: 16, b: 12, l: 38 };
       const X = i => nd > 1 ? pad.l + i * (w - pad.l - pad.r) / (nd - 1) : w / 2;
-      const ys = D.map((_, i) => { const a = rows.map(r => r.vals[i]).filter(Number.isFinite), sc = nice(Math.min(...a), Math.max(...a), 4); return { sc, y: linear([sc.min, sc.max], [h - pad.b, pad.t]) }; });
+      const ys = D.map((_, i) => { const a = rows.map(r => r.vals[i]).filter(Number.isFinite), sc = a.length ? nice(Math.min(...a), Math.max(...a), 4) : nice(0, 1, 4); return { sc, y: linear([sc.min, sc.max], [h - pad.b, pad.t]) }; });
       const ax = s('g', { class: 'spark-chart__axis', 'aria-hidden': 'true' }, g);
       if (!deco) D.forEach((d, i) => {
         s('line', { x1: X(i), x2: X(i), y1: pad.t, y2: h - pad.b, stroke: 'var(--spark-chart-text)', 'stroke-opacity': 0.5 }, ax);

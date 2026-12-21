@@ -1,4 +1,4 @@
-/*! Spark Viz v0.4.0 | MIT | https://github.com/asticore/spark */
+/*! Spark Viz v0.4.1 | MIT | https://github.com/asticore/spark */
 (() => {
   var __defProp = Object.defineProperty;
   var __export = (target, all) => {
@@ -555,12 +555,12 @@
       const offData = on(el, "spark:data", (e) => {
         d = e.detail ? read(e.detail) : d;
       });
-      const draw = ({ g, w, h, colors, fmt, deco }) => {
-        const { M, L } = d, n = M.length;
+      const draw = ({ g, w, h, hidden, fmt, deco }) => {
+        const keep = d.M.map((_, i) => i).filter((i) => !hidden.has(i)), M = keep.map((i) => keep.map((j2) => d.M[i][j2])), L = keep.map((i) => d.L[i]), n = M.length;
         const tot = M.map((r, i) => r.reduce((a2, v) => a2 + v, 0) + M.reduce((a2, q2) => a2 + q2[i], 0) - M[i][i]);
         const sum = M.reduce((a2, r) => a2 + r.reduce((x, v) => x + v, 0), 0);
         if (!n || !sum) return [];
-        const pal = palette(el, o, n);
+        const all = palette(el, o, d.M.length), pal = keep.map((i) => all[i]);
         const out = M.map((r) => r.reduce((a2, v) => a2 + v, 0)), inn = M.map((_, i) => M.reduce((a2, r) => a2 + r[i], 0)), k = (TAU - n * o.gap) / tot.reduce((a2, v) => a2 + v, 0);
         let a = 0;
         const A = tot.map((t) => {
@@ -629,7 +629,7 @@
         return marks;
       };
       draw.radius = 1;
-      const stop = chart(el, o, draw);
+      const stop = chart(el, { ...o, names: o.names.length ? o.names : d.L }, draw);
       return () => {
         offData();
         stop();
@@ -775,12 +775,21 @@
             return;
           }
           const r = n > 200 ? 2.2 : 3.3, placed = [], lim = sw / 2 - r;
-          const dots = t.a.map((val) => {
+          const cap = 2500, pick = t.a.length > cap ? t.a.filter((_, i) => Math.floor(i * cap / t.a.length) !== Math.floor((i - 1) * cap / t.a.length)) : t.a;
+          const near = (x, y) => {
+            for (let q2 = placed.length - 1; q2 >= 0; q2--) {
+              const p = placed[q2];
+              if (Math.abs(p[1] - y) >= 2 * r) break;
+              if ((p[0] - x) ** 2 + (p[1] - y) ** 2 < (2 * r) ** 2) return true;
+            }
+            return false;
+          };
+          const dots = pick.map((val) => {
             const y = v(val);
             let x = 0;
             for (let i = 0; i < 400; i++) {
               x = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * r * 0.6;
-              if (!placed.some((p) => (p[0] - x) ** 2 + (p[1] - y) ** 2 < (2 * r) ** 2)) break;
+              if (!near(x, y)) break;
             }
             placed.push([x, y]);
             return [x, y, val];
@@ -1126,7 +1135,7 @@
   var norm4 = (d) => {
     d = d && typeof d === "object" ? d : {};
     const ix = /* @__PURE__ */ new Map();
-    const N = arr4(d.nodes).map((n) => n && typeof n === "object" ? { ...n } : { id: n }).filter((n) => n.id != null).map((n, i) => (ix.set(String(n.id), i), { ...n, id: String(n.id), i }));
+    const N = arr4(d.nodes).slice(0, 2e3).map((n) => n && typeof n === "object" ? { ...n } : { id: n }).filter((n) => n.id != null).map((n, i) => (ix.set(String(n.id), i), { ...n, id: String(n.id), i }));
     const id = (v) => ix.get(String(v && typeof v === "object" ? v.id : v));
     const L = arr4(d.links).map((l) => l && { s: id(l.source), t: id(l.target), v: +l.value || 1 }).filter((l) => l && l.s != null && l.t != null && l.s !== l.t);
     return { N, L };
@@ -1287,7 +1296,8 @@
             if (!raf) raf = requestAnimationFrame(frame);
             return;
           }
-          for (let i = 0; i < 300 && (S.a > 1e-3 || S.t && i < 20); i++) tick();
+          const cap = Math.max(10, Math.min(300, Math.floor(4e6 / (N.length * N.length))));
+          for (let i = 0; i < cap && (S.a > 1e-3 || S.t && i < 20); i++) tick();
           paint();
         };
         draw.onShow = (m) => lines.forEach((ln, i) => ln.classList.toggle("is-dim", !!m && L[i].s !== m.index && L[i].t !== m.index));
@@ -1481,7 +1491,7 @@
     const rec = (src, parent, depth) => {
       var _a;
       const kids = (Array.isArray(src && src.children) ? src.children : []).filter((k) => k && typeof k === "object");
-      const n = { name: String((_a = src && src.name) != null ? _a : ""), depth, parent, kids: [], value: kids.length ? 0 : src && src.value != null ? Math.max(0, +src.value) || 0 : 1, index: nodes.length, x: 0, y: 0 };
+      const n = { name: String((_a = src && src.name) != null ? _a : ""), depth, parent, kids: [], value: kids.length ? 0 : src && src.value != null ? Number.isFinite(+src.value) ? Math.max(0, +src.value) : 0 : 1, index: nodes.length, x: 0, y: 0 };
       nodes.push(n);
       n.kids = kids.map((k) => rec(k, n, depth + 1));
       if (n.kids.length) n.value = n.kids.reduce((a, k) => a + k.value, 0);
@@ -1716,7 +1726,7 @@
         const pad = deco ? { t: 4, r: 4, b: 4, l: 4 } : { t: 30, r: 16, b: 12, l: 38 };
         const X = (i) => nd > 1 ? pad.l + i * (w - pad.l - pad.r) / (nd - 1) : w / 2;
         const ys = D2.map((_, i) => {
-          const a = rows.map((r) => r.vals[i]).filter(Number.isFinite), sc = nice(Math.min(...a), Math.max(...a), 4);
+          const a = rows.map((r) => r.vals[i]).filter(Number.isFinite), sc = a.length ? nice(Math.min(...a), Math.max(...a), 4) : nice(0, 1, 4);
           return { sc, y: linear([sc.min, sc.max], [h - pad.b, pad.t]) };
         });
         const ax = s("g", { class: "spark-chart__axis", "aria-hidden": "true" }, g);
@@ -1939,7 +1949,7 @@
       const angles = o.rotate.map(Number).filter(Number.isFinite);
       if (!angles.length) angles.push(0);
       const draw = ({ g, w, h, deco, fmt }) => {
-        const list = words.slice(0, o.max);
+        const list = words.slice(0, Math.min(o.max, 400));
         if (!list.length) return [];
         const cols = palette(el, o, 7), ff = getComputedStyle(el).fontFamily;
         const vmax = list[0].value, vmin = list[list.length - 1].value;

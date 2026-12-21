@@ -23,12 +23,13 @@ export default {
     const j = el.querySelector(':scope > script[type="application/json"]');
     let d = read((o.data || '').trim() || (j && j.textContent));
     const offData = on(el, 'spark:data', e => { d = e.detail ? read(e.detail) : d; });
-    const draw = ({ g, w, h, colors, fmt, deco }) => {
-      const { M, L } = d, n = M.length;
+    const draw = ({ g, w, h, hidden, fmt, deco }) => {
+      // legend toggles drop a group (its row and column) from the matrix
+      const keep = d.M.map((_, i) => i).filter(i => !hidden.has(i)), M = keep.map(i => keep.map(j => d.M[i][j])), L = keep.map(i => d.L[i]), n = M.length;
       const tot = M.map((r, i) => r.reduce((a, v) => a + v, 0) + M.reduce((a, q) => a + q[i], 0) - M[i][i]);
       const sum = M.reduce((a, r) => a + r.reduce((x, v) => x + v, 0), 0);
       if (!n || !sum) return [];
-      const pal = palette(el, o, n);
+      const all = palette(el, o, d.M.length), pal = keep.map(i => all[i]);
       const out = M.map(r => r.reduce((a, v) => a + v, 0)), inn = M.map((_, i) => M.reduce((a, r) => a + r[i], 0)), k = (TAU - n * o.gap) / tot.reduce((a, v) => a + v, 0);
       let a = 0;
       // group i spans (row + column - diagonal); inside it, slot toward j is M[i][j] + M[j][i] (diagonal once), ordered by j
@@ -63,7 +64,7 @@ export default {
       return marks;
     };
     draw.radius = 1;
-    const stop = chart(el, o, draw);
+    const stop = chart(el, { ...o, names: o.names.length ? o.names : d.L }, draw); // legend keys carry the group names
     return () => { offData(); stop(); };
   },
 };

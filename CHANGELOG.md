@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.4.1
+
+Review-and-fix release: about 45 bugs fixed across effects, charts, diagrams, visualisations and the data widgets. No new features.
+
+- **Hangs fixed:** `layout` with a count target inside its grid looped forever; `viz-distribution` beeswarm on large samples; extreme options in `kinetic`, `audio`, `ascii`, `shape`, `feed`, `kenburns`, `draggable`, `viz-network`, `viz-wordcloud`.
+- **Errors fixed:** the intermittent `undefined is not iterable` (from `shape`), NaN geometry in `chart-venn`, `chart-bullet`, `viz-pack`, `viz-parallel`, stack overflow on very large histogram/scatter data, `diagram-sequence` redraw with empty names, `diagram-fishbone` bad items.
+- **Cleanup:** `path`, `diagram-tree`, `pixelate`, `lazyimg`, `media`, `kinetic`, `ui/calendar` now undo everything; `transition` curtain clears when navigation is cancelled; explicit `Spark.destroy(el)` stops `data-spark-media` re-mounting.
+- **Behaviour:** `diagram-flow` back-edges route around nodes and `data-spark-tone` works; `viz-chord` legend toggles; `popout` keeps Shine card transitions; `toast` works without a template; `flip` and `spinner` names no longer collide with animation classes; Vue plugin registers `v-spark`.
+- **Docs:** README covers the data-widget add-on; Data and Media docs groups.
+
 ## v0.4.0 — Effix is now Spark
 
 The project and repository are renamed from **Effix** to **Spark** (github.com/asticore/spark). Nothing else changes in behaviour.

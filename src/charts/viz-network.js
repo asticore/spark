@@ -8,7 +8,7 @@ const arr = v => (Array.isArray(v) ? v : []);
 const norm = d => {
   d = d && typeof d === 'object' ? d : {};
   const ix = new Map();
-  const N = arr(d.nodes).map(n => (n && typeof n === 'object' ? { ...n } : { id: n })).filter(n => n.id != null).map((n, i) => (ix.set(String(n.id), i), { ...n, id: String(n.id), i }));
+  const N = arr(d.nodes).slice(0, 2000).map(n => (n && typeof n === 'object' ? { ...n } : { id: n })).filter(n => n.id != null).map((n, i) => (ix.set(String(n.id), i), { ...n, id: String(n.id), i }));
   const id = v => ix.get(String(v && typeof v === 'object' ? v.id : v));
   const L = arr(d.links).map(l => l && { s: id(l.source), t: id(l.target), v: +l.value || 1 }).filter(l => l && l.s != null && l.t != null && l.s !== l.t);
   return { N, L };
@@ -88,7 +88,8 @@ export default {
       const frame = () => { raf = 0; tick(); paint(); if (S.a > 0.001 || S.t) raf = requestAnimationFrame(frame); };
       const go = () => {
         if (!still()) { if (!raf) raf = requestAnimationFrame(frame); return; }
-        for (let i = 0; i < 300 && (S.a > 0.001 || (S.t && i < 20)); i++) tick();
+        const cap = Math.max(10, Math.min(300, Math.floor(4e6 / (N.length * N.length)))); // keep big graphs from freezing the page
+        for (let i = 0; i < cap && (S.a > 0.001 || (S.t && i < 20)); i++) tick();
         paint();
       };
       draw.onShow = m => lines.forEach((ln, i) => ln.classList.toggle('is-dim', !!m && L[i].s !== m.index && L[i].t !== m.index));

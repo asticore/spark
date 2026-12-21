@@ -11,7 +11,8 @@ export default {
     const draw = ({ g, w, h, data, colors, fmt, deco }) => {
       const xs = ((data.series[0] || {}).values || []).filter(Number.isFinite), n = xs.length;
       if (!n) return [];
-      let lo = Math.min(...xs), hi = Math.max(...xs), st = o.step;
+      let lo = Infinity, hi = -Infinity, st = o.step;
+      for (const x of xs) { if (x < lo) lo = x; if (x > hi) hi = x; } // loop: Math.min(...xs) overflows the stack on big samples
       if (lo === hi) { lo -= .5; hi += .5; }
       if (st > 0) { lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st; }
       else {

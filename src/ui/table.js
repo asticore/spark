@@ -88,7 +88,7 @@ export default {
     function render(announce) {
       view = rows.filter(pass);
       if (sortCol >= 0) view = view.map((r, i) => [r, i]).sort((a, b) => cmp(a[0], b[0]) || a[1] - b[1]).map(x => x[0]);
-      const size = o.pageSize > 0 ? Math.floor(o.pageSize) : view.length || 1, pages = Math.max(1, Math.ceil(view.length / size));
+      const size = o.pageSize > 0 ? Math.max(1, Math.floor(o.pageSize)) : view.length || 1, pages = Math.max(1, Math.ceil(view.length / size));
       page = Math.min(page, pages - 1);
       const shown = view.slice(page * size, page * size + size);
       const tb = tbody();

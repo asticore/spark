@@ -137,6 +137,7 @@ export default {
       ev.forEach(e => {
         if (e.t === 'msg') {
           const a = idx[e.from], b = idx[e.to], self = a === b;
+          if (a == null || b == null) return; // empty / unnamed participant
           const up = e.act === '+' || (o.activations && !e.dashed && e.kind !== 'return');
           const down = e.act === '-' || (o.activations && e.kind === 'return');
           const my = y + 24;
@@ -146,7 +147,7 @@ export default {
           if (down && open[a].length) bars.push({ c: a, d: open[a].length - 1, y0: open[a].pop(), y1: my });
           msgs.push(it); y = my + (self ? 34 : 14); lastY = my;
         } else if (e.t === 'note') {
-          const cols = e.on.map(i => idx[i]).sort((p, q) => p - q);
+          const cols = e.on.map(i => idx[i]).filter(i => i != null).sort((p, q) => p - q);
           const lines = wrapText(e.text, cols.length > 1 ? 220 : 170);
           const h = lines.length * 16 + 12;
           push({ t: 'note', e, a: cols[0] ?? 0, b: cols[cols.length - 1] ?? 0, lines, h, y, step: k++, w: Math.max(60, Math.max(...lines.map(tw)) + 24) });
@@ -158,8 +159,8 @@ export default {
           const f = stack[stack.length - 1]; y += 6; f.elses.push({ y, text: e.text, step: k++ }); y += 24;
         } else if (e.t === 'end' && stack.length) {
           const f = stack.pop(); f.y1 = y; y += 10;
-        } else if (e.t === 'activate') open[idx[e.who]].push(lastY + 12);
-        else if (e.t === 'deactivate' && open[idx[e.who]].length) bars.push({ c: idx[e.who], d: open[idx[e.who]].length - 1, y0: open[idx[e.who]].pop(), y1: lastY + 12 });
+        } else if (e.t === 'activate' && idx[e.who] != null) open[idx[e.who]].push(lastY + 12);
+        else if (e.t === 'deactivate' && idx[e.who] != null && open[idx[e.who]].length) bars.push({ c: idx[e.who], d: open[idx[e.who]].length - 1, y0: open[idx[e.who]].pop(), y1: lastY + 12 });
       });
       while (stack.length) { const f = stack.pop(); f.y1 = y; y += 10; }
       open.forEach((st, c) => st.forEach((y0, d) => bars.push({ c, d, y0, y1: y + 2 })));

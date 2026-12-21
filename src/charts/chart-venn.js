@@ -46,7 +46,7 @@ export default {
       const C = [[0, 0]];
       if (names.length > 1) C.push([D(0, 1), 0]);
       if (names.length > 2) {
-        const ab = C[1][0], ac = D(0, 2), bc = D(1, 2), px = (ac * ac - bc * bc + ab * ab) / (2 * ab);
+        const ab = Math.max(C[1][0], 1e-6), ac = D(0, 2), bc = D(1, 2), px = (ac * ac - bc * bc + ab * ab) / (2 * ab);
         C.push([px, -Math.sqrt(Math.max(0, ac * ac - px * px))]);
       }
       const x0 = Math.min(...C.map((c, i) => c[0] - R[i])), x1 = Math.max(...C.map((c, i) => c[0] + R[i]));

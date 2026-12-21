@@ -113,12 +113,14 @@ export default {
           return;
         }
         const r = n > 200 ? 2.2 : 3.3, placed = [], lim = sw / 2 - r;
-        const dots = t.a.map(val => {
+        const cap = 2500, pick = t.a.length > cap ? t.a.filter((_, i) => Math.floor(i * cap / t.a.length) !== Math.floor((i - 1) * cap / t.a.length)) : t.a; // thin huge samples
+        const near = (x, y) => { for (let q = placed.length - 1; q >= 0; q--) { const p = placed[q]; if (Math.abs(p[1] - y) >= 2 * r) break; if ((p[0] - x) ** 2 + (p[1] - y) ** 2 < (2 * r) ** 2) return true; } return false; }; // samples are sorted, so only recent dots can touch
+        const dots = pick.map(val => {
           const y = v(val);
           let x = 0;
           for (let i = 0; i < 400; i++) {
             x = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * r * 0.6;
-            if (!placed.some(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 < (2 * r) ** 2)) break;
+            if (!near(x, y)) break;
           }
           placed.push([x, y]);
           return [x, y, val];

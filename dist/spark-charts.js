@@ -1,4 +1,4 @@
-/*! Spark Charts v0.4.0 | MIT | https://github.com/asticore/spark */
+/*! Spark Charts v0.4.1 | MIT | https://github.com/asticore/spark */
 (() => {
   var __defProp = Object.defineProperty;
   var __export = (target, all) => {
@@ -684,7 +684,7 @@
   var nums = (a) => (Array.isArray(a) ? a : []).map(Number).filter(Number.isFinite).sort((x, y) => x - y);
   var rowsOf = (a, o) => (Array.isArray(a) ? a : []).filter((r) => r && typeof r === "object").map((r) => {
     var _a, _b;
-    return { label: String((_b = (_a = r.label) != null ? _a : r.name) != null ? _b : ""), value: +r.value || 0, target: r.target == null ? null : +r.target, ranges: nums(r.ranges || o.ranges), max: +r.max || 0, color: r.color };
+    return { label: String((_b = (_a = r.label) != null ? _a : r.name) != null ? _b : ""), value: +r.value || 0, target: r.target == null || !Number.isFinite(+r.target) ? null : +r.target, ranges: nums(r.ranges || o.ranges), max: +r.max || 0, color: r.color };
   });
   var read2 = (el, o) => {
     try {
@@ -1492,7 +1492,11 @@
       const draw = ({ g, w, h, data, colors, fmt, deco }) => {
         const xs = ((data.series[0] || {}).values || []).filter(Number.isFinite), n = xs.length;
         if (!n) return [];
-        let lo = Math.min(...xs), hi = Math.max(...xs), st = o.step;
+        let lo = Infinity, hi = -Infinity, st = o.step;
+        for (const x of xs) {
+          if (x < lo) lo = x;
+          if (x > hi) hi = x;
+        }
         if (lo === hi) {
           lo -= 0.5;
           hi += 0.5;
@@ -2141,12 +2145,20 @@
         const colors = palette(el, o, sets.length), visible = sets.map((q, index) => ({ index, name: q.n })).filter((v) => !hidden.has(v.index));
         const all = visible.flatMap((v) => sets[v.index] ? sets[v.index].p : []);
         if (!all.length) return [];
-        const rmax = Math.max(...all.map((p) => Math.abs(p.r)));
+        const ext = (k) => {
+          let lo = Infinity, hi = -Infinity;
+          for (const p of all) {
+            if (p[k] < lo) lo = p[k];
+            if (p[k] > hi) hi = p[k];
+          }
+          return [lo, hi];
+        };
+        const rmax = all.reduce((a, p) => Math.max(a, Math.abs(p.r)), 0);
         const R = (p) => o.bubble ? Math.max(3, 24 * Math.sqrt(Math.abs(p.r) / rmax)) : 5;
         const m = deco ? o.bubble ? 24 : 8 : 0;
         const pad = deco ? { t: m, r: m, b: m, l: m } : { t: 12, r: 24, b: o.xLabel ? 46 : 30, l: o.yLabel ? 60 : 46 };
-        const X = nice(Math.min(...all.map((p) => p.x)), Math.max(...all.map((p) => p.x)), Math.max(2, Math.floor(w / 80)));
-        const Y = nice(Math.min(...all.map((p) => p.y)), Math.max(...all.map((p) => p.y)), Math.max(2, Math.floor(h / 50)));
+        const X = nice(...ext("x"), Math.max(2, Math.floor(w / 80)));
+        const Y = nice(...ext("y"), Math.max(2, Math.floor(h / 50)));
         const x = linear([X.min, X.max], [pad.l, w - pad.r]), y = linear([Y.min, Y.max], [h - pad.b, pad.t]);
         if (!deco) {
           axes(g, { w, h, pad, y, ticks: Y.ticks, fmt });
@@ -2687,7 +2699,7 @@
         const C = [[0, 0]];
         if (names.length > 1) C.push([D(0, 1), 0]);
         if (names.length > 2) {
-          const ab = C[1][0], ac = D(0, 2), bc = D(1, 2), px = (ac * ac - bc * bc + ab * ab) / (2 * ab);
+          const ab = Math.max(C[1][0], 1e-6), ac = D(0, 2), bc = D(1, 2), px = (ac * ac - bc * bc + ab * ab) / (2 * ab);
           C.push([px, -Math.sqrt(Math.max(0, ac * ac - px * px))]);
         }
         const x0 = Math.min(...C.map((c2, i) => c2[0] - R[i])), x1 = Math.max(...C.map((c2, i) => c2[0] + R[i]));

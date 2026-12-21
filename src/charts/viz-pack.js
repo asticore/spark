@@ -72,7 +72,7 @@ const build = (d, padding) => {
   const nodes = [];
   const rec = (src, parent, depth) => {
     const kids = (Array.isArray(src && src.children) ? src.children : []).filter(k => k && typeof k === 'object');
-    const n = { name: String((src && src.name) ?? ''), depth, parent, kids: [], value: kids.length ? 0 : src && src.value != null ? Math.max(0, +src.value) || 0 : 1, index: nodes.length, x: 0, y: 0 };
+    const n = { name: String((src && src.name) ?? ''), depth, parent, kids: [], value: kids.length ? 0 : src && src.value != null ? (Number.isFinite(+src.value) ? Math.max(0, +src.value) : 0) : 1, index: nodes.length, x: 0, y: 0 };
     nodes.push(n);
     n.kids = kids.map(k => rec(k, n, depth + 1));
     if (n.kids.length) n.value = n.kids.reduce((a, k) => a + k.value, 0);

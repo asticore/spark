@@ -9,6 +9,8 @@
 import { on, get } from '../core.js';
 import { shineWidgets } from './_shine.js';
 
+let uid = 0;
+
 export default {
   name: 'steps',
   selector: '.spark-steps',
@@ -16,7 +18,7 @@ export default {
   init(el, o) {
     const panels = [...el.children].filter(c => c.classList.contains('spark-step'));
     if (!panels.length) return;
-    const n = panels.length, key = el.id || 'step', offs = [], sh = shineWidgets();
+    const n = panels.length, key = el.id || 'spark-steps-' + ++uid, offs = [], sh = shineWidgets();
     const saved = panels.map(p => [p.hidden, p.getAttribute('aria-labelledby'), p.getAttribute('role'), p.id]);
     const bits = [];
     const mk = (tag, cls, txt) => { const x = document.createElement(tag); x.className = cls; if (txt != null) x.textContent = txt; return x; };

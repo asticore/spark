@@ -1,4 +1,4 @@
-/*! Spark Diagrams v0.4.0 | MIT | https://github.com/asticore/spark */
+/*! Spark Diagrams v0.4.1 | MIT | https://github.com/asticore/spark */
 (() => {
   var __defProp = Object.defineProperty;
   var __export = (target, all) => {
@@ -554,7 +554,7 @@
   var own = (li) => [...li.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ").replace(/\s+/g, " ").trim();
   var norm = (d) => {
     d = d && typeof d === "object" ? d : {};
-    return { problem: d.problem != null ? String(d.problem) : "", causes: (Array.isArray(d.causes) ? d.causes : []).map((c) => ({ name: String(c && c.name != null ? c.name : c || ""), items: (c && c.items || []).map(String) })) };
+    return { problem: d.problem != null ? String(d.problem) : "", causes: (Array.isArray(d.causes) ? d.causes : []).map((c) => ({ name: String(c && c.name != null ? c.name : c || ""), items: (c && Array.isArray(c.items) ? c.items : []).map(String) })) };
   };
   var wrap2 = (t, n) => {
     const out = [];
@@ -726,9 +726,11 @@
     lazy: true,
     defaults: { edges: "", layout: "", direction: "TB", cols: 0, lanes: [], route: "orth", flow: false, colors: [], title: "" },
     init(el, o) {
-      const undo = [], set = (n, k, v) => {
-        undo.push([n, k, n.style[k]]);
-        n.style[k] = v;
+      const undo = [];
+      const put = (n, k, v) => k[0] === "-" ? v ? n.style.setProperty(k, v) : n.style.removeProperty(k) : n.style[k] = v;
+      const set = (n, k, v) => {
+        undo.push([n, k, k[0] === "-" ? n.style.getPropertyValue(k) : n.style[k]]);
+        put(n, k, v);
       };
       const find = (id) => {
         try {
@@ -760,6 +762,7 @@
         el.style.position = "relative";
         restore = true;
       }
+      const iso0 = el.style.isolation;
       el.style.isolation = "isolate";
       const added = [];
       const addCls = (n, c) => {
@@ -950,19 +953,39 @@
         }
         ed.length = 0;
         const route = String(o.route).toLowerCase();
+        const blocked = (P, ia, ib) => {
+          const A = rc.get(ia), B = rc.get(ib), within = (q, c) => c.cx > q.l && c.cx < q.r && c.cy > q.t && c.cy < q.b;
+          for (let k = 1; k < P.length; k++) {
+            const x0 = Math.min(P[k - 1][0], P[k][0]), x1 = Math.max(P[k - 1][0], P[k][0]), y0 = Math.min(P[k - 1][1], P[k][1]), y1 = Math.max(P[k - 1][1], P[k][1]);
+            for (const [id, q] of rc) if (id !== ia && id !== ib && !within(q, A) && !within(q, B) && x1 > q.l + 2 && x0 < q.r - 2 && y1 > q.t + 2 && y0 < q.b - 2) return true;
+          }
+          return false;
+        };
+        let lanesUsed = 0;
         edges.forEach((e, i) => {
-          const a = rc.get(e.a), b = rc.get(e.b), [sa, sb] = sides[i];
+          const a = rc.get(e.a), b = rc.get(e.b);
+          let [sa, sb] = sides[i];
           const port = (n, side, d2) => side === "r" ? [n.r, n.cy + d2] : side === "l" ? [n.l, n.cy + d2] : side === "b" ? [n.cx + d2, n.b] : [n.cx + d2, n.t];
-          const p1 = port(a, sa, off[i][0]), p2 = port(b, sb, off[i][1]), hz = /[rl]/.test(sa);
+          let p1 = port(a, sa, off[i][0]), p2 = port(b, sb, off[i][1]), hz = /[rl]/.test(sa);
           let d;
           if (route === "straight") d = "M" + f(p1) + "L" + f(p2);
           else if (route === "curve") {
             const k = Math.max(30, dist(p1, p2) / 2), n1 = NORM[sa], n2 = NORM[sb];
             d = `M${f(p1)}C${f([p1[0] + n1[0] * k, p1[1] + n1[1] * k])} ${f([p2[0] + n2[0] * k, p2[1] + n2[1] * k])} ${f(p2)}`;
-          } else if (hz ? Math.abs(p1[1] - p2[1]) < 1 : Math.abs(p1[0] - p2[0]) < 1) d = "M" + f(p1) + "L" + f(p2);
-          else {
+          } else {
             const m = hz ? (p1[0] + p2[0]) / 2 : (p1[1] + p2[1]) / 2;
-            d = rounded(hz ? [p1, [m, p1[1]], [m, p2[1]], p2] : [p1, [p1[0], m], [p2[0], m], p2]);
+            let P = Math.abs(hz ? p1[1] - p2[1] : p1[0] - p2[0]) < 1 ? [p1, p2] : hz ? [p1, [m, p1[1]], [m, p2[1]], p2] : [p1, [p1[0], m], [p2[0], m], p2];
+            if (blocked(P, e.a, e.b)) {
+              const lo = hz ? Math.min(a.l, b.l) : Math.min(a.t, b.t), hi = hz ? Math.max(a.r, b.r) : Math.max(a.b, b.b);
+              const span = [...rc.values()].filter((q) => hz ? q.r > lo && q.l < hi : q.b > lo && q.t < hi);
+              const far = Math.max(...span.map((q) => hz ? q.b : q.r)), near = Math.min(...span.map((q) => hz ? q.t : q.l)), room = hz ? H : W, lane = 16 + 9 * lanesUsed++;
+              const after = far + lane <= room - 2 || near - lane < 2, out = after ? far + lane : near - lane;
+              sa = sb = hz ? after ? "b" : "t" : after ? "r" : "l";
+              p1 = port(a, sa, 0);
+              p2 = port(b, sb, 0);
+              P = hz ? [p1, [p1[0], out], [p2[0], out], p2] : [p1, [out, p1[1]], [out, p2[1]], p2];
+            }
+            d = P.length === 2 ? "M" + f(p1) + "L" + f(p2) : rounded(P);
           }
           const g = s("g", { class: "spark-diagram__edge", "data-i": i }, svg);
           if (tone[i]) g.style.setProperty("--c", tone[i]);
@@ -1058,11 +1081,11 @@
         svg.remove();
         sr.remove();
         attrs.forEach(([n, k]) => n.removeAttribute(k));
-        undo.reverse().forEach(([n, k, v]) => k === "tabindex" ? n.removeAttribute("tabindex") : n.style[k] = v);
+        undo.reverse().forEach(([n, k, v]) => k === "tabindex" ? n.removeAttribute("tabindex") : put(n, k, v));
         added.forEach(([n, c]) => n.classList.remove(c));
         nodes.forEach((n) => n.classList.remove("is-hl"));
         el.classList.remove("is-focus");
-        el.style.isolation = "";
+        el.style.isolation = iso0;
         if (restore) el.style.position = "";
       };
     }
@@ -1222,6 +1245,7 @@
           var _a, _b;
           if (e.t === "msg") {
             const a = idx[e.from], b = idx[e.to], self = a === b;
+            if (a == null || b == null) return;
             const up = e.act === "+" || o.activations && !e.dashed && e.kind !== "return";
             const down = e.act === "-" || o.activations && e.kind === "return";
             const my = y + 24;
@@ -1233,7 +1257,7 @@
             y = my + (self ? 34 : 14);
             lastY = my;
           } else if (e.t === "note") {
-            const cols = e.on.map((i) => idx[i]).sort((p, q) => p - q);
+            const cols = e.on.map((i) => idx[i]).filter((i) => i != null).sort((p, q) => p - q);
             const lines = wrapText(e.text, cols.length > 1 ? 220 : 170);
             const h = lines.length * 16 + 12;
             push({ t: "note", e, a: (_a = cols[0]) != null ? _a : 0, b: (_b = cols[cols.length - 1]) != null ? _b : 0, lines, h, y, step: k++, w: Math.max(60, Math.max(...lines.map(tw)) + 24) });
@@ -1252,8 +1276,8 @@
             const f2 = stack.pop();
             f2.y1 = y;
             y += 10;
-          } else if (e.t === "activate") open[idx[e.who]].push(lastY + 12);
-          else if (e.t === "deactivate" && open[idx[e.who]].length) bars.push({ c: idx[e.who], d: open[idx[e.who]].length - 1, y0: open[idx[e.who]].pop(), y1: lastY + 12 });
+          } else if (e.t === "activate" && idx[e.who] != null) open[idx[e.who]].push(lastY + 12);
+          else if (e.t === "deactivate" && idx[e.who] != null && open[idx[e.who]].length) bars.push({ c: idx[e.who], d: open[idx[e.who]].length - 1, y0: open[idx[e.who]].pop(), y1: lastY + 12 });
         });
         while (stack.length) {
           const f2 = stack.pop();
@@ -1521,6 +1545,13 @@
       const root = el.matches("ul,ol") ? el : el.querySelector("ul,ol");
       if (!root) return;
       const undo = [];
+      let dead = false;
+      const unwind = () => undo.reverse().forEach(([n, k, v]) => {
+        if (typeof n === "function") return n();
+        if (k === 0) return n.remove();
+        if (v == null) n.removeAttribute(k);
+        else n.setAttribute(k, v);
+      });
       const attr = (n, k, v) => {
         undo.push([n, k, n.getAttribute(k)]);
         n.setAttribute(k, v);
@@ -1584,7 +1615,7 @@
       undo.push([root, "style", root.getAttribute("style")], [root, "class", root.getAttribute("class")]);
       walk(root, 0, null);
       if (!nodes.length) {
-        undo.reverse().forEach((u) => u.length === 1 ? u[0]() : null);
+        unwind();
         return;
       }
       const top = nodes[0];
@@ -1894,11 +1925,12 @@
       if (ro) ro.observe(root);
       const fonts = document.fonts && document.fonts.ready;
       if (fonts) fonts.then(() => {
-        if (!root.isConnected) return;
+        if (dead || !root.isConnected) return;
         const w = nodes.map((n) => n.chip.offsetWidth).join();
         if (w !== nodes.map((n) => n.w).join()) layout(false);
       });
       return () => {
+        dead = true;
         offs.forEach((f2) => f2());
         stopVis();
         rs.cancel();
@@ -1906,12 +1938,7 @@
         nodes.forEach((n) => n.chip.getAnimations().forEach((a) => a.cancel()));
         svg.remove();
         root.classList.remove("spark-tree-on", "spark-tree--mind", "spark-tree--down", "spark-tree--right", "spark-tree--pending");
-        undo.reverse().forEach(([n, k, v]) => {
-          if (typeof n === "function") return n();
-          if (k === 0) return n.remove();
-          if (v == null) n.removeAttribute(k);
-          else n.setAttribute(k, v);
-        });
+        unwind();
         [root, ...nodes.map((n) => n.chip)].forEach((n) => {
           if (n.getAttribute("style") === "") n.removeAttribute("style");
         });

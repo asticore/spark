@@ -20,6 +20,12 @@ export default {
     const root = el.matches('ul,ol') ? el : el.querySelector('ul,ol');
     if (!root) return;
     const undo = [];
+    let dead = false;
+    const unwind = () => undo.reverse().forEach(([n, k, v]) => {
+      if (typeof n === 'function') return n();
+      if (k === 0) return n.remove();
+      if (v == null) n.removeAttribute(k); else n.setAttribute(k, v);
+    });
     const attr = (n, k, v) => { undo.push([n, k, n.getAttribute(k)]); n.setAttribute(k, v); };
     const mind = o.layout === 'mindmap';
     const dir = mind || o.direction === 'right' ? 'right' : 'down';
@@ -69,7 +75,7 @@ export default {
     if (label) attr(root, 'aria-label', label);
     undo.push([root, 'style', root.getAttribute('style')], [root, 'class', root.getAttribute('class')]);
     walk(root, 0, null);
-    if (!nodes.length) { undo.reverse().forEach(u => u.length === 1 ? u[0]() : null); return; }
+    if (!nodes.length) { unwind(); return; }
     const top = nodes[0];
     top.chip.tabIndex = 0;
     root.classList.add('spark-tree-on', 'spark-tree--' + (mind ? 'mind' : dir));
@@ -260,19 +266,16 @@ export default {
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(rs) : null;
     if (ro) ro.observe(root);
     const fonts = document.fonts && document.fonts.ready;
-    if (fonts) fonts.then(() => { if (!root.isConnected) return; const w = nodes.map(n => n.chip.offsetWidth).join(); if (w !== nodes.map(n => n.w).join()) layout(false); });
+    if (fonts) fonts.then(() => { if (dead || !root.isConnected) return; const w = nodes.map(n => n.chip.offsetWidth).join(); if (w !== nodes.map(n => n.w).join()) layout(false); });
 
     return () => {
+      dead = true;
       offs.forEach(f => f());
       stopVis(); rs.cancel(); if (ro) ro.disconnect();
       nodes.forEach(n => n.chip.getAnimations().forEach(a => a.cancel()));
       svg.remove();
       root.classList.remove('spark-tree-on', 'spark-tree--mind', 'spark-tree--down', 'spark-tree--right', 'spark-tree--pending');
-      undo.reverse().forEach(([n, k, v]) => {
-        if (typeof n === 'function') return n();
-        if (k === 0) return n.remove();
-        if (v == null) n.removeAttribute(k); else n.setAttribute(k, v);
-      });
+      unwind();
       [root, ...nodes.map(n => n.chip)].forEach(n => { if (n.getAttribute('style') === '') n.removeAttribute('style'); });
     };
   },

@@ -41,12 +41,13 @@ export default {
       const colors = palette(el, o, sets.length), visible = sets.map((q, index) => ({ index, name: q.n })).filter(v => !hidden.has(v.index));
       const all = visible.flatMap(v => (sets[v.index] ? sets[v.index].p : []));
       if (!all.length) return [];
-      const rmax = Math.max(...all.map(p => Math.abs(p.r)));
+      const ext = k => { let lo = Infinity, hi = -Infinity; for (const p of all) { if (p[k] < lo) lo = p[k]; if (p[k] > hi) hi = p[k]; } return [lo, hi]; }; // loop: spreading huge arrays overflows the stack
+      const rmax = all.reduce((a, p) => Math.max(a, Math.abs(p.r)), 0);
       const R = p => o.bubble ? Math.max(3, 24 * Math.sqrt(Math.abs(p.r) / rmax)) : 5;
       const m = deco ? (o.bubble ? 24 : 8) : 0;
       const pad = deco ? { t: m, r: m, b: m, l: m } : { t: 12, r: 24, b: o.xLabel ? 46 : 30, l: o.yLabel ? 60 : 46 };
-      const X = nice(Math.min(...all.map(p => p.x)), Math.max(...all.map(p => p.x)), Math.max(2, Math.floor(w / 80)));
-      const Y = nice(Math.min(...all.map(p => p.y)), Math.max(...all.map(p => p.y)), Math.max(2, Math.floor(h / 50)));
+      const X = nice(...ext('x'), Math.max(2, Math.floor(w / 80)));
+      const Y = nice(...ext('y'), Math.max(2, Math.floor(h / 50)));
       const x = linear([X.min, X.max], [pad.l, w - pad.r]), y = linear([Y.min, Y.max], [h - pad.b, pad.t]);
       if (!deco) {
         axes(g, { w, h, pad, y, ticks: Y.ticks, fmt });

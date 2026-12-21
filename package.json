@@ -1,6 +1,6 @@
 {
   "name": "@asticore/spark",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Class-driven JavaScript effects (particles, parallax, reveal, tilt, carousels, popups\u2026) plus interactive SVG charts and funnels, built to pair with Shine CSS. Only features found on the page start.",
   "main": "dist/spark.min.js",
   "module": "dist/spark.esm.js",

@@ -31,7 +31,7 @@ export default {
     const angles = o.rotate.map(Number).filter(Number.isFinite);
     if (!angles.length) angles.push(0);
     const draw = ({ g, w, h, deco, fmt }) => {
-      const list = words.slice(0, o.max);
+      const list = words.slice(0, Math.min(o.max, 400)); // placement is quadratic
       if (!list.length) return [];
       const cols = palette(el, o, 7), ff = getComputedStyle(el).fontFamily;
       const vmax = list[0].value, vmin = list[list.length - 1].value;

@@ -47,7 +47,10 @@ export default {
   lazy: true,
   defaults: { edges: '', layout: '', direction: 'TB', cols: 0, lanes: [], route: 'orth', flow: false, colors: [], title: '' },
   init(el, o) {
-    const undo = [], set = (n, k, v) => { undo.push([n, k, n.style[k]]); n.style[k] = v; };
+    const undo = [];
+    // custom properties (--spark-n) need setProperty; plain camelCase properties can use assignment
+    const put = (n, k, v) => (k[0] === '-' ? (v ? n.style.setProperty(k, v) : n.style.removeProperty(k)) : (n.style[k] = v));
+    const set = (n, k, v) => { undo.push([n, k, k[0] === '-' ? n.style.getPropertyValue(k) : n.style[k]]); put(n, k, v); };
     const find = id => { try { return el.querySelector('#' + CSS.escape(id)); } catch (e) { return null; } };
     const nameOf = n => (n.getAttribute('aria-label') || (n.querySelector(':scope > b') || n).textContent).replace(/\s+/g, ' ').trim();
     const E = String(o.edges).split('|').map(p => { const m = p.trim().match(OPS); return m && { a: m[1], b: m[3], op: m[2], label: (m[4] || '').trim() }; }).filter(Boolean);
@@ -58,6 +61,7 @@ export default {
 
     let restore = false;
     if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restore = true; }
+    const iso0 = el.style.isolation;
     el.style.isolation = 'isolate';
     const added = [];
     const addCls = (n, c) => { if (!n.classList.contains(c)) { n.classList.add(c); added.push([n, c]); } };
@@ -201,19 +205,41 @@ export default {
       }
       ed.length = 0;
       const route = String(o.route).toLowerCase();
+      /* Orthogonal edges that would run through another node detour around the outside of the nodes they cross
+         (right side for vertical flow, below for horizontal flow), keeping inside the diagram box where it fits. */
+      const blocked = (P, ia, ib) => {
+        const A = rc.get(ia), B = rc.get(ib), within = (q, c) => c.cx > q.l && c.cx < q.r && c.cy > q.t && c.cy < q.b;
+        for (let k = 1; k < P.length; k++) {
+          const x0 = Math.min(P[k - 1][0], P[k][0]), x1 = Math.max(P[k - 1][0], P[k][0]), y0 = Math.min(P[k - 1][1], P[k][1]), y1 = Math.max(P[k - 1][1], P[k][1]);
+          for (const [id, q] of rc) if (id !== ia && id !== ib && !within(q, A) && !within(q, B) && x1 > q.l + 2 && x0 < q.r - 2 && y1 > q.t + 2 && y0 < q.b - 2) return true;
+        }
+        return false;
+      };
+      let lanesUsed = 0;
       edges.forEach((e, i) => {
-        const a = rc.get(e.a), b = rc.get(e.b), [sa, sb] = sides[i];
+        const a = rc.get(e.a), b = rc.get(e.b);
+        let [sa, sb] = sides[i];
         const port = (n, side, d) => side === 'r' ? [n.r, n.cy + d] : side === 'l' ? [n.l, n.cy + d] : side === 'b' ? [n.cx + d, n.b] : [n.cx + d, n.t];
-        const p1 = port(a, sa, off[i][0]), p2 = port(b, sb, off[i][1]), hz = /[rl]/.test(sa);
+        let p1 = port(a, sa, off[i][0]), p2 = port(b, sb, off[i][1]), hz = /[rl]/.test(sa);
         let d;
         if (route === 'straight') d = 'M' + f(p1) + 'L' + f(p2);
         else if (route === 'curve') {
           const k = Math.max(30, dist(p1, p2) / 2), n1 = NORM[sa], n2 = NORM[sb];
           d = `M${f(p1)}C${f([p1[0] + n1[0] * k, p1[1] + n1[1] * k])} ${f([p2[0] + n2[0] * k, p2[1] + n2[1] * k])} ${f(p2)}`;
-        } else if (hz ? Math.abs(p1[1] - p2[1]) < 1 : Math.abs(p1[0] - p2[0]) < 1) d = 'M' + f(p1) + 'L' + f(p2);
-        else {
+        } else {
           const m = hz ? (p1[0] + p2[0]) / 2 : (p1[1] + p2[1]) / 2;
-          d = rounded(hz ? [p1, [m, p1[1]], [m, p2[1]], p2] : [p1, [p1[0], m], [p2[0], m], p2]);
+          let P = Math.abs(hz ? p1[1] - p2[1] : p1[0] - p2[0]) < 1 ? [p1, p2] : hz ? [p1, [m, p1[1]], [m, p2[1]], p2] : [p1, [p1[0], m], [p2[0], m], p2];
+          if (blocked(P, e.a, e.b)) {
+            // detour round the outside of every node the straight route would cross: right of them (vertical flow) or below (horizontal)
+            const lo = hz ? Math.min(a.l, b.l) : Math.min(a.t, b.t), hi = hz ? Math.max(a.r, b.r) : Math.max(a.b, b.b);
+            const span = [...rc.values()].filter(q => (hz ? q.r > lo && q.l < hi : q.b > lo && q.t < hi));
+            const far = Math.max(...span.map(q => (hz ? q.b : q.r))), near = Math.min(...span.map(q => (hz ? q.t : q.l))), room = hz ? H : W, lane = 16 + 9 * lanesUsed++;
+            const after = far + lane <= room - 2 || near - lane < 2, out = after ? far + lane : near - lane;
+            sa = sb = hz ? (after ? 'b' : 't') : (after ? 'r' : 'l');
+            p1 = port(a, sa, 0); p2 = port(b, sb, 0);
+            P = hz ? [p1, [p1[0], out], [p2[0], out], p2] : [p1, [out, p1[1]], [out, p2[1]], p2];
+          }
+          d = P.length === 2 ? 'M' + f(p1) + 'L' + f(p2) : rounded(P);
         }
         const g = s('g', { class: 'spark-diagram__edge', 'data-i': i }, svg);
         if (tone[i]) g.style.setProperty('--c', tone[i]);
@@ -281,11 +307,11 @@ export default {
       lay.cancel(); ro && ro.disconnect(); offs.forEach(x => x());
       svg.remove(); sr.remove();
       attrs.forEach(([n, k]) => n.removeAttribute(k));
-      undo.reverse().forEach(([n, k, v]) => (k === 'tabindex' ? n.removeAttribute('tabindex') : (n.style[k] = v)));
+      undo.reverse().forEach(([n, k, v]) => (k === 'tabindex' ? n.removeAttribute('tabindex') : put(n, k, v)));
       added.forEach(([n, c]) => n.classList.remove(c));
       nodes.forEach(n => n.classList.remove('is-hl'));
       el.classList.remove('is-focus');
-      el.style.isolation = '';
+      el.style.isolation = iso0;
       if (restore) el.style.position = '';
     };
   },

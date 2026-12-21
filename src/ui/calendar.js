@@ -45,7 +45,7 @@ export default {
   selector: '.spark-calendar',
   defaults: { events: '', range: false, picker: true, firstDay: 0, locale: '', month: '', value: '', min: '', max: '', name: '', label: 'Calendar' },
   init(el, o) {
-    const saved = el.innerHTML, offs = [], sh = shineWidgets(), cls0 = el.getAttribute('class');
+    const saved = el.innerHTML, offs = [], sh = shineWidgets(), cls0 = el.getAttribute('class'), label0 = el.getAttribute('aria-label');
     const c = (shine, own) => (sh ? shine : own); // Shine's .calendar markup when its widgets CSS is loaded
     el.classList.add(...(sh ? ['calendar'] : ['spark-calendar--own']));
     const jsonTag = el.querySelector(':scope > script[type="application/json"]');
@@ -179,6 +179,6 @@ export default {
       else if (src) fetch(src).then(r => r.text()).then(t => { if (!dead) setEvents(t); }).catch(err => console.warn('[spark] calendar events', err));
     } catch (err) { console.warn('[spark] calendar events', err); }
     render();
-    return () => { dead = true; offs.forEach(f => f()); el.innerHTML = saved; el.removeAttribute('aria-label'); cls0 === null ? el.removeAttribute('class') : el.setAttribute('class', cls0); };
+    return () => { dead = true; offs.forEach(f => f()); el.innerHTML = saved; label0 === null ? el.removeAttribute('aria-label') : el.setAttribute('aria-label', label0); cls0 === null ? el.removeAttribute('class') : el.setAttribute('class', cls0); };
   },
 };

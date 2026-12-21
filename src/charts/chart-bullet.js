@@ -5,7 +5,7 @@ import { COMMON, chart, nice, linear, s, esc } from './_lib.js';
 import { on } from '../core.js';
 
 const nums = a => (Array.isArray(a) ? a : []).map(Number).filter(Number.isFinite).sort((x, y) => x - y);
-const rowsOf = (a, o) => (Array.isArray(a) ? a : []).filter(r => r && typeof r === 'object').map(r => ({ label: String(r.label ?? r.name ?? ''), value: +r.value || 0, target: r.target == null ? null : +r.target, ranges: nums(r.ranges || o.ranges), max: +r.max || 0, color: r.color }));
+const rowsOf = (a, o) => (Array.isArray(a) ? a : []).filter(r => r && typeof r === 'object').map(r => ({ label: String(r.label ?? r.name ?? ''), value: +r.value || 0, target: r.target == null || !Number.isFinite(+r.target) ? null : +r.target, ranges: nums(r.ranges || o.ranges), max: +r.max || 0, color: r.color }));
 const read = (el, o) => {
   try { return rowsOf(JSON.parse((o.data || '').trim() || el.querySelector(':scope > script[type="application/json"]').textContent), o); } catch (e) { return null; }
 };

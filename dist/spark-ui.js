@@ -1,4 +1,4 @@
-/*! Spark UI v0.4.0 | MIT | https://github.com/asticore/spark */
+/*! Spark UI v0.4.1 | MIT | https://github.com/asticore/spark */
 (() => {
   // spark-host:spark-core
   var get = (...a) => window.Spark.get(...a);
@@ -66,7 +66,7 @@
     selector: ".spark-calendar",
     defaults: { events: "", range: false, picker: true, firstDay: 0, locale: "", month: "", value: "", min: "", max: "", name: "", label: "Calendar" },
     init(el, o) {
-      const saved = el.innerHTML, offs = [], sh = shineWidgets(), cls0 = el.getAttribute("class");
+      const saved = el.innerHTML, offs = [], sh = shineWidgets(), cls0 = el.getAttribute("class"), label0 = el.getAttribute("aria-label");
       const c = (shine, own) => sh ? shine : own;
       el.classList.add(...sh ? ["calendar"] : ["spark-calendar--own"]);
       const jsonTag = el.querySelector(':scope > script[type="application/json"]');
@@ -281,7 +281,7 @@
         dead = true;
         offs.forEach((f) => f());
         el.innerHTML = saved;
-        el.removeAttribute("aria-label");
+        label0 === null ? el.removeAttribute("aria-label") : el.setAttribute("aria-label", label0);
         cls0 === null ? el.removeAttribute("class") : el.setAttribute("class", cls0);
       };
     }
@@ -523,6 +523,7 @@
   };
 
   // src/ui/steps.js
+  var uid2 = 0;
   var steps_default = {
     name: "steps",
     selector: ".spark-steps",
@@ -530,7 +531,7 @@
     init(el, o) {
       const panels = [...el.children].filter((c) => c.classList.contains("spark-step"));
       if (!panels.length) return;
-      const n = panels.length, key2 = el.id || "step", offs = [], sh = shineWidgets();
+      const n = panels.length, key2 = el.id || "spark-steps-" + ++uid2, offs = [], sh = shineWidgets();
       const saved = panels.map((p) => [p.hidden, p.getAttribute("aria-labelledby"), p.getAttribute("role"), p.id]);
       const bits = [];
       const mk2 = (tag, cls, txt) => {
@@ -791,7 +792,7 @@
       function render(announce) {
         view = rows.filter(pass);
         if (sortCol >= 0) view = view.map((r, i) => [r, i]).sort((a, b) => cmp(a[0], b[0]) || a[1] - b[1]).map((x) => x[0]);
-        const size2 = o.pageSize > 0 ? Math.floor(o.pageSize) : view.length || 1, pages = Math.max(1, Math.ceil(view.length / size2));
+        const size2 = o.pageSize > 0 ? Math.max(1, Math.floor(o.pageSize)) : view.length || 1, pages = Math.max(1, Math.ceil(view.length / size2));
         page = Math.min(page, pages - 1);
         const shown = view.slice(page * size2, page * size2 + size2);
         const tb = tbody();
