@@ -75,7 +75,8 @@ export default {
     }
     const count = () => {
       const n = items().filter(c => !c.hidden && shown(c)).length;
-      status.textContent = n + ' ' + o.noun + (n === 1 ? '' : 's');
+      const t = n + ' ' + o.noun + (n === 1 ? '' : 's');
+      if (status.textContent !== t) status.textContent = t; // no-op write: a count target inside the grid must not retrigger the observer
     };
 
     /* ---- filter / sort controls ---- */
@@ -122,7 +123,7 @@ export default {
     snapshot(); count();
     let mo = null, ro = null, raf = 0;
     if (animate) {
-      const relevant = r => [...r.addedNodes, ...r.removedNodes].some(n => !(n.nodeType === 1 && n.classList.contains('spark-layout__ghost') || n.classList && n.classList.contains('spark-layout__status')))
+      const relevant = r => !(r.target === status || (status.contains && status.contains(r.target))) && [...r.addedNodes, ...r.removedNodes].some(n => !(n.nodeType === 1 && n.classList.contains('spark-layout__ghost') || n.classList && n.classList.contains('spark-layout__status')))
         || (r.type === 'attributes' && !r.target.classList.contains('spark-layout__ghost') && !(r.target.closest && r.target.closest('.spark-layout__ghost')));
       mo = new MutationObserver(rs => { if (rs.some(relevant)) { flip(); count(); } });
       mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
@@ -133,7 +134,7 @@ export default {
         });
         ro.observe(el);
       }
-    } else { mo = new MutationObserver(() => count()); mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
+    } else { mo = new MutationObserver(rs => { if (rs.some(r => !(r.target === status || status.contains(r.target)))) count(); }); mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
 
     return () => {
       mo && mo.disconnect(); ro && ro.disconnect(); cancelAnimationFrame(raf);

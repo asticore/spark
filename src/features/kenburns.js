@@ -9,6 +9,7 @@ export default {
   selector: '.spark-kenburns',
   defaults: { duration: 12000, zoom: 1.15 },
   init(el, o) {
+    o.duration = Math.max(500, o.duration); // 0/negative would spin the slideshow timer
     let host = el, frame = null;
     const single = el.tagName === 'IMG';
     if (single) {

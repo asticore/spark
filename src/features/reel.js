@@ -6,6 +6,7 @@
 import Spark, { onVisible, motionOK, on, cssVar } from '../core.js';
 
 const snap = (n, attrs) => { const o = attrs.map(a => [a, n.getAttribute(a)]); return () => o.forEach(([a, v]) => v == null ? n.removeAttribute(a) : n.setAttribute(a, v)); };
+const TYPES = ['fade', 'slide', 'wipe', 'zoom', 'cut'], TCLS = ['is-enter', 'is-leave', ...TYPES.map(t => 't-' + t)];
 const ms = v => { const n = parseFloat(v); return /ms\s*$/.test(v) || !/s\s*$/.test(v) ? n || 600 : n * 1000; };
 
 export default {
@@ -72,20 +73,21 @@ export default {
       i = ((i % n) + n) % n;
       if (i === idx) return;
       const dir = i > idx ? 1 : -1, s = scenes[i], prev = scenes[idx];
-      const type = calm ? 'cut' : s.dataset.sparkTransition || o.transition;
+      const want_ = s.dataset.sparkTransition || o.transition;
+      const type = calm ? 'cut' : TYPES.includes(want_) ? want_ : 'fade';
       el.style.setProperty('--spark-dir', dir);
       clearTimeout(leaveT);
-      if (leaving) leaving.className = leaving.className.replace(/\s?(is-leave|t-\w+)/g, '');
-      scenes.forEach(x => x.classList.remove('is-enter'));
+      scenes.forEach(x => { if (x !== scenes[idx]) x.classList.remove(...TCLS); }); // no stale t-* / is-leave classes on any scene
+      if (leaving) leaving = null;
       if (prev) {
-        prev.classList.remove('is-active'); prev.inert = true; prev.setAttribute('aria-hidden', 'true');
+        prev.classList.remove('is-active', ...TCLS); prev.inert = true; prev.setAttribute('aria-hidden', 'true');
         if (type !== 'cut') {
           prev.classList.add('is-leave', 't-' + type); leaving = prev;
           leaveT = setTimeout(() => { prev.classList.remove('is-leave', 't-' + type); leaving = null; }, ms(cssVar(el, '--spark-reel-t', '600ms')) + 50);
         }
       }
       idx = i;
-      s.classList.add('is-active', 't-' + type);
+      s.classList.remove(...TCLS); s.classList.add('is-active', 't-' + type);
       if (prev && type !== 'cut') s.classList.add('is-enter');
       s.inert = false; s.removeAttribute('aria-hidden');
       el.classList.remove('is-first'); if (i === 0) el.classList.add('is-first');
@@ -119,7 +121,7 @@ export default {
     return () => {
       stop(); offs.forEach(f => f()); halt(); clearTimeout(leaveT);
       bar && bar.remove(); live.remove();
-      scenes.forEach(s => s.classList.remove('is-active', 'is-enter', 'is-leave', 't-fade', 't-slide', 't-wipe', 't-zoom', 't-cut'));
+      scenes.forEach(s => s.classList.remove('is-active', ...TCLS));
       undo.reverse().forEach(f => f());
       el.classList.remove('is-reel', 'is-manual', 'is-paused', 'is-first');
       el.style.removeProperty('--spark-dir');

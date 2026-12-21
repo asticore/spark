@@ -62,7 +62,9 @@ export default {
     if (!hover) img.style.opacity = '0';
     const offs = [];
     if (hover) offs.push(on(el, 'pointerenter', e => e.pointerType !== 'touch' && go(1)), on(el, 'pointerleave', () => go(0)));
-    if (img.complete && img.naturalWidth) start(); else offs.push(on(img, 'load', start, { once: true }));
+    const fail = () => { img.style.opacity = prevOpacity; cv.style.display = 'none'; }; // broken image: never leave it hidden
+    if (img.complete) img.naturalWidth ? start() : fail();
+    else offs.push(on(img, 'load', start, { once: true }), on(img, 'error', fail, { once: true }));
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { shown = -1; ready && p > 0.001 && draw(); }) : null;
     ro && ro.observe(img);
     return () => {

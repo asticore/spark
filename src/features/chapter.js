@@ -11,7 +11,8 @@ export default {
   selector: '.spark-chapter',
   defaults: { sections: 'section[data-spark-title]', ring: true },
   init(el, o) {
-    const secs = [...document.querySelectorAll(o.sections)];
+    let secs = [];
+    try { secs = [...document.querySelectorAll(o.sections)]; } catch (e) { return; } // bad selector: do nothing
     if (!secs.length) return;
     const prevLive = el.getAttribute('aria-live'), prevHref = el.getAttribute('href');
     if (!prevLive) el.setAttribute('aria-live', 'polite');

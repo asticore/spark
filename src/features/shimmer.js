@@ -28,13 +28,19 @@ export default {
       el.setAttribute('aria-busy', 'false');
     };
     const targets = o.until ? [...document.querySelectorAll(o.until)] : [];
-    const pending = targets.filter(t => !(t.tagName === 'IMG' ? t.complete : t.readyState === 4 || t.readyState === 'complete'));
+    const MEDIA = { IMG: t => t.complete, VIDEO: t => t.readyState >= 2, AUDIO: t => t.readyState >= 2 };
+    // plain elements have no load signal: only wait for ones that announce spark:ready (spark-* classes)
+    const isDone = t => (MEDIA[t.tagName] ? MEDIA[t.tagName](t) : !t.matches('[class*="spark-"],[data-spark-lazy]') || t.readyState === 4 || t.readyState === 'complete');
+    const pending = targets.filter(t => !isDone(t));
     if (o.until && !pending.length && targets.length) ready();
     else {
       let left = pending.length;
-      pending.forEach(t => ['load', 'error', 'loadeddata', 'spark:ready'].forEach(ev => offs.push(on(t, ev, () => { if (--left <= 0) ready(); }, { once: true }))));
-      if (o.for > 0) timer = setTimeout(ready, o.for);
-      else if (!pending.length) timer = setTimeout(ready, 0); // nothing to wait for
+      pending.forEach(t => {
+        let hit = false; // each target counts once, however many of its events fire
+        ['load', 'error', 'loadeddata', 'spark:ready'].forEach(ev => offs.push(on(t, ev, () => { if (!hit) { hit = true; if (--left <= 0) ready(); } }, { once: true })));
+      });
+      // never leave content hidden forever: `for`, else 10 s when waiting on targets, else next tick
+      timer = setTimeout(ready, o.for > 0 ? o.for : pending.length ? 10000 : 0);
     }
     return () => {
       done = true; clearTimeout(timer); offs.forEach(f => f());

@@ -4,10 +4,10 @@
   transition-property: transform, opacity; transition-duration: var(--spark-flip-duration, 600ms); transition-timing-function: var(--spark-ease, cubic-bezier(.22,1,.36,1));
 }
 .spark-flip-on[role="button"] { cursor: pointer; }
-.spark-flip-y > .spark-flip__back { transform: perspective(1200px) rotateY(180deg); }
-.spark-flip-y.is-flipped > .spark-flip__front { transform: perspective(1200px) rotateY(-180deg); }
-.spark-flip-x > .spark-flip__back { transform: perspective(1200px) rotateX(180deg); }
-.spark-flip-x.is-flipped > .spark-flip__front { transform: perspective(1200px) rotateX(-180deg); }
+.spark-flip-ay > .spark-flip__back { transform: perspective(1200px) rotateY(180deg); }
+.spark-flip-ay.is-flipped > .spark-flip__front { transform: perspective(1200px) rotateY(-180deg); }
+.spark-flip-ax > .spark-flip__back { transform: perspective(1200px) rotateX(180deg); }
+.spark-flip-ax.is-flipped > .spark-flip__front { transform: perspective(1200px) rotateX(-180deg); }
 .spark-flip-on.is-flipped > .spark-flip__back { transform: perspective(1200px) rotate(0); }
 /* reduced motion: crossfade, no rotation */
 .spark-flip-fade > .spark-flip__front, .spark-flip-fade > .spark-flip__back, .spark-flip-fade.is-flipped > .spark-flip__front, .spark-flip-fade.is-flipped > .spark-flip__back { transform: none; }

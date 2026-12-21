@@ -21,6 +21,7 @@ export default {
     const chars = o.chars || ' .:-=+*#%@', pool = chars.replace(/ /g, '') || chars, N = chars.length;
     const source = o.color === 'source' && !text, toCv = o.output === 'canvas';
     const offs = [], reduce = !motionOK();
+    o.cols = Math.min(400, Math.max(4, o.cols | 0)); o.fps = Math.min(60, Math.max(1, o.fps)); // bound work per frame
     const parent = text ? el : el.parentElement || el;
     const initW = text ? 0 : el.getBoundingClientRect().width;
 

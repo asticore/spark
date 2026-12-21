@@ -2,7 +2,7 @@
    <audio id="song" controls src="a.mp3"><track kind="captions" src="a.vtt"></audio>
    <div class="spark-lyrics" data-spark-for="#song" data-spark-karaoke data-spark-cues='[{"t":0,"text":"Hello"},{"t":2.5,"text":"world","words":[{"t":2.5,"w":"wor"},{"t":3,"w":"ld"}]}]'></div>
    Cues come from data-spark-cues, an inline <script type="application/json"> child, or the media's captions/subtitles <track> (WebVTT; <00:01.500> word stamps drive karaoke). */
-import { on, motionOK } from '../core.js';
+import { on, onVisible, motionOK } from '../core.js';
 
 const ts = s => s.split(':').reduce((a, v) => a * 60 + parseFloat(v), 0);
 const parse = a => (Array.isArray(a) ? a : []).map(c => ({ t: +c.t || 0, end: c.end, text: String(c.text == null ? '' : c.text), words: c.words })).sort((a, b) => a.t - b.t);
@@ -16,7 +16,7 @@ export default {
     if (!m) return console.warn('[spark] lyrics: media not found', o.for);
     const orig = el.innerHTML;
     const offs = [];
-    let cues = [], lines = [], W = [], cur = -2, raf = 0, hold = 0, rm = [];
+    let cues = [], lines = [], W = [], cur = -2, raf = 0, hold = 0, rm = [], vis = true;
     const reduce = !motionOK();
 
     // 1. cues from attribute / inline JSON
@@ -82,8 +82,8 @@ export default {
       }
       if (o.karaoke && W[a]) W[a].forEach(w => setP(w, reduce ? 1 : Math.min(1, Math.max(0, (t - w.t0) / ((w.t1 - w.t0) || 1)))));
     };
-    const loop = () => { sync(); raf = m.paused || m.ended ? 0 : requestAnimationFrame(loop); };
-    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    const loop = () => { sync(); raf = m.paused || m.ended || !vis ? 0 : requestAnimationFrame(loop); };
+    const kick = () => { if (!raf && vis) raf = requestAnimationFrame(loop); };
 
     // 2. cues from a WebVTT track when none were given
     if (!cues.length) {
@@ -109,6 +109,7 @@ export default {
       offs.push(on(m, 'loadedmetadata', read));
     }
 
+    offs.push(onVisible(el, v => { vis = v; if (v) { sync(); if (!m.paused) kick(); } }));
     offs.push(on(m, 'play', kick), on(m, 'timeupdate', sync), on(m, 'seeked', sync), on(m, 'loadedmetadata', sync));
     const hush = () => { hold = Date.now() + 3000; };
     offs.push(on(el, 'wheel', hush, { passive: true }), on(el, 'touchmove', hush, { passive: true }));

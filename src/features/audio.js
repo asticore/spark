@@ -113,7 +113,7 @@ export default {
     let colors = split(o.color);
     if (!colors.length) for (let i = 1; i < 5; i++) { const v = cssVar(el, '--spark-chart-' + i); if (v) colors.push(v); }
     if (!colors.length) colors = [themeColor(el)];
-    const count = Math.max(4, o.count | 0);
+    const count = Math.min(512, Math.max(4, o.count | 0)); // huge counts would hang the draw loop
     const offs = [], reduce = !motionOK();
     let w = 0, h = 0, raf = 0, vis = true, playing = false, lv = 0, g = null, linked = [];
     const idle = { freq: new Uint8Array(256), time: new Uint8Array(512).fill(128), level: 0, count };

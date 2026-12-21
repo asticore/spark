@@ -4,7 +4,7 @@
      <img class="spark-popout__fg" src="hero-cutout.png" alt="…">
    </div>
    Pointer (fine pointers) and/or scroll shift the layers at different depths. */
-import { on, rafThrottle, onScroll, motionOK, finePointer } from '../core.js';
+import { on, onScroll, motionOK, finePointer } from '../core.js';
 
 export default {
   name: 'popout',
@@ -26,15 +26,28 @@ export default {
     el.style.setProperty('--spark-tilt', o.tilt + 'deg');
     el.classList.add('is-popout');
     const offs = [];
-    let rect = null;
+    // Pointer tilt is eased in JS (no `transition` on the host, so Shine card transitions stay intact);
+    // the host only gets a transform while .is-tilting (hovered or settling).
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    const write = () => { el.style.setProperty('--spark-px', cx.toFixed(3)); el.style.setProperty('--spark-py', cy.toFixed(3)); };
+    const tick = () => {
+      cx += (tx - cx) * .2; cy += (ty - cy) * .2;
+      const done = Math.abs(tx - cx) < .002 && Math.abs(ty - cy) < .002;
+      if (done) { cx = tx; cy = ty; }
+      write();
+      if (done) { raf = 0; if (!tx && !ty) { el.classList.remove('is-tilting'); el.style.removeProperty('--spark-px'); el.style.removeProperty('--spark-py'); } }
+      else raf = requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
     if (ptr) {
-      const move = rafThrottle(e => {
-        if (!rect) rect = el.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width * 2 - 1, y = (e.clientY - rect.top) / rect.height * 2 - 1;
-        el.style.setProperty('--spark-px', x.toFixed(3)); el.style.setProperty('--spark-py', y.toFixed(3));
-      });
-      const leave = () => { move.cancel(); rect = null; el.style.removeProperty('--spark-px'); el.style.removeProperty('--spark-py'); };
-      offs.push(on(el, 'pointermove', move), on(el, 'pointerleave', leave), () => move.cancel());
+      const move = e => {
+        const rect = el.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        tx = Math.max(-1, Math.min(1, (e.clientX - rect.left) / rect.width * 2 - 1)); ty = Math.max(-1, Math.min(1, (e.clientY - rect.top) / rect.height * 2 - 1));
+        el.classList.add('is-tilting'); kick();
+      };
+      const leave = () => { tx = ty = 0; kick(); };
+      offs.push(on(el, 'pointermove', move), on(el, 'pointerleave', leave), () => { cancelAnimationFrame(raf); raf = 0; });
     }
     const stopScroll = scr ? onScroll((y, vh) => {
       const r = el.getBoundingClientRect();
@@ -44,7 +57,7 @@ export default {
     return () => {
       offs.forEach(f => f()); stopScroll && stopScroll();
       ['--spark-depth', '--spark-tilt', '--spark-px', '--spark-py', '--spark-sy'].forEach(v => el.style.removeProperty(v));
-      el.classList.remove('is-popout');
+      el.classList.remove('is-popout', 'is-tilting');
       clip.replaceWith(bg);
       undoPos();
     };

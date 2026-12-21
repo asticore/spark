@@ -13,14 +13,15 @@ export default {
   init(el, o) {
     const words = o.words.length ? o.words : el.textContent.trim().split(/\s+/).filter(Boolean);
     if (!words.length) return;
-    const html = el.innerHTML, sentence = words.join(' ');
+    const kids = [...el.childNodes], sentence = words.join(' ');
     const sr = document.createElement('span'); sr.className = 'spark-kinetic__sr'; sr.textContent = sentence;
     const stage = document.createElement('span'); stage.className = 'spark-kinetic__stage'; stage.setAttribute('aria-hidden', 'true');
-    el.textContent = '';
+    el.textContent = ''; // original nodes are kept in `kids` and put back on cleanup
     el.append(sr, stage);
     const styles = o.styles.filter(s => STYLES.includes(s)), list = styles.length ? styles : STYLES;
+    o.beat = Math.max(100, o.beat); // 0/negative would rebuild the DOM in a tight timer loop
     const colors = o.colors.length ? o.colors : TONES;
-    const cleanup = () => { el.innerHTML = html; el.classList.remove('is-kinetic'); el.style.removeProperty('--spark-kin'); };
+    const cleanup = () => { el.textContent = ''; el.append(...kids); el.classList.remove('is-kinetic'); el.style.removeProperty('--spark-kin'); };
     if (!motionOK()) { stage.textContent = sentence; el.classList.add('is-kinetic', 'is-static'); return () => { el.classList.remove('is-static'); cleanup(); }; }
     el.classList.add('is-kinetic');
     el.style.setProperty('--spark-kin', Math.min(o.beat * .75, 700) + 'ms');

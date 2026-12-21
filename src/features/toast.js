@@ -1,12 +1,12 @@
 /* toast — notification toasts that nudge in. Uses Shine .toast + .btn-close, adds motion only.
    <div class="spark-toast" data-spark-show="3000" data-spark-position="bottom-right" data-spark-duration="5000" hidden>New message</div>
-   Trigger:  <button data-spark-toast="#id">   Ad-hoc (needs at least one .spark-toast on the page):
+   Trigger:  <button data-spark-toast="#id">   Ad-hoc (works once the toast feature is loaded; with the auto-loader run Spark.load('toast') if the page has no template):
    document.dispatchEvent(new CustomEvent('spark:toast', { detail: { text, tone, duration, position } })) */
 import { on } from '../core.js';
 
 const POS = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'];
 const stacks = new Map(); // position -> container
-let users = 0, offGlobal = [];
+let users = 0;
 
 const stackFor = pos => {
   pos = POS.includes(pos) ? pos : 'bottom-right';
@@ -56,6 +56,18 @@ function show(fill, o) {
   return close;
 }
 
+// Ad-hoc toasts: the listener lives as long as this module is loaded, so no .spark-toast template is needed
+// (with the auto-loader, call Spark.load('toast') once if the page has no template).
+if (typeof document !== 'undefined') {
+  on(document, 'spark:toast', e => {
+    const d = e.detail || {};
+    const dur = d.duration == null ? NaN : +d.duration;
+    show(b => { b.textContent = d.text == null ? '' : String(d.text); }, {
+      position: d.position || 'bottom-right', tone: d.tone || '', duration: Number.isFinite(dur) ? dur : 5000,
+    });
+  });
+}
+
 export default {
   name: 'toast',
   selector: '.spark-toast',
@@ -68,16 +80,7 @@ export default {
       closers.add(c);
     };
     if (el.hasAttribute('data-spark-show')) { const t = setTimeout(fire, Math.max(0, o.show)); timers.add(t); }
-    if (!users++) {
-      offGlobal = [
-        on(document, 'spark:toast', e => {
-          const d = e.detail || {};
-          show(b => { b.textContent = d.text == null ? '' : String(d.text); }, {
-            position: d.position || 'bottom-right', tone: d.tone || '', duration: Number.isFinite(+d.duration) && d.duration !== undefined ? +d.duration : 5000,
-          });
-        }),
-      ];
-    }
+    users++;
     const offClick = id ? on(document, 'click', e => {
       const a = e.target.closest && e.target.closest('[data-spark-toast]');
       if (a && a.dataset.sparkToast === '#' + id) fire();
@@ -85,10 +88,7 @@ export default {
     return () => {
       timers.forEach(clearTimeout); offClick();
       closers.forEach(c => c());
-      if (!--users) {
-        offGlobal.forEach(f => f()); offGlobal = [];
-        stacks.forEach(s => s.remove()); stacks.clear();
-      }
+      if (!--users) { stacks.forEach(s => s.remove()); stacks.clear(); }
     };
   },
 };

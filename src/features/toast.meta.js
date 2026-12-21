@@ -12,7 +12,7 @@ module.exports = {
   ],
   extend: [
     ['Trigger', '[data-spark-toast="#id"]', 'Clicking shows the template with that id.'],
-    ['Event', 'spark:toast', 'document.dispatchEvent(new CustomEvent("spark:toast", {detail:{text, tone, duration, position}})). Text is inserted as plain text. Requires at least one .spark-toast on the page.'],
+    ['Event', 'spark:toast', 'document.dispatchEvent(new CustomEvent("spark:toast", {detail:{text, tone, duration, position}})). Text is inserted as plain text. Works as soon as the toast feature is loaded (no template needed; with the auto-loader call Spark.load(\"toast\") first).'],
   ],
   vars: [],
   examples: [

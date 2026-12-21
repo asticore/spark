@@ -11,7 +11,8 @@ export default {
   defaults: { axis: 'both', bounds: 'parent', release: 'spring', spring: '170,18', friction: 0.92, bounce: 0.5, snap: 0, step: 10, handle: '' },
   init(el, o) {
     const ax = o.axis === 'x' || o.axis === 'y' ? o.axis : 'both';
-    const sp = o.spring.split(',').map(parseFloat), k = sp[0] > 0 ? sp[0] : 170, c = sp[1] >= 0 ? sp[1] : 18;
+    const sp = o.spring.split(',').map(parseFloat), k = sp[0] > 0 ? sp[0] : 170, c = sp[1] > 0 ? sp[1] : 18;
+    o.friction = Math.min(0.995, Math.max(0, o.friction)); // >= 1 would never settle
     const handle = (o.handle && el.querySelector(o.handle)) || el;
     const st = el.style, hs = handle.style;
     const saved = { tr: st.translate, ta: hs.touchAction, cu: hs.cursor, ti: el.getAttribute('tabindex'), ro: el.getAttribute('role'), rd: el.getAttribute('aria-roledescription') };
@@ -22,7 +23,7 @@ export default {
     const snap = v => (o.snap > 0 ? Math.round(v / o.snap) * o.snap : v);
     const fit = (v, lo, hi) => Math.min(hi, Math.max(lo, snap(v)));
     const limits = () => {
-      const box = o.bounds === 'none' ? null : o.bounds === 'parent' ? el.parentElement : document.querySelector(o.bounds) || el.parentElement;
+      const box = o.bounds === 'none' ? null : o.bounds === 'parent' ? el.parentElement : (() => { try { return document.querySelector(o.bounds); } catch (e) { return null; } })() || el.parentElement;
       if (!box) return [-Infinity, Infinity, -Infinity, Infinity];
       const r = el.getBoundingClientRect(), p = box.getBoundingClientRect();
       const x0 = x + p.left - r.left, y0 = y + p.top - r.top;
