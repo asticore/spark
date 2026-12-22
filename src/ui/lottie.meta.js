@@ -15,8 +15,8 @@ module.exports = {
     ['data-spark-speed', '1', 'Playback speed.'],
     ['data-spark-still', '0', 'Which frame (0–1 through the animation) to show when not playing / reduced motion.'],
     ['data-spark-label', '', 'Accessible name. Empty = decorative (aria-hidden).'],
-    ['data-spark-lib', 'jsDelivr @lottiefiles/dotlottie-web', 'ES module URL exporting DotLottie (self-host it for privacy / offline).'],
   ],
+  notes: 'The player library is pinned to an exact version on jsDelivr. To self-host, set it from page JS (never markup, so CMS editors cannot inject script URLs): window.SparkConfig = { lottieUrl: "/js/dotlottie.js" } or Spark.add("config", "lottie-url", url). Or load window.DotLottie yourself, or Spark.add("lottie-lib", "default", () => import(...)). Animation src must be http(s) or a relative URL.',
   events: [['spark:ready', 'Animation loaded.'], ['spark:done', 'A non-looping animation finished.']],
   vars: [['--spark-lottie-ratio', '1', 'Aspect ratio of the box, e.g. 16 / 9.']],
   examples: [

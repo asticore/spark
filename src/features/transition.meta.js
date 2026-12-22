@@ -4,6 +4,7 @@ module.exports = {
   title: 'Page transitions',
   group: 'Page',
   summary: 'Smooth navigation between pages: same-origin links play an exit animation, the next page plays the enter animation. Uses native cross-document View Transitions when available, a JS curtain otherwise. Optional link prefetch on hover.',
+  notes: 'For the most reliable native transitions, also put the rule in your own stylesheet so the browser sees it before first paint of the next page: @view-transition { navigation: auto; } (optionally ::view-transition-group(root) { animation-duration: .4s; }). Spark injects it at load as early as it can, but a stylesheet rule always wins the race.',
   classes: [
     ['spark-transition', 'Put on <html> or <body> of every page that should animate (use it on all pages, so enter + exit match).'],
     ['spark-transition__curtain', 'Injected overlay used by the JS fallback.'],

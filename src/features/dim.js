@@ -24,12 +24,28 @@ export default {
       el.append(pv);
     }
     const itemOf = t => { const k = kids(); let n = t instanceof Element ? t : null; while (n && n.parentElement !== el && !k.includes(n)) n = n.parentElement; return n && k.includes(n) ? n : null; };
+    // fade via WAAPI so the children's own `transition`s are never overridden
+    const dur = parseFloat(getComputedStyle(el).getPropertyValue('--spark-duration')) * (/ms\s*$/.test(getComputedStyle(el).getPropertyValue('--spark-duration')) ? 1 : 1000) || 300;
+    const anims = [];
+    const fade = change => {
+      if (!motionOK() || !el.animate) return change();
+      const k = kids(), from = k.map(n => { const c = getComputedStyle(n); return [c.opacity, c.filter]; });
+      change();
+      k.forEach((n, i) => {
+        const c = getComputedStyle(n);
+        if (c.opacity === from[i][0] && c.filter === from[i][1]) return;
+        try { anims.push(n.animate([{ opacity: from[i][0], filter: from[i][1] }, { opacity: c.opacity, filter: c.filter }], { duration: dur, easing: 'ease' })); } catch (_) {}
+      });
+      if (anims.length > 64) anims.splice(0, anims.length - 64);
+    };
     const set = it => {
       if (it === cur) return;
-      if (cur) cur.classList.remove('is-hovered');
-      cur = it;
-      el.classList.toggle('spark-dim-active', !!it);
-      if (it) it.classList.add('is-hovered');
+      fade(() => {
+        if (cur) cur.classList.remove('is-hovered');
+        cur = it;
+        el.classList.toggle('spark-dim-active', !!it);
+        if (it) it.classList.add('is-hovered');
+      });
       if (pv) {
         const src = it && it.dataset.sparkImage;
         pv.classList.toggle('is-on', !!src && ptr);
@@ -55,6 +71,7 @@ export default {
     ];
     return () => {
       offs.forEach(f => f());
+      anims.forEach(a => { try { a.cancel(); } catch (_) {} });
       if (cur) cur.classList.remove('is-hovered');
       el.classList.remove('spark-dim-on', 'spark-dim-active');
       saved[0] ? s.setProperty('--spark-dim-opacity', saved[0]) : s.removeProperty('--spark-dim-opacity');

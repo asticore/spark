@@ -2,7 +2,7 @@
    <video class="spark-media" muted playsinline loop data-spark-src="clip.mp4" poster="p.jpg"></video>
    Or a container with videos: <div class="spark-media" data-spark-play="hover">…<video>…</div>
    play: view (default) | hover (also data-spark-hover) | none. Reduced motion: no autoplay, poster + play control. */
-import { on, onVisible, motionOK } from '../core.js';
+import { on, onVisible, motionOK, finePointer } from '../core.js';
 
 export default {
   name: 'media',
@@ -14,7 +14,12 @@ export default {
     const hover = o.play === 'hover' || el.hasAttribute('data-spark-hover');
     const reduce = !motionOK();
     const offs = [], undo = [];
-    const play = () => vids.forEach(v => { const p = v.play(); p && p.catch(() => {}); });
+    const started = new Set(), wasMuted = new Map();
+    const play = () => vids.forEach(v => {
+      started.add(v);
+      if (!wasMuted.has(v)) wasMuted.set(v, v.muted);
+      const p = v.play(); p && p.catch(() => {});
+    });
     const stop = () => vids.forEach(v => { v.pause(); if (o.reset) v.currentTime = 0; });
     // lazy sources: only set when near the viewport
     const lazy = [el, ...el.querySelectorAll('[data-spark-src]')].filter(n => n.dataset.sparkSrc);
@@ -46,10 +51,18 @@ export default {
       }
     } else if (hover) {
       vids.forEach(v => v.pause());
-      offs.push(on(el, 'pointerenter', play), on(el, 'pointerleave', stop), on(el, 'focusin', play), on(el, 'focusout', stop));
+      if (finePointer()) offs.push(on(el, 'pointerenter', play), on(el, 'pointerleave', stop));
+      else { // touch: tap toggles
+        let playing = false;
+        offs.push(on(el, 'click', () => { playing = !playing; playing ? play() : stop(); }));
+      }
+      offs.push(on(el, 'focusin', play), on(el, 'focusout', stop));
     } else if (o.play === 'view') {
       offs.push(onVisible(el, v => (v ? play() : stop()), '0px', o.threshold));
     }
-    return () => { offs.forEach(f => f()); undo.forEach(f => f()); };
+    return () => {
+      offs.forEach(f => f()); undo.forEach(f => f());
+      started.forEach(v => { v.pause(); if (wasMuted.has(v)) v.muted = wasMuted.get(v); });
+    };
   },
 };

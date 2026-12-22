@@ -123,10 +123,13 @@ export default {
     snapshot(); count();
     let mo = null, ro = null, raf = 0;
     if (animate) {
-      const relevant = r => !(r.target === status || (status.contains && status.contains(r.target))) && [...r.addedNodes, ...r.removedNodes].some(n => !(n.nodeType === 1 && n.classList.contains('spark-layout__ghost') || n.classList && n.classList.contains('spark-layout__status')))
-        || (r.type === 'attributes' && !r.target.classList.contains('spark-layout__ghost') && !(r.target.closest && r.target.closest('.spark-layout__ghost')));
+      // only direct-child changes: other effects restyle descendants (class/style) constantly
+      const ghostish = n => n.nodeType === 1 && n.classList.contains('spark-layout__ghost');
+      const relevant = r => r.type === 'attributes'
+        ? r.target.parentElement === el && !ghostish(r.target) && !r.target.matches(SKIP)
+        : r.target === el && [...r.addedNodes, ...r.removedNodes].some(n => !ghostish(n) && !(n.nodeType === 1 && n.classList.contains('spark-layout__status')));
       mo = new MutationObserver(rs => { if (rs.some(relevant)) { flip(); count(); } });
-      mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+      mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'data-spark-tags'] });
       if (typeof ResizeObserver !== 'undefined') {
         ro = new ResizeObserver(() => {
           cancelAnimationFrame(raf);

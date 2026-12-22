@@ -52,9 +52,15 @@ export default {
     if (gy) {
       const k = v => Math.max(-1, Math.min(1, (v || 0) / 40));
       const tiltTo = rafThrottle(e => {
+        // screen.orientation.angle: rotate the device axes into screen axes (landscape swaps / negates beta + gamma)
+        const ang = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) % 360;
+        let b = e.beta, gm = e.gamma;
+        if (ang === 90 || ang === -270) [b, gm] = [-gm, b];
+        else if (ang === 270 || ang === -90) [b, gm] = [gm, -b];
+        else if (ang === 180 || ang === -180) [b, gm] = [-b, -gm];
         el.classList.add('is-tilt-active', 'is-tilting');
-        el.style.setProperty('--spark-ry', (k(e.gamma) * o.max).toFixed(2) + 'deg');
-        el.style.setProperty('--spark-rx', (-k(e.beta - 45) * o.max).toFixed(2) + 'deg');
+        el.style.setProperty('--spark-ry', (k(gm) * o.max).toFixed(2) + 'deg');
+        el.style.setProperty('--spark-rx', (-k((b || 0) - (ang % 180 ? 0 : 45)) * o.max).toFixed(2) + 'deg');
       });
       let off = null;
       offs.push(onVisible(el, v => {

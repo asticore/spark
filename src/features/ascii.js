@@ -43,7 +43,11 @@ export default {
     out.setAttribute('aria-hidden', 'true');
     if (text) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', text); el.textContent = ''; el.appendChild(out); }
     else { if (isImg && el.alt) el.setAttribute('aria-label', el.alt); el.classList.add('spark-ascii__src'); el.after(out); }
-    if (isVid) offs.push(on(out, 'click', () => (el.paused ? el.play() : el.pause())));
+    if (isVid && reduce) { // reduced motion: static art only, don't let the video play hidden behind it
+      const ap = el.autoplay, wasPaused = el.paused;
+      el.autoplay = false; el.pause();
+      offs.push(() => { el.autoplay = ap; if (ap && !wasPaused) { const p = el.play(); p && p.catch(() => {}); } });
+    } else if (isVid) offs.push(on(out, 'click', () => (el.paused ? el.play() : el.pause())));
 
     const oc = document.createElement('canvas'), ox = oc.getContext('2d', { willReadFrequently: true });
     const src = text ? () => tc : () => el;

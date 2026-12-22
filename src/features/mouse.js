@@ -47,7 +47,15 @@ export default {
       go((e.clientX - r.left) / (r.width || 1) * 2 - 1, (e.clientY - r.top) / (r.height || 1) * 2 - 1);
     };
     // gyro (touch): device tilt drives the same -1..1 range. Never prompts; iOS needs page-level permission.
-    const orient = e => { if (e.beta != null) go(Math.max(-1, Math.min(1, e.gamma / 40)), Math.max(-1, Math.min(1, (e.beta - 45) / 40))); };
+    const orient = e => {
+      if (e.beta == null) return;
+      const ang = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) % 360; // landscape: swap/negate axes
+      let b = e.beta, gm = e.gamma;
+      if (ang === 90 || ang === -270) [b, gm] = [-gm, b];
+      else if (ang === 270 || ang === -90) [b, gm] = [gm, -b];
+      else if (ang === 180 || ang === -180) [b, gm] = [-b, -gm];
+      go(Math.max(-1, Math.min(1, gm / 40)), Math.max(-1, Math.min(1, (b - (ang % 180 ? 0 : 45)) / 40)));
+    };
     const stopVis = onVisible(el, v => {
       if (v && !unsub) unsub = fine ? subscribe(handle) : on(window, 'deviceorientation', orient, { passive: true });
       else if (!v && unsub) { unsub(); unsub = null; go(0, 0); }

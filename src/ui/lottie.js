@@ -3,12 +3,21 @@
    <div class="spark-lottie" data-spark-src="/anim/hero.lottie" data-spark-trigger="visible" style="width:240px"></div>
    Triggers: auto · visible (play in view, pause out) · hover · click · scroll (scrub with scroll position).
    Reduced motion: shows one still frame, never plays. Any content inside the element stays as the fallback until it is ready.
-   Player: window.DotLottie, else Spark.add('lottie-lib', 'default', () => import('…')), else data-spark-lib (ES module URL exporting DotLottie). */
+   Player: window.DotLottie, else Spark.add('lottie-lib', 'default', () => import('…')), else the pinned jsDelivr build.
+   Override the library URL from JS only (never markup): Spark.add('config', 'lottie-url', url) or window.SparkConfig.lottieUrl. */
 import { on, onVisible, onScroll, motionOK, get } from '../core.js';
 
-const LIB = 'https://cdn.jsdelivr.net/npm/@lottiefiles/dotlottie-web@0/+esm';
+const LIB = 'https://cdn.jsdelivr.net/npm/@lottiefiles/dotlottie-web@0.84.0/+esm';
 let libP = null;
-const loadLib = url => libP || (libP = (async () => {
+const libUrl = () => {
+  const u = get('config', 'lottie-url') || (typeof window !== 'undefined' && window.SparkConfig && window.SparkConfig.lottieUrl);
+  return typeof u === 'string' && u ? u : LIB;
+};
+const safeSrc = s => {
+  try { const u = new URL(s, location.href); return /^https?:$/.test(u.protocol); } catch (e) { return false; }
+};
+const loadLib = () => libP || (libP = (async () => {
+  const url = libUrl();
   if (window.DotLottie) return window.DotLottie;
   const custom = get('lottie-lib', 'default');
   const mod = custom ? await custom() : await import(/* @vite-ignore */ url);
@@ -19,9 +28,9 @@ export default {
   name: 'lottie',
   selector: '.spark-lottie',
   lazy: true,
-  defaults: { src: '', autoplay: true, loop: true, speed: 1, trigger: 'auto', still: 0, lib: LIB, label: '' },
+  defaults: { src: '', autoplay: true, loop: true, speed: 1, trigger: 'auto', still: 0, label: '' },
   init(el, o) {
-    if (!o.src) return;
+    if (!o.src || !safeSrc(o.src)) return;
     const canvas = document.createElement('canvas');
     canvas.className = 'spark-lottie__canvas';
     el.append(canvas);
@@ -53,7 +62,7 @@ export default {
       }
     };
 
-    loadLib(o.lib).then(DotLottie => {
+    loadLib().then(DotLottie => {
       if (dead) return;
       player = new DotLottie({ canvas, src: o.src, autoplay: false, loop: o.loop && !reduced, speed: o.speed, renderConfig: { autoResize: true } });
       const done = () => {

@@ -12,22 +12,38 @@ const css = (s, d) => `@view-transition{navigation:auto}::view-transition-group(
   zoom: `::view-transition-new(root){animation:spark-tr-zoom ${d}ms cubic-bezier(.22,1,.36,1)}@keyframes spark-tr-zoom{from{transform:scale(.94);opacity:0}}`,
 }[s] || '');
 
+/* Native mode: the @view-transition rule must exist before the new page's first render to affect it, so inject it
+   as early as possible: at module evaluation when the page root already carries .spark-transition, else on init. */
+let early = null;
+const inject = (s, d) => {
+  if (early) return early;
+  early = document.createElement('style');
+  early.setAttribute('data-spark-transition', '');
+  early.textContent = css(s, d);
+  (document.head || document.documentElement).appendChild(early);
+  return early;
+};
+const nativeOK = typeof CSSViewTransitionRule !== 'undefined';
+if (typeof document !== 'undefined' && nativeOK) {
+  const r = document.documentElement, rootEl = r.classList.contains('spark-transition') ? r : document.body && document.body.classList.contains('spark-transition') ? document.body : null;
+  const num = parseFloat(rootEl && rootEl.getAttribute('data-spark-duration'));
+  if (rootEl && !matchMedia('(prefers-reduced-motion: reduce)').matches) inject(rootEl.getAttribute('data-spark-style') || 'fade', num > 0 ? num : 400);
+}
+
 export default {
   name: 'transition',
   selector: '.spark-transition',
   defaults: { style: 'fade', duration: 400, prefetch: true },
   init(el, o) {
     if (!motionOK()) return;
-    const native = typeof CSSViewTransitionRule !== 'undefined';
+    const native = nativeOK;
     const offs = [];
     let curtain = null, style = null;
     const ss = { get: () => { try { return sessionStorage.getItem(KEY); } catch (e) { return null; } },
                  set: v => { try { v ? sessionStorage.setItem(KEY, 1) : sessionStorage.removeItem(KEY); } catch (e) {} } };
     if (native) {
-      style = document.createElement('style');
-      style.setAttribute('data-spark-transition', '');
-      style.textContent = css(o.style, o.duration);
-      document.head.appendChild(style);
+      style = inject(o.style, o.duration);
+      if (style.textContent !== css(o.style, o.duration)) style.textContent = css(o.style, o.duration);
     } else {
       curtain = document.createElement('div');
       curtain.className = 'spark-transition__curtain';
@@ -78,6 +94,6 @@ export default {
       };
       offs.push(on(document, 'pointerover', pre, { passive: true }), on(document, 'focusin', pre), () => links.forEach(l => l.remove()));
     }
-    return () => { offs.forEach(f => f()); curtain && curtain.remove(); style && style.remove(); };
+    return () => { offs.forEach(f => f()); curtain && curtain.remove(); style && style.remove(); early = null; };
   },
 };
