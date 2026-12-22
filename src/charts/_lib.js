@@ -43,7 +43,7 @@ function fromCSV(text) {
   if (!rows.length) return null;
   const head = rows[0].slice(1).some(c => c.trim() !== '' && Number.isNaN(parseFloat(c)));
   const body = head ? rows.slice(1) : rows, names = head ? rows[0].slice(1) : [];
-  return { labels: body.map(r => r[0]), series: Array.from({ length: Math.max(0, Math.max(...rows.map(r => r.length)) - 1) }, (_, i) => ({ name: names[i] || `Series ${i + 1}`, values: body.map(r => num(r[i + 1])) })) };
+  return { labels: body.map(r => r[0]), series: Array.from({ length: Math.max(0, mx(rows.map(r => r.length), 0) - 1) }, (_, i) => ({ name: names[i] || `Series ${i + 1}`, values: body.map(r => num(r[i + 1])) })) };
 }
 const isUrl = t => !/[\n,]/.test(t) && /^(https?:\/\/|\/|\.\.?\/)\S+|\.csv(\?\S*)?$/i.test(t.trim());
 
@@ -89,7 +89,7 @@ export function parseData(el, o) {
   });
   const flat = arr(out.data);
   if (!series.length && flat.length) series = [{ name: String(o.names[0] || ''), values: flat.map(d => num(d && typeof d === 'object' ? d.value : d)) }];
-  const n = Math.max(0, ...series.map(s0 => s0.values.length));
+  const n = mx(series.map(s0 => s0.values.length), 0);
   const labels = (o.labels.length ? o.labels : arr(out.labels).length ? arr(out.labels) : flat.map(d => (d && typeof d === 'object' ? d.label : undefined))).slice(0, Math.max(n, o.labels.length));
   for (let i = 0; i < n; i++) if (labels[i] == null) labels[i] = String(i + 1);
   return { labels: labels.map(String), series };
@@ -107,6 +107,17 @@ export function palette(el, o, n) {
 }
 
 /* -------------------------------------------------------------- scales */
+/** Stack-safe Math.max / Math.min over an array (spreading 300k values overflows the call stack). */
+export const mx = (a, init = -Infinity) => { let m = init; for (let i = 0; i < a.length; i++) if (a[i] > m) m = a[i]; return m; };
+export const mn = (a, init = Infinity) => { let m = init; for (let i = 0; i < a.length; i++) if (a[i] < m) m = a[i]; return m; };
+/** Inclusive index range [a,b] (at least 2 points) of a zoom view [f0,f1] over n items. */
+export const idxRange = (view, n) => {
+  if (!view || n < 3) return [0, Math.max(0, n - 1)];
+  let a = Math.max(0, Math.floor(view[0] * (n - 1) + 1e-9)), b = Math.min(n - 1, Math.ceil(view[1] * (n - 1) - 1e-9));
+  if (b - a < 1) { a = Math.min(a, n - 2); b = a + 1; }
+  return [a, b];
+};
+
 /** d3-style tick step: 1, 2 or 5 × 10^k closest to span/count. */
 export function tickStep(start, stop, count) {
   const step0 = Math.abs(stop - start) / Math.max(1, count);
@@ -209,6 +220,101 @@ export function axes(g, { w, h, pad, y, ticks, labels, x, fmt, grid = true, rota
   }
 }
 
+/* ---------------------------------------------------------- transitions */
+// On spark:data, old mark geometry is snapshotted by (tag, ordinal) and tweened to the new one.
+const GEO = { rect: ['x', 'y', 'width', 'height'], circle: ['cx', 'cy', 'r'], line: ['x1', 'y1', 'x2', 'y2'], path: ['d'] };
+const SKIP = '.spark-chart__axis,defs,clipPath,.spark-chart__brush';
+const marksOf = root => [...root.querySelectorAll('rect,circle,line,path')].filter(n => !n.closest(SKIP));
+function snapshot(root) {
+  const all = marksOf(root);
+  if (!all.length || all.length > 1500) return null;
+  const cnt = {}, out = new Map();
+  all.forEach(n => { const t = n.localName; out.set(t + (cnt[t] = (cnt[t] || 0) + 1), GEO[t].map(a => n.getAttribute(a))); });
+  return out;
+}
+const TOK = /-?\d*\.?\d+(?:[eE][-+]?\d+)?|[a-zA-Z]/g, isCmd = t => /[a-zA-Z]/.test(t);
+/** Interpolator between two path strings, or null when their command structure differs. Arc flags snap to the target. */
+function pathMix(a, b) {
+  const A = (a || '').match(TOK) || [], B = (b || '').match(TOK) || [];
+  if (!A.length || A.length !== B.length) return null;
+  let cmd = '', ai = 0;
+  const plan = [];
+  for (let i = 0; i < A.length; i++) {
+    if (isCmd(A[i]) !== isCmd(B[i]) || (isCmd(A[i]) && A[i] !== B[i])) return null;
+    if (isCmd(A[i])) { cmd = A[i]; ai = 0; plan.push(A[i]); continue; }
+    const flag = (cmd === 'A' || cmd === 'a') && (ai % 7 === 3 || ai % 7 === 4);
+    plan.push(flag ? B[i] : [+A[i], +B[i]]);
+    ai++;
+  }
+  return u => plan.map(p => (typeof p === 'string' ? p : +(p[0] + (p[1] - p[0]) * u).toFixed(3))).join(' ');
+}
+/** Start the tween; returns a cancel function. */
+function tweenFrom(root, prev, ms = 450) {
+  const jobs = [], fades = [], cnt = {};
+  marksOf(root).forEach(n => {
+    const t = n.localName, k = t + (cnt[t] = (cnt[t] || 0) + 1), from = prev.get(k), A = GEO[t];
+    if (!from) { fades.push(n); return; }
+    const to = A.map(a => n.getAttribute(a));
+    if (t === 'path') {
+      if (from[0] === to[0]) return;
+      const mix = pathMix(from[0], to[0]);
+      if (!mix) fades.push(n); else jobs.push(u => n.setAttribute('d', u >= 1 ? to[0] : mix(u)));
+    } else {
+      const f = from.map(Number), e = to.map(Number);
+      if (f.some(v => !Number.isFinite(v)) || e.some(v => !Number.isFinite(v))) return;
+      if (f.every((v, i) => v === e[i])) return;
+      jobs.push(u => A.forEach((a, i) => n.setAttribute(a, u >= 1 ? to[i] : f[i] + (e[i] - f[i]) * u)));
+    }
+  });
+  fades.forEach(n => { try { n.animate({ opacity: [0, 1] }, { duration: ms, easing: 'ease-out' }); } catch (e) { /* no WAAPI */ } });
+  if (!jobs.length) return () => {};
+  jobs.forEach(j => j(0));
+  let id = 0, t0 = 0;
+  const step = now => {
+    t0 = t0 || now;
+    const p = Math.min(1, (now - t0) / ms), u = 1 - Math.pow(1 - p, 3);
+    jobs.forEach(j => j(u));
+    id = p < 1 ? requestAnimationFrame(step) : 0;
+  };
+  id = requestAnimationFrame(step);
+  return () => { if (id) { cancelAnimationFrame(id); id = 0; jobs.forEach(j => j(1)); } };
+}
+
+/** Group legend for viz-* graphs: toggle buttons per group. items = [{ key, label, color }]; api.off(key) = hidden.
+    onToggle() should re-apply visibility to the drawn nodes (the chart is not re-rendered). Rebuilt only when items change. */
+export function groupLegend(el, o, onToggle) {
+  const box = document.createElement('div');
+  box.className = 'spark-chart__legend spark-chart__legend--groups';
+  const hidden = new Set();
+  let sig = '';
+  return {
+    off: key => hidden.has(String(key)),
+    set(items) {
+      if (!o.legend || o.background || items.length < 2) { box.remove(); sig = ''; return; }
+      const next = JSON.stringify(items);
+      if (next === sig) return;
+      sig = next; box.innerHTML = '';
+      items.forEach(it => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'spark-chart__key';
+        b.setAttribute('aria-pressed', String(!hidden.has(String(it.key))));
+        b.style.setProperty('--spark-key', it.color);
+        b.textContent = it.label;
+        b.addEventListener('click', () => {
+          const k = String(it.key);
+          hidden.has(k) ? hidden.delete(k) : hidden.add(k);
+          if (hidden.size >= items.length) hidden.delete(k); // keep one group visible
+          b.setAttribute('aria-pressed', String(!hidden.has(k)));
+          onToggle();
+        });
+        box.appendChild(b);
+      });
+      el.appendChild(box);
+    },
+    destroy() { box.remove(); },
+  };
+}
+
 /* --------------------------------------------------------------- mount */
 let uid = 0;
 
@@ -241,12 +347,19 @@ export function chart(el, o, draw) {
 
   let data = parseData(el, o);
   const hidden = new Set();
+  let view = null, drag = null, swallow = false, endTween = () => {};
   let marks = [], active = -1, w = 0, h = 0, played = !o.animate || !motionOK();
   const fmt = formatter(o);
+
+  const zoomOn = !!o.zoom && !deco && !!draw.zoomable;
+  const reset = document.createElement('button');
+  reset.type = 'button'; reset.className = 'spark-chart__reset'; reset.hidden = true; reset.textContent = 'Reset zoom';
+  if (zoomOn) { wrap.appendChild(reset); el.classList.add('spark-chart--zoom'); }
 
   const name = () => o.title || el.getAttribute('aria-label') || (el.querySelector('h1,h2,h3,h4,h5,h6,figcaption') || {}).textContent || 'Chart';
 
   function render(again) {
+    endTween();
     w = Math.max(16, el.clientWidth);
     h = deco ? Math.max(20, el.clientHeight) : (draw.height && draw.height(w, data)) || o.height || el.clientHeight || 260;
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
@@ -258,7 +371,8 @@ export function chart(el, o, draw) {
     const visible = draw.legendByLabel ? data.series.map((s0, i) => ({ ...s0, index: i })) : data.series.map((s0, i) => ({ ...s0, index: i })).filter(x => !hidden.has(x.index));
     const colors = palette(el, o, data.series.length).map((c, i) => data.series[i] && data.series[i].color || c);
     const g = s('g', { class: 'spark-chart__plot' + (played ? ' is-in' : '') }, svg);
-    marks = draw({ el, svg, g, w, h, o, data, visible, hidden, colors, fmt, deco, again }) || [];
+    marks = draw({ el, svg, g, w, h, o, data, visible, hidden, colors, fmt, deco, again, view }) || [];
+    reset.hidden = !view;
     if (!deco) {
       sr.innerHTML = marks.slice(0, 200).map(m => `<li>${esc(m.label)}${m.series ? ' (' + esc(m.series) + ')' : ''}: ${esc(m.valueText ?? fmt(m.value))}</li>`).join('');
       svg.setAttribute('tabindex', marks.length ? '0' : '-1');
@@ -316,6 +430,7 @@ export function chart(el, o, draw) {
   const nearest = (px, py) => {
     let best = -1, bd = Infinity;
     marks.forEach((m, i) => {
+      if (m.skip) return;
       if (m.hit && m.hit(px, py)) { bd = -1; best = i; return; }
       if (bd < 0) return;
       const d = m.xOnly ? Math.abs(m.x - px) : Math.hypot(m.x - px, m.y - py);
@@ -326,25 +441,70 @@ export function chart(el, o, draw) {
   const pos = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * (w / r.width), (e.clientY - r.top) * (h / r.height)]; };
   const offs = [];
   if (!deco) {
-    const move = rafThrottle(e => { const i = nearest(...pos(e)); if (i < 0) hide(); else if (i !== active) show(i); });
+    const move = rafThrottle(e => { if (drag && drag.rect) return; const i = nearest(...pos(e)); if (i < 0) hide(); else if (i !== active) show(i); });
     offs.push(
       on(svg, 'pointermove', move),
       on(svg, 'pointerleave', () => { move.cancel(); hide(); }),
       () => move.cancel(),
-      on(svg, 'click', e => { const i = nearest(...pos(e)); if (i >= 0) select(i); }),
+      on(svg, 'click', e => { if (swallow) { swallow = false; return; } const i = nearest(...pos(e)); if (i >= 0) select(i); }),
       on(svg, 'keydown', e => {
         if (!marks.length) return;
         const k = e.key;
-        if (k === 'ArrowRight' || k === 'ArrowDown') show(active < marks.length - 1 ? active + 1 : 0);
-        else if (k === 'ArrowLeft' || k === 'ArrowUp') show(active > 0 ? active - 1 : marks.length - 1);
-        else if (k === 'Home') show(0);
-        else if (k === 'End') show(marks.length - 1);
+        const nxt = (i, d) => { for (let q = 0; q < marks.length; q++) { i = (i + d + marks.length) % marks.length; if (!marks[i].skip) return i; } return -1; }; // skips marks hidden by a group legend
+        if (k === 'ArrowRight' || k === 'ArrowDown') show(nxt(active, 1));
+        else if (k === 'ArrowLeft' || k === 'ArrowUp') show(nxt(Math.max(active, 0), -1));
+        else if (k === 'Home') show(nxt(-1, 1));
+        else if (k === 'End') show(nxt(marks.length, -1));
         else if ((k === 'Enter' || k === ' ') && active >= 0) select(active);
-        else if (k === 'Escape') hide();
+        else if (k === 'Escape') { hide(); if (view) setView(null); }
         else return;
         e.preventDefault();
       }),
       on(svg, 'blur', hide),
+    );
+  }
+  /* zoom: drag = brush an x-range, ctrl+wheel = zoom at pointer, dblclick / Esc / button = reset */
+  function setView(v) {
+    if (v && v[1] - v[0] > 0.999) v = null;
+    view = v; hide(); render(true);
+  }
+  const frac = px => { const p = draw.plot, a = view ? view[0] : 0, b = view ? view[1] : 1; return a + (px - p.l) / (p.r - p.l) * (b - a); };
+  if (zoomOn) {
+    const clampX = px => Math.max(draw.plot.l, Math.min(draw.plot.r, px));
+    const stop = () => { if (drag && drag.rect) drag.rect.remove(); drag = null; };
+    offs.push(
+      on(reset, 'click', () => setView(null)),
+      on(svg, 'dblclick', () => view && setView(null)),
+      on(svg, 'pointerdown', e => {
+        const p = draw.plot;
+        if (e.button || !p || !(p.r > p.l)) return;
+        const [px, py] = pos(e);
+        if (px < p.l || px > p.r || py < p.t || py > p.b) return;
+        swallow = false; drag = { x: px, rect: null };
+        try { svg.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+      }),
+      on(svg, 'pointermove', e => {
+        if (!drag) return;
+        const x = clampX(pos(e)[0]), p = draw.plot;
+        if (!drag.rect) { if (Math.abs(x - drag.x) < 6) return; drag.rect = s('rect', { class: 'spark-chart__brush', y: p.t, height: Math.max(0, p.b - p.t) }, svg); hide(); }
+        drag.rect.setAttribute('x', Math.min(x, drag.x)); drag.rect.setAttribute('width', Math.abs(x - drag.x));
+      }),
+      on(svg, 'pointerup', e => {
+        if (!drag) return;
+        const d = drag, x = clampX(pos(e)[0]);
+        stop();
+        if (d.rect && Math.abs(x - d.x) >= 6) { swallow = true; const a = frac(Math.min(x, d.x)), b = frac(Math.max(x, d.x)); setView([a, Math.max(b, a + 0.01)]); }
+      }),
+      on(svg, 'pointercancel', stop),
+      on(svg, 'wheel', e => {
+        if (!e.ctrlKey || !draw.plot) return; // plain wheel scrolls the page
+        e.preventDefault();
+        const p = draw.plot, a = view ? view[0] : 0, b = view ? view[1] : 1, c = frac(Math.max(p.l, Math.min(p.r, pos(e)[0])));
+        const k = Math.pow(1.005, Math.max(-100, Math.min(100, e.deltaY))), span = Math.max(0.01, Math.min(1, (b - a) * k));
+        let a2 = c - (c - a) * (span / (b - a));
+        a2 = Math.max(0, Math.min(1 - span, a2));
+        setView([a2, a2 + span]);
+      }, { passive: false }),
     );
   }
   function select(i) {
@@ -357,8 +517,11 @@ export function chart(el, o, draw) {
     const d = e.detail || {};
     data = parseData(el, { ...o, update: d, labels: Array.isArray(d.labels) ? d.labels : [] });
     hidden.clear(); // old hidden indexes may not exist in the new data
+    view = null;
+    const plot = svg.querySelector('.spark-chart__plot'), prev = o.animate && played && motionOK() && plot ? snapshot(plot) : null;
     renderLegend();
     render(true);
+    if (prev) endTween = tweenFrom(svg.querySelector('.spark-chart__plot'), prev);
   }));
 
   const onResize = rafThrottle(() => { if (Math.abs(el.clientWidth - w) > 1 || deco && Math.abs(el.clientHeight - h) > 1) render(true); });
@@ -388,6 +551,8 @@ export function chart(el, o, draw) {
     offs.forEach(f => f());
     stopVis();
     onResize.cancel();
+    endTween();
+    el.classList.remove('spark-chart--zoom');
     if (ro) ro.disconnect();
     wrap.remove(); tip.remove(); legend.remove(); sr.remove();
     el.classList.remove('spark-chart');

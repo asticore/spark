@@ -1,6 +1,6 @@
 /* viz-pack — circle packing for a hierarchy. Click a circle to zoom in, click the background (or the focused circle) to zoom out.
    <div class="spark-viz-pack" data-spark-data='{"name":"root","children":[{"name":"a","value":3},{"name":"b","children":[{"name":"c","value":2}]}]}'></div> */
-import { COMMON, chart, palette, s, esc } from './_lib.js';
+import { COMMON, chart, palette, s, esc, groupLegend } from './_lib.js';
 import { on, motionOK } from '../core.js';
 
 const place = (b, a, c) => {
@@ -104,12 +104,17 @@ export default {
     const j = el.querySelector(':scope > script[type="application/json"]');
     let src = read((o.data || '').trim() || (j && j.textContent)), T, focus, raf = 0;
     const offData = on(el, 'spark:data', e => { src = e.detail || src; T = focus = null; });
+    let applyHide = () => {};
+    const gl = groupLegend(el, o, () => applyHide());
     const draw = ({ g, w, h, deco, fmt }) => {
       cancelAnimationFrame(raf);
       if (!T) { T = build(src && typeof src === 'object' ? src : {}, o.padding); focus = null; }
       const { nodes, root } = T;
       if (!root.r) return [];
       const top = root.kids.filter(k => k.r > 0), pal = palette(el, o, top.length);
+      gl.set(top.map((k, i) => ({ key: i, label: k.name || `Group ${i + 1}`, color: pal[i] })));
+      const topOf = n => { while (n.depth > 1) n = n.parent; return top.indexOf(n); };
+      const hid = n => n.depth > 0 && gl.off(topOf(n));
       const colorOf = n => { while (n.depth > 1) n = n.parent; return pal[top.indexOf(n)] || pal[0]; };
       const zg = s('g', {}, g), lg = s('g', { class: 'spark-viz__labels' }, g);
       const marks = nodes.map((n, i) => {
@@ -128,7 +133,7 @@ export default {
         zg.setAttribute('transform', `translate(${tx} ${ty}) scale(${k})`);
         marks.forEach(m => { m.x = m.n.x * k + tx; m.y = m.n.y * k + ty; m.node.classList.toggle('spark-viz__out', !!focus && !inside(m.n)); });
         labels.forEach(([m, t]) => {
-          const show = m.n.r * k * 1.7 > m.label.length * 6 + 6 && m.n.r * k > 9 && inside(m.n);
+          const show = m.n.r * k * 1.7 > m.label.length * 6 + 6 && m.n.r * k > 9 && inside(m.n) && !hid(m.n);
           t.style.display = show ? '' : 'none';
           if (show) { t.setAttribute('x', m.x); t.setAttribute('y', m.y); }
         });
@@ -146,7 +151,11 @@ export default {
         };
         if (motionOK() && o.animate) raf = requestAnimationFrame(step); else { f = to; apply(); }
       };
-      apply();
+      applyHide = () => { // group legend: hide a top-level branch (circles + labels)
+        marks.forEach(m => { const off = hid(m.n); m.node.style.display = off ? 'none' : ''; m.skip = off; });
+        apply();
+      };
+      applyHide();
       draw.zoom = zoom;
       draw.cur = () => ({ root, focus });
       return marks;
@@ -165,6 +174,6 @@ export default {
     const stop = chart(el, o, draw);
     const svg = el.querySelector('.spark-chart__svg');
     const offBg = !o.background && svg ? on(svg, 'click', e => { if (!e.target.closest('.spark-chart__mark')) pick(null, true); }) : () => {};
-    return () => { cancelAnimationFrame(raf); offSel(); offBg(); offData(); stop(); };
+    return () => { cancelAnimationFrame(raf); offSel(); offBg(); offData(); stop(); gl.destroy(); };
   },
 };

@@ -1,4 +1,4 @@
-/*! Spark v0.4.1 | MIT | https://github.com/asticore/spark */
+/*! Spark v0.5.0 | MIT | https://github.com/asticore/spark */
 (() => {
   // src/core.js
   var registry = /* @__PURE__ */ new Map();
@@ -354,7 +354,7 @@
   };
   var features = () => [...registry.keys()];
   var api = {
-    version: "0.4.1",
+    version: "0.5.0",
     define,
     init,
     destroy,
@@ -970,7 +970,19 @@
         el.classList.add("spark-ascii__src");
         el.after(out);
       }
-      if (isVid) offs.push(on(out, "click", () => el.paused ? el.play() : el.pause()));
+      if (isVid && reduce) {
+        const ap = el.autoplay, wasPaused = el.paused;
+        el.autoplay = false;
+        el.pause();
+        offs.push(() => {
+          el.autoplay = ap;
+          if (ap && !wasPaused) {
+            const p = el.play();
+            p && p.catch(() => {
+            });
+          }
+        });
+      } else if (isVid) offs.push(on(out, "click", () => el.paused ? el.play() : el.pause()));
       const oc2 = document.createElement("canvas"), ox = oc2.getContext("2d", { willReadFrequently: true });
       const src = text ? () => tc : () => el;
       const dims = () => text ? [tc.width, tc.height] : isImg ? [el.naturalWidth, el.naturalHeight] : isVid ? [el.videoWidth, el.videoHeight] : [el.width, el.height];
@@ -1041,14 +1053,14 @@
         if (C) out.innerHTML = s + "</span>";
         else out.textContent = s;
       };
-      const live = () => isVid && !el.paused && !el.ended && !reduce || isCv && o.live && !reduce;
+      const live2 = () => isVid && !el.paused && !el.ended && !reduce || isCv && o.live && !reduce;
       const frame = (t) => {
         raf2 = 0;
         if (dead) return;
         if (t - last >= 1e3 / o.fps || !g) {
           last = t;
           if (!revealed && k0 == null) k0 = t;
-          const r = live() || !g ? sample2() : g;
+          const r = live2() || !g ? sample2() : g;
           if (r === false) {
             console.warn("[spark] ascii: source is cross-origin/tainted (needs same-origin or CORS), showing the original");
             dead = true;
@@ -1064,7 +1076,7 @@
             if (k != null && k >= o.duration) revealed = true;
           }
         }
-        if (vis && g && (!revealed || live())) raf2 = requestAnimationFrame(frame);
+        if (vis && g && (!revealed || live2())) raf2 = requestAnimationFrame(frame);
       };
       const kick = () => {
         if (!raf2 && !dead && vis) raf2 = requestAnimationFrame(frame);
@@ -2074,10 +2086,10 @@
     defaults: { target: "", text: "", done: "Copied!", duration: 1800 },
     init(el, o) {
       const html = el.innerHTML;
-      const live = document.createElement("span");
-      live.className = "spark-copy__live";
-      live.setAttribute("aria-live", "polite");
-      el.after(live);
+      const live2 = document.createElement("span");
+      live2.className = "spark-copy__live";
+      live2.setAttribute("aria-live", "polite");
+      el.after(live2);
       let timer = 0, dead = false, changed = false;
       const restore = () => {
         if (changed) {
@@ -2085,7 +2097,7 @@
           changed = false;
         }
         el.classList.remove("is-copied");
-        live.textContent = "";
+        live2.textContent = "";
       };
       const off = on(el, "click", async () => {
         let text = o.text;
@@ -2109,7 +2121,7 @@
         el.textContent = o.done;
         changed = true;
         el.classList.add("is-copied");
-        live.textContent = o.done;
+        live2.textContent = o.done;
         clearTimeout(timer);
         timer = setTimeout(restore, o.duration);
       });
@@ -2118,7 +2130,7 @@
         off();
         clearTimeout(timer);
         restore();
-        live.remove();
+        live2.remove();
       };
     }
   };
@@ -2305,7 +2317,7 @@
       const parts = [ring, dot2].filter(Boolean);
       if (o.hideNative) el.classList.add("spark-cursor-hide");
       let tx = 0, ty = 0, rx = 0, ry = 0, raf2 = 0, seen = false;
-      const put = (n, x, y) => {
+      const put2 = (n, x, y) => {
         n.style.transform = "translate3d(" + x + "px," + y + "px,0) translate(-50%,-50%)";
       };
       const tick = () => {
@@ -2316,7 +2328,7 @@
           rx = tx;
           ry = ty;
         } else raf2 = requestAnimationFrame(tick);
-        put(ring, rx, ry);
+        put2(ring, rx, ry);
       };
       const show3 = (v) => parts.forEach((n) => {
         n.style.opacity = v ? "" : "0";
@@ -2326,12 +2338,12 @@
           if (e.pointerType === "touch") return;
           tx = e.clientX;
           ty = e.clientY;
-          if (dot2) put(dot2, tx, ty);
+          if (dot2) put2(dot2, tx, ty);
           if (ring) {
             if (!seen) {
               rx = tx;
               ry = ty;
-              put(ring, rx, ry);
+              put2(ring, rx, ry);
             } else if (!raf2) raf2 = requestAnimationFrame(tick);
           }
           seen = true;
@@ -2388,12 +2400,33 @@
         while (n && n.parentElement !== el && !k.includes(n)) n = n.parentElement;
         return n && k.includes(n) ? n : null;
       };
+      const dur = parseFloat(getComputedStyle(el).getPropertyValue("--spark-duration")) * (/ms\s*$/.test(getComputedStyle(el).getPropertyValue("--spark-duration")) ? 1 : 1e3) || 300;
+      const anims = [];
+      const fade = (change) => {
+        if (!motionOK() || !el.animate) return change();
+        const k = kids(), from = k.map((n) => {
+          const c = getComputedStyle(n);
+          return [c.opacity, c.filter];
+        });
+        change();
+        k.forEach((n, i) => {
+          const c = getComputedStyle(n);
+          if (c.opacity === from[i][0] && c.filter === from[i][1]) return;
+          try {
+            anims.push(n.animate([{ opacity: from[i][0], filter: from[i][1] }, { opacity: c.opacity, filter: c.filter }], { duration: dur, easing: "ease" }));
+          } catch (_) {
+          }
+        });
+        if (anims.length > 64) anims.splice(0, anims.length - 64);
+      };
       const set = (it) => {
         if (it === cur) return;
-        if (cur) cur.classList.remove("is-hovered");
-        cur = it;
-        el.classList.toggle("spark-dim-active", !!it);
-        if (it) it.classList.add("is-hovered");
+        fade(() => {
+          if (cur) cur.classList.remove("is-hovered");
+          cur = it;
+          el.classList.toggle("spark-dim-active", !!it);
+          if (it) it.classList.add("is-hovered");
+        });
         if (pv) {
           const src = it && it.dataset.sparkImage;
           pv.classList.toggle("is-on", !!src && ptr);
@@ -2440,6 +2473,12 @@
       ];
       return () => {
         offs.forEach((f2) => f2());
+        anims.forEach((a) => {
+          try {
+            a.cancel();
+          } catch (_) {
+          }
+        });
         if (cur) cur.classList.remove("is-hovered");
         el.classList.remove("spark-dim-on", "spark-dim-active");
         saved[0] ? s.setProperty("--spark-dim-opacity", saved[0]) : s.removeProperty("--spark-dim-opacity");
@@ -2614,6 +2653,7 @@
     return d;
   };
   var poly = (pts) => (ox) => pts.map((p) => `L${ox + p[0]},${p[1]}`).join("");
+  var h3 = [50, 85, 40];
   var SHAPES = {
     wave: [1, [wave(28, 2, 0, 70)]],
     waves: [1, [wave(18, 2, 1, 50), wave(22, 3, 3, 70), wave(26, 2, 0, 85)], [0.25, 0.5, 1]],
@@ -2622,77 +2662,203 @@
     triangle: [0, [[120, "b", poly([[600, 10], [1200, 120]])]]],
     arrow: [0, [[120, "b", poly([[0, 60], [540, 60], [600, 15], [660, 60], [1200, 60], [1200, 120]])]]],
     zigzag: [1, [[90, "b", rep(12, (x, w) => `L${x + w / 2},30L${x + w},90`)]]],
-    clouds: [1, [[100, "b", rep(6, (x, w) => `A${w / 2},60 0 0 1 ${x + w},100`)]]],
+    clouds: [1, [[100, "b", rep(6, (x, w) => `C${x},20 ${x + w},20 ${x + w},100`)]]],
     mountains: [1, [[110, "b", poly([[100, 50], [180, 85], [300, 20], [420, 80], [520, 45], [640, 95], [760, 35], [880, 85], [1e3, 30], [1100, 70], [1200, 110]])]]],
-    drips: [1, [[25, "t", rep(6, (x, w, i) => `L${x + 60},25L${x + 60},${[50, 85, 40][i % 3]}A10,10 0 0 0 ${x + 80},${[50, 85, 40][i % 3]}L${x + 80},25L${x + w},25`)]]],
+    drips: [1, [[25, "t", rep(6, (x, w, i) => `L${x + 60},25L${x + 60},${h3[i % 3]}C${x + 60},${h3[i % 3] + 13} ${x + 80},${h3[i % 3] + 13} ${x + 80},${h3[i % 3]}L${x + 80},25L${x + w},25`)]]],
     steps: [0, [[120, "b", poly([[0, 100], [150, 100], [150, 85], [300, 85], [300, 65], [450, 65], [450, 50], [600, 50], [600, 35], [750, 35], [750, 20], [1200, 20], [1200, 120]])]]],
     sawtooth: [1, [[100, "b", rep(12, (x, w) => `L${x + w},35L${x + w},100`)]]],
     chevron: [1, [[30, "b", rep(4, (x, w) => `L${x + w / 2},95L${x + w},30`)], [60, "b", rep(4, (x, w) => `L${x + w / 2},112L${x + w},60`)]], [0.4, 1]],
     swoosh: [0, [[85, "b", (ox) => `C${ox + 300},-10 ${ox + 700},150 ${ox + 1200},25`], [100, "b", (ox) => `C${ox + 400},20 ${ox + 800},140 ${ox + 1200},60`]], [0.35, 1]],
     leaves: [1, [[100, "b", rep(6, (x, w) => `Q${x + w * 0.1},0 ${x + w / 2},50Q${x + w * 0.9},0 ${x + w},100`)]]],
     hills: [1, [[100, "b", rep(4, (x, w) => `Q${x + w / 2},50 ${x + w},100`)], [100, "b", rep(3, (x, w) => `Q${x + w / 2},10 ${x + w},100`)]], [0.4, 1]],
+    book: [1, [[60, "b", (ox) => `C${ox + 200},0 ${ox + 520},20 ${ox + 600},100C${ox + 680},20 ${ox + 1e3},0 ${ox + 1200},60`]]],
+    split: [0, [[110, "b", poly([[590, 30], [600, 110], [610, 30], [1200, 110]])]]],
+    pyramids: [1, [[110, "b", rep(4, (x, w) => `L${x + w * 0.15},110L${x + w * 0.5},25L${x + w * 0.85},110L${x + w},110`)]]],
+    "curve-asym": [0, [[110, "b", (ox) => `C${ox + 200},125 ${ox + 700},-30 ${ox + 1200},30`]]],
+    "wave-brush": [1, [wave(10, 6, 0, 60), wave(16, 3, 2, 75)], [0.5, 1]],
+    round: [1, [[100, "b", rep(3, (x, w) => `C${x + w * 0.05},0 ${x + w * 0.95},0 ${x + w},100`)]]],
+    blob: [0, [[70, "b", (ox) => `C${ox + 300},10 ${ox + 500},110 ${ox + 800},45C${ox + 1e3},10 ${ox + 1100},30 ${ox + 1200},70`]]],
+    fan: [1, [[100, "b", rep(5, (x, w) => `L${x + w * 0.5},20Q${x + w * 0.85},30 ${x + w},100`)]]],
+    "tilt-opacity": [0, [[90, "b", poly([[1200, 30]])], [100, "b", poly([[1200, 50]])], [110, "b", poly([[1200, 10]])]], [0.25, 0.5, 1]],
+    "curve-opacity": [0, [[100, "b", (ox) => `Q${ox + 600},-40 ${ox + 1200},100`], [110, "b", (ox) => `Q${ox + 600},-20 ${ox + 1200},110`], [120, "b", (ox) => `Q${ox + 600},0 ${ox + 1200},120`]], [0.25, 0.5, 1]],
     spikes: [1, [[100, "b", rep(24, (x, w) => `L${x + w / 2},20L${x + w},100`)]]]
   };
+  var NUM = /-?\d*\.?\d+(?:e[-+]?\d+)?/gi;
+  var pert = (d, A, c, ph) => {
+    if (/[AaHhVvlmcqstz]/.test(d.replace(/Z$/, ""))) return d;
+    return d.replace(/([MLCQST])([^MLCQSTZ]*)/g, (_, cmd, args) => {
+      const n = args.match(NUM) || [];
+      for (let i = 0; i + 1 < n.length; i += 2) {
+        const x = +n[i], y = +n[i + 1];
+        n[i + 1] = f(y + A * Math.min(1, Math.max(0, Math.min(y, 120 - y)) / 30) * Math.sin(6.2832 * c * x / 1200 + ph));
+      }
+      return cmd + n.join(",");
+    });
+  };
+  var SPLINE = Array(3).fill(".45 0 .55 1").join(";");
+  var PRESET = { light: [0.6, 0.022, 0.5, 11], natural: [1, 0.045, 1, 8], strong: [1.5, 0.075, 1.6, 5.5] };
+  var MODES = "morph layers drift mirror water breathe float scroll hover";
+  var uid3 = 0;
+  var SAFE = /[^#\w(),.%|\s-]/g;
   add("divider-shape", Object.fromEntries(Object.entries(SHAPES).map(([k, [periodic, layers, ops]]) => [k, { periodic, layers, ops }])));
   var divider_default = {
     name: "divider",
     selector: ".spark-divider",
-    defaults: { shape: "wave", color: "", height: 80, flip: false, invert: false, animate: "none", speed: 12, position: "", path: "" },
+    defaults: {
+      shape: "wave",
+      color: "",
+      height: 80,
+      flip: false,
+      invert: false,
+      animate: "none",
+      speed: 12,
+      position: "",
+      path: "",
+      width: 100,
+      front: false,
+      opacity: 1,
+      depth: 0,
+      motion: "natural"
+    },
     init(el, o) {
       const custom = o.path.replace(/[^\d\sMmLlHhVvCcSsQqTtAaZz.,eE+-]/g, "").trim();
       const { periodic: per, layers, ops = [] } = custom ? { periodic: 0, layers: [[0, "b"]] } : get("divider-shape", o.shape) || get("divider-shape", "wave");
       const st = el.style, parent = el.parentElement;
-      const move = motionOK() && o.animate !== "none";
-      const mode = o.animate === "layers" ? "layers" : !per && o.animate === "drift" ? "float" : o.animate;
-      const drift = move && per && (mode === "drift" || mode === "layers");
-      const W = drift ? 2400 : 1200;
+      const a = String(o.animate).toLowerCase();
+      let mode = /^(none|false|off|0)$/.test(a) ? "none" : MODES.includes(a) && a ? a : "morph";
+      const ok = motionOK();
+      const move = ok && mode !== "none";
+      if (mode === "drift" && !per) mode = "float";
+      const depth = mode === "layers" ? o.depth || 3 : o.depth || 1;
+      const nd = Math.max(1, Math.min(3, Math.round(depth) || 1));
+      const morph = /^(morph|layers|hover)$/.test(mode) || mode !== "none" && nd > 1 && !/^(drift|mirror)$/.test(mode);
+      const wide = mode === "drift" || mode === "mirror" && per;
+      const W = wide ? 2400 : 1200;
       const side = layers[0][1];
       const saved = st.cssText;
+      const wPct = Math.max(50, Math.min(400, o.width || 100));
+      const preset = PRESET[o.motion] || PRESET.natural;
       let claimed = false;
-      if (o.color) st.setProperty("--spark-divider-color", o.color);
+      const color = o.color.replace(SAFE, "");
+      const cols = color.split("|").filter(Boolean);
+      if (color && cols.length < 2) st.setProperty("--spark-divider-color", color);
       st.height = o.height + "px";
       if (o.flip || o.invert) st.transform = `scale(${o.flip ? -1 : 1},${o.invert ? -1 : 1})`;
+      if (o.opacity < 1 && o.opacity >= 0) st.opacity = o.opacity;
       if (o.position) {
         st.position = "absolute";
         st.left = st.right = "0";
-        st.zIndex = "1";
+        st.zIndex = o.front ? "10" : "1";
         st[o.position === "top" ? "top" : "bottom"] = "0";
         if (parent && (parents.has(parent) || getComputedStyle(parent).position === "static")) {
           claimParent(parent);
           claimed = true;
         }
+      } else if (o.front) {
+        st.position = "relative";
+        st.zIndex = "10";
       }
       el.setAttribute("aria-hidden", "true");
       el.setAttribute("data-spark-mode", move ? mode : "none");
       st.setProperty("--spark-dv-dir", side === "t" ? 1 : -1);
-      const mk2 = (k, op) => {
+      st.setProperty("--spark-dv-o", side === "t" ? "50% 0" : "50% 100%");
+      st.setProperty("--spark-dv-amp", preset[1]);
+      st.setProperty("--spark-dv-lean", preset[2] + "deg");
+      st.setProperty("--spark-dv-per", preset[3] + "s");
+      st.setProperty("--spark-dv-x", wide ? "-50%" : "-20%");
+      const dur = o.speed > 0 ? o.speed : 12;
+      const MULT = [1.9, 1.4, 1], PH = [0, 0.27, 0.53], OP = [0.25, 0.5, 1];
+      const copies = nd > 1 ? Array.from({ length: nd }, (_, i) => 3 - nd + i) : [2];
+      const mk2 = (k, ci) => {
+        const gid = "spark-dg" + ++uid3;
+        const sp = morph ? dur * 0.7 * (nd > 1 ? MULT[k] : 1) : dur;
         let body = "";
-        layers.forEach(([y0, s2, tile], li) => {
-          if (custom) {
-            body = `<path d="${custom}"/>`;
-            return;
+        layers.forEach(([y0, s, tile], li) => {
+          let d;
+          if (custom) d = custom;
+          else {
+            d = `M0,${y0}`;
+            for (let ox = 0; ox < W; ox += 1200) d += tile(ox);
+            d += s === "t" ? `L${W},0L0,0Z` : `L${W},120L0,120Z`;
           }
-          let d = `M0,${y0}`;
-          for (let ox = 0; ox < W; ox += 1200) d += tile(ox);
-          d += s2 === "t" ? `L${W},0L0,0Z` : `L${W},120L0,120Z`;
-          body += `<path d="${d}"${ops[li] ? ` opacity="${ops[li]}"` : ""}/>`;
+          const opa = ops[li] ? ` opacity="${ops[li]}"` : "";
+          if (morph && move) {
+            const ph = ci * 1.9 + li * 1.3, A = preset[0] * (per ? 14 : 7);
+            const v = [pert(d, ci ? A : 0, 2, ph), pert(d, A, 2, ph + 2.1), pert(d, A, 3, ph + 4.2)];
+            body += `<path d="${v[0]}"${opa}><animate attributeName="d" values="${v[0]};${v[1]};${v[2]};${v[0]}" dur="${sp.toFixed(1)}s" begin="-${(sp * (nd > 1 ? PH[k] : 0) + li * sp * 0.17).toFixed(2)}s" repeatCount="indefinite" calcMode="spline" keySplines="${SPLINE}"/></path>`;
+          } else body += `<path d="${d}"${opa}/>`;
         });
-        const s = `<svg viewBox="0 0 ${W} 120" preserveAspectRatio="none" focusable="false" class="spark-divider__svg" style="${drift ? "width:200%;" : ""}${op < 1 ? `opacity:${op};` : ""}--spark-dv-t:${move ? o.speed : 0}s;${k ? `animation-duration:${(o.speed * [1.5, 1, 0.7][k]).toFixed(1)}s;animation-delay:-${(o.speed * k / 3).toFixed(1)}s;` : ""}">${body}</svg>`;
-        return s;
+        const grad2 = cols.length > 1 ? `<defs><linearGradient id="${gid}" x1="0" x2="1" y1="0" y2="0">${cols.map((c, i) => `<stop offset="${(i / (cols.length - 1) * 100).toFixed(0)}%" stop-color="${c}"/>`).join("")}</linearGradient></defs>` : "";
+        const wp = wPct * (wide ? 2 : mode === "mirror" ? 1.25 : mode === "water" ? 1.08 : 1);
+        const left = wide || mode === "mirror" ? 0 : (100 - wp) / 2;
+        const anim = move ? ` --spark-dv-t:${sp.toFixed(1)}s;` + (nd > 1 && !morph ? `animation-duration:${(dur * MULT[k]).toFixed(1)}s;animation-delay:-${(dur * PH[k] * 2).toFixed(1)}s;` : "") : "";
+        const sty = `width:${wp}%;left:${left}%;${nd > 1 ? `opacity:${OP[k]};transform:translateY(${(2 - k) * 9 * (side === "t" ? 1 : -1)}%);` : ""}${cols.length > 1 ? `fill:url(#${gid});` : ""}${anim}`;
+        return `<svg viewBox="0 0 ${W} 120" preserveAspectRatio="none" focusable="false" class="spark-divider__svg" style="${sty}">${grad2}${body}</svg>`;
       };
-      const copies = mode === "layers" && move ? [0, 1, 2] : [0];
-      el.innerHTML = copies.map((k) => mk2(k, copies.length > 1 ? [0.35, 0.6, 1][k] : 1)).join("");
+      const wrap = document.createElement("div");
+      wrap.className = "spark-divider__w";
+      wrap.innerHTML = copies.map((k, ci) => mk2(k, ci)).join("");
+      el.innerHTML = "";
+      el.appendChild(wrap);
+      const svgs = [...wrap.children];
       el.classList.add("is-ready");
-      const kind = drift ? "drift" : move ? "float" : "";
+      const kind = move ? mode === "drift" && per ? "drift" : mode === "mirror" ? "mirror" : /^(water|breathe|scroll)$/.test(mode) ? mode : morph ? "" : "float" : "";
       if (kind) el.classList.add("spark-divider--" + kind);
-      const stop = move ? onVisible(el, (v) => el.classList.toggle("is-paused", !v)) : () => {
+      if (mode === "water" && move) wrap.classList.add("spark-divider__rock");
+      const offs = [];
+      let vis = true, hov = mode !== "hover";
+      const apply = () => {
+        const run = vis && hov;
+        el.classList.toggle("is-paused", !run);
+        svgs.forEach((s) => {
+          if (s.pauseAnimations) s[run ? "unpauseAnimations" : "pauseAnimations"]();
+        });
       };
+      if (move) {
+        if (mode === "hover") {
+          hov = false;
+          if (parent) {
+            if (finePointer()) {
+              offs.push(on(parent, "pointerenter", () => {
+                hov = true;
+                apply();
+              }), on(parent, "pointerleave", () => {
+                hov = false;
+                apply();
+              }));
+            }
+          }
+        }
+        offs.push(onVisible(el, (v) => {
+          vis = v;
+          apply();
+        }));
+        if (mode === "scroll") {
+          svgs.forEach((s) => {
+            s.style.transform = "scaleY(var(--spark-dv-p,1))";
+          });
+          offs.push(onScroll((y, h) => {
+            const r = el.getBoundingClientRect();
+            const p = Math.max(0.02, Math.min(1, (h - r.top) / (r.height + h * 0.35)));
+            return () => el.style.setProperty("--spark-dv-p", p.toFixed(3));
+          }));
+        }
+      }
       return () => {
-        stop();
+        offs.forEach((f2) => f2());
         el.innerHTML = "";
         el.removeAttribute("aria-hidden");
         el.removeAttribute("data-spark-mode");
-        el.classList.remove("is-ready", "is-paused", "spark-divider--drift", "spark-divider--float");
+        el.classList.remove(
+          "is-ready",
+          "is-paused",
+          "spark-divider--drift",
+          "spark-divider--float",
+          "spark-divider--mirror",
+          "spark-divider--water",
+          "spark-divider--breathe",
+          "spark-divider--scroll"
+        );
         st.cssText = saved;
         if (claimed) releaseParent(parent);
       };
@@ -2811,8 +2977,8 @@
       const st = el.style, hs = handle.style;
       const saved = { tr: st.translate, ta: hs.touchAction, cu: hs.cursor, ti: el.getAttribute("tabindex"), ro: el.getAttribute("role"), rd: el.getAttribute("aria-roledescription") };
       let x = 0, y = 0, id = 0, drag = null, block = false, lim = [-Infinity, Infinity, -Infinity, Infinity], offW = [];
-      const emit = (n) => el.dispatchEvent(new CustomEvent("spark:" + n, { bubbles: true, detail: { x, y } }));
-      const put = () => {
+      const emit2 = (n) => el.dispatchEvent(new CustomEvent("spark:" + n, { bubbles: true, detail: { x, y } }));
+      const put2 = () => {
         st.translate = x + "px " + y + "px";
       };
       const stop = () => {
@@ -2840,7 +3006,7 @@
           const dt = Math.min(0.032, (now - last) / 1e3);
           last = now;
           const more = step(dt);
-          put();
+          put2();
           id = more ? requestAnimationFrame(f2) : 0;
         };
         id = requestAnimationFrame(f2);
@@ -2852,7 +3018,7 @@
             x = 0;
             y = 0;
           }
-          return put();
+          return put2();
         }
         if (o.release === "spring") {
           run((dt) => {
@@ -2901,15 +3067,15 @@
             handle.setPointerCapture(e.pointerId);
           } catch (_) {
           }
-          emit("dragstart");
+          emit2("dragstart");
         }
         x = ax === "y" ? x : fit(drag.sx + dx, lim[0], lim[1]);
         y = ax === "x" ? y : fit(drag.sy + dy, lim[2], lim[3]);
-        put();
+        put2();
         const s = drag.s;
         s.push([e.timeStamp, x, y]);
         while (s.length > 2 && e.timeStamp - s[0][0] > 100) s.shift();
-        emit("drag");
+        emit2("drag");
       };
       const up = (e) => {
         if (!drag || e.pointerId !== drag.id) return;
@@ -2929,7 +3095,7 @@
         });
         const a = s[0], b = s[s.length - 1], dt = a && b && b[0] > a[0] ? (b[0] - a[0]) / 1e3 : 0;
         const fresh = b && e.timeStamp - b[0] < 80;
-        emit("dragend");
+        emit2("dragend");
         release2(dt && fresh ? (b[1] - a[1]) / dt : 0, dt && fresh ? (b[2] - a[2]) / dt : 0);
       };
       const offs = [
@@ -2955,8 +3121,8 @@
           const L = limits(), s = (o.snap > 0 ? o.snap : o.step) * (e.shiftKey ? 5 : 1);
           x = Math.min(L[1], Math.max(L[0], x + m[0] * s));
           y = Math.min(L[3], Math.max(L[2], y + m[1] * s));
-          put();
-          emit("drag");
+          put2();
+          emit2("drag");
         })
       ];
       hs.touchAction = "none";
@@ -3500,10 +3666,10 @@
       }
       const imgs = single ? [el] : [...el.querySelectorAll("img")];
       if (!imgs.length) return;
-      const live = motionOK(), multi = imgs.length > 1;
+      const live2 = motionOK(), multi = imgs.length > 1;
       const m = Math.max(0, (o.zoom - 1) / (2 * o.zoom) * 100);
       host.classList.add("spark-kenburns-on");
-      if (!live) host.classList.add("is-static");
+      if (!live2) host.classList.add("is-static");
       host.style.setProperty("--spark-kb-duration", o.duration + (multi ? 1e3 : 0) + "ms");
       host.style.setProperty("--spark-kb-zoom", String(o.zoom));
       if (multi) host.classList.add("is-slides");
@@ -3531,7 +3697,7 @@
           tick();
         }, o.duration);
       };
-      const stop = live ? onVisible(host, (v) => {
+      const stop = live2 ? onVisible(host, (v) => {
         host.classList.toggle("is-paused", !v);
         clearTimeout(timer);
         if (v && multi) tick();
@@ -3691,7 +3857,7 @@
           ghosts.delete(g);
         };
       };
-      const flip = () => {
+      const flip2 = () => {
         const visual = /* @__PURE__ */ new Map();
         running.forEach((a, c) => visual.set(c, rectOf(c)));
         running.forEach((a) => a.cancel());
@@ -3789,14 +3955,15 @@
       count();
       let mo2 = null, ro = null, raf2 = 0;
       if (animate) {
-        const relevant = (r) => !(r.target === status || status.contains && status.contains(r.target)) && [...r.addedNodes, ...r.removedNodes].some((n) => !(n.nodeType === 1 && n.classList.contains("spark-layout__ghost") || n.classList && n.classList.contains("spark-layout__status"))) || r.type === "attributes" && !r.target.classList.contains("spark-layout__ghost") && !(r.target.closest && r.target.closest(".spark-layout__ghost"));
+        const ghostish = (n) => n.nodeType === 1 && n.classList.contains("spark-layout__ghost");
+        const relevant = (r) => r.type === "attributes" ? r.target.parentElement === el && !ghostish(r.target) && !r.target.matches(SKIP) : r.target === el && [...r.addedNodes, ...r.removedNodes].some((n) => !ghostish(n) && !(n.nodeType === 1 && n.classList.contains("spark-layout__status")));
         mo2 = new MutationObserver((rs) => {
           if (rs.some(relevant)) {
-            flip();
+            flip2();
             count();
           }
         });
-        mo2.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"] });
+        mo2.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "data-spark-tags"] });
         if (typeof ResizeObserver !== "undefined") {
           ro = new ResizeObserver(() => {
             cancelAnimationFrame(raf2);
@@ -4381,7 +4548,10 @@
       const hover = o.play === "hover" || el.hasAttribute("data-spark-hover");
       const reduce = !motionOK();
       const offs = [], undo = [];
+      const started = /* @__PURE__ */ new Set(), wasMuted = /* @__PURE__ */ new Map();
       const play = () => vids.forEach((v) => {
+        started.add(v);
+        if (!wasMuted.has(v)) wasMuted.set(v, v.muted);
         const p = v.play();
         p && p.catch(() => {
         });
@@ -4437,13 +4607,25 @@
         }
       } else if (hover) {
         vids.forEach((v) => v.pause());
-        offs.push(on(el, "pointerenter", play), on(el, "pointerleave", stop), on(el, "focusin", play), on(el, "focusout", stop));
+        if (finePointer()) offs.push(on(el, "pointerenter", play), on(el, "pointerleave", stop));
+        else {
+          let playing = false;
+          offs.push(on(el, "click", () => {
+            playing = !playing;
+            playing ? play() : stop();
+          }));
+        }
+        offs.push(on(el, "focusin", play), on(el, "focusout", stop));
       } else if (o.play === "view") {
         offs.push(onVisible(el, (v) => v ? play() : stop(), "0px", o.threshold));
       }
       return () => {
         offs.forEach((f2) => f2());
         undo.forEach((f2) => f2());
+        started.forEach((v) => {
+          v.pause();
+          if (wasMuted.has(v)) v.muted = wasMuted.get(v);
+        });
       };
     }
   };
@@ -4607,7 +4789,13 @@
         go((e.clientX - r.left) / (r.width || 1) * 2 - 1, (e.clientY - r.top) / (r.height || 1) * 2 - 1);
       };
       const orient = (e) => {
-        if (e.beta != null) go(Math.max(-1, Math.min(1, e.gamma / 40)), Math.max(-1, Math.min(1, (e.beta - 45) / 40)));
+        if (e.beta == null) return;
+        const ang = (screen.orientation && screen.orientation.angle || window.orientation || 0) % 360;
+        let b = e.beta, gm = e.gamma;
+        if (ang === 90 || ang === -270) [b, gm] = [-gm, b];
+        else if (ang === 270 || ang === -90) [b, gm] = [gm, -b];
+        else if (ang === 180 || ang === -180) [b, gm] = [-b, -gm];
+        go(Math.max(-1, Math.min(1, gm / 40)), Math.max(-1, Math.min(1, (b - (ang % 180 ? 0 : 45)) / 40)));
       };
       const stopVis = onVisible(el, (v) => {
         if (v && !unsub) unsub = fine ? subscribe2(handle) : on(window, "deviceorientation", orient, { passive: true });
@@ -5538,11 +5726,11 @@
       }));
       const texts = [...el.querySelectorAll("[data-spark-period-text]")].map((t2) => ({ el: t2, vals: t2.dataset.sparkPeriodText.split("|").map((s) => s.trim()), orig: t2.textContent }));
       const shows = [...el.querySelectorAll("[data-spark-show-on]")].map((s) => ({ el: s, hid: s.hidden }));
-      const live = document.createElement("span");
-      live.className = "spark-pricing__live";
-      live.setAttribute("aria-live", "polite");
-      live.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
-      el.append(live);
+      const live2 = document.createElement("span");
+      live2.className = "spark-pricing__live";
+      live2.setAttribute("aria-live", "polite");
+      live2.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+      el.append(live2);
       const setAttr = (n, k, v) => {
         const had = n.getAttribute(k);
         n.setAttribute(k, v);
@@ -5609,7 +5797,7 @@
         if (chk) chk.checked = i > 0;
         if (!quiet) {
           const f2 = prices[0], ft = texts[0];
-          live.textContent = [periods[i], f2 && f2.vals[i], ft && ft.vals[i]].filter(Boolean).join(" ");
+          live2.textContent = [periods[i], f2 && f2.vals[i], ft && ft.vals[i]].filter(Boolean).join(" ");
           el.dispatchEvent(new CustomEvent("spark:period", { bubbles: true, detail: { index: i, period: periods[i] } }));
         }
       };
@@ -5652,7 +5840,7 @@
           b.classList.remove("is-active");
         });
         undo.forEach((u) => u.had === null ? u.n.removeAttribute(u.k) : u.n.setAttribute(u.k, u.had));
-        live.remove();
+        live2.remove();
       };
     }
   };
@@ -5855,10 +6043,10 @@
         s.setAttribute("aria-hidden", "true");
         s.inert = true;
       });
-      const live = document.createElement("span");
-      live.className = "spark-reel__live";
-      live.setAttribute("aria-live", "polite");
-      el.appendChild(live);
+      const live2 = document.createElement("span");
+      live2.className = "spark-reel__live";
+      live2.setAttribute("aria-live", "polite");
+      el.appendChild(live2);
       let bar, btn;
       const segs = [];
       if (o.controls) {
@@ -5962,7 +6150,7 @@
         halt();
         left = dur(s);
         core_default.refresh(s);
-        if (manual || !running()) live.textContent = `Scene ${i + 1} of ${n}`;
+        if (manual || !running()) live2.textContent = `Scene ${i + 1} of ${n}`;
         el.dispatchEvent(new CustomEvent("spark:scene", { detail: { index: i }, bubbles: true }));
         sync();
       }
@@ -6003,7 +6191,7 @@
         halt();
         clearTimeout(leaveT);
         bar && bar.remove();
-        live.remove();
+        live2.remove();
         scenes.forEach((s) => s.classList.remove("is-active", ...TCLS));
         undo.reverse().forEach((f2) => f2());
         el.classList.remove("is-reel", "is-manual", "is-paused", "is-first");
@@ -6784,6 +6972,257 @@
     }
   };
 
+  // src/features/sortable.js
+  var reg = /* @__PURE__ */ new WeakMap();
+  var groups = /* @__PURE__ */ new Map();
+  var kb = null;
+  var live = null;
+  var liveN = 0;
+  var say = (t) => {
+    if (live) live.textContent = t;
+  };
+  var NOPICK = "a,button,input,select,textarea,label,summary,[contenteditable]";
+  var flip = (its, fn) => {
+    const first = new Map(its.map((i) => [i, i.getBoundingClientRect()]));
+    fn();
+    if (!motionOK()) return;
+    first.forEach((a, i) => {
+      const b = i.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+      if ((dx || dy) && i.animate) i.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 180, easing: "ease" });
+    });
+  };
+  var put = (L, item, idx) => {
+    const its = L.items().filter((x) => x !== item), ref = its[idx];
+    if (ref) L.el.insertBefore(item, ref);
+    else if (its.length) its[its.length - 1].after(item);
+    else L.el.appendChild(item);
+  };
+  var emit = (item, from, to, oldIndex, newIndex) => {
+    if (from === to && oldIndex === newIndex) return;
+    to.el.dispatchEvent(new CustomEvent("spark:sort", { bubbles: true, detail: { item, from: from.el, to: to.el, oldIndex, newIndex } }));
+  };
+  var sortable_default = {
+    name: "sortable",
+    selector: ".spark-sortable",
+    defaults: { group: "", items: "", delay: 200, animate: true },
+    init(el, o) {
+      const items = () => [...el.children].filter((c) => !c.classList.contains("spark-sortable__ph") && (!o.items || c.matches(o.items)));
+      const me = { el, items, o };
+      reg.set(el, me);
+      if (o.group) {
+        if (!groups.has(o.group)) groups.set(o.group, /* @__PURE__ */ new Set());
+        groups.get(o.group).add(me);
+      }
+      if (!live) {
+        live = document.createElement("div");
+        live.className = "spark-sortable__live";
+        live.setAttribute("role", "status");
+        live.setAttribute("aria-live", "polite");
+        document.body.appendChild(live);
+      }
+      liveN++;
+      el.classList.add("spark-sortable-on");
+      const tabbed = /* @__PURE__ */ new Set();
+      const prep = () => items().forEach((i) => {
+        i.classList.add("spark-sortable__item");
+        if (!i.hasAttribute("tabindex")) {
+          i.tabIndex = 0;
+          tabbed.add(i);
+        }
+      });
+      prep();
+      const mo2 = new MutationObserver(prep);
+      mo2.observe(el, { childList: true });
+      const peers = () => (o.group && groups.get(o.group) ? [...groups.get(o.group)] : [me]).sort((a, b) => a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1);
+      const name = (L) => L.el.getAttribute("aria-label") || "list " + (peers().indexOf(L) + 1);
+      const lists = () => [...new Set(peers().flatMap((L) => L.items()))];
+      let d = null, offDoc = [];
+      const itemOf = (n) => {
+        while (n && n.parentNode !== el) n = n.parentNode;
+        return n;
+      };
+      const listAt = (x, y) => {
+        const n = document.elementFromPoint(x, y);
+        for (let l = n && n.closest(".spark-sortable"); l; l = l.parentElement && l.parentElement.closest(".spark-sortable")) {
+          const L = reg.get(l);
+          if (L && peers().includes(L)) return L;
+        }
+        return reg.get(d.ph.parentNode);
+      };
+      const after = (r, x, y, col) => col ? y < r.top + r.height / 2 : y < r.top || y < r.bottom && x < r.left + r.width / 2;
+      function place2(x, y) {
+        const L = listAt(x, y), its = L.items().filter((i) => i !== d.item), rs = its.map((i) => i.getBoundingClientRect());
+        const col = rs.every((r) => Math.abs(r.left - rs[0].left) < 2);
+        const k = rs.findIndex((r) => after(r, x, y, col));
+        const ref = k < 0 ? null : its[k];
+        const sk = (n, f2) => n === d.item ? n[f2] : n, last = its[its.length - 1];
+        const same = d.ph.parentNode === L.el && (ref ? sk(d.ph.nextElementSibling, "nextElementSibling") === ref : !last || sk(d.ph.previousElementSibling, "previousElementSibling") === last);
+        if (same) return;
+        const run = () => ref ? L.el.insertBefore(d.ph, ref) : its.length ? its[its.length - 1].after(d.ph) : L.el.appendChild(d.ph);
+        o.animate ? flip(lists().filter((i) => i !== d.item), run) : run();
+      }
+      function start() {
+        const it = d.item, r = it.getBoundingClientRect(), cs = getComputedStyle(it);
+        d.started = true;
+        d.from = me;
+        d.oldIndex = items().indexOf(it);
+        d.css = it.style.cssText;
+        d.gx = d.x - r.left;
+        d.gy = d.y - r.top;
+        const ph = d.ph = document.createElement(it.tagName);
+        ph.className = "spark-sortable__ph";
+        ph.setAttribute("aria-hidden", "true");
+        ph.style.cssText = `width:${r.width}px;height:${r.height}px;margin:${cs.margin};flex:none`;
+        it.before(ph);
+        it.classList.add("is-dragging");
+        it.style.cssText += `;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;pointer-events:none;z-index:9999`;
+        say("Dragging");
+      }
+      function end(commit) {
+        clearTimeout(d.timer);
+        offDoc.forEach((f2) => f2());
+        offDoc = [];
+        const x = d, it = x.item;
+        d = null;
+        if (!x.started) return;
+        const r = it.getBoundingClientRect(), to = reg.get(x.ph.parentNode) || x.from;
+        it.classList.remove("is-dragging");
+        it.style.cssText = x.css;
+        if (commit) {
+          x.ph.replaceWith(it);
+          const n = to.items().indexOf(it);
+          movedFrom(it, r);
+          emit(it, x.from, to, x.oldIndex, n);
+          say(`Dropped at position ${n + 1}`);
+        } else x.ph.remove();
+      }
+      const movedFrom = (it, r) => {
+        if (!motionOK() || !o.animate || !it.animate) return;
+        const b = it.getBoundingClientRect();
+        it.animate([{ transform: `translate(${r.left - b.left}px,${r.top - b.top}px)` }, { transform: "none" }], { duration: 160, easing: "ease-out" });
+      };
+      const track = (e) => {
+        const keep = (ev) => ev.preventDefault();
+        const tm = (ev) => {
+          if (d && d.started) ev.preventDefault();
+        };
+        const mv = (ev) => {
+          if (!d || ev.pointerId !== d.id) return;
+          d.x = ev.clientX;
+          d.y = ev.clientY;
+          const dist = Math.hypot(d.x - d.x0, d.y - d.y0);
+          if (!d.started) {
+            if (d.touch) {
+              if (dist > 8) end(false);
+              return;
+            }
+            if (dist > 4) start();
+            else return;
+          }
+          d.item.style.left = d.x - d.gx + "px";
+          d.item.style.top = d.y - d.gy + "px";
+          if (d.y < 40) scrollBy(0, -14);
+          else if (d.y > innerHeight - 40) scrollBy(0, 14);
+          place2(d.x, d.y);
+        };
+        const up = (ev) => {
+          if (d && ev.pointerId === d.id) end(ev.type === "pointerup");
+        };
+        offDoc.push(
+          on(document, "pointermove", mv),
+          on(document, "pointerup", up),
+          on(document, "pointercancel", up),
+          on(document, "touchmove", tm, { passive: false }),
+          on(document, "selectstart", keep),
+          on(document, "contextmenu", (ev) => {
+            if (d && d.touch) ev.preventDefault();
+          }),
+          on(document, "keydown", (ev) => {
+            if (ev.key === "Escape") end(false);
+          })
+        );
+      };
+      const offs = [
+        on(el, "pointerdown", (e) => {
+          if (d || kb || e.button > 0 && e.pointerType === "mouse") return;
+          const it = itemOf(e.target);
+          if (!it || !items().includes(it)) return;
+          const h = it.querySelector("[data-spark-handle]");
+          if (h ? !e.target.closest("[data-spark-handle]") : e.target.closest(NOPICK)) return;
+          d = { item: it, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, touch: e.pointerType === "touch" };
+          if (d.touch) d.timer = setTimeout(() => d && start(), o.delay);
+          track();
+        }),
+        on(el, "dragstart", (e) => {
+          if (itemOf(e.target)) e.preventDefault();
+        }),
+        /* ---------------------------------------------------------- keyboard */
+        on(el, "keydown", (e) => {
+          const it = e.target;
+          if (e.altKey || e.ctrlKey || e.metaKey || it.parentNode !== el || !items().includes(it)) return;
+          const k = e.key;
+          if (!kb) {
+            if (k !== " " && k !== "Enter") return;
+            kb = { item: it, from: me, oldIndex: items().indexOf(it) };
+            it.classList.add("is-picked");
+            it.setAttribute("aria-pressed", "true");
+            say(`Picked up item ${kb.oldIndex + 1} of ${items().length} in ${name(me)}. Arrow keys move, Space drops, Escape cancels.`);
+          } else if (kb.item !== it) return;
+          else if (k === " " || k === "Enter" || k === "Escape") {
+            const x = kb, L = reg.get(it.parentNode);
+            kb = null;
+            it.classList.remove("is-picked");
+            it.removeAttribute("aria-pressed");
+            if (k === "Escape") {
+              flip(lists(), () => put(x.from, it, x.oldIndex));
+              say("Cancelled");
+              it.focus();
+            } else {
+              const n = L.items().indexOf(it);
+              emit(it, x.from, L, x.oldIndex, n);
+              say(`Dropped at position ${n + 1} in ${name(L)}`);
+            }
+          } else {
+            const dl = k === "ArrowUp" || k === "ArrowLeft" ? -1 : k === "ArrowDown" || k === "ArrowRight" ? 1 : 0;
+            if (!dl) return;
+            const L = reg.get(it.parentNode), its = L.items(), i = its.indexOf(it), j = i + dl, ps2 = peers(), pj = ps2.indexOf(L) + dl;
+            if (j >= 0 && j < its.length) flip(lists(), () => put(L, it, j));
+            else if (ps2[pj]) flip(lists(), () => put(ps2[pj], it, dl > 0 ? 0 : 1e9));
+            else return e.preventDefault();
+            const N = reg.get(it.parentNode);
+            it.focus();
+            say(`Position ${N.items().indexOf(it) + 1} of ${N.items().length} in ${name(N)}`);
+          }
+          e.preventDefault();
+        })
+      ];
+      return () => {
+        if (d) end(false);
+        if (kb && el.contains(kb.item)) {
+          kb.item.classList.remove("is-picked");
+          kb.item.removeAttribute("aria-pressed");
+          put(kb.from, kb.item, kb.oldIndex);
+          kb = null;
+        }
+        offs.forEach((f2) => f2());
+        mo2.disconnect();
+        items().forEach((i) => i.classList.remove("spark-sortable__item"));
+        tabbed.forEach((i) => i.removeAttribute("tabindex"));
+        el.classList.remove("spark-sortable-on");
+        el.querySelectorAll(".spark-sortable__ph").forEach((n) => n.remove());
+        reg.delete(el);
+        if (o.group && groups.has(o.group)) {
+          groups.get(o.group).delete(me);
+          if (!groups.get(o.group).size) groups.delete(o.group);
+        }
+        if (!--liveN && live) {
+          live.remove();
+          live = null;
+        }
+      };
+    }
+  };
+
   // src/features/sparkles.js
   add("sparkle-shape", "star", (s) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="currentColor"><path d="M12 0c.6 7 4.9 11.4 12 12-7.1.6-11.4 5-12 12-.6-7-4.9-11.4-12-12 7.1-.6 11.4-5 12-12z"/></svg>`);
   var sparkles_default = {
@@ -7176,9 +7615,14 @@
       if (gy) {
         const k = (v) => Math.max(-1, Math.min(1, (v || 0) / 40));
         const tiltTo = rafThrottle((e) => {
+          const ang = (screen.orientation && screen.orientation.angle || window.orientation || 0) % 360;
+          let b = e.beta, gm = e.gamma;
+          if (ang === 90 || ang === -270) [b, gm] = [-gm, b];
+          else if (ang === 270 || ang === -90) [b, gm] = [gm, -b];
+          else if (ang === 180 || ang === -180) [b, gm] = [-b, -gm];
           el.classList.add("is-tilt-active", "is-tilting");
-          el.style.setProperty("--spark-ry", (k(e.gamma) * o.max).toFixed(2) + "deg");
-          el.style.setProperty("--spark-rx", (-k(e.beta - 45) * o.max).toFixed(2) + "deg");
+          el.style.setProperty("--spark-ry", (k(gm) * o.max).toFixed(2) + "deg");
+          el.style.setProperty("--spark-rx", (-k((b || 0) - (ang % 180 ? 0 : 45)) * o.max).toFixed(2) + "deg");
         });
         let off = null;
         offs.push(onVisible(el, (v) => {
@@ -7542,13 +7986,28 @@
     "slide-up": `::view-transition-new(root){animation:spark-tr-up ${d}ms cubic-bezier(.22,1,.36,1)}@keyframes spark-tr-up{from{transform:translateY(8%);opacity:0}}`,
     zoom: `::view-transition-new(root){animation:spark-tr-zoom ${d}ms cubic-bezier(.22,1,.36,1)}@keyframes spark-tr-zoom{from{transform:scale(.94);opacity:0}}`
   }[s] || "");
+  var early = null;
+  var inject = (s, d) => {
+    if (early) return early;
+    early = document.createElement("style");
+    early.setAttribute("data-spark-transition", "");
+    early.textContent = css(s, d);
+    (document.head || document.documentElement).appendChild(early);
+    return early;
+  };
+  var nativeOK = typeof CSSViewTransitionRule !== "undefined";
+  if (typeof document !== "undefined" && nativeOK) {
+    const r = document.documentElement, rootEl = r.classList.contains("spark-transition") ? r : document.body && document.body.classList.contains("spark-transition") ? document.body : null;
+    const num2 = parseFloat(rootEl && rootEl.getAttribute("data-spark-duration"));
+    if (rootEl && !matchMedia("(prefers-reduced-motion: reduce)").matches) inject(rootEl.getAttribute("data-spark-style") || "fade", num2 > 0 ? num2 : 400);
+  }
   var transition_default = {
     name: "transition",
     selector: ".spark-transition",
     defaults: { style: "fade", duration: 400, prefetch: true },
     init(el, o) {
       if (!motionOK()) return;
-      const native = typeof CSSViewTransitionRule !== "undefined";
+      const native = nativeOK;
       const offs = [];
       let curtain = null, style = null;
       const ss = {
@@ -7567,10 +8026,8 @@
         }
       };
       if (native) {
-        style = document.createElement("style");
-        style.setAttribute("data-spark-transition", "");
-        style.textContent = css(o.style, o.duration);
-        document.head.appendChild(style);
+        style = inject(o.style, o.duration);
+        if (style.textContent !== css(o.style, o.duration)) style.textContent = css(o.style, o.duration);
       } else {
         curtain = document.createElement("div");
         curtain.className = "spark-transition__curtain";
@@ -7634,6 +8091,7 @@
         offs.forEach((f2) => f2());
         curtain && curtain.remove();
         style && style.remove();
+        early = null;
       };
     }
   };
@@ -7790,7 +8248,7 @@
   };
 
   // src/spark-entry.js
-  define(ambient_default, animate_default, ascii_default, audio_default, beam_default, border_default, carousel_default, chapter_default, collapse_default, compare_default, confetti_default, copy_default, countdown_default, counter_default, cursor_default, dim_default, direction_default, distort_default, divider_default, drag_default, draggable_default, draw_default, feed_default, flip_default, glitch_default, globe_default, hscroll_default, kenburns_default, kinetic_default, layout_default, lazyimg_default, lightbox_default, lyrics_default, magnetic_default, marquee_default, mask_default, media_default, morph_default, mouse_default, nudge_default, odometer_default, parallax_default, particles_default, path_default, pixelate_default, popout_default, popup_default, pricing_default, progress_default, proximity_default, reel_default, reveal_default, ripple_default, schedule_default, scramble_default, scrollspy_default, scrub_default, sequence_default, shape_default, shimmer_default, sparkles_default, spinner_default, split_default, spotlight_default, stack_default, sticky_default, textfill_default, tilt_default, toast_default, totop_default, trail_default, transition_default, typed_default, zoom_default);
+  define(ambient_default, animate_default, ascii_default, audio_default, beam_default, border_default, carousel_default, chapter_default, collapse_default, compare_default, confetti_default, copy_default, countdown_default, counter_default, cursor_default, dim_default, direction_default, distort_default, divider_default, drag_default, draggable_default, draw_default, feed_default, flip_default, glitch_default, globe_default, hscroll_default, kenburns_default, kinetic_default, layout_default, lazyimg_default, lightbox_default, lyrics_default, magnetic_default, marquee_default, mask_default, media_default, morph_default, mouse_default, nudge_default, odometer_default, parallax_default, particles_default, path_default, pixelate_default, popout_default, popup_default, pricing_default, progress_default, proximity_default, reel_default, reveal_default, ripple_default, schedule_default, scramble_default, scrollspy_default, scrub_default, sequence_default, shape_default, shimmer_default, sortable_default, sparkles_default, spinner_default, split_default, spotlight_default, stack_default, sticky_default, textfill_default, tilt_default, toast_default, totop_default, trail_default, transition_default, typed_default, zoom_default);
   if (typeof window !== "undefined") window.Spark = core_default;
   autoBoot();
   var spark_entry_default = core_default;

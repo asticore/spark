@@ -1,7 +1,7 @@
 /* viz-arc — arc diagram: nodes on a line, links as arcs above (width = value).
    <div class="spark-viz-arc" data-spark-data='{"nodes":[{"id":"a","group":"x"},{"id":"b"}],"links":[{"source":"a","target":"b","value":3}]}'></div>
    Same graph JSON as viz-network. data-spark-sort="group|degree" reorders nodes. */
-import { COMMON, chart, palette, s, esc } from './_lib.js';
+import { COMMON, chart, palette, s, esc, groupLegend } from './_lib.js';
 import { on } from '../core.js';
 
 const arr = v => (Array.isArray(v) ? v : []);
@@ -26,11 +26,15 @@ export default {
     const j = el.querySelector(':scope > script[type="application/json"]');
     let d = read((o.data || '').trim() || (j && j.textContent));
     const offData = on(el, 'spark:data', e => { d = e.detail ? read(e.detail) : d; });
+    let applyHide = () => {};
+    const gl = groupLegend(el, o, () => applyHide());
     const draw = ({ g, w, h, deco }) => {
       const { N, L } = d, n = N.length;
       if (!n) return [];
       const groups = [...new Set(N.map(x => x.group))], pal = palette(el, o, groups.length);
       const col = x => pal[groups.indexOf(x.group)];
+      gl.set(groups.some(x => x != null) ? groups.map((x, i) => ({ key: x, label: x == null ? 'Other' : String(x), color: pal[i] })) : []);
+      const texts = [];
       const pad = deco ? { t: 4, b: 4, l: 8, r: 8 } : { t: 8, b: 56, l: 16, r: 16 };
       const step = n > 1 ? (w - pad.l - pad.r) / (n - 1) : 0, y0 = h - pad.b;
       const X = i => (n > 1 ? pad.l + i * step : w / 2);
@@ -53,12 +57,19 @@ export default {
           const t = s('text', { x: X(i), y: y0 + r + 8, class: 'spark-viz__label spark-chart__fade', 'text-anchor': step < 40 ? 'end' : 'middle', 'dominant-baseline': 'hanging', style: `--i:${i % 20}` }, g);
           if (step < 40) t.setAttribute('transform', `rotate(-60 ${X(i)} ${y0 + r + 8})`);
           t.textContent = x.label ?? x.id;
+          texts[i] = t;
         }
       });
+      applyHide = () => { // group legend: hide a group's nodes and every arc touching them
+        const off = N.map(x => gl.off(x.group));
+        N.forEach((x, i) => { marks[i].node.style.display = off[i] ? 'none' : ''; marks[i].skip = off[i]; if (texts[i]) texts[i].style.display = off[i] ? 'none' : ''; });
+        L.forEach((l, k) => { const a = ix.get(l.s), b = ix.get(l.t), m = marks[n + k]; m.node.style.display = off[a] || off[b] ? 'none' : ''; m.skip = off[a] || off[b]; });
+      };
+      applyHide();
       return marks;
     };
     draw.radius = 1;
     const stop = chart(el, o, draw);
-    return () => { offData(); stop(); };
+    return () => { offData(); stop(); gl.destroy(); };
   },
 };

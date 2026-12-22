@@ -5,7 +5,7 @@
    Edges: a>b solid, a~>b dashed, a=>b thick, a<>b both ways; ":label"; ER cardinality ":1..n" (1, n, 0n, 01).
    Place nodes with data-spark-cell="col,row[,colspan,rowspan]" (+ data-spark-cols), or data-spark-layout="auto"
    (direction TB|LR), or swimlanes data-spark-lanes="A|B" + data-spark-lane on nodes. data-spark-group="Name" boxes nodes. */
-import { on, rafThrottle, motionOK } from '../core.js';
+import { on, onVisible, rafThrottle, motionOK } from '../core.js';
 import { s, esc, palette } from './_lib.js';
 
 const OPS = /^([^<~=>:\s][^<~=>:]*?)\s*(<>|~>|=>|>)\s*([^:]+?)\s*(?::(.*))?$/;
@@ -75,7 +75,8 @@ export default {
     const cell = (n, c, r, cs = 1, rs = 1) => { set(n, 'gridColumn', `${c} / span ${cs}`); set(n, 'gridRow', `${r} / span ${rs}`); };
     const lanes = o.lanes;
     if (lanes.length || o.layout === 'auto') {
-      const ids = [...byId.keys()].filter(i => byId.get(i).parentElement === el);
+      const ids = [...byId.keys()]; // every node, including those inside [data-spark-group] wrappers
+      const wraps = [...el.querySelectorAll('[data-spark-group]')];
       const { r, back } = rankOf(ids, edges);
       const R = Math.max(0, ...r.values());
       const layers = Array.from({ length: R + 1 }, () => []);
@@ -91,6 +92,17 @@ export default {
       };
       place();
       for (let i = 0; i < 3; i++) { for (let l = 1; l <= R; l++) order(l, true); for (let l = R - 1; l >= 0; l--) order(l, false); }
+      // keep a group's members adjacent within each layer so its box stays compact
+      const topW = id => { let w = null; for (let q = byId.get(id).parentElement; q && q !== el; q = q.parentElement) if (q.hasAttribute('data-spark-group')) w = q; return w; };
+      if (wraps.length) {
+        // order layers by (group's mean relative position, own position) so groups keep consistent left/right bands in every layer
+        const rel = id => (pos.get(id) + 0.5) / layers[r.get(id)].length, sum = new Map();
+        ids.forEach(id => { const w = topW(id); if (w) { const q = sum.get(w) || (sum.set(w, [0, 0]), sum.get(w)); q[0] += rel(id); q[1]++; } });
+        const key = id => { const w = topW(id), q = w && sum.get(w); return q ? q[0] / q[1] : rel(id); };
+        const K = new Map(ids.map(id => [id, key(id)]));
+        layers.forEach(L => { L.sort((x, y) => K.get(x) - K.get(y) || (topW(x) === topW(y) ? pos.get(x) - pos.get(y) : 0)); });
+        place();
+      }
       if (lanes.length) {
         const laneIdx = n => { const v = n.dataset.sparkLane; const i = lanes.indexOf(v); return i >= 0 ? i : Math.max(0, (parseInt(v, 10) || 1) - 1); };
         let cols = R + 1;
@@ -103,12 +115,48 @@ export default {
         addCls(el, 'spark-diagram--lanes');
       } else {
         const LR = /^l/i.test(o.direction), mx = Math.max(...layers.map(L => L.length));
+        const A = new Map(), AT = new Map(), used = layers.map(() => new Set());
+        ids.forEach(id => AT.set(id, 1 + (mx - layers[r.get(id)].length) + 2 * pos.get(id)));
+        let span = mx * 2;
+        if (wraps.length) { // snap a group's members to the column band of its first member so group boxes stay disjoint
+          const anchor = new Map();
+          layers.forEach((L, li) => {
+            L.filter(id => !topW(id)).forEach(id => used[li].add(AT.get(id)));
+            const seen = new Map();
+            L.filter(id => topW(id)).forEach(id => {
+              const w = topW(id), n = seen.get(w) || 0;
+              seen.set(w, n + 1);
+              if (!anchor.has(w)) { anchor.set(w, AT.get(id)); used[li].add(AT.get(id)); return; }
+              let c = anchor.get(w) + 2 * n;
+              for (let q = 0; q < 8 && used[li].has(c); q++) c += 2;
+              if (!used[li].has(c)) { AT.set(id, c); used[li].add(c); } else used[li].add(AT.get(id));
+            });
+          });
+          AT.forEach(c => { span = Math.max(span, c + 1); });
+        }
         ids.forEach(id => {
-          const L = layers[r.get(id)], k = pos.get(id), at = 1 + (mx - L.length) + 2 * k;
-          LR ? cell(byId.get(id), r.get(id) + 1, at, 1, 2) : cell(byId.get(id), at, r.get(id) + 1, 2, 1);
+          const at = AT.get(id);
+          A.set(id, LR ? { c: r.get(id) + 1, r: at, cs: 1, rs: 2 } : { c: at, r: r.get(id) + 1, cs: 2, rs: 1 });
         });
-        gridify(el, LR ? R + 1 : mx * 2);
-        if (LR) set(el, 'gridTemplateRows', `repeat(${mx * 2},auto)`);
+        // a group wrapper spans the cells of its members and lays them out in its own sub-grid
+        const box = W => {
+          let c0 = 1e9, r0 = 1e9, c1 = 0, r1 = 0;
+          ids.forEach(id => { if (!W.contains(byId.get(id))) return; const a = A.get(id); c0 = Math.min(c0, a.c); r0 = Math.min(r0, a.r); c1 = Math.max(c1, a.c + a.cs - 1); r1 = Math.max(r1, a.r + a.rs - 1); });
+          return c1 ? { c: c0, r: r0, cs: c1 - c0 + 1, rs: r1 - r0 + 1 } : null;
+        };
+        const fill = (X, ox, oy) => {
+          ids.forEach(id => { const n = byId.get(id); if (n.parentElement === X) { const a = A.get(id); cell(n, a.c - ox + 1, a.r - oy + 1, a.cs, a.rs); } });
+          wraps.forEach(W => {
+            const b = W.parentElement === X && box(W);
+            if (!b) return;
+            cell(W, b.c - ox + 1, b.r - oy + 1, b.cs, b.rs); set(W, 'justifySelf', 'stretch'); set(W, 'alignSelf', 'stretch');
+            gridify(W, b.cs); set(W, 'gridTemplateRows', `repeat(${b.rs},auto)`);
+            fill(W, b.c, b.r);
+          });
+        };
+        fill(el, 1, 1);
+        gridify(el, LR ? R + 1 : span);
+        if (LR) set(el, 'gridTemplateRows', `repeat(${span},auto)`);
       }
     } else {
       [el, ...el.querySelectorAll('[data-spark-group]')].forEach(c => {
@@ -300,6 +348,8 @@ export default {
       }),
       on(window, 'resize', lay),
     ];
+    // SMIL flow dots keep running off-screen: pause them while the diagram is out of view
+    offs.push(onVisible(el, v => { try { v ? svg.unpauseAnimations() : svg.pauseAnimations(); } catch (_) {} }));
     let ro;
     if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(lay); ro.observe(el); nodes.forEach(n => ro.observe(n)); }
 

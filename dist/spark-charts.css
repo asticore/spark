@@ -1,4 +1,4 @@
-/*! Spark Charts v0.4.1 | MIT | https://github.com/asticore/spark */
+/*! Spark Charts v0.5.0 | MIT | https://github.com/asticore/spark */
 @layer shine, spark;
 @layer spark {
 /* Spark charts — shared styles. Colors come from Shine tokens; override with
@@ -32,6 +32,12 @@
 .spark-chart__plot.is-in .spark-chart__grow, .spark-chart__plot.is-in .spark-chart__grow-x { transform: none; }
 .spark-chart__plot.is-in .spark-chart__draw { stroke-dashoffset: 0; }
 .spark-chart__plot.is-in .spark-chart__fade { opacity: 1; }
+/* zoom (data-spark-zoom): brush rect, reset button */
+.spark-chart--zoom .spark-chart__svg { cursor: crosshair; touch-action: pan-y; }
+.spark-chart__brush { fill: var(--sh-primary, #6366f1); fill-opacity: .15; stroke: var(--sh-primary, #6366f1); stroke-opacity: .5; pointer-events: none; }
+.spark-chart__reset { position: absolute; inset-block-start: 0; inset-inline-end: 0; z-index: 4; padding: .2rem .55rem; border: 1px solid var(--sh-border, #e2e8f0); border-radius: var(--sh-radius, .375rem); background: var(--sh-surface, #fff); color: var(--sh-text, inherit); font: inherit; font-size: .75rem; cursor: pointer; }
+.spark-chart__reset[hidden] { display: none; }
+.spark-chart__reset:focus-visible { outline: 2px solid var(--sh-primary, #6366f1); }
 @media (prefers-reduced-motion: reduce) { .spark-chart__plot * { transition: none !important; } .spark-chart__tip { transition: none; } }
 
 /* chart-bullet — row labels use the axis text color. */

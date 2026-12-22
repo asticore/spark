@@ -1,9 +1,24 @@
 /* viz-network — force-directed graph (own velocity-Verlet simulation, no deps).
    <div class="spark-viz-network" data-spark-data='{"nodes":[{"id":"a","group":"x"},{"id":"b"}],"links":[{"source":"a","target":"b"}]}'></div>
-   Drag nodes, wheel/drag background to zoom/pan, hover highlights neighbours, arrows move between nodes. */
-import { COMMON, chart, palette, s, esc } from './_lib.js';
+   Drag nodes, Ctrl/Cmd+wheel (or pinch) to zoom, drag background to pan, hover highlights neighbours, arrows move between nodes. */
+import { COMMON, chart, palette, s, esc, groupLegend } from './_lib.js';
 import { on, motionOK } from '../core.js';
 
+const zoomHint = el => { // brief "Ctrl + scroll to zoom" overlay on plain wheel
+  let h = null, t = 0;
+  const show = () => {
+    if (!h) {
+      h = document.createElement('div'); h.setAttribute('aria-hidden', 'true'); h.textContent = (/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl') + ' + scroll to zoom';
+      h.style.cssText = 'position:fixed;z-index:9;pointer-events:none;padding:.35em .8em;border-radius:99px;font:600 .8rem system-ui,sans-serif;background:rgba(0,0,0,.72);color:#fff;transform:translate(-50%,-50%);transition:opacity .2s';
+      document.body.appendChild(h);
+    }
+    const r = el.getBoundingClientRect();
+    h.style.left = r.left + r.width / 2 + 'px'; h.style.top = r.top + Math.min(r.height / 2, innerHeight / 2) + 'px'; h.style.opacity = 1;
+    clearTimeout(t); t = setTimeout(() => { h && (h.style.opacity = 0); }, 1100);
+  };
+  show.stop = () => { clearTimeout(t); h && h.remove(); h = null; };
+  return show;
+};
 const arr = v => (Array.isArray(v) ? v : []);
 const norm = d => {
   d = d && typeof d === 'object' ? d : {};
@@ -24,6 +39,9 @@ export default {
     const j = el.querySelector(':scope > script[type="application/json"]');
     let d = read((o.data || '').trim() || (j && j.textContent));
     const offData = on(el, 'spark:data', e => { d = e.detail ? norm(e.detail) : d; }); // before chart(): runs first
+    const hint = zoomHint(el);
+    let applyHide = () => {};
+    const gl = groupLegend(el, o, () => applyHide());
     let S, raf = 0, view = { k: 1, x: 0, y: 0 }, bound = 0, cur;
     const cancel = () => { cancelAnimationFrame(raf); raf = 0; };
 
@@ -76,6 +94,14 @@ export default {
         rel: L.filter(l => l.s === i || l.t === i).map(l => (l.s === i ? l.t : l.s)),
         hit: (px, py) => Math.hypot(px - marks[i].x, py - marks[i].y) <= n.r * view.k + 3,
       }));
+      // group legend: hide/show a group's nodes, their links and labels (no re-render)
+      gl.set(groups.some(x => x != null) ? groups.map((x, i) => ({ key: x, label: x == null ? 'Other' : String(x), color: pal[i] })) : []);
+      applyHide = () => {
+        const off = N.map(n => gl.off(n.group));
+        circles.forEach((c, i) => { c.style.display = off[i] ? 'none' : ''; marks[i].skip = off[i]; if (texts[i]) texts[i].style.display = off[i] ? 'none' : ''; });
+        lines.forEach((ln, i) => { ln.style.display = off[L[i].s] || off[L[i].t] ? 'none' : ''; });
+      };
+      applyHide();
       const paint = () => {
         N.forEach((n, i) => {
           circles[i].setAttribute('cx', n.x); circles[i].setAttribute('cy', n.y);
@@ -114,6 +140,7 @@ export default {
         const up = () => { if (drag) { drag.fx = drag.fy = null; S.t = 0; cur.go(); } drag = pan = null; };
         svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
         if (o.zoom) svg.addEventListener('wheel', e => {
+          if (!e.ctrlKey && !e.metaKey) { hint(); return; } // plain wheel scrolls the page
           e.preventDefault();
           const [x, y] = P(e), k = Math.max(0.3, Math.min(8, view.k * Math.exp(-e.deltaY * 0.0015))), q = k / view.k;
           view = { k, x: x - (x - view.x) * q, y: y - (y - view.y) * q };
@@ -124,6 +151,6 @@ export default {
     };
     draw.radius = 1;
     const stop = chart(el, o, draw);
-    return () => { cancel(); offData(); stop(); };
+    return () => { cancel(); offData(); stop(); hint.stop(); gl.destroy(); };
   },
 };

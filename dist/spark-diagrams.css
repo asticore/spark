@@ -1,4 +1,4 @@
-/*! Spark Diagrams v0.4.1 | MIT | https://github.com/asticore/spark */
+/*! Spark Diagrams v0.5.0 | MIT | https://github.com/asticore/spark */
 @layer shine, spark;
 @layer spark {
 /* Spark charts — shared styles. Colors come from Shine tokens; override with
@@ -32,7 +32,28 @@
 .spark-chart__plot.is-in .spark-chart__grow, .spark-chart__plot.is-in .spark-chart__grow-x { transform: none; }
 .spark-chart__plot.is-in .spark-chart__draw { stroke-dashoffset: 0; }
 .spark-chart__plot.is-in .spark-chart__fade { opacity: 1; }
+/* zoom (data-spark-zoom): brush rect, reset button */
+.spark-chart--zoom .spark-chart__svg { cursor: crosshair; touch-action: pan-y; }
+.spark-chart__brush { fill: var(--sh-primary, #6366f1); fill-opacity: .15; stroke: var(--sh-primary, #6366f1); stroke-opacity: .5; pointer-events: none; }
+.spark-chart__reset { position: absolute; inset-block-start: 0; inset-inline-end: 0; z-index: 4; padding: .2rem .55rem; border: 1px solid var(--sh-border, #e2e8f0); border-radius: var(--sh-radius, .375rem); background: var(--sh-surface, #fff); color: var(--sh-text, inherit); font: inherit; font-size: .75rem; cursor: pointer; }
+.spark-chart__reset[hidden] { display: none; }
+.spark-chart__reset:focus-visible { outline: 2px solid var(--sh-primary, #6366f1); }
 @media (prefers-reduced-motion: reduce) { .spark-chart__plot * { transition: none !important; } .spark-chart__tip { transition: none; } }
+
+/* diagram-blueprint — grid of lanes × steps, lines of visibility, connectors. */
+.spark-blueprint-on { display: grid; grid-template-columns: minmax(6.5rem, max-content) repeat(var(--spark-bp-cols, 1), minmax(9rem, 1fr)); gap: 1.5rem 1.5rem; overflow-x: auto;
+  align-items: stretch; color: var(--sh-text, #0f172a); font-size: .875rem; padding-block: .25rem; }
+.spark-bp__step { align-self: end; font-weight: 700; text-align: center; padding-block-end: .25rem; }
+.spark-bp__band { margin: -.75rem -.75rem; border-radius: var(--sh-radius, .5rem); background: color-mix(in oklab, var(--sh-text-muted, #64748b) 5%, transparent); }
+.spark-bp__band.is-alt { background: color-mix(in oklab, var(--sh-text-muted, #64748b) 10%, transparent); }
+.spark-bp__lane { z-index: 1; align-self: center; font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--sh-text-muted, #64748b); }
+.spark-bp__rule { position: relative; z-index: 1; align-self: start; margin-block-start: -.75rem; border-block-start: 2px dashed var(--sh-text-muted, #94a3b8); pointer-events: none; }
+.spark-bp__rule span { position: absolute; inset-inline-end: .5rem; inset-block-start: -.7rem; padding: 0 .5rem; border-radius: 99px; font-size: .7rem; font-weight: 600; background: var(--sh-surface, #fff); color: var(--sh-text-muted, #64748b); }
+.spark-bp__card { position: relative; z-index: 2; box-sizing: border-box; align-self: center; padding: .5rem .7rem; border-radius: var(--sh-radius, .5rem); border: 1px solid var(--sh-border, #e2e8f0);
+  background: var(--sh-surface, #fff); box-shadow: var(--sh-shadow-1, 0 1px 2px rgb(0 0 0 / .08)); text-align: center; }
+.spark-bp__links { position: absolute; inset: 0 auto auto 0; z-index: 1; pointer-events: none; overflow: visible; color: var(--sh-text-muted, #64748b); }
+.spark-bp__edge { stroke: currentColor; stroke-width: 1.5; }
+.spark-bp__sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; padding: 0; list-style: none; white-space: nowrap; }
 
 /* diagram-cycle */
 .spark-cyc__num { fill: #fff; font-size: 13px; font-weight: 700; pointer-events: none; }
@@ -117,6 +138,24 @@
 .spark-diagram__edge.is-hl .spark-diagram__line { stroke-width: 2.4; }
 @media (prefers-reduced-motion: reduce) { .spark-diagram__node, .spark-diagram__edge, .spark-diagram__line { transition: none; } }
 
+/* diagram-kanban — columns, cards, drag states. Without JS the sections stack as plain content. */
+.spark-kanban__live { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.spark-kanban-on { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(15rem, 1fr); gap: 1rem; overflow-x: auto; align-items: start; padding-block-end: .5rem; }
+.spark-kanban-on > [data-spark-col] { display: flex; flex-direction: column; gap: .5rem; padding: .75rem; min-block-size: 6rem; border-radius: var(--sh-radius, .5rem);
+  background: color-mix(in oklab, var(--sh-text-muted, #64748b) 9%, var(--sh-surface, #fff)); border: 1px solid var(--sh-border, #e2e8f0); transition: box-shadow .2s, border-color .2s; }
+.spark-kanban__head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.spark-kanban-on h3 { margin: 0; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--sh-text-muted, #64748b); }
+.spark-kanban__count { font-size: .75rem; font-variant-numeric: tabular-nums; padding: .05rem .5rem; border-radius: 99px; background: var(--sh-surface, #fff); border: 1px solid var(--sh-border, #e2e8f0); }
+.is-over > .spark-kanban__head .spark-kanban__count { background: var(--sh-danger, #ef4444); border-color: transparent; color: #fff; }
+.spark-kanban-on > .is-target { border-color: var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))); box-shadow: 0 0 0 2px color-mix(in oklab, var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))) 25%, transparent); }
+.spark-kanban-on > .is-full { opacity: .55; }
+.spark-kanban__card { box-sizing: border-box; padding: .6rem .75rem; border-radius: var(--sh-radius, .5rem); border: 1px solid var(--sh-border, #e2e8f0); background: var(--sh-surface, #fff);
+  color: var(--sh-text, #0f172a); box-shadow: var(--sh-shadow-1, 0 1px 2px rgb(0 0 0 / .08)); font-size: .875rem; cursor: grab; touch-action: manipulation; }
+.spark-kanban__card:focus-visible, .spark-kanban__card.is-picked { outline: 2px solid var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))); outline-offset: 2px; }
+.spark-kanban__card.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; box-shadow: var(--sh-shadow-3, 0 10px 28px rgb(0 0 0 / .22)); scale: 1.02; opacity: .96; }
+.spark-kanban__ph { box-sizing: border-box; border: 2px dashed color-mix(in oklab, var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))) 55%, transparent); border-radius: var(--sh-radius, .5rem);
+  background: color-mix(in oklab, var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))) 8%, transparent); }
+
 /* diagram-sequence — lifelines, arrows, frames. Colours from Shine tokens. */
 .spark-seq { --spark-seq-line: var(--sh-text-muted, #64748b); --spark-seq-ink: var(--sh-text, #0f172a); --spark-seq-note: color-mix(in oklab, var(--sh-warning, #f59e0b) 16%, var(--sh-surface, #fff)); }
 .spark-seq__wrap { overflow-x: auto; }
@@ -161,6 +200,18 @@
 .has-hot .spark-seq__msg, .has-hot .spark-seq__note, .has-hot .spark-seq__frame { transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) { .spark-seq__svg * { transition: none !important; } }
 
+/* diagram-storymap — activity / task headers, release lanes, story cards. */
+.spark-storymap__grid { display: grid; gap: .5rem; overflow-x: auto; padding-block-end: .5rem; font-size: .875rem; color: var(--sh-text, #0f172a); }
+.spark-storymap__act, .spark-storymap__task { box-sizing: border-box; padding: .5rem .75rem; border-radius: var(--sh-radius, .5rem); border: 1px solid var(--sh-border, #e2e8f0);
+  border-block-start: 3px solid var(--spark-tone, var(--sh-primary, #6366f1)); background: var(--sh-surface, #fff); font-weight: 600; min-inline-size: 0; }
+.spark-storymap__act { background: color-mix(in oklab, var(--spark-tone, var(--sh-primary, #6366f1)) 14%, var(--sh-surface, #fff)); }
+.spark-storymap__task { font-weight: 500; border-block-start-width: 1px; }
+.spark-storymap__cell { display: flex; flex-direction: column; gap: .4rem; min-block-size: 3rem; padding-block-start: .5rem; border-block-start: 2px dashed var(--sh-border, #cbd5e1); min-inline-size: 0; }
+.spark-storymap__rel { position: sticky; inset-inline-start: 0; z-index: 1; padding: .5rem .5rem .5rem 0; border-block-start: 2px dashed var(--sh-border, #cbd5e1);
+  background: var(--sh-bg, var(--sh-surface, #fff)); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--sh-text-muted, #64748b); }
+.spark-storymap__story { padding: .45rem .6rem; border-radius: var(--sh-radius, .5rem); border: 1px solid var(--sh-border, #e2e8f0);
+  background: color-mix(in oklab, var(--spark-tone, var(--sh-primary, #6366f1)) 8%, var(--sh-surface, #fff)); box-shadow: var(--sh-shadow-1, 0 1px 2px rgb(0 0 0 / .08)); }
+
 /* diagram-tree — chips, connectors. Without JS the nested list is shown as-is. */
 .spark-diagram-tree { --spark-tree-line: var(--sh-border-strong, color-mix(in oklab, var(--sh-text-muted, #64748b) 45%, transparent)); }
 .spark-diagram-tree.spark-tree-on { position: relative; list-style: none; margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; inline-size: 100%; }
@@ -185,4 +236,27 @@
 .spark-tree--right .spark-tree__node, .spark-tree--mind .spark-tree__node { text-align: start; }
 .spark-tree--pending .spark-tree__node, .spark-tree--pending .spark-tree__link { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .spark-tree-on * { transition: none !important; } }
+
+/* diagram-wardley — axes, components, links, movement. */
+.spark-wardley-on { color: var(--sh-text, #0f172a); }
+.spark-wardley__svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; font-size: 12px; font-family: inherit; }
+.spark-wardley__axis text { fill: var(--sh-text-muted, #64748b); }
+.spark-wardley__axis .spark-wardley__title { font-weight: 600; letter-spacing: .03em; }
+.spark-wardley__line { stroke: var(--sh-text-muted, #64748b); stroke-width: 1.5; color: var(--sh-text-muted, #64748b); }
+.spark-wardley__stage { stroke: var(--sh-border, #cbd5e1); stroke-dasharray: 4 5; }
+.spark-wardley__link { stroke: var(--sh-text-muted, #64748b); stroke-opacity: .55; stroke-width: 1.5; transition: stroke-opacity .2s, stroke-width .2s; }
+.spark-wardley__link.is-hot { stroke: var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))); stroke-opacity: 1; stroke-width: 2.5; }
+.spark-wardley__move { stroke: var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))); stroke-width: 1.8; stroke-dasharray: 5 4; color: var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))); }
+.spark-wardley__ghost { fill: none; stroke: var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))); stroke-dasharray: 3 3; }
+.spark-wardley__node { cursor: default; outline: none; transition: opacity .2s; }
+.spark-wardley__dot { fill: var(--sh-surface, #fff); stroke: var(--spark-tone, var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1)))); stroke-width: 2; transition: r .15s; }
+.spark-wardley__node text { fill: var(--sh-text, #0f172a); paint-order: stroke; stroke: var(--sh-surface, #fff); stroke-width: 3px; stroke-linejoin: round; }
+.spark-wardley__inertia { fill: var(--sh-text, #0f172a); }
+.spark-wardley__node:focus-visible .spark-wardley__dot, .spark-wardley__node.is-hot .spark-wardley__dot { stroke-width: 3.5; fill: color-mix(in oklab, var(--spark-tone, var(--sh-primary, #6366f1)) 25%, var(--sh-surface, #fff)); }
+.has-hot .spark-wardley__node:not(.is-hot) { opacity: .3; }
+.has-hot .spark-wardley__link:not(.is-hot) { stroke-opacity: .15; }
+@keyframes spark-wardley-in { from { opacity: 0; } }
+.spark-wardley-on.is-anim .spark-wardley__node { animation: spark-wardley-in .45s both; animation-delay: calc(var(--i, 0) * 40ms); }
+.spark-wardley-on.is-anim .spark-wardley__link { animation: spark-wardley-in .6s both; }
+@media (prefers-reduced-motion: reduce) { .spark-wardley-on * { transition: none !important; animation: none !important; } }
 }

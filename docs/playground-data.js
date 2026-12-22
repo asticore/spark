@@ -2366,19 +2366,25 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-shape",
      "def": "wave",
-     "desc": "wave · waves · tilt · curve · triangle · arrow · zigzag · clouds · mountains · drips · steps · spikes · sawtooth · chevron · swoosh · leaves · hills, or any registered divider-shape",
+     "desc": "Any shape above, or any registered divider-shape.",
      "type": "text"
     },
     {
      "attr": "data-spark-color",
      "def": "",
-     "desc": "Fill color; empty = --spark-divider-color or Shine --sh-bg.",
+     "desc": "Fill color; \"#a|#b\" = horizontal gradient; empty = --spark-divider-color or Shine --sh-bg.",
      "type": "text"
     },
     {
      "attr": "data-spark-height",
      "def": "80",
      "desc": "Height in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-width",
+     "def": "100",
+     "desc": "Shape width in % of the section; above 100 stretches it past the edges.",
      "type": "number"
     },
     {
@@ -2396,19 +2402,43 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-animate",
      "def": "none",
-     "desc": "none · drift (periodic shapes scroll sideways) · layers (3 drifting copies) · float (bob). Non-periodic shapes fall back to float.",
+     "desc": "none · morph (shape undulates in place, SMIL path morph; also used for any truthy value) · layers (3 depth copies, offset phases) · mirror (slides back and forth) · water (rock + pulse) · breathe · float · scroll (grows in as it enters the viewport) · hover (morphs while the section is hovered) · drift (legacy one-way slide, periodic shapes).",
      "type": "text"
     },
     {
      "attr": "data-spark-speed",
      "def": "12",
-     "desc": "Seconds per drift loop.",
+     "desc": "Seconds per cycle (morph runs a little faster).",
      "type": "number"
+    },
+    {
+     "attr": "data-spark-motion",
+     "def": "natural",
+     "desc": "light · natural · strong: strength of morph, water rock and pulse.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-depth",
+     "def": "0",
+     "desc": "Number of stacked copies 1-3 (opacity .25/.5/1); 0 = 3 for layers, otherwise 1.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-opacity",
+     "def": "1",
+     "desc": "Overall opacity 0-1.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-front",
+     "def": "false",
+     "desc": "Draw the divider above the section content.",
+     "type": "bool"
     },
     {
      "attr": "data-spark-path",
      "def": "",
-     "desc": "Custom SVG path data in a 1200x120 viewBox (e.g. \"M0,60 C300,0 700,120 1200,40 L1200,120 L0,120 Z\"); overrides shape, not periodic (drift falls back to float).",
+     "desc": "Custom SVG path data in a 1200x120 viewBox (e.g. \"M0,60 C300,0 700,120 1200,40 L1200,120 L0,120 Z\"); overrides shape, not periodic (drift falls back to float; morph only for M/L/C/Q/S/T absolute paths).",
      "type": "text"
     },
     {
@@ -2418,7 +2448,7 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "example": "<section class=\"p-6 tone-primary\" style=\"position:relative;height:280px;overflow:hidden;background:var(--sh-primary,#4f46e5);color:#fff\">\n  <h3>Wavy section</h3><p>Dividers drift along the bottom edge.</p>\n  <div class=\"spark-divider\" data-spark-shape=\"waves\" data-spark-animate=\"drift\" data-spark-position=\"bottom\" data-spark-height=\"90\" data-spark-color=\"#fff\"></div>\n</section>"
+   "example": "<section class=\"p-6\" style=\"position:relative;height:260px;overflow:hidden;background:var(--sh-primary,#4f46e5);color:#fff\">\n  <h3>Morphing waves</h3><p>The waves undulate in place (default animation).</p>\n  <div class=\"spark-divider\" data-spark-shape=\"waves\" data-spark-animate=\"morph\" data-spark-position=\"bottom\" data-spark-height=\"90\" data-spark-color=\"#fff\"></div>\n</section>"
   },
   {
    "name": "shape",
@@ -3102,6 +3132,42 @@ window.SPARK_PLAYGROUND = {
    "example": "<div class=\"spark-collapse stack gap-2 p-6\">\n  <details class=\"card p-4\" name=\"faq\" open><summary>What is Spark?</summary><p class=\"mt-2\">A small JS partner for the Shine CSS framework.</p></details>\n  <details class=\"card p-4\" name=\"faq\"><summary>Is it accessible?</summary><p class=\"mt-2\">Native details/summary: keyboard and screen readers work as usual.</p><p>Opening one closes the other, animated.</p></details>\n  <details class=\"card p-4\" name=\"faq\"><summary>Does it need JS?</summary><p class=\"mt-2\">No: without JS the accordion toggles natively.</p></details>\n</div>"
   },
   {
+   "name": "sortable",
+   "title": "Sortable lists",
+   "group": "Components",
+   "kind": "effect",
+   "classes": [
+    "spark-sortable"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-group",
+     "def": "",
+     "desc": "Lists with the same group name exchange items.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-items",
+     "def": "",
+     "desc": "CSS selector limiting which children are sortable (others stay put).",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-delay",
+     "def": "200",
+     "desc": "Touch long-press in ms before a drag starts.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-animate",
+     "def": "true",
+     "desc": "FLIP animation (always off with reduced motion).",
+     "type": "bool"
+    }
+   ],
+   "example": "<ul class=\"spark-sortable card p-4\" aria-label=\"Priorities\" style=\"list-style:none;display:grid;gap:.5rem;max-width:22rem\">\n  <li class=\"card p-3\">Write the docs</li><li class=\"card p-3\">Fix the flaky test</li><li class=\"card p-3\">Ship v2</li><li class=\"card p-3\">Celebrate</li></ul>"
+  },
+  {
    "name": "spinner",
    "title": "Spinners",
    "group": "Components",
@@ -3499,12 +3565,6 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-label",
      "def": "",
      "desc": "Accessible name. Empty = decorative (aria-hidden).",
-     "type": "text"
-    },
-    {
-     "attr": "data-spark-lib",
-     "def": "jsDelivr @lottiefiles/dotlottie-web",
-     "desc": "ES module URL exporting DotLottie (self-host it for privacy / offline).",
      "type": "text"
     }
    ],
@@ -4087,6 +4147,12 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-background",
      "def": "false",
      "desc": "Decorative: fills the element behind its content.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-zoom",
+     "def": "false",
+     "desc": "Drag horizontally to zoom into an x-range, Ctrl+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.",
      "type": "bool"
     },
     {
@@ -4990,6 +5056,12 @@ window.SPARK_PLAYGROUND = {
      "type": "bool"
     },
     {
+     "attr": "data-spark-zoom",
+     "def": "false",
+     "desc": "Drag horizontally to zoom into an x-range, Ctrl+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.",
+     "type": "bool"
+    },
+    {
      "attr": "data-spark-title",
      "def": "",
      "desc": "Accessible name (else aria-label or first heading).",
@@ -5587,6 +5659,12 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-background",
      "def": "false",
      "desc": "Decorative: fills the element behind its content.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-zoom",
+     "def": "false",
+     "desc": "Drag horizontally to zoom into an x-range, Ctrl+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.",
      "type": "bool"
     },
     {
@@ -6325,6 +6403,48 @@ window.SPARK_PLAYGROUND = {
    "example": "<div class=\"card p-4\"><div class=\"spark-diagram-flow\" data-spark-layout=\"auto\" data-spark-edges=\"start>in|in>check|check>ok:Yes|check>fix:No|fix>in:retry|ok>done\">\n  <div id=\"start\" data-spark-shape=\"pill\" data-spark-tone=\"success\">Start</div>\n  <div id=\"in\">Receive order</div>\n  <div id=\"check\" data-spark-shape=\"diamond\">In stock?</div>\n  <div id=\"ok\">Ship order</div>\n  <div id=\"fix\" data-spark-tone=\"warning\">Backorder</div>\n  <div id=\"done\" data-spark-shape=\"pill\" data-spark-tone=\"primary\">Done</div>\n</div></div>"
   },
   {
+   "name": "diagram-kanban",
+   "title": "Kanban board",
+   "group": "Diagrams",
+   "kind": "chart",
+   "classes": [
+    "spark-diagram-kanban"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-col",
+     "def": "",
+     "desc": "On each column: its title.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-limit",
+     "def": "0",
+     "desc": "On a column: WIP limit (0 = none).",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-delay",
+     "def": "200",
+     "desc": "Touch long-press in ms before a drag starts.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-animate",
+     "def": "true",
+     "desc": "FLIP animation (off for reduced motion).",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-title",
+     "def": "",
+     "desc": "Accessible name of the board.",
+     "type": "text"
+    }
+   ],
+   "example": "<div class=\"spark-diagram-kanban\" data-spark-title=\"Sprint board\">\n  <section data-spark-col=\"To do\"><article>Write the docs</article><article>Fix login redirect</article><article>Design empty state</article></section>\n  <section data-spark-col=\"Doing\" data-spark-limit=\"2\"><article>Refactor billing</article></section>\n  <section data-spark-col=\"Done\"><article>Set up CI</article></section></div>"
+  },
+  {
    "name": "chart-pyramid",
    "title": "Pyramid",
    "group": "Diagrams",
@@ -6571,6 +6691,78 @@ window.SPARK_PLAYGROUND = {
    "example": "<div class=\"card p-6 spark-diagram-sequence\" data-spark-title=\"Token refresh\" data-spark-bottom><script type=\"text/plain\">\nparticipant Client\nparticipant API as \"API Gateway\"\nparticipant Auth\nClient -> API: GET /me\nAPI --> Client: 401 Unauthorized\nnote over Client: token expired\nloop retry up to 3x\n  Client ->> Auth: POST /refresh\n  alt valid refresh token\n    Auth --> Client: new access token\n  else revoked\n    Auth --> Client: 403\n  end\nend\nClient -> API: GET /me\nAPI -> API: verify JWT\nAPI --> Client: 200 OK\n</script></div>"
   },
   {
+   "name": "diagram-blueprint",
+   "title": "Service blueprint",
+   "group": "Diagrams",
+   "kind": "chart",
+   "classes": [
+    "spark-diagram-blueprint"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-steps",
+     "def": "1..n",
+     "desc": "Step names (default: numbers up to the largest step used).",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-lanes",
+     "def": "Evidence|Customer actions|Frontstage|Backstage|Support",
+     "desc": "Lane names, top to bottom.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-lines",
+     "def": "classic three",
+     "desc": "Labelled dashed lines: \"count:Label|count:Label\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-edges",
+     "def": "",
+     "desc": "Connectors between card ids: a>b|b~>c.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-title",
+     "def": "",
+     "desc": "Accessible name.",
+     "type": "text"
+    }
+   ],
+   "example": "<div class=\"card p-6\"><div class=\"spark-diagram-blueprint\" data-spark-steps=\"Discover|Book|Arrive|Pay\" data-spark-edges=\"a>b|b>c|c>d|f>g|g~>h|b>g|d>h2\" data-spark-title=\"Booking blueprint\">\n  <div id=\"e1\" data-spark-lane=\"Evidence\" data-spark-step=\"1\">Website</div>\n  <div id=\"e2\" data-spark-lane=\"Evidence\" data-spark-step=\"3\">Menu card</div>\n  <div id=\"a\" data-spark-lane=\"Customer actions\" data-spark-step=\"1\">Searches</div>\n  <div id=\"b\" data-spark-lane=\"Customer actions\" data-spark-step=\"2\">Books table</div>\n  <div id=\"c\" data-spark-lane=\"Customer actions\" data-spark-step=\"3\">Arrives</div>\n  <div id=\"d\" data-spark-lane=\"Customer actions\" data-spark-step=\"4\">Pays</div>\n  <div id=\"f\" data-spark-lane=\"Frontstage\" data-spark-step=\"1\">Listing shown</div>\n  <div id=\"g\" data-spark-lane=\"Frontstage\" data-spark-step=\"2\">Confirms by SMS</div>\n  <div id=\"h\" data-spark-lane=\"Frontstage\" data-spark-step=\"3\">Greets guest</div>\n  <div id=\"h2\" data-spark-lane=\"Frontstage\" data-spark-step=\"4\">Takes payment</div>\n  <div data-spark-lane=\"Backstage\" data-spark-step=\"2\">Update rota</div>\n  <div data-spark-lane=\"Support\" data-spark-step=\"2\">Booking system</div>\n  <div data-spark-lane=\"Support\" data-spark-step=\"4\">Card terminal</div></div></div>"
+  },
+  {
+   "name": "diagram-storymap",
+   "title": "Story map",
+   "group": "Diagrams",
+   "kind": "chart",
+   "classes": [
+    "spark-diagram-storymap"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-releases",
+     "def": "",
+     "desc": "Release lane names: MVP|v1.1|Later.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-data",
+     "def": "",
+     "desc": "JSON model (alternative to the list).",
+     "type": "json"
+    },
+    {
+     "attr": "data-spark-title",
+     "def": "",
+     "desc": "Accessible name.",
+     "type": "text"
+    }
+   ],
+   "example": "<div class=\"card p-6\"><ul class=\"spark-diagram-storymap\" data-spark-releases=\"MVP|v1.1|Later\" aria-label=\"Shop story map\">\n  <li data-spark-tone=\"primary\">Browse<ul>\n    <li>Search<ul><li data-spark-release=\"MVP\">Keyword search</li><li data-spark-release=\"v1.1\">Filters</li></ul></li>\n    <li>Compare<ul><li data-spark-release=\"Later\">Side-by-side</li></ul></li></ul></li>\n  <li data-spark-tone=\"success\">Buy<ul>\n    <li>Check out<ul><li data-spark-release=\"MVP\">Card payment</li><li data-spark-release=\"MVP\">Order email</li><li data-spark-release=\"v1.1\">Apple Pay</li></ul></li></ul></li>\n  <li data-spark-tone=\"warning\">Support<ul>\n    <li>Get help<ul><li data-spark-release=\"v1.1\">Live chat</li></ul></li></ul></li></ul></div>"
+  },
+  {
    "name": "diagram-tree",
    "title": "Tree diagram",
    "group": "Diagrams",
@@ -6725,6 +6917,60 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"card p-6\">\n  <h3 class=\"m-0 mb-3\">Who uses what</h3>\n  <div class=\"spark-chart-venn\" data-spark-data='[{\"sets\":[\"Web\"],\"size\":120},{\"sets\":[\"Mobile\"],\"size\":80},{\"sets\":[\"Desktop\"],\"size\":50},{\"sets\":[\"Web\",\"Mobile\"],\"size\":35},{\"sets\":[\"Web\",\"Desktop\"],\"size\":20},{\"sets\":[\"Mobile\",\"Desktop\"],\"size\":12},{\"sets\":[\"Web\",\"Mobile\",\"Desktop\"],\"size\":6}]' data-spark-suffix=\" users\"></div>\n</div>"
+  },
+  {
+   "name": "diagram-wardley",
+   "title": "Wardley map",
+   "group": "Diagrams",
+   "kind": "chart",
+   "classes": [
+    "spark-diagram-wardley"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-data",
+     "def": "",
+     "desc": "JSON (or use an inline script tag).",
+     "type": "json"
+    },
+    {
+     "attr": "data-spark-stages",
+     "def": "Genesis|Custom|Product|Commodity",
+     "desc": "Stage names; four use the classic uneven widths, other counts split evenly.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-height",
+     "def": "420",
+     "desc": "Map height in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-x-label",
+     "def": "Evolution",
+     "desc": "X axis title.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-y-label",
+     "def": "Value chain",
+     "desc": "Y axis title.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-animate",
+     "def": "true",
+     "desc": "Fade components in (off for reduced motion).",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-title",
+     "def": "",
+     "desc": "Accessible name.",
+     "type": "text"
+    }
+   ],
+   "example": "<div class=\"card p-6\"><div class=\"spark-diagram-wardley\" data-spark-title=\"Tea shop map\"><script type=\"application/json\">\n{\"components\":[\n {\"name\":\"Customer\",\"evolution\":0.72,\"visibility\":0.97,\"tone\":\"primary\"},\n {\"name\":\"Cup of tea\",\"evolution\":0.62,\"visibility\":0.82,\"to\":0.85},\n {\"name\":\"Kettle\",\"evolution\":0.78,\"visibility\":0.6},\n {\"name\":\"Tea\",\"evolution\":0.84,\"visibility\":0.7},\n {\"name\":\"Hot water\",\"evolution\":0.9,\"visibility\":0.45},\n {\"name\":\"Power\",\"evolution\":0.95,\"visibility\":0.15,\"inertia\":true},\n {\"name\":\"Brewing app\",\"evolution\":0.25,\"visibility\":0.5,\"to\":0.5,\"tone\":\"accent\"}],\n \"links\":[{\"from\":\"Customer\",\"to\":\"Cup of tea\"},{\"from\":\"Cup of tea\",\"to\":\"Kettle\"},{\"from\":\"Cup of tea\",\"to\":\"Tea\"},{\"from\":\"Cup of tea\",\"to\":\"Brewing app\"},{\"from\":\"Kettle\",\"to\":\"Hot water\"},{\"from\":\"Hot water\",\"to\":\"Power\"}]}\n</script></div></div>"
   },
   {
    "name": "viz-arc",
@@ -7069,6 +7315,72 @@ window.SPARK_PLAYGROUND = {
    "example": "<div class=\"card p-6\">\n  <h3 class=\"m-0 mb-3\">Bundle size by package</h3>\n  <div class=\"spark-viz-pack\" data-spark-suffix=\" kB\" data-spark-data='{\"name\":\"app\",\"children\":[{\"name\":\"ui\",\"children\":[{\"name\":\"button\",\"value\":12},{\"name\":\"modal\",\"value\":22},{\"name\":\"table\",\"value\":40},{\"name\":\"form\",\"value\":31}]},{\"name\":\"data\",\"children\":[{\"name\":\"store\",\"value\":28},{\"name\":\"cache\",\"value\":17},{\"name\":\"api\",\"value\":24}]},{\"name\":\"charts\",\"children\":[{\"name\":\"bar\",\"value\":9},{\"name\":\"line\",\"value\":11},{\"name\":\"pie\",\"value\":8},{\"name\":\"map\",\"value\":35},{\"name\":\"axes\",\"value\":14}]},{\"name\":\"utils\",\"children\":[{\"name\":\"dates\",\"value\":19},{\"name\":\"i18n\",\"value\":26}]}]}'></div>\n</div>"
   },
   {
+   "name": "viz-contour",
+   "title": "Contour density",
+   "group": "Visualisations",
+   "kind": "chart",
+   "classes": [
+    "spark-viz-contour"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-thresholds",
+     "def": "6",
+     "desc": "Number of contour levels (1–12).",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-bandwidth",
+     "def": "24",
+     "desc": "Gaussian smoothing radius in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-points",
+     "def": "false",
+     "desc": "Overlay the raw points.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-height",
+     "def": "360",
+     "desc": "Chart height in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-colors",
+     "def": "Shine tones",
+     "desc": "Colors '#f43f5e|#8b5cf6'.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-tooltip",
+     "def": "true",
+     "desc": "Turn parts off.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-animate",
+     "def": "true",
+     "desc": "Turn parts off.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-background",
+     "def": "false",
+     "desc": "Decorative: fills the element behind its content.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-title",
+     "def": "",
+     "desc": "Accessible name.",
+     "type": "text"
+    }
+   ],
+   "example": "<div class=\"card p-6\">\n  <h3 class=\"m-0 mb-3\">Density of responses</h3>\n  <div class=\"spark-viz-contour\" data-spark-points data-spark-thresholds=\"7\" data-spark-data='[{\"x\":30.15,\"y\":42.23},{\"x\":30,\"y\":47.62},{\"x\":29.72,\"y\":42.28},{\"x\":34.17,\"y\":43.56},{\"x\":32.54,\"y\":52.08},{\"x\":21.78,\"y\":35.55},{\"x\":30.64,\"y\":50.55},{\"x\":29.02,\"y\":45.5},{\"x\":29.82,\"y\":44.64},{\"x\":53.13,\"y\":51.43},{\"x\":40.82,\"y\":38.57},{\"x\":28.57,\"y\":40.57},{\"x\":41.59,\"y\":37.56},{\"x\":40.03,\"y\":43.36},{\"x\":49.49,\"y\":55.82},{\"x\":37.93,\"y\":40.33},{\"x\":20.39,\"y\":46.56},{\"x\":37.95,\"y\":36.29},{\"x\":47.52,\"y\":35.99},{\"x\":45.95,\"y\":47.05},{\"x\":40.68,\"y\":46.52},{\"x\":21.14,\"y\":54.17},{\"x\":36.93,\"y\":43.41},{\"x\":33.24,\"y\":48.01},{\"x\":44.92,\"y\":54.04},{\"x\":37.43,\"y\":48.9},{\"x\":38.21,\"y\":47.72},{\"x\":38.56,\"y\":47.96},{\"x\":34.31,\"y\":43.28},{\"x\":36.72,\"y\":38.33},{\"x\":44.11,\"y\":48},{\"x\":33.79,\"y\":41.62},{\"x\":34.18,\"y\":50.63},{\"x\":34.65,\"y\":49.51},{\"x\":44.02,\"y\":42.9},{\"x\":29.58,\"y\":53.99},{\"x\":19.2,\"y\":40.1},{\"x\":28.4,\"y\":41.27},{\"x\":17.03,\"y\":50.95},{\"x\":40.74,\"y\":43.35},{\"x\":24.68,\"y\":51.04},{\"x\":30.38,\"y\":48.03},{\"x\":34.26,\"y\":46.59},{\"x\":36.2,\"y\":44.03},{\"x\":25.29,\"y\":50.52},{\"x\":33.59,\"y\":54.37},{\"x\":25.5,\"y\":41.78},{\"x\":32.41,\"y\":43.83},{\"x\":47.28,\"y\":41.66},{\"x\":39,\"y\":60.57},{\"x\":30.44,\"y\":39.5},{\"x\":22.76,\"y\":32.89},{\"x\":33.7,\"y\":43.19},{\"x\":31.42,\"y\":55.55},{\"x\":31.65,\"y\":51.15},{\"x\":37.96,\"y\":45.81},{\"x\":26.37,\"y\":41.78},{\"x\":45.92,\"y\":45.71},{\"x\":35.22,\"y\":50.87},{\"x\":36.25,\"y\":35.91},{\"x\":32.46,\"y\":50.89},{\"x\":30.3,\"y\":44.65},{\"x\":38.48,\"y\":44.57},{\"x\":36.37,\"y\":50.62},{\"x\":29.49,\"y\":38.28},{\"x\":45.07,\"y\":37.43},{\"x\":37.38,\"y\":42.58},{\"x\":38.88,\"y\":43.41},{\"x\":23.39,\"y\":47.9},{\"x\":39.02,\"y\":38.4},{\"x\":24.98,\"y\":30.85},{\"x\":28.24,\"y\":49.07},{\"x\":32.36,\"y\":38.06},{\"x\":28.1,\"y\":37.61},{\"x\":29.16,\"y\":53.65},{\"x\":31.51,\"y\":47.86},{\"x\":38.29,\"y\":35.97},{\"x\":36.58,\"y\":40.9},{\"x\":38.8,\"y\":44.78},{\"x\":41.39,\"y\":62.32},{\"x\":33.68,\"y\":39.91},{\"x\":17.04,\"y\":43.85},{\"x\":44.18,\"y\":53.66},{\"x\":27.06,\"y\":34.69},{\"x\":26.37,\"y\":48.05},{\"x\":34.8,\"y\":41.3},{\"x\":31.82,\"y\":46.74},{\"x\":44.12,\"y\":53.66},{\"x\":30.97,\"y\":44.65},{\"x\":27.96,\"y\":40.75},{\"x\":38.01,\"y\":48.66},{\"x\":38.93,\"y\":36.56},{\"x\":43.47,\"y\":57.46},{\"x\":36.8,\"y\":53.69},{\"x\":34.87,\"y\":48.37},{\"x\":42.14,\"y\":44.9},{\"x\":51.85,\"y\":41.26},{\"x\":20.3,\"y\":50.18},{\"x\":45.04,\"y\":40.45},{\"x\":32.91,\"y\":43.01},{\"x\":40.65,\"y\":53.91},{\"x\":38.36,\"y\":42.43},{\"x\":48.52,\"y\":40.54},{\"x\":28.46,\"y\":47.9},{\"x\":39.87,\"y\":36.93},{\"x\":38.21,\"y\":36.26},{\"x\":28.35,\"y\":45.25},{\"x\":34.35,\"y\":48.01},{\"x\":35.32,\"y\":52.5},{\"x\":26.61,\"y\":51.72},{\"x\":45.96,\"y\":48.3},{\"x\":25.24,\"y\":44.8},{\"x\":45.27,\"y\":49.36},{\"x\":41.13,\"y\":49.83},{\"x\":40.12,\"y\":47.95},{\"x\":41,\"y\":32.03},{\"x\":45.79,\"y\":39.05},{\"x\":36.17,\"y\":40.49},{\"x\":38.89,\"y\":53.11},{\"x\":36.02,\"y\":48.83},{\"x\":32.57,\"y\":40.94},{\"x\":45.11,\"y\":47.72},{\"x\":33.29,\"y\":46.64},{\"x\":30.04,\"y\":44.55},{\"x\":36.73,\"y\":45.73},{\"x\":34.12,\"y\":39.25},{\"x\":49.14,\"y\":55.03},{\"x\":46.81,\"y\":50.26},{\"x\":28.64,\"y\":43.91},{\"x\":44.94,\"y\":39.41},{\"x\":32.02,\"y\":49.88},{\"x\":24.52,\"y\":36.66},{\"x\":39.89,\"y\":40.06},{\"x\":34.62,\"y\":41.67},{\"x\":29.52,\"y\":39.44},{\"x\":24.02,\"y\":48.72},{\"x\":35.58,\"y\":43.47},{\"x\":26.95,\"y\":42.5},{\"x\":35.69,\"y\":52.12},{\"x\":38.16,\"y\":40.2},{\"x\":27.73,\"y\":41.33},{\"x\":40.13,\"y\":61.37},{\"x\":30.66,\"y\":47.15},{\"x\":48.57,\"y\":39.73},{\"x\":25.06,\"y\":41.46},{\"x\":44.18,\"y\":33.69},{\"x\":38.45,\"y\":47.52},{\"x\":41.2,\"y\":43.03},{\"x\":37.96,\"y\":44.89},{\"x\":37.28,\"y\":51.63},{\"x\":34.98,\"y\":47.16},{\"x\":35.62,\"y\":47.58},{\"x\":42.17,\"y\":45.93},{\"x\":27.26,\"y\":49.23},{\"x\":31.53,\"y\":43.68},{\"x\":19.1,\"y\":59.62},{\"x\":32.04,\"y\":50.28},{\"x\":39.01,\"y\":37.57},{\"x\":26.33,\"y\":36.35},{\"x\":49.13,\"y\":40.75},{\"x\":74.5,\"y\":61.4},{\"x\":77.58,\"y\":53.99},{\"x\":72.56,\"y\":55.5},{\"x\":70.14,\"y\":60.63},{\"x\":64.47,\"y\":59.09},{\"x\":70.67,\"y\":75.88},{\"x\":64.18,\"y\":58.57},{\"x\":61.69,\"y\":54.36},{\"x\":73.04,\"y\":73.53},{\"x\":67.16,\"y\":62.55},{\"x\":70.55,\"y\":51.56},{\"x\":57.87,\"y\":55.08},{\"x\":64.23,\"y\":71.74},{\"x\":79.25,\"y\":56.34},{\"x\":65.48,\"y\":87.24},{\"x\":66.01,\"y\":63.32},{\"x\":81.67,\"y\":56.02},{\"x\":65.29,\"y\":49.81},{\"x\":65.23,\"y\":56.6},{\"x\":60.35,\"y\":45.17},{\"x\":73.25,\"y\":74.32},{\"x\":67.31,\"y\":35.08},{\"x\":70.17,\"y\":58.86},{\"x\":64.51,\"y\":61.33},{\"x\":69.85,\"y\":73.89},{\"x\":68.41,\"y\":68.39},{\"x\":74.06,\"y\":57.12},{\"x\":64.26,\"y\":62.02},{\"x\":70,\"y\":72.17},{\"x\":80.87,\"y\":79.01},{\"x\":70.68,\"y\":56.4},{\"x\":84.91,\"y\":50.52},{\"x\":79.98,\"y\":61.1},{\"x\":69.3,\"y\":57.96},{\"x\":69.97,\"y\":58.19},{\"x\":67.34,\"y\":76.56},{\"x\":62.92,\"y\":55.11},{\"x\":68.83,\"y\":56.18},{\"x\":66.96,\"y\":69.95},{\"x\":66.06,\"y\":55.68},{\"x\":75.4,\"y\":65.29},{\"x\":70.91,\"y\":64.35},{\"x\":76.75,\"y\":73.85},{\"x\":79.97,\"y\":70.88},{\"x\":76.34,\"y\":58.6},{\"x\":68.31,\"y\":46.98},{\"x\":73.11,\"y\":74.79},{\"x\":68.93,\"y\":74.81},{\"x\":70.1,\"y\":52.15},{\"x\":79.33,\"y\":57.86},{\"x\":75.76,\"y\":68.38},{\"x\":77.02,\"y\":75.56},{\"x\":76.37,\"y\":66.29},{\"x\":76.75,\"y\":62.52},{\"x\":63.46,\"y\":56.4},{\"x\":61.81,\"y\":53.35},{\"x\":78.96,\"y\":60.82},{\"x\":61.47,\"y\":60.64},{\"x\":63.35,\"y\":50.29},{\"x\":65.1,\"y\":63.13},{\"x\":66.93,\"y\":51.47},{\"x\":71.96,\"y\":59.77},{\"x\":58.75,\"y\":39.82},{\"x\":75.68,\"y\":44.69},{\"x\":62.52,\"y\":81.51},{\"x\":79.03,\"y\":60.73},{\"x\":70.11,\"y\":57.55},{\"x\":62.21,\"y\":60.86},{\"x\":74.17,\"y\":74.05},{\"x\":75.22,\"y\":57.07},{\"x\":66.69,\"y\":62.43},{\"x\":80.73,\"y\":61.51},{\"x\":51.98,\"y\":49.59},{\"x\":49.54,\"y\":49.89},{\"x\":77.18,\"y\":59.05},{\"x\":68.81,\"y\":45.02},{\"x\":85.49,\"y\":65.76},{\"x\":61.86,\"y\":46.31},{\"x\":73.59,\"y\":48.65},{\"x\":84.84,\"y\":68.41},{\"x\":68.18,\"y\":49.21},{\"x\":67.76,\"y\":64.88},{\"x\":63.38,\"y\":55.66},{\"x\":81.58,\"y\":61.72},{\"x\":82.26,\"y\":65.3},{\"x\":70.35,\"y\":71.75},{\"x\":76.86,\"y\":72.59},{\"x\":80.74,\"y\":50.54},{\"x\":82.47,\"y\":61.17},{\"x\":60.37,\"y\":79.71},{\"x\":65.61,\"y\":53.44},{\"x\":72.45,\"y\":51.89},{\"x\":81.26,\"y\":61.37},{\"x\":70.67,\"y\":56.43},{\"x\":68.25,\"y\":54.23},{\"x\":67.06,\"y\":47.8},{\"x\":65.46,\"y\":73.03},{\"x\":57.87,\"y\":65.55},{\"x\":66.97,\"y\":69.8},{\"x\":73.45,\"y\":64.37},{\"x\":66.83,\"y\":50.15},{\"x\":68.84,\"y\":49.74},{\"x\":69.57,\"y\":66.68},{\"x\":58.42,\"y\":55.09},{\"x\":80.35,\"y\":60.83},{\"x\":74.62,\"y\":61.66},{\"x\":60.86,\"y\":54.02},{\"x\":62.27,\"y\":66.31},{\"x\":67.82,\"y\":50.72},{\"x\":77.53,\"y\":70.37},{\"x\":57.54,\"y\":73.42},{\"x\":71.6,\"y\":48.85},{\"x\":62.47,\"y\":73.44},{\"x\":57.72,\"y\":66.1},{\"x\":66.98,\"y\":56.62},{\"x\":72.97,\"y\":56.16},{\"x\":71.46,\"y\":45.2},{\"x\":72.69,\"y\":59.87},{\"x\":59.65,\"y\":50.7},{\"x\":69.96,\"y\":52.95},{\"x\":88.98,\"y\":58.84},{\"x\":68.46,\"y\":55.11},{\"x\":63.23,\"y\":56.82},{\"x\":67.17,\"y\":77.89},{\"x\":74.44,\"y\":51.29},{\"x\":56.45,\"y\":54.43},{\"x\":57.1,\"y\":54.96},{\"x\":67.25,\"y\":50.26},{\"x\":57.25,\"y\":53.78},{\"x\":62.89,\"y\":49.17}]'></div>\n</div>"
+  },
+  {
    "name": "viz-distribution",
    "title": "Distribution",
    "group": "Visualisations",
@@ -7193,6 +7505,180 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"card p-6\">\n  <h3 class=\"m-0 mb-3\">Response time by region (ms)</h3>\n  <div class=\"spark-viz-distribution\" data-spark-mode=\"violin\" data-spark-suffix=\"ms\" data-spark-title=\"Response times\"><script type=\"application/json\">{\"labels\":[\"EU\",\"US\",\"Asia\"],\"series\":[{\"data\":[[88,92,95,99,101,104,108,110,112,118,125,131,140,150],[60,64,66,70,72,73,75,79,80,84,90,96,120,180],[110,125,130,140,150,155,160,170,190,210,240,260,310,400]]}]}</script></div>\n</div>"
+  },
+  {
+   "name": "viz-cartogram",
+   "title": "Dorling cartogram",
+   "group": "Visualisations",
+   "kind": "chart",
+   "classes": [
+    "spark-viz-cartogram"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-label",
+     "def": "true",
+     "desc": "Print labels inside circles that fit them.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-padding",
+     "def": "1.5",
+     "desc": "Gap between circles in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-height",
+     "def": "360",
+     "desc": "Chart height in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-colors",
+     "def": "Shine tones",
+     "desc": "Colors '#f43f5e|#8b5cf6'.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-tooltip",
+     "def": "true",
+     "desc": "Turn parts off.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-animate",
+     "def": "true",
+     "desc": "Turn parts off.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-background",
+     "def": "false",
+     "desc": "Decorative: fills the element behind its content.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-title",
+     "def": "",
+     "desc": "Accessible name.",
+     "type": "text"
+    }
+   ],
+   "example": "<div class=\"card p-6\">\n  <h3 class=\"m-0 mb-3\">Population of Europe</h3>\n  <div class=\"spark-viz-cartogram\" data-spark-height=\"420\" data-spark-suffix=\" m\" data-spark-data='[{\"id\":\"de\",\"label\":\"Germany\",\"value\":83,\"x\":10,\"y\":-51,\"group\":\"W\"},{\"id\":\"fr\",\"label\":\"France\",\"value\":68,\"x\":2,\"y\":-46,\"group\":\"W\"},{\"id\":\"gb\",\"label\":\"UK\",\"value\":67,\"x\":-2,\"y\":-54,\"group\":\"W\"},{\"id\":\"it\",\"label\":\"Italy\",\"value\":59,\"x\":12,\"y\":-42,\"group\":\"S\"},{\"id\":\"es\",\"label\":\"Spain\",\"value\":47,\"x\":-4,\"y\":-40,\"group\":\"S\"},{\"id\":\"pl\",\"label\":\"Poland\",\"value\":38,\"x\":19,\"y\":-52,\"group\":\"E\"},{\"id\":\"ro\",\"label\":\"Romania\",\"value\":19,\"x\":25,\"y\":-46,\"group\":\"E\"},{\"id\":\"nl\",\"label\":\"Netherlands\",\"value\":17,\"x\":5,\"y\":-52,\"group\":\"W\"},{\"id\":\"gr\",\"label\":\"Greece\",\"value\":10,\"x\":22,\"y\":-39,\"group\":\"S\"},{\"id\":\"pt\",\"label\":\"Portugal\",\"value\":10,\"x\":-8,\"y\":-39,\"group\":\"S\"},{\"id\":\"se\",\"label\":\"Sweden\",\"value\":10,\"x\":15,\"y\":-62,\"group\":\"N\"},{\"id\":\"at\",\"label\":\"Austria\",\"value\":9,\"x\":14,\"y\":-47,\"group\":\"W\"},{\"id\":\"cz\",\"label\":\"Czechia\",\"value\":10,\"x\":15,\"y\":-50,\"group\":\"E\"},{\"id\":\"hu\",\"label\":\"Hungary\",\"value\":10,\"x\":19,\"y\":-47,\"group\":\"E\"},{\"id\":\"no\",\"label\":\"Norway\",\"value\":5,\"x\":9,\"y\":-61,\"group\":\"N\"},{\"id\":\"dk\",\"label\":\"Denmark\",\"value\":6,\"x\":10,\"y\":-56,\"group\":\"N\"},{\"id\":\"fi\",\"label\":\"Finland\",\"value\":5.5,\"x\":26,\"y\":-64,\"group\":\"N\"},{\"id\":\"ie\",\"label\":\"Ireland\",\"value\":5,\"x\":-8,\"y\":-53,\"group\":\"W\"}]'></div>\n</div>"
+  },
+  {
+   "name": "viz-bundle",
+   "title": "Edge bundling",
+   "group": "Visualisations",
+   "kind": "chart",
+   "classes": [
+    "spark-viz-bundle"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-beta",
+     "def": "0.85",
+     "desc": "Bundling tension 0 (straight) – 1 (tight).",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-label",
+     "def": "true",
+     "desc": "Print leaf labels.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-height",
+     "def": "360",
+     "desc": "Chart height in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-colors",
+     "def": "Shine tones",
+     "desc": "Colors '#f43f5e|#8b5cf6'.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-tooltip",
+     "def": "true",
+     "desc": "Turn parts off.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-animate",
+     "def": "true",
+     "desc": "Turn parts off.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-background",
+     "def": "false",
+     "desc": "Decorative: fills the element behind its content.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-title",
+     "def": "",
+     "desc": "Accessible name.",
+     "type": "text"
+    }
+   ],
+   "example": "<div class=\"card p-6\">\n  <h3 class=\"m-0 mb-3\">Module dependencies</h3>\n  <div class=\"spark-viz-bundle\" data-spark-height=\"480\" data-spark-data='{\"nodes\":[\"app.ui.Button\",\"app.ui.Modal\",\"app.ui.Form\",\"app.ui.Table\",\"app.core.Store\",\"app.core.Router\",\"app.core.Http\",\"app.core.Cache\",\"lib.dom.Query\",\"lib.dom.Events\",\"lib.util.Dates\",\"lib.util.Strings\",\"lib.util.Math\",\"test.unit.Runner\",\"test.unit.Mock\",\"test.e2e.Browser\"],\"links\":[{\"source\":\"app.ui.Button\",\"target\":\"lib.dom.Query\"},{\"source\":\"app.ui.Modal\",\"target\":\"lib.dom.Events\"},{\"source\":\"app.ui.Form\",\"target\":\"app.core.Store\"},{\"source\":\"app.ui.Table\",\"target\":\"app.core.Store\"},{\"source\":\"app.core.Store\",\"target\":\"app.core.Cache\"},{\"source\":\"app.core.Router\",\"target\":\"app.ui.Form\"},{\"source\":\"app.core.Http\",\"target\":\"app.core.Cache\"},{\"source\":\"test.unit.Runner\",\"target\":\"app.core.Store\"},{\"source\":\"test.unit.Mock\",\"target\":\"app.core.Http\"},{\"source\":\"test.e2e.Browser\",\"target\":\"app.ui.Button\"},{\"source\":\"lib.util.Dates\",\"target\":\"lib.util.Math\"},{\"source\":\"lib.util.Strings\",\"target\":\"app.ui.Form\"},{\"source\":\"test.unit.Runner\",\"target\":\"lib.util.Dates\"},{\"source\":\"test.e2e.Browser\",\"target\":\"app.core.Router\"},{\"source\":\"lib.dom.Query\",\"target\":\"lib.dom.Events\"}]}'></div>\n</div>"
+  },
+  {
+   "name": "viz-hexbin",
+   "title": "Hexbin",
+   "group": "Visualisations",
+   "kind": "chart",
+   "classes": [
+    "spark-viz-hexbin"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-radius",
+     "def": "16",
+     "desc": "Hexagon radius in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-height",
+     "def": "360",
+     "desc": "Chart height in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-colors",
+     "def": "Shine tones",
+     "desc": "Colors '#f43f5e|#8b5cf6'.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-tooltip",
+     "def": "true",
+     "desc": "Turn parts off.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-animate",
+     "def": "true",
+     "desc": "Turn parts off.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-background",
+     "def": "false",
+     "desc": "Decorative: fills the element behind its content.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-title",
+     "def": "",
+     "desc": "Accessible name.",
+     "type": "text"
+    }
+   ],
+   "example": "<div class=\"card p-6\">\n  <h3 class=\"m-0 mb-3\">Sessions by load and latency</h3>\n  <div class=\"spark-viz-hexbin\" data-spark-radius=\"14\" data-spark-data='[{\"x\":65.03,\"y\":43.09},{\"x\":23,\"y\":40.15},{\"x\":23.5,\"y\":35.42},{\"x\":30.29,\"y\":37.07},{\"x\":37.2,\"y\":33.17},{\"x\":31.28,\"y\":23.67},{\"x\":28.64,\"y\":33.36},{\"x\":33.24,\"y\":34.25},{\"x\":27.35,\"y\":35.43},{\"x\":26.74,\"y\":37.31},{\"x\":35.15,\"y\":37.2},{\"x\":20.33,\"y\":43.69},{\"x\":33.7,\"y\":33.67},{\"x\":37.24,\"y\":44.66},{\"x\":27.47,\"y\":29.91},{\"x\":16.91,\"y\":40.83},{\"x\":26.15,\"y\":37.13},{\"x\":21.46,\"y\":36.5},{\"x\":27.47,\"y\":39.95},{\"x\":24.51,\"y\":30.76},{\"x\":34.38,\"y\":47.06},{\"x\":13.05,\"y\":53.67},{\"x\":30.15,\"y\":44.72},{\"x\":20.6,\"y\":54.05},{\"x\":33.44,\"y\":43.31},{\"x\":28.94,\"y\":40.26},{\"x\":50.43,\"y\":40.92},{\"x\":23.05,\"y\":40.52},{\"x\":30.42,\"y\":48.83},{\"x\":11.45,\"y\":63.31},{\"x\":37.55,\"y\":57.99},{\"x\":46.13,\"y\":36.33},{\"x\":32.49,\"y\":26.99},{\"x\":32.66,\"y\":38.49},{\"x\":40.4,\"y\":54.67},{\"x\":23.09,\"y\":43.7},{\"x\":32.89,\"y\":40.93},{\"x\":24.23,\"y\":38.13},{\"x\":26.38,\"y\":28.74},{\"x\":25.89,\"y\":31.64},{\"x\":26.4,\"y\":34.33},{\"x\":23.88,\"y\":41.37},{\"x\":35.98,\"y\":41.03},{\"x\":35.56,\"y\":31.15},{\"x\":36.11,\"y\":43.72},{\"x\":35.75,\"y\":32.81},{\"x\":20.34,\"y\":36.13},{\"x\":36.72,\"y\":27.99},{\"x\":27.28,\"y\":41.13},{\"x\":22.59,\"y\":42.61},{\"x\":34.85,\"y\":38.54},{\"x\":32.58,\"y\":35.25},{\"x\":35.8,\"y\":53.49},{\"x\":45.72,\"y\":57.74},{\"x\":38.5,\"y\":49.7},{\"x\":22.69,\"y\":27.05},{\"x\":29.12,\"y\":41.08},{\"x\":19.41,\"y\":42.35},{\"x\":35.81,\"y\":53.85},{\"x\":37.53,\"y\":28.71},{\"x\":44.93,\"y\":32.2},{\"x\":20.32,\"y\":40.79},{\"x\":25.29,\"y\":66.47},{\"x\":40.04,\"y\":52.11},{\"x\":30.56,\"y\":46.31},{\"x\":30.78,\"y\":33.47},{\"x\":19.09,\"y\":30.54},{\"x\":28.31,\"y\":35.15},{\"x\":35.35,\"y\":44.63},{\"x\":18.47,\"y\":42.34},{\"x\":41.34,\"y\":48.67},{\"x\":29.44,\"y\":40.56},{\"x\":31.19,\"y\":44.26},{\"x\":31.17,\"y\":38.17},{\"x\":20.58,\"y\":36.14},{\"x\":29.4,\"y\":33.65},{\"x\":34.69,\"y\":40.96},{\"x\":31.82,\"y\":35.18},{\"x\":33.44,\"y\":50.8},{\"x\":52.17,\"y\":50.77},{\"x\":36.18,\"y\":43.54},{\"x\":29.08,\"y\":51.09},{\"x\":38.66,\"y\":35.67},{\"x\":34.72,\"y\":37.39},{\"x\":27.39,\"y\":41.41},{\"x\":29.22,\"y\":46.56},{\"x\":13.05,\"y\":27.94},{\"x\":32.52,\"y\":34.63},{\"x\":30.38,\"y\":43.37},{\"x\":23.55,\"y\":37.06},{\"x\":34.7,\"y\":36.72},{\"x\":25,\"y\":41.08},{\"x\":36.01,\"y\":41.62},{\"x\":34.12,\"y\":55.47},{\"x\":32.57,\"y\":38.64},{\"x\":32.15,\"y\":39.6},{\"x\":45.91,\"y\":30.84},{\"x\":22.11,\"y\":41.41},{\"x\":50.84,\"y\":28.03},{\"x\":33.96,\"y\":33.64},{\"x\":24.21,\"y\":47.72},{\"x\":36.31,\"y\":34.74},{\"x\":32.84,\"y\":37.26},{\"x\":22.37,\"y\":33.32},{\"x\":37.7,\"y\":56.38},{\"x\":22.74,\"y\":30.85},{\"x\":47.36,\"y\":54.74},{\"x\":34.58,\"y\":37.58},{\"x\":40.18,\"y\":45.38},{\"x\":30.29,\"y\":33.25},{\"x\":40.96,\"y\":40.15},{\"x\":39.39,\"y\":37.87},{\"x\":26.61,\"y\":49.75},{\"x\":27.93,\"y\":46.32},{\"x\":32.19,\"y\":45.81},{\"x\":28.29,\"y\":37.03},{\"x\":32.53,\"y\":37.48},{\"x\":24.38,\"y\":42.57},{\"x\":32.58,\"y\":54.3},{\"x\":33.58,\"y\":44.68},{\"x\":31.88,\"y\":26.89},{\"x\":21.53,\"y\":40.06},{\"x\":22.3,\"y\":40.31},{\"x\":31.02,\"y\":39.64},{\"x\":21.58,\"y\":37.4},{\"x\":18.97,\"y\":34.46},{\"x\":35.03,\"y\":50.43},{\"x\":21.11,\"y\":37.44},{\"x\":22.9,\"y\":47.65},{\"x\":46.43,\"y\":33.07},{\"x\":16.91,\"y\":29.61},{\"x\":40.39,\"y\":35.76},{\"x\":35.39,\"y\":43.2},{\"x\":22.08,\"y\":41.3},{\"x\":37.18,\"y\":45.06},{\"x\":29.25,\"y\":36.63},{\"x\":29.41,\"y\":40.79},{\"x\":23.19,\"y\":43.58},{\"x\":23.07,\"y\":26.79},{\"x\":32.52,\"y\":37.89},{\"x\":38.93,\"y\":52.11},{\"x\":22.96,\"y\":37.19},{\"x\":37.56,\"y\":46.62},{\"x\":27.77,\"y\":41.68},{\"x\":22.12,\"y\":50.16},{\"x\":27.2,\"y\":39.38},{\"x\":36.4,\"y\":33.91},{\"x\":30.81,\"y\":30.74},{\"x\":9.74,\"y\":43.03},{\"x\":23.11,\"y\":33.03},{\"x\":26.61,\"y\":27.52},{\"x\":22.3,\"y\":30.99},{\"x\":21.65,\"y\":43.5},{\"x\":35.54,\"y\":39.07},{\"x\":21.61,\"y\":35.59},{\"x\":42.96,\"y\":41.08},{\"x\":31.45,\"y\":48.16},{\"x\":27.66,\"y\":40.28},{\"x\":41.92,\"y\":40.4},{\"x\":32.49,\"y\":54.35},{\"x\":28.36,\"y\":27.31},{\"x\":28.59,\"y\":45.47},{\"x\":16.08,\"y\":45.17},{\"x\":18.23,\"y\":37.4},{\"x\":34.77,\"y\":43.04},{\"x\":28.44,\"y\":51.75},{\"x\":20.41,\"y\":34.02},{\"x\":41.1,\"y\":30.39},{\"x\":36.56,\"y\":46.02},{\"x\":27.23,\"y\":39.3},{\"x\":11.94,\"y\":49.28},{\"x\":34.17,\"y\":42.48},{\"x\":16.19,\"y\":47.06},{\"x\":35.4,\"y\":39.36},{\"x\":27.89,\"y\":43.79},{\"x\":23.5,\"y\":49.89},{\"x\":45.63,\"y\":21.03},{\"x\":33.29,\"y\":33.55},{\"x\":30.43,\"y\":40.01},{\"x\":35.14,\"y\":37.43},{\"x\":21.85,\"y\":33.17},{\"x\":37.12,\"y\":36.22},{\"x\":42.71,\"y\":45.73},{\"x\":44.77,\"y\":39.27},{\"x\":24.27,\"y\":41.56},{\"x\":19.83,\"y\":39.94},{\"x\":24.11,\"y\":32.58},{\"x\":23.81,\"y\":20.25},{\"x\":33.48,\"y\":38.76},{\"x\":36.33,\"y\":42.92},{\"x\":30.57,\"y\":36.42},{\"x\":13.15,\"y\":34.08},{\"x\":24.93,\"y\":50.96},{\"x\":19.38,\"y\":42.28},{\"x\":9.53,\"y\":34.38},{\"x\":43.34,\"y\":50.35},{\"x\":22.6,\"y\":54.4},{\"x\":25.87,\"y\":26.49},{\"x\":28.41,\"y\":36.3},{\"x\":34.14,\"y\":44.74},{\"x\":25.1,\"y\":59.59},{\"x\":45.5,\"y\":37.38},{\"x\":23.05,\"y\":42.62},{\"x\":37.65,\"y\":34.74},{\"x\":45.77,\"y\":24.56},{\"x\":31.25,\"y\":33.65},{\"x\":45.88,\"y\":38.8},{\"x\":28.84,\"y\":28.22},{\"x\":28.16,\"y\":27.07},{\"x\":26.15,\"y\":42.72},{\"x\":25.05,\"y\":24.94},{\"x\":28.71,\"y\":43.05},{\"x\":31.4,\"y\":28.88},{\"x\":5.65,\"y\":12.04},{\"x\":21.85,\"y\":24.56},{\"x\":13.77,\"y\":56.95},{\"x\":23.99,\"y\":43.27},{\"x\":29.6,\"y\":36.36},{\"x\":27.19,\"y\":51.03},{\"x\":46.31,\"y\":21.28},{\"x\":32.42,\"y\":64.6},{\"x\":37.57,\"y\":41.65},{\"x\":29.75,\"y\":33.65},{\"x\":16.83,\"y\":30.34},{\"x\":21.35,\"y\":32.46},{\"x\":26.14,\"y\":44.46},{\"x\":18.78,\"y\":40.46},{\"x\":35.9,\"y\":20.8},{\"x\":24.02,\"y\":46.21},{\"x\":41.83,\"y\":36.06},{\"x\":33.58,\"y\":46.38},{\"x\":22.56,\"y\":23.49},{\"x\":33.49,\"y\":40.13},{\"x\":38.86,\"y\":37.3},{\"x\":18.75,\"y\":28.48},{\"x\":41.59,\"y\":44.85},{\"x\":34.38,\"y\":27.03},{\"x\":37.04,\"y\":40.45},{\"x\":20.6,\"y\":37.15},{\"x\":38.88,\"y\":52.91},{\"x\":29.58,\"y\":43.68},{\"x\":13.98,\"y\":42.79},{\"x\":22.6,\"y\":36.98},{\"x\":32.75,\"y\":50.21},{\"x\":26.15,\"y\":23.3},{\"x\":29.58,\"y\":39.35},{\"x\":46.44,\"y\":49.64},{\"x\":33.51,\"y\":42.1},{\"x\":26.6,\"y\":40.07},{\"x\":22.82,\"y\":37.78},{\"x\":34.09,\"y\":39.47},{\"x\":18.83,\"y\":49.47},{\"x\":19.77,\"y\":38.74},{\"x\":35.67,\"y\":42.6},{\"x\":26,\"y\":44.49},{\"x\":33.79,\"y\":49.93},{\"x\":23.73,\"y\":21.87},{\"x\":45.28,\"y\":41.63},{\"x\":28.38,\"y\":41.43},{\"x\":37.97,\"y\":50.63},{\"x\":83.63,\"y\":58.11},{\"x\":79.73,\"y\":60.33},{\"x\":63.29,\"y\":61.58},{\"x\":25.26,\"y\":44.99},{\"x\":65.33,\"y\":70.33},{\"x\":70.36,\"y\":56.99},{\"x\":58,\"y\":64.89},{\"x\":61.79,\"y\":61.36},{\"x\":71.2,\"y\":65.88},{\"x\":47.02,\"y\":70.73},{\"x\":66.67,\"y\":51.52},{\"x\":80.21,\"y\":67.78},{\"x\":78.1,\"y\":69.06},{\"x\":64.67,\"y\":63.16},{\"x\":49.19,\"y\":75.25},{\"x\":62.32,\"y\":64.36},{\"x\":70.09,\"y\":56.52},{\"x\":67.99,\"y\":64.25},{\"x\":66.11,\"y\":70.07},{\"x\":50.9,\"y\":65.55},{\"x\":54.65,\"y\":57.36},{\"x\":66.9,\"y\":53.24},{\"x\":62.15,\"y\":43.56},{\"x\":57.19,\"y\":57.44},{\"x\":71.4,\"y\":65.8},{\"x\":53.83,\"y\":57.92},{\"x\":63.09,\"y\":50.41},{\"x\":68.31,\"y\":68.34},{\"x\":84.42,\"y\":54.19},{\"x\":57.1,\"y\":69.48},{\"x\":78.87,\"y\":60.42},{\"x\":79.26,\"y\":53.88},{\"x\":65.77,\"y\":64.29},{\"x\":48.43,\"y\":60.9},{\"x\":68.56,\"y\":70.46},{\"x\":76.99,\"y\":65.12},{\"x\":67.7,\"y\":63.94},{\"x\":63.19,\"y\":64.27},{\"x\":78.53,\"y\":70.8},{\"x\":61,\"y\":52.66},{\"x\":74.51,\"y\":56.16},{\"x\":70.32,\"y\":56.85},{\"x\":66.25,\"y\":62.56},{\"x\":71.24,\"y\":56.77},{\"x\":65.08,\"y\":75.71},{\"x\":59.04,\"y\":75.93},{\"x\":62.79,\"y\":50.84},{\"x\":77.47,\"y\":61.23},{\"x\":57.84,\"y\":54.68},{\"x\":70.66,\"y\":59.07},{\"x\":78.45,\"y\":65.72},{\"x\":87.19,\"y\":66.47},{\"x\":71.75,\"y\":54.8},{\"x\":74.92,\"y\":59.4},{\"x\":69.77,\"y\":56.84},{\"x\":71.22,\"y\":67.19},{\"x\":66.58,\"y\":65.76},{\"x\":66.52,\"y\":57.35},{\"x\":65.16,\"y\":65.09},{\"x\":75.92,\"y\":63.43},{\"x\":71.61,\"y\":53.76},{\"x\":75.62,\"y\":74.2},{\"x\":79.12,\"y\":45.87},{\"x\":78.27,\"y\":53.49},{\"x\":53.45,\"y\":62.74},{\"x\":99.54,\"y\":60.77},{\"x\":64.91,\"y\":54.05},{\"x\":65.44,\"y\":62.01},{\"x\":50.76,\"y\":56.25},{\"x\":73.48,\"y\":57.62},{\"x\":46.15,\"y\":61.54},{\"x\":64.71,\"y\":65.44},{\"x\":64.19,\"y\":67.62},{\"x\":68.09,\"y\":69.17},{\"x\":58.95,\"y\":67.12},{\"x\":72.04,\"y\":73.59},{\"x\":64.03,\"y\":59.49},{\"x\":66.83,\"y\":53.57},{\"x\":73.85,\"y\":73},{\"x\":69.56,\"y\":55.6},{\"x\":60.5,\"y\":76.05},{\"x\":66.8,\"y\":66.48},{\"x\":64.4,\"y\":58.13},{\"x\":69.96,\"y\":63.34},{\"x\":71.72,\"y\":52.95},{\"x\":49.45,\"y\":77.84},{\"x\":69.12,\"y\":65.28},{\"x\":59.3,\"y\":64.73},{\"x\":81.36,\"y\":63.59},{\"x\":70.55,\"y\":60.27},{\"x\":60.61,\"y\":73.25},{\"x\":85.27,\"y\":49.29},{\"x\":64.63,\"y\":60.5},{\"x\":73.1,\"y\":67.41},{\"x\":61.98,\"y\":75.2},{\"x\":68.31,\"y\":57.78},{\"x\":62.19,\"y\":60.66},{\"x\":58.63,\"y\":73.39},{\"x\":44.13,\"y\":65.19},{\"x\":59.32,\"y\":71.66},{\"x\":69.64,\"y\":69.11},{\"x\":66.5,\"y\":65.27},{\"x\":73.04,\"y\":66.71},{\"x\":53.08,\"y\":56.46},{\"x\":80.28,\"y\":60.42},{\"x\":71.98,\"y\":58.27},{\"x\":68.81,\"y\":76.08},{\"x\":69.95,\"y\":62.05},{\"x\":82.26,\"y\":63.92},{\"x\":65.63,\"y\":58.1},{\"x\":61.89,\"y\":64.21},{\"x\":63.51,\"y\":51.84},{\"x\":81.78,\"y\":66.28},{\"x\":73.15,\"y\":67.54},{\"x\":76.31,\"y\":63.69},{\"x\":67.02,\"y\":48.79},{\"x\":67.37,\"y\":55.6},{\"x\":66.49,\"y\":52.25},{\"x\":61.97,\"y\":64.42},{\"x\":50.5,\"y\":73.15},{\"x\":66.23,\"y\":57.48},{\"x\":74.96,\"y\":63.29},{\"x\":65.71,\"y\":54.02},{\"x\":69.65,\"y\":57.01},{\"x\":69.18,\"y\":74.67},{\"x\":75.03,\"y\":57.78},{\"x\":67.04,\"y\":68.62},{\"x\":63.68,\"y\":64.96},{\"x\":65.74,\"y\":33.64},{\"x\":64.58,\"y\":72.86},{\"x\":56.69,\"y\":72.76},{\"x\":74.32,\"y\":63.81},{\"x\":61.53,\"y\":59.32},{\"x\":71.25,\"y\":57.33},{\"x\":63.87,\"y\":65.07},{\"x\":77.14,\"y\":55.37},{\"x\":81.13,\"y\":65.96},{\"x\":79.43,\"y\":58.61},{\"x\":68.44,\"y\":65.26},{\"x\":72.4,\"y\":67.78},{\"x\":58.01,\"y\":62.79},{\"x\":60.37,\"y\":66.54},{\"x\":73.44,\"y\":58.19},{\"x\":62.22,\"y\":65.1},{\"x\":59.93,\"y\":60.67},{\"x\":70.49,\"y\":62.79},{\"x\":63.94,\"y\":69.53},{\"x\":75.16,\"y\":56.27},{\"x\":73.24,\"y\":69.27},{\"x\":65.31,\"y\":58.42},{\"x\":76.24,\"y\":68.69},{\"x\":50.33,\"y\":65.51},{\"x\":69.54,\"y\":57.54},{\"x\":66.1,\"y\":61.17},{\"x\":72.69,\"y\":67.65},{\"x\":85.91,\"y\":61.66},{\"x\":84.84,\"y\":64.58},{\"x\":72.27,\"y\":57.37},{\"x\":65.01,\"y\":58.89},{\"x\":59.7,\"y\":55.67},{\"x\":59.79,\"y\":59.34},{\"x\":45.18,\"y\":62.06},{\"x\":79.3,\"y\":66.92},{\"x\":88.52,\"y\":65.79},{\"x\":57,\"y\":48.96},{\"x\":70.81,\"y\":57.72},{\"x\":71.26,\"y\":61.87},{\"x\":51.91,\"y\":62.17},{\"x\":68.88,\"y\":47.65},{\"x\":54.92,\"y\":78.1},{\"x\":51.35,\"y\":67.67},{\"x\":68.57,\"y\":53.01},{\"x\":66.16,\"y\":65.76},{\"x\":73.92,\"y\":57.17},{\"x\":69.31,\"y\":72.71},{\"x\":72.56,\"y\":54.52},{\"x\":59.79,\"y\":62.87},{\"x\":50.82,\"y\":67.67},{\"x\":66.04,\"y\":68.1},{\"x\":60.5,\"y\":60.12},{\"x\":57.11,\"y\":66.8},{\"x\":74.61,\"y\":69.26},{\"x\":68.53,\"y\":65.04},{\"x\":64.23,\"y\":63.62},{\"x\":88.11,\"y\":58.12},{\"x\":65.98,\"y\":65.59},{\"x\":59,\"y\":73},{\"x\":68.07,\"y\":39.76},{\"x\":76.65,\"y\":59.56},{\"x\":52.05,\"y\":65.51},{\"x\":79.81,\"y\":56},{\"x\":56.01,\"y\":63.38},{\"x\":83.88,\"y\":55.85},{\"x\":54.31,\"y\":62.34},{\"x\":71.78,\"y\":57.39},{\"x\":56.05,\"y\":68.27},{\"x\":71.12,\"y\":70.81},{\"x\":68.94,\"y\":54.54},{\"x\":73.43,\"y\":59.46},{\"x\":71.88,\"y\":65.8},{\"x\":49.4,\"y\":16.47},{\"x\":48.01,\"y\":21.04},{\"x\":44.15,\"y\":7.18},{\"x\":46.08,\"y\":21.51},{\"x\":42.38,\"y\":25.39},{\"x\":46.2,\"y\":23.76},{\"x\":49.97,\"y\":20.82},{\"x\":53.33,\"y\":15.68},{\"x\":45.25,\"y\":20.47},{\"x\":50.64,\"y\":24.23},{\"x\":54.32,\"y\":28.8},{\"x\":51.94,\"y\":24.55},{\"x\":61.04,\"y\":27.1},{\"x\":49.69,\"y\":14.89},{\"x\":51.1,\"y\":23.84},{\"x\":50.84,\"y\":16.44},{\"x\":39.87,\"y\":24.77},{\"x\":48.13,\"y\":27.56},{\"x\":41.51,\"y\":28.32},{\"x\":41.18,\"y\":21.65},{\"x\":52.77,\"y\":14.5},{\"x\":52.2,\"y\":23.88},{\"x\":59.46,\"y\":19.07},{\"x\":56.88,\"y\":16.47},{\"x\":41.87,\"y\":22.21},{\"x\":42.13,\"y\":15.37},{\"x\":47.53,\"y\":17.84},{\"x\":56.21,\"y\":26.65},{\"x\":54.43,\"y\":27.94},{\"x\":49.57,\"y\":19.37},{\"x\":56.65,\"y\":17.62},{\"x\":49.48,\"y\":20.23},{\"x\":53.5,\"y\":18.64},{\"x\":41.86,\"y\":16.59},{\"x\":57.08,\"y\":25.46},{\"x\":54.37,\"y\":10.05},{\"x\":57.27,\"y\":22.02},{\"x\":48.71,\"y\":29.41},{\"x\":56.15,\"y\":24.19},{\"x\":35.32,\"y\":20.24},{\"x\":41.02,\"y\":18.17},{\"x\":54.28,\"y\":20.94},{\"x\":56.46,\"y\":26.84},{\"x\":55.74,\"y\":21.37},{\"x\":51.31,\"y\":27.82},{\"x\":58,\"y\":11.4},{\"x\":56.34,\"y\":21.47},{\"x\":52.06,\"y\":16.22},{\"x\":44.4,\"y\":23.16},{\"x\":63.4,\"y\":15.43},{\"x\":51.51,\"y\":17.21},{\"x\":54.27,\"y\":26.55},{\"x\":50.16,\"y\":21.02},{\"x\":46.91,\"y\":19.37},{\"x\":42.1,\"y\":23.48},{\"x\":51.25,\"y\":5.65},{\"x\":44.76,\"y\":14.36},{\"x\":54.98,\"y\":14.44},{\"x\":54.6,\"y\":19.08},{\"x\":52.26,\"y\":22.65},{\"x\":54.53,\"y\":25.97},{\"x\":55.95,\"y\":23.39},{\"x\":47.37,\"y\":17.99},{\"x\":55.44,\"y\":23.19},{\"x\":48.18,\"y\":19.82},{\"x\":42.43,\"y\":16.06},{\"x\":41.09,\"y\":18.17},{\"x\":54.04,\"y\":19.85},{\"x\":48.91,\"y\":22.49},{\"x\":57.38,\"y\":22.59},{\"x\":53.37,\"y\":16},{\"x\":46.08,\"y\":8.44},{\"x\":57.39,\"y\":17.21},{\"x\":54.32,\"y\":20.54},{\"x\":48.01,\"y\":26.31},{\"x\":53.3,\"y\":22.19},{\"x\":47.79,\"y\":20.39},{\"x\":47.21,\"y\":23.12},{\"x\":46.23,\"y\":11.9},{\"x\":45.34,\"y\":14.2},{\"x\":52,\"y\":18.01},{\"x\":50.46,\"y\":27.01},{\"x\":63.01,\"y\":10.41},{\"x\":47.87,\"y\":15.19},{\"x\":47.52,\"y\":14.53},{\"x\":50.49,\"y\":27.39},{\"x\":45.99,\"y\":13.42},{\"x\":42.23,\"y\":4.29},{\"x\":49.42,\"y\":23.43},{\"x\":52.27,\"y\":18.99}]'></div>\n</div>"
   },
   {
    "name": "viz-map",
@@ -7631,6 +8117,60 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"card p-6\">\n  <h3 class=\"m-0 mb-3\">Cars compared</h3>\n  <div class=\"spark-viz-parallel\" data-spark-title=\"Cars compared\"><script type=\"application/json\">[\n{\"name\":\"Golf\",\"group\":\"Hatch\",\"mpg\":34,\"hp\":105,\"kg\":1200,\"price\":22},{\"name\":\"Fiesta\",\"group\":\"Hatch\",\"mpg\":38,\"hp\":95,\"kg\":1100,\"price\":18},{\"name\":\"Polo\",\"group\":\"Hatch\",\"mpg\":36,\"hp\":95,\"kg\":1150,\"price\":19},\n{\"name\":\"Civic\",\"group\":\"Sedan\",\"mpg\":32,\"hp\":130,\"kg\":1350,\"price\":26},{\"name\":\"Accord\",\"group\":\"Sedan\",\"mpg\":28,\"hp\":180,\"kg\":1500,\"price\":33},{\"name\":\"Camry\",\"group\":\"Sedan\",\"mpg\":29,\"hp\":190,\"kg\":1520,\"price\":31},\n{\"name\":\"X5\",\"group\":\"SUV\",\"mpg\":20,\"hp\":300,\"kg\":2200,\"price\":65},{\"name\":\"RAV4\",\"group\":\"SUV\",\"mpg\":27,\"hp\":200,\"kg\":1650,\"price\":36},{\"name\":\"Q7\",\"group\":\"SUV\",\"mpg\":19,\"hp\":340,\"kg\":2250,\"price\":70},\n{\"name\":\"Mustang\",\"group\":\"Sport\",\"mpg\":22,\"hp\":450,\"kg\":1700,\"price\":55},{\"name\":\"911\",\"group\":\"Sport\",\"mpg\":23,\"hp\":380,\"kg\":1500,\"price\":110}]</script></div>\n</div>"
+  },
+  {
+   "name": "viz-voronoi",
+   "title": "Voronoi",
+   "group": "Visualisations",
+   "kind": "chart",
+   "classes": [
+    "spark-viz-voronoi"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-radius",
+     "def": "3",
+     "desc": "Site dot radius in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-height",
+     "def": "360",
+     "desc": "Chart height in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-colors",
+     "def": "Shine tones",
+     "desc": "Colors '#f43f5e|#8b5cf6'.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-tooltip",
+     "def": "true",
+     "desc": "Turn parts off.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-animate",
+     "def": "true",
+     "desc": "Turn parts off.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-background",
+     "def": "false",
+     "desc": "Decorative: fills the element behind its content.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-title",
+     "def": "",
+     "desc": "Accessible name.",
+     "type": "text"
+    }
+   ],
+   "example": "<div class=\"card p-6\">\n  <h3 class=\"m-0 mb-3\">Nearest team member</h3>\n  <div class=\"spark-viz-voronoi\" data-spark-data='[{\"x\":93.9,\"y\":87.6,\"group\":\"a\",\"label\":\"Ana\"},{\"x\":71.2,\"y\":99.1,\"group\":\"a\",\"label\":\"Ben\"},{\"x\":11.3,\"y\":11.1,\"group\":\"b\",\"label\":\"Cy\"},{\"x\":67.9,\"y\":54.3,\"group\":\"b\",\"label\":\"Dee\"},{\"x\":31.3,\"y\":79.1,\"group\":\"c\",\"label\":\"Eli\"},{\"x\":84.9,\"y\":40,\"group\":\"c\",\"label\":\"Fay\"},{\"x\":23.2,\"y\":98.9,\"group\":\"a\",\"label\":\"Gus\"},{\"x\":52.1,\"y\":43.7,\"group\":\"b\",\"label\":\"Hal\"},{\"x\":34,\"y\":54.3,\"group\":\"c\",\"label\":\"Ivy\"},{\"x\":25.9,\"y\":98.8,\"group\":\"a\",\"label\":\"Jo\"},{\"x\":85,\"y\":55.1,\"group\":\"b\",\"label\":\"Kim\"},{\"x\":63.5,\"y\":22.4,\"group\":\"c\",\"label\":\"Lou\"},{\"x\":91.1,\"y\":40.7,\"group\":\"a\",\"label\":\"Max\"},{\"x\":87.3,\"y\":68.3,\"group\":\"b\",\"label\":\"Ned\"},{\"x\":89.9,\"y\":48.8,\"group\":\"c\",\"label\":\"Oli\"},{\"x\":12.6,\"y\":83.1,\"group\":\"a\",\"label\":\"Pat\"},{\"x\":94.5,\"y\":0.1,\"group\":\"b\",\"label\":\"Quin\"},{\"x\":2.7,\"y\":9.8,\"group\":\"c\",\"label\":\"Rae\"}]'></div>\n</div>"
   },
   {
    "name": "viz-wordcloud",

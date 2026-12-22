@@ -1,23 +1,23 @@
 {
-  "version": "0.4.1",
+  "version": "0.5.0",
   "core": 2995,
-  "chartLib": 5803,
+  "chartLib": 7488,
   "bundles": {
-    "spark.min.js": 56369,
-    "spark.min.css": 12149,
-    "spark-charts.min.js": 33584,
-    "spark-charts.min.css": 2607,
-    "spark-diagrams.min.js": 20421,
-    "spark-diagrams.min.css": 3956,
-    "spark-viz.min.js": 21917,
-    "spark-viz.min.css": 1723,
-    "spark-ui.min.js": 10848,
+    "spark.min.js": 61134,
+    "spark.min.css": 12479,
+    "spark-charts.min.js": 36535,
+    "spark-charts.min.css": 2715,
+    "spark-diagrams.min.js": 29560,
+    "spark-diagrams.min.css": 5224,
+    "spark-viz.min.js": 29919,
+    "spark-viz.min.css": 1981,
+    "spark-ui.min.js": 10953,
     "spark-ui.min.css": 2872,
     "spark.core.min.js": 3045,
     "spark.core.min.css": 252,
-    "spark.auto.min.js": 5453,
-    "spark.all.min.js": 130605,
-    "spark.all.min.css": 19309
+    "spark.auto.min.js": 5561,
+    "spark.all.min.js": 151891,
+    "spark.all.min.css": 20883
   },
   "features": {
     "ambient": {
@@ -31,7 +31,7 @@
       "kind": "effect"
     },
     "ascii": {
-      "js": 2134,
+      "js": 2190,
       "css": 299,
       "kind": "effect"
     },
@@ -56,7 +56,7 @@
       "kind": "effect"
     },
     "chapter": {
-      "js": 1024,
+      "js": 1023,
       "css": 500,
       "kind": "effect"
     },
@@ -71,22 +71,22 @@
       "kind": "effect"
     },
     "confetti": {
-      "js": 1339,
+      "js": 1341,
       "css": 0,
       "kind": "effect"
     },
     "copy": {
-      "js": 500,
+      "js": 499,
       "css": 123,
       "kind": "effect"
     },
     "countdown": {
-      "js": 929,
+      "js": 928,
       "css": 300,
       "kind": "effect"
     },
     "counter": {
-      "js": 722,
+      "js": 723,
       "css": 138,
       "kind": "effect"
     },
@@ -96,8 +96,8 @@
       "kind": "effect"
     },
     "dim": {
-      "js": 794,
-      "css": 408,
+      "js": 1011,
+      "css": 352,
       "kind": "effect"
     },
     "direction": {
@@ -111,12 +111,12 @@
       "kind": "effect"
     },
     "divider": {
-      "js": 1878,
-      "css": 366,
+      "js": 3593,
+      "css": 574,
       "kind": "effect"
     },
     "drag": {
-      "js": 650,
+      "js": 649,
       "css": 101,
       "kind": "effect"
     },
@@ -126,7 +126,7 @@
       "kind": "effect"
     },
     "draw": {
-      "js": 679,
+      "js": 678,
       "css": 105,
       "kind": "effect"
     },
@@ -141,7 +141,7 @@
       "kind": "effect"
     },
     "glitch": {
-      "js": 185,
+      "js": 184,
       "css": 500,
       "kind": "effect"
     },
@@ -151,12 +151,12 @@
       "kind": "effect"
     },
     "hscroll": {
-      "js": 823,
+      "js": 824,
       "css": 219,
       "kind": "effect"
     },
     "kenburns": {
-      "js": 618,
+      "js": 617,
       "css": 387,
       "kind": "effect"
     },
@@ -166,7 +166,7 @@
       "kind": "effect"
     },
     "layout": {
-      "js": 1879,
+      "js": 1870,
       "css": 281,
       "kind": "effect"
     },
@@ -176,12 +176,12 @@
       "kind": "effect"
     },
     "lightbox": {
-      "js": 1180,
+      "js": 1181,
       "css": 524,
       "kind": "effect"
     },
     "lyrics": {
-      "js": 1565,
+      "js": 1566,
       "css": 541,
       "kind": "effect"
     },
@@ -196,12 +196,12 @@
       "kind": "effect"
     },
     "mask": {
-      "js": 764,
+      "js": 765,
       "css": 290,
       "kind": "effect"
     },
     "media": {
-      "js": 525,
+      "js": 603,
       "css": 301,
       "kind": "effect"
     },
@@ -211,7 +211,7 @@
       "kind": "effect"
     },
     "mouse": {
-      "js": 792,
+      "js": 900,
       "css": 0,
       "kind": "effect"
     },
@@ -236,12 +236,12 @@
       "kind": "effect"
     },
     "path": {
-      "js": 1315,
+      "js": 1314,
       "css": 300,
       "kind": "effect"
     },
     "pixelate": {
-      "js": 977,
+      "js": 976,
       "css": 109,
       "kind": "effect"
     },
@@ -256,12 +256,12 @@
       "kind": "effect"
     },
     "pricing": {
-      "js": 1483,
+      "js": 1482,
       "css": 232,
       "kind": "effect"
     },
     "progress": {
-      "js": 439,
+      "js": 440,
       "css": 231,
       "kind": "effect"
     },
@@ -271,7 +271,7 @@
       "kind": "effect"
     },
     "reel": {
-      "js": 1621,
+      "js": 1620,
       "css": 1076,
       "kind": "effect"
     },
@@ -301,7 +301,7 @@
       "kind": "effect"
     },
     "scrub": {
-      "js": 868,
+      "js": 869,
       "css": 0,
       "kind": "effect"
     },
@@ -316,12 +316,17 @@
       "kind": "effect"
     },
     "shimmer": {
-      "js": 455,
+      "js": 456,
       "css": 686,
       "kind": "effect"
     },
+    "sortable": {
+      "js": 2607,
+      "css": 464,
+      "kind": "effect"
+    },
     "sparkles": {
-      "js": 640,
+      "js": 641,
       "css": 259,
       "kind": "effect"
     },
@@ -341,7 +346,7 @@
       "kind": "effect"
     },
     "stack": {
-      "js": 436,
+      "js": 437,
       "css": 0,
       "kind": "effect"
     },
@@ -356,7 +361,7 @@
       "kind": "effect"
     },
     "tilt": {
-      "js": 748,
+      "js": 857,
       "css": 310,
       "kind": "effect"
     },
@@ -376,7 +381,7 @@
       "kind": "effect"
     },
     "transition": {
-      "js": 965,
+      "js": 1103,
       "css": 382,
       "kind": "effect"
     },
@@ -396,12 +401,12 @@
       "kind": "effect"
     },
     "lottie": {
-      "js": 911,
+      "js": 1007,
       "css": 191,
       "kind": "effect"
     },
     "rating": {
-      "js": 1373,
+      "js": 1372,
       "css": 449,
       "kind": "effect"
     },
@@ -421,197 +426,242 @@
       "kind": "effect"
     },
     "chart-bar": {
-      "js": 2591,
+      "js": 2896,
       "css": 0,
       "kind": "chart"
     },
     "chart-box": {
-      "js": 2263,
+      "js": 2567,
       "css": 0,
       "kind": "chart"
     },
     "chart-bullet": {
-      "js": 2176,
+      "js": 2502,
       "css": 82,
       "kind": "chart"
     },
     "chart-candle": {
-      "js": 1962,
+      "js": 2330,
       "css": 138,
       "kind": "chart"
     },
     "chart-combo": {
-      "js": 2288,
+      "js": 2619,
       "css": 203,
       "kind": "chart"
     },
     "chart-flow": {
-      "js": 2167,
+      "js": 2472,
       "css": 210,
       "kind": "chart"
     },
     "chart-funnel": {
-      "js": 3286,
+      "js": 3567,
       "css": 317,
       "kind": "chart"
     },
     "chart-gauge": {
-      "js": 1883,
+      "js": 2208,
       "css": 350,
       "kind": "chart"
     },
     "chart-heatmap": {
-      "js": 2190,
+      "js": 2534,
       "css": 0,
       "kind": "chart"
     },
     "chart-histogram": {
-      "js": 1592,
+      "js": 1893,
       "css": 0,
       "kind": "chart"
     },
     "chart-line": {
-      "js": 1974,
+      "js": 2386,
       "css": 208,
       "kind": "chart"
     },
     "chart-pie": {
-      "js": 2134,
+      "js": 2467,
       "css": 386,
       "kind": "chart"
     },
     "chart-polar": {
-      "js": 1349,
+      "js": 1663,
       "css": 329,
       "kind": "chart"
     },
     "chart-progress": {
-      "js": 1502,
+      "js": 1788,
       "css": 0,
       "kind": "chart"
     },
     "chart-pyramid": {
-      "js": 1701,
+      "js": 1999,
       "css": 309,
       "kind": "chart"
     },
     "chart-quadrant": {
-      "js": 2365,
+      "js": 2671,
       "css": 216,
       "kind": "chart"
     },
     "chart-radar": {
-      "js": 1581,
+      "js": 1878,
       "css": 293,
       "kind": "chart"
     },
     "chart-scatter": {
-      "js": 2187,
+      "js": 2651,
       "css": 0,
       "kind": "chart"
     },
     "chart-spark": {
-      "js": 1736,
+      "js": 2043,
       "css": 104,
       "kind": "chart"
     },
     "chart-sunburst": {
-      "js": 2408,
+      "js": 2710,
       "css": 352,
       "kind": "chart"
     },
     "chart-timeline": {
-      "js": 2584,
+      "js": 2859,
       "css": 188,
       "kind": "chart"
     },
     "chart-treemap": {
-      "js": 1627,
+      "js": 1945,
       "css": 246,
       "kind": "chart"
     },
     "chart-venn": {
-      "js": 2525,
+      "js": 3486,
       "css": 296,
       "kind": "chart"
     },
     "chart-waterfall": {
-      "js": 1559,
+      "js": 1863,
       "css": 89,
       "kind": "chart"
     },
+    "diagram-blueprint": {
+      "js": 2617,
+      "css": 718,
+      "kind": "chart"
+    },
     "diagram-cycle": {
-      "js": 1967,
+      "js": 2291,
       "css": 240,
       "kind": "chart"
     },
     "diagram-fishbone": {
-      "js": 2131,
+      "js": 2423,
       "css": 548,
       "kind": "chart"
     },
     "diagram-flow": {
-      "js": 5415,
+      "js": 6347,
       "css": 1702,
       "kind": "chart"
     },
+    "diagram-kanban": {
+      "js": 3613,
+      "css": 853,
+      "kind": "chart"
+    },
     "diagram-sequence": {
-      "js": 5454,
+      "js": 5781,
       "css": 1197,
       "kind": "chart"
     },
+    "diagram-storymap": {
+      "js": 1926,
+      "css": 534,
+      "kind": "chart"
+    },
     "diagram-tree": {
-      "js": 3941,
+      "js": 4168,
       "css": 952,
       "kind": "chart"
     },
+    "diagram-wardley": {
+      "js": 2738,
+      "css": 683,
+      "kind": "chart"
+    },
     "viz-arc": {
-      "js": 1891,
+      "js": 2374,
       "css": 224,
       "kind": "chart"
     },
+    "viz-bundle": {
+      "js": 2598,
+      "css": 280,
+      "kind": "chart"
+    },
+    "viz-cartogram": {
+      "js": 2172,
+      "css": 140,
+      "kind": "chart"
+    },
     "viz-chord": {
-      "js": 1998,
+      "js": 2308,
       "css": 161,
       "kind": "chart"
     },
+    "viz-contour": {
+      "js": 2821,
+      "css": 138,
+      "kind": "chart"
+    },
     "viz-distribution": {
-      "js": 3258,
+      "js": 3518,
       "css": 0,
       "kind": "chart"
     },
+    "viz-hexbin": {
+      "js": 2050,
+      "css": 79,
+      "kind": "chart"
+    },
     "viz-map": {
-      "js": 3662,
+      "js": 4273,
       "css": 281,
       "kind": "chart"
     },
     "viz-marimekko": {
-      "js": 1604,
+      "js": 1902,
       "css": 0,
       "kind": "chart"
     },
     "viz-network": {
-      "js": 2823,
+      "js": 3625,
       "css": 281,
       "kind": "chart"
     },
     "viz-pack": {
-      "js": 3057,
+      "js": 3454,
       "css": 248,
       "kind": "chart"
     },
     "viz-parallel": {
-      "js": 2418,
+      "js": 2733,
       "css": 215,
       "kind": "chart"
     },
     "viz-rank": {
-      "js": 2143,
+      "js": 2456,
       "css": 132,
       "kind": "chart"
     },
+    "viz-voronoi": {
+      "js": 2107,
+      "css": 172,
+      "kind": "chart"
+    },
     "viz-wordcloud": {
-      "js": 2186,
+      "js": 2510,
       "css": 0,
       "kind": "chart"
     }

@@ -34,6 +34,21 @@ const pip = (rings, x, y) => { // even-odd point in polygon
   return c;
 };
 
+const zoomHint = el => { // brief "Ctrl + scroll to zoom" overlay on plain wheel
+  let h = null, t = 0;
+  const show = () => {
+    if (!h) {
+      h = document.createElement('div'); h.setAttribute('aria-hidden', 'true'); h.textContent = (/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl') + ' + scroll to zoom';
+      h.style.cssText = 'position:fixed;z-index:9;pointer-events:none;padding:.35em .8em;border-radius:99px;font:600 .8rem system-ui,sans-serif;background:rgba(0,0,0,.72);color:#fff;transform:translate(-50%,-50%);transition:opacity .2s';
+      document.body.appendChild(h);
+    }
+    const r = el.getBoundingClientRect();
+    h.style.left = r.left + r.width / 2 + 'px'; h.style.top = r.top + Math.min(r.height / 2, innerHeight / 2) + 'px'; h.style.opacity = 1;
+    clearTimeout(t); t = setTimeout(() => { h && (h.style.opacity = 0); }, 1100);
+  };
+  show.stop = () => { clearTimeout(t); h && h.remove(); h = null; };
+  return show;
+};
 export default {
   name: 'viz-map',
   selector: '.spark-viz-map',
@@ -71,12 +86,14 @@ export default {
       cur.marks.forEach(m => { m.x = m.bx * T.k + T.x; m.y = m.by * T.k + T.y; });
     };
     const svgPos = e => { const sv = el.querySelector('.spark-chart__svg'), r = sv.getBoundingClientRect(); return [(e.clientX - r.left) * (cur.w / r.width), (e.clientY - r.top) * (cur.h / r.height)]; };
-    const offs = [];
+    const offs = [], hint = zoomHint(el);
+    offs.push(hint.stop);
     if (o.zoom) {
       let drag = null;
       offs.push(
         on(el, 'wheel', e => {
           if (!cur) return;
+          if (!e.ctrlKey && !e.metaKey) { hint(); return; } // plain wheel scrolls the page
           e.preventDefault();
           const [px, py] = svgPos(e), k = Math.max(1, Math.min(14, T.k * Math.exp(-e.deltaY * 0.0015)));
           T.x = px - (px - T.x) * k / T.k; T.y = py - (py - T.y) * k / T.k; T.k = k;

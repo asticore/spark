@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.5.0
+
+129 features.
+
+### Changed
+- **Shape dividers animate in place** (like shapedividers.com and Premium Addons): the default animated mode now morphs the shape's outline instead of sliding it sideways. New modes `layers` (depth), `mirror`, `water` (rock/pulse, light/natural/strong), `breathe`, `scroll`, `hover`; `drift` kept for the old behaviour. New options: width, gradient colours, front, opacity, depth, motion. Ten new shapes.
+- **Charts animate between datasets** on `spark:data` (bars, lines, points, arcs tween; others crossfade).
+- **Lottie is locked down:** pinned `@lottiefiles/dotlottie-web@0.84.0`; the library URL can only be set from page JavaScript (`data-spark-lib` removed), and animation sources must be http(s) or relative.
+- Wheel zoom on `viz-network` and `viz-map` needs Ctrl/Cmd (plain scrolling no longer gets trapped).
+
+### New
+- **Zoom** on line, scatter and candlestick charts (`data-spark-zoom`: brush, Ctrl+wheel, reset).
+- **Group legends** on network, arc and pack visualisations; better 3-set Venn layout; grouped nodes in flow-diagram auto layout.
+- **Visualisations:** hexbin, contour, Voronoi, hierarchical edge bundling, Dorling cartogram.
+- **Diagrams:** Wardley map, kanban (drag cards, WIP limits), story map, service blueprint.
+- **Sortable lists** (`spark-sortable`): drag or keyboard reorder, connected lists, touch long-press.
+
+### Fixed
+- `media` plays on tap for touch devices and pauses its videos on cleanup; `dim` no longer overrides children's transitions; `layout` ignores unrelated changes inside items; `ascii` pauses video under reduced motion; flow-diagram dots pause off-screen; tilt/mouse gyro handles landscape; `transition` injects its rule earlier; stack-safe min/max in large charts.
+
 ## v0.4.1
 
 Review-and-fix release: about 45 bugs fixed across effects, charts, diagrams, visualisations and the data widgets. No new features.

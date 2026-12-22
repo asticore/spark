@@ -1,4 +1,4 @@
-/*! Spark UI v0.4.1 | MIT | https://github.com/asticore/spark */
+/*! Spark UI v0.5.0 | MIT | https://github.com/asticore/spark */
 (() => {
   // spark-host:spark-core
   var get = (...a) => window.Spark.get(...a);
@@ -288,9 +288,22 @@
   };
 
   // src/ui/lottie.js
-  var LIB = "https://cdn.jsdelivr.net/npm/@lottiefiles/dotlottie-web@0/+esm";
+  var LIB = "https://cdn.jsdelivr.net/npm/@lottiefiles/dotlottie-web@0.84.0/+esm";
   var libP = null;
-  var loadLib = (url) => libP || (libP = (async () => {
+  var libUrl = () => {
+    const u = get("config", "lottie-url") || typeof window !== "undefined" && window.SparkConfig && window.SparkConfig.lottieUrl;
+    return typeof u === "string" && u ? u : LIB;
+  };
+  var safeSrc = (s) => {
+    try {
+      const u = new URL(s, location.href);
+      return /^https?:$/.test(u.protocol);
+    } catch (e) {
+      return false;
+    }
+  };
+  var loadLib = () => libP || (libP = (async () => {
+    const url = libUrl();
     if (window.DotLottie) return window.DotLottie;
     const custom = get("lottie-lib", "default");
     const mod = custom ? await custom() : await import(
@@ -306,9 +319,9 @@
     name: "lottie",
     selector: ".spark-lottie",
     lazy: true,
-    defaults: { src: "", autoplay: true, loop: true, speed: 1, trigger: "auto", still: 0, lib: LIB, label: "" },
+    defaults: { src: "", autoplay: true, loop: true, speed: 1, trigger: "auto", still: 0, label: "" },
     init(el, o) {
-      if (!o.src) return;
+      if (!o.src || !safeSrc(o.src)) return;
       const canvas = document.createElement("canvas");
       canvas.className = "spark-lottie__canvas";
       el.append(canvas);
@@ -353,7 +366,7 @@
           }));
         }
       };
-      loadLib(o.lib).then((DotLottie) => {
+      loadLib().then((DotLottie) => {
         if (dead) return;
         player = new DotLottie({ canvas, src: o.src, autoplay: false, loop: o.loop && !reduced, speed: o.speed, renderConfig: { autoResize: true } });
         const done = () => {

@@ -28,6 +28,7 @@ Labels: <code>data-spark-labels="Mon|Tue|Wed"</code> or <code>{"labels":[…],"s
     ['data-spark-compact / decimals', 'false / -1', '12.3k style numbers / fixed decimals.'],
     ['data-spark-legend / tooltip / animate', 'true', 'Turn parts off.'],
     ['data-spark-background', 'false', 'Decorative: fills the element behind its content (lines/areas only).'],
+    ['data-spark-zoom', 'false', 'Drag horizontally to zoom into an x-range, Ctrl+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.'],
     ['data-spark-title', '', 'Accessible name (else aria-label or first heading).'],
   ],
   vars: [

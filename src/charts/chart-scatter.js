@@ -22,7 +22,7 @@ export default {
   name: 'chart-scatter',
   selector: '.spark-chart-scatter',
   lazy: true,
-  defaults: { ...COMMON, xLabel: '', yLabel: '', bubble: false, connected: false },
+  defaults: { ...COMMON, xLabel: '', yLabel: '', bubble: false, connected: false, zoom: false },
   init(el, o) {
     // Scatter owns its points: the lib only gets series names (via o.data) so legend/hidden work.
     // spark:data > inline <script> > data-spark-data. The inline script is parked so the lib's parseData can't read it.
@@ -37,17 +37,26 @@ export default {
     o.data = names();
     // registered before chart() so it runs before the lib's own spark:data handler
     const off = on(el, 'spark:data', e => { sets = read(e.detail); });
-    const draw = ({ g, w, h, hidden, fmt, deco }) => {
+    const draw = ({ g, w, h, hidden, fmt, deco, view }) => {
       const colors = palette(el, o, sets.length), visible = sets.map((q, index) => ({ index, name: q.n })).filter(v => !hidden.has(v.index));
       const all = visible.flatMap(v => (sets[v.index] ? sets[v.index].p : []));
       if (!all.length) return [];
-      const ext = k => { let lo = Infinity, hi = -Infinity; for (const p of all) { if (p[k] < lo) lo = p[k]; if (p[k] > hi) hi = p[k]; } return [lo, hi]; }; // loop: spreading huge arrays overflows the stack
+      const ext = (k, src = all) => { let lo = Infinity, hi = -Infinity; for (const p of src) { if (p[k] < lo) lo = p[k]; if (p[k] > hi) hi = p[k]; } return [lo, hi]; }; // loop: spreading huge arrays overflows the stack
       const rmax = all.reduce((a, p) => Math.max(a, Math.abs(p.r)), 0);
       const R = p => o.bubble ? Math.max(3, 24 * Math.sqrt(Math.abs(p.r) / rmax)) : 5;
       const m = deco ? (o.bubble ? 24 : 8) : 0;
       const pad = deco ? { t: m, r: m, b: m, l: m } : { t: 12, r: 24, b: o.xLabel ? 46 : 30, l: o.yLabel ? 60 : 46 };
-      const X = nice(...ext('x'), Math.max(2, Math.floor(w / 80)));
-      const Y = nice(...ext('y'), Math.max(2, Math.floor(h / 50)));
+      let X = nice(...ext('x'), Math.max(2, Math.floor(w / 80)));
+      let xs = null; // zoomed: the x window, plus only the points inside it
+      if (view) {
+        const xa = X.min + view[0] * (X.max - X.min), xb = X.min + view[1] * (X.max - X.min);
+        xs = p => p.x >= xa && p.x <= xb;
+        X = { min: xa, max: xb, ticks: nice(xa, xb, Math.max(2, Math.floor(w / 80))).ticks.filter(t => t >= xa && t <= xb) };
+      }
+      const inView = p => !xs || xs(p), P = v => (sets[v.index] ? sets[v.index].p : []).filter(inView);
+      const inAll = xs ? all.filter(xs) : all;
+      const Y = inAll.length ? nice(...ext('y', inAll), Math.max(2, Math.floor(h / 50))) : nice(0, 1, 2);
+      draw.plot = { l: pad.l, r: w - pad.r, t: pad.t, b: h - pad.b };
       const x = linear([X.min, X.max], [pad.l, w - pad.r]), y = linear([Y.min, Y.max], [h - pad.b, pad.t]);
       if (!deco) {
         axes(g, { w, h, pad, y, ticks: Y.ticks, fmt });
@@ -60,15 +69,15 @@ export default {
         if (o.yLabel) s('text', { x: 12, y: (pad.t + h - pad.b) / 2, 'text-anchor': 'middle', transform: `rotate(-90 12 ${(pad.t + h - pad.b) / 2})` }, ax).textContent = o.yLabel;
       }
       if (o.connected) visible.forEach((v, k) => {
-        const q = (sets[v.index] ? sets[v.index].p : []).map(p => [x(p.x), y(p.y)]);
+        const q = P(v).map(p => [x(p.x), y(p.y)]);
         if (q.length < 2) return;
-        const c = colors[v.index], e = q[q.length - 1], f = q[q.length - 2], a = Math.atan2(e[1] - f[1], e[0] - f[0]), lp = sets[v.index].p[q.length - 1];
+        const c = colors[v.index], e = q[q.length - 1], f = q[q.length - 2], a = Math.atan2(e[1] - f[1], e[0] - f[0]), lp = P(v)[q.length - 1];
         const back = (R(lp) + 2) * (Math.hypot(e[0] - f[0], e[1] - f[1]) > R(lp) + 12 ? 1 : 0);
         s('path', { d: 'M' + q.map(p => p.join(',')).join('L'), pathLength: 1, fill: 'none', stroke: c, 'stroke-width': 1.5, 'stroke-opacity': .6, 'stroke-linejoin': 'round', class: 'spark-chart__draw' }, g);
         s('path', { d: 'M0,0L-9,-4.5L-9,4.5Z', transform: `translate(${e[0] - back * Math.cos(a)} ${e[1] - back * Math.sin(a)}) rotate(${a * 180 / Math.PI})`, fill: c, class: 'spark-chart__fade', style: `--i:${k + 6}` }, g);
       });
       const multi = sets.length > 1, items = [];
-      visible.forEach(v => (sets[v.index] ? sets[v.index].p : []).forEach(p => items.push({ p, v, cx: x(p.x), cy: y(p.y), r: R(p) })));
+      visible.forEach(v => P(v).forEach(p => items.push({ p, v, cx: x(p.x), cy: y(p.y), r: R(p) })));
       const step = Math.min(1, 24 / items.length);
       [...items].sort((a, b) => b.r - a.r).forEach((t, k) => {
         t.node = s('circle', { cx: t.cx, cy: t.cy, r: t.r, fill: colors[t.v.index], 'fill-opacity': o.bubble ? .55 : .85, stroke: o.bubble ? colors[t.v.index] : null, 'stroke-width': 1.5, class: 'spark-chart__mark spark-chart__fade', style: `--i:${k * step}` }, g);
@@ -81,6 +90,7 @@ export default {
           `<span>${esc(o.xLabel || 'x')} <b>${nf.format(t.p.x)}</b></span><span>${esc(o.yLabel || 'y')} <b>${esc(fmt(t.p.y))}</b></span>` + (o.bubble ? `<span>size <b>${nf.format(t.p.r)}</b></span>` : ''),
       }));
     };
+    draw.zoomable = true;
     const stop = chart(el, o, draw);
     return () => { off(); stop(); if (j) { if (jt == null) j.removeAttribute('type'); else j.setAttribute('type', jt); } };
   },

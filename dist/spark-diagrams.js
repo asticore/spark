@@ -1,4 +1,4 @@
-/*! Spark Diagrams v0.4.1 | MIT | https://github.com/asticore/spark */
+/*! Spark Diagrams v0.5.0 | MIT | https://github.com/asticore/spark */
 (() => {
   var __defProp = Object.defineProperty;
   var __export = (target, all) => {
@@ -16,8 +16,12 @@
     chart: () => chart,
     esc: () => esc,
     formatter: () => formatter,
+    groupLegend: () => groupLegend,
+    idxRange: () => idxRange,
     linePath: () => linePath,
     linear: () => linear,
+    mn: () => mn,
+    mx: () => mx,
     nice: () => nice,
     palette: () => palette,
     parseData: () => parseData,
@@ -79,7 +83,7 @@
     if (!rows.length) return null;
     const head = rows[0].slice(1).some((c) => c.trim() !== "" && Number.isNaN(parseFloat(c)));
     const body = head ? rows.slice(1) : rows, names = head ? rows[0].slice(1) : [];
-    return { labels: body.map((r) => r[0]), series: Array.from({ length: Math.max(0, Math.max(...rows.map((r) => r.length)) - 1) }, (_, i) => ({ name: names[i] || `Series ${i + 1}`, values: body.map((r) => num(r[i + 1])) })) };
+    return { labels: body.map((r) => r[0]), series: Array.from({ length: Math.max(0, mx(rows.map((r) => r.length), 0) - 1) }, (_, i) => ({ name: names[i] || `Series ${i + 1}`, values: body.map((r) => num(r[i + 1])) })) };
   }
   var isUrl = (t) => !/[\n,]/.test(t) && /^(https?:\/\/|\/|\.\.?\/)\S+|\.csv(\?\S*)?$/i.test(t.trim());
   function fromTable(table) {
@@ -125,7 +129,7 @@
     });
     const flat = arr(out.data);
     if (!series.length && flat.length) series = [{ name: String(o.names[0] || ""), values: flat.map((d) => num(d && typeof d === "object" ? d.value : d)) }];
-    const n = Math.max(0, ...series.map((s0) => s0.values.length));
+    const n = mx(series.map((s0) => s0.values.length), 0);
     const labels = (o.labels.length ? o.labels : arr(out.labels).length ? arr(out.labels) : flat.map((d) => d && typeof d === "object" ? d.label : void 0)).slice(0, Math.max(n, o.labels.length));
     for (let i = 0; i < n; i++) if (labels[i] == null) labels[i] = String(i + 1);
     return { labels: labels.map(String), series };
@@ -137,6 +141,25 @@
     const base = o.colors.length ? o.colors : TOKENS.map((t, i) => cs.getPropertyValue(`--spark-chart-${i + 1}`).trim() || cs.getPropertyValue(t).trim() || FALLBACK[i]);
     return Array.from({ length: Math.max(n, 1) }, (_, i) => base[i % base.length]);
   }
+  var mx = (a, init = -Infinity) => {
+    let m = init;
+    for (let i = 0; i < a.length; i++) if (a[i] > m) m = a[i];
+    return m;
+  };
+  var mn = (a, init = Infinity) => {
+    let m = init;
+    for (let i = 0; i < a.length; i++) if (a[i] < m) m = a[i];
+    return m;
+  };
+  var idxRange = (view, n) => {
+    if (!view || n < 3) return [0, Math.max(0, n - 1)];
+    let a = Math.max(0, Math.floor(view[0] * (n - 1) + 1e-9)), b = Math.min(n - 1, Math.ceil(view[1] * (n - 1) - 1e-9));
+    if (b - a < 1) {
+      a = Math.min(a, n - 2);
+      b = a + 1;
+    }
+    return [a, b];
+  };
   function tickStep(start, stop, count) {
     const step0 = Math.abs(stop - start) / Math.max(1, count);
     let step1 = Math.pow(10, Math.floor(Math.log10(step0 || 1)));
@@ -239,6 +262,126 @@
       });
     }
   }
+  var GEO = { rect: ["x", "y", "width", "height"], circle: ["cx", "cy", "r"], line: ["x1", "y1", "x2", "y2"], path: ["d"] };
+  var SKIP = ".spark-chart__axis,defs,clipPath,.spark-chart__brush";
+  var marksOf = (root) => [...root.querySelectorAll("rect,circle,line,path")].filter((n) => !n.closest(SKIP));
+  function snapshot(root) {
+    const all = marksOf(root);
+    if (!all.length || all.length > 1500) return null;
+    const cnt = {}, out = /* @__PURE__ */ new Map();
+    all.forEach((n) => {
+      const t = n.localName;
+      out.set(t + (cnt[t] = (cnt[t] || 0) + 1), GEO[t].map((a) => n.getAttribute(a)));
+    });
+    return out;
+  }
+  var TOK = /-?\d*\.?\d+(?:[eE][-+]?\d+)?|[a-zA-Z]/g;
+  var isCmd = (t) => /[a-zA-Z]/.test(t);
+  function pathMix(a, b) {
+    const A = (a || "").match(TOK) || [], B = (b || "").match(TOK) || [];
+    if (!A.length || A.length !== B.length) return null;
+    let cmd = "", ai = 0;
+    const plan = [];
+    for (let i = 0; i < A.length; i++) {
+      if (isCmd(A[i]) !== isCmd(B[i]) || isCmd(A[i]) && A[i] !== B[i]) return null;
+      if (isCmd(A[i])) {
+        cmd = A[i];
+        ai = 0;
+        plan.push(A[i]);
+        continue;
+      }
+      const flag = (cmd === "A" || cmd === "a") && (ai % 7 === 3 || ai % 7 === 4);
+      plan.push(flag ? B[i] : [+A[i], +B[i]]);
+      ai++;
+    }
+    return (u) => plan.map((p) => typeof p === "string" ? p : +(p[0] + (p[1] - p[0]) * u).toFixed(3)).join(" ");
+  }
+  function tweenFrom(root, prev, ms = 450) {
+    const jobs = [], fades = [], cnt = {};
+    marksOf(root).forEach((n) => {
+      const t = n.localName, k = t + (cnt[t] = (cnt[t] || 0) + 1), from = prev.get(k), A = GEO[t];
+      if (!from) {
+        fades.push(n);
+        return;
+      }
+      const to = A.map((a) => n.getAttribute(a));
+      if (t === "path") {
+        if (from[0] === to[0]) return;
+        const mix = pathMix(from[0], to[0]);
+        if (!mix) fades.push(n);
+        else jobs.push((u) => n.setAttribute("d", u >= 1 ? to[0] : mix(u)));
+      } else {
+        const f2 = from.map(Number), e = to.map(Number);
+        if (f2.some((v) => !Number.isFinite(v)) || e.some((v) => !Number.isFinite(v))) return;
+        if (f2.every((v, i) => v === e[i])) return;
+        jobs.push((u) => A.forEach((a, i) => n.setAttribute(a, u >= 1 ? to[i] : f2[i] + (e[i] - f2[i]) * u)));
+      }
+    });
+    fades.forEach((n) => {
+      try {
+        n.animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-out" });
+      } catch (e) {
+      }
+    });
+    if (!jobs.length) return () => {
+    };
+    jobs.forEach((j) => j(0));
+    let id = 0, t0 = 0;
+    const step = (now) => {
+      t0 = t0 || now;
+      const p = Math.min(1, (now - t0) / ms), u = 1 - Math.pow(1 - p, 3);
+      jobs.forEach((j) => j(u));
+      id = p < 1 ? requestAnimationFrame(step) : 0;
+    };
+    id = requestAnimationFrame(step);
+    return () => {
+      if (id) {
+        cancelAnimationFrame(id);
+        id = 0;
+        jobs.forEach((j) => j(1));
+      }
+    };
+  }
+  function groupLegend(el, o, onToggle) {
+    const box = document.createElement("div");
+    box.className = "spark-chart__legend spark-chart__legend--groups";
+    const hidden = /* @__PURE__ */ new Set();
+    let sig = "";
+    return {
+      off: (key) => hidden.has(String(key)),
+      set(items) {
+        if (!o.legend || o.background || items.length < 2) {
+          box.remove();
+          sig = "";
+          return;
+        }
+        const next = JSON.stringify(items);
+        if (next === sig) return;
+        sig = next;
+        box.innerHTML = "";
+        items.forEach((it) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "spark-chart__key";
+          b.setAttribute("aria-pressed", String(!hidden.has(String(it.key))));
+          b.style.setProperty("--spark-key", it.color);
+          b.textContent = it.label;
+          b.addEventListener("click", () => {
+            const k = String(it.key);
+            hidden.has(k) ? hidden.delete(k) : hidden.add(k);
+            if (hidden.size >= items.length) hidden.delete(k);
+            b.setAttribute("aria-pressed", String(!hidden.has(k)));
+            onToggle();
+          });
+          box.appendChild(b);
+        });
+        el.appendChild(box);
+      },
+      destroy() {
+        box.remove();
+      }
+    };
+  }
   var uid = 0;
   function chart(el, o, draw) {
     const id = "spark-c" + ++uid;
@@ -265,10 +408,23 @@
     el.classList.add("spark-chart");
     let data = parseData(el, o);
     const hidden = /* @__PURE__ */ new Set();
+    let view = null, drag = null, swallow = false, endTween = () => {
+    };
     let marks = [], active = -1, w = 0, h = 0, played = !o.animate || !motionOK();
     const fmt = formatter(o);
+    const zoomOn = !!o.zoom && !deco && !!draw.zoomable;
+    const reset = document.createElement("button");
+    reset.type = "button";
+    reset.className = "spark-chart__reset";
+    reset.hidden = true;
+    reset.textContent = "Reset zoom";
+    if (zoomOn) {
+      wrap3.appendChild(reset);
+      el.classList.add("spark-chart--zoom");
+    }
     const name = () => o.title || el.getAttribute("aria-label") || (el.querySelector("h1,h2,h3,h4,h5,h6,figcaption") || {}).textContent || "Chart";
     function render(again) {
+      endTween();
       w = Math.max(16, el.clientWidth);
       h = deco ? Math.max(20, el.clientHeight) : draw.height && draw.height(w, data) || o.height || el.clientHeight || 260;
       svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
@@ -279,7 +435,8 @@
       const visible = draw.legendByLabel ? data.series.map((s0, i) => ({ ...s0, index: i })) : data.series.map((s0, i) => ({ ...s0, index: i })).filter((x) => !hidden.has(x.index));
       const colors = palette(el, o, data.series.length).map((c, i) => data.series[i] && data.series[i].color || c);
       const g = s("g", { class: "spark-chart__plot" + (played ? " is-in" : "") }, svg);
-      marks = draw({ el, svg, g, w, h, o, data, visible, hidden, colors, fmt, deco, again }) || [];
+      marks = draw({ el, svg, g, w, h, o, data, visible, hidden, colors, fmt, deco, again, view }) || [];
+      reset.hidden = !view;
       if (!deco) {
         sr.innerHTML = marks.slice(0, 200).map((m) => {
           var _a;
@@ -336,6 +493,7 @@
     const nearest = (px, py) => {
       let best = -1, bd = Infinity;
       marks.forEach((m, i) => {
+        if (m.skip) return;
         if (m.hit && m.hit(px, py)) {
           bd = -1;
           best = i;
@@ -357,6 +515,7 @@
     const offs = [];
     if (!deco) {
       const move = rafThrottle((e) => {
+        if (drag && drag.rect) return;
         const i = nearest(...pos(e));
         if (i < 0) hide();
         else if (i !== active) show(i);
@@ -369,22 +528,99 @@
         }),
         () => move.cancel(),
         on(svg, "click", (e) => {
+          if (swallow) {
+            swallow = false;
+            return;
+          }
           const i = nearest(...pos(e));
           if (i >= 0) select(i);
         }),
         on(svg, "keydown", (e) => {
           if (!marks.length) return;
           const k = e.key;
-          if (k === "ArrowRight" || k === "ArrowDown") show(active < marks.length - 1 ? active + 1 : 0);
-          else if (k === "ArrowLeft" || k === "ArrowUp") show(active > 0 ? active - 1 : marks.length - 1);
-          else if (k === "Home") show(0);
-          else if (k === "End") show(marks.length - 1);
+          const nxt = (i, d) => {
+            for (let q = 0; q < marks.length; q++) {
+              i = (i + d + marks.length) % marks.length;
+              if (!marks[i].skip) return i;
+            }
+            return -1;
+          };
+          if (k === "ArrowRight" || k === "ArrowDown") show(nxt(active, 1));
+          else if (k === "ArrowLeft" || k === "ArrowUp") show(nxt(Math.max(active, 0), -1));
+          else if (k === "Home") show(nxt(-1, 1));
+          else if (k === "End") show(nxt(marks.length, -1));
           else if ((k === "Enter" || k === " ") && active >= 0) select(active);
-          else if (k === "Escape") hide();
-          else return;
+          else if (k === "Escape") {
+            hide();
+            if (view) setView(null);
+          } else return;
           e.preventDefault();
         }),
         on(svg, "blur", hide)
+      );
+    }
+    function setView(v) {
+      if (v && v[1] - v[0] > 0.999) v = null;
+      view = v;
+      hide();
+      render(true);
+    }
+    const frac = (px) => {
+      const p = draw.plot, a = view ? view[0] : 0, b = view ? view[1] : 1;
+      return a + (px - p.l) / (p.r - p.l) * (b - a);
+    };
+    if (zoomOn) {
+      const clampX = (px) => Math.max(draw.plot.l, Math.min(draw.plot.r, px));
+      const stop = () => {
+        if (drag && drag.rect) drag.rect.remove();
+        drag = null;
+      };
+      offs.push(
+        on(reset, "click", () => setView(null)),
+        on(svg, "dblclick", () => view && setView(null)),
+        on(svg, "pointerdown", (e) => {
+          const p = draw.plot;
+          if (e.button || !p || !(p.r > p.l)) return;
+          const [px, py] = pos(e);
+          if (px < p.l || px > p.r || py < p.t || py > p.b) return;
+          swallow = false;
+          drag = { x: px, rect: null };
+          try {
+            svg.setPointerCapture(e.pointerId);
+          } catch (err) {
+          }
+        }),
+        on(svg, "pointermove", (e) => {
+          if (!drag) return;
+          const x = clampX(pos(e)[0]), p = draw.plot;
+          if (!drag.rect) {
+            if (Math.abs(x - drag.x) < 6) return;
+            drag.rect = s("rect", { class: "spark-chart__brush", y: p.t, height: Math.max(0, p.b - p.t) }, svg);
+            hide();
+          }
+          drag.rect.setAttribute("x", Math.min(x, drag.x));
+          drag.rect.setAttribute("width", Math.abs(x - drag.x));
+        }),
+        on(svg, "pointerup", (e) => {
+          if (!drag) return;
+          const d = drag, x = clampX(pos(e)[0]);
+          stop();
+          if (d.rect && Math.abs(x - d.x) >= 6) {
+            swallow = true;
+            const a = frac(Math.min(x, d.x)), b = frac(Math.max(x, d.x));
+            setView([a, Math.max(b, a + 0.01)]);
+          }
+        }),
+        on(svg, "pointercancel", stop),
+        on(svg, "wheel", (e) => {
+          if (!e.ctrlKey || !draw.plot) return;
+          e.preventDefault();
+          const p = draw.plot, a = view ? view[0] : 0, b = view ? view[1] : 1, c = frac(Math.max(p.l, Math.min(p.r, pos(e)[0])));
+          const k = Math.pow(1.005, Math.max(-100, Math.min(100, e.deltaY))), span = Math.max(0.01, Math.min(1, (b - a) * k));
+          let a2 = c - (c - a) * (span / (b - a));
+          a2 = Math.max(0, Math.min(1 - span, a2));
+          setView([a2, a2 + span]);
+        }, { passive: false })
       );
     }
     function select(i) {
@@ -396,8 +632,11 @@
       const d = e.detail || {};
       data = parseData(el, { ...o, update: d, labels: Array.isArray(d.labels) ? d.labels : [] });
       hidden.clear();
+      view = null;
+      const plot = svg.querySelector(".spark-chart__plot"), prev = o.animate && played && motionOK() && plot ? snapshot(plot) : null;
       renderLegend();
       render(true);
+      if (prev) endTween = tweenFrom(svg.querySelector(".spark-chart__plot"), prev);
     }));
     const onResize = rafThrottle(() => {
       if (Math.abs(el.clientWidth - w) > 1 || deco && Math.abs(el.clientHeight - h) > 1) render(true);
@@ -436,6 +675,8 @@
       offs.forEach((f2) => f2());
       stopVis();
       onResize.cancel();
+      endTween();
+      el.classList.remove("spark-chart--zoom");
       if (ro) ro.disconnect();
       wrap3.remove();
       tip.remove();
@@ -446,6 +687,150 @@
       el.style.isolation = restore.iso;
     };
   }
+
+  // src/charts/diagram-blueprint.js
+  var LANES = ["Evidence", "Customer actions", "Frontstage", "Backstage", "Support"];
+  var LINES = ["1:Line of interaction", "2:Line of visibility", "3:Line of internal interaction"];
+  var OP = /^([\w-]+)\s*(~?>)\s*([\w-]+)$/;
+  var uid2 = 0;
+  var diagram_blueprint_default = {
+    name: "diagram-blueprint",
+    selector: ".spark-diagram-blueprint",
+    lazy: true,
+    defaults: { lanes: [], steps: [], lines: [], edges: "", title: "" },
+    init(el, o) {
+      const cards = [...el.querySelectorAll(":scope > [data-spark-lane]")];
+      if (!cards.length) return;
+      const custom = o.lanes.length > 0;
+      const lanes = custom ? o.lanes : LANES;
+      const lines = (o.lines.length || custom ? o.lines : LINES).map((l) => {
+        const m = String(l).match(/^(\d+)\s*:\s*(.*)$/);
+        return m && [+m[1], m[2]];
+      }).filter(Boolean);
+      const laneOf = (c) => {
+        const v = c.getAttribute("data-spark-lane").trim(), i = lanes.findIndex((n) => n.toLowerCase() === v.toLowerCase());
+        return i >= 0 ? i : Math.min(lanes.length, Math.max(1, parseInt(v, 10) || 1)) - 1;
+      };
+      const raw = (c) => (c.getAttribute("data-spark-step") || "1").trim();
+      let steps = o.steps.slice();
+      if (!steps.length) {
+        const n = Math.max(1, ...cards.map((c) => parseInt(raw(c), 10) || 1));
+        steps = Array.from({ length: Math.min(n, 60) }, (_, i) => String(i + 1));
+      }
+      const stepOf = (c) => {
+        const v = raw(c), i = steps.findIndex((n) => n.toLowerCase() === v.toLowerCase());
+        return i >= 0 ? i : Math.min(steps.length, Math.max(1, parseInt(v, 10) || 1)) - 1;
+      };
+      const pos = cards.map((c) => [laneOf(c), stepOf(c)]);
+      const used = /* @__PURE__ */ new Map(), sub = cards.map((_, i) => {
+        const k = pos[i].join();
+        const n = used.get(k) || 0;
+        used.set(k, n + 1);
+        return n;
+      });
+      const rows = lanes.map((_, l) => Math.max(1, ...cards.map((_c, i) => pos[i][0] === l ? sub[i] + 1 : 0)));
+      const r0 = [];
+      rows.reduce((a, n, l) => {
+        r0[l] = a;
+        return a + n;
+      }, 2);
+      const made = [];
+      const mk = (cls, text, area) => {
+        const n = document.createElement("div");
+        n.className = cls;
+        n.style.gridArea = area;
+        if (text != null) n.textContent = text;
+        el.appendChild(n);
+        made.push(n);
+        return n;
+      };
+      const S = steps.length;
+      steps.forEach((t, i) => mk("spark-bp__step", t, `1 / ${i + 2}`));
+      lanes.forEach((t, l) => {
+        mk("spark-bp__band" + (l % 2 ? " is-alt" : ""), null, `${r0[l]} / 1 / span ${rows[l]} / -1`);
+        mk("spark-bp__lane", t, `${r0[l]} / 1 / span ${rows[l]} / 2`);
+      });
+      lines.forEach(([after, text]) => {
+        if (after < 1 || after >= lanes.length) return;
+        const r = mk("spark-bp__rule", null, `${r0[after]} / 1 / span 1 / -1`);
+        r.setAttribute("aria-hidden", "true");
+        r.appendChild(document.createElement("span")).textContent = text;
+      });
+      const saved = cards.map((c) => c.style.gridArea);
+      cards.forEach((c, i) => {
+        c.classList.add("spark-bp__card");
+        c.style.gridArea = `${r0[pos[i][0]] + sub[i]} / ${pos[i][1] + 2}`;
+      });
+      el.style.setProperty("--spark-bp-cols", S);
+      const label = o.title || el.getAttribute("aria-label");
+      const wasRole = el.getAttribute("role"), wasLabel = el.getAttribute("aria-label");
+      if (!wasRole) el.setAttribute("role", "group");
+      if (label) el.setAttribute("aria-label", label);
+      const pos0 = getComputedStyle(el).position === "static" ? el.style.position || "" : null;
+      if (pos0 !== null) el.style.position = "relative";
+      el.classList.add("spark-blueprint-on");
+      const byId = new Map(cards.filter((c) => c.id).map((c) => [c.id, c]));
+      const E = String(o.edges).split("|").map((p) => p.trim().match(OP)).filter((m) => m && byId.has(m[1]) && byId.has(m[3]) && m[1] !== m[3]);
+      const mid = "spark-bp" + ++uid2;
+      let svg = null, sr = null;
+      if (E.length) {
+        svg = s("svg", { class: "spark-bp__links", "aria-hidden": "true", focusable: "false" });
+        const mrk = s("marker", { id: mid, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" }, s("defs", {}, svg));
+        s("path", { d: "M0,1 L10,5 L0,9 z", fill: "currentColor" }, mrk);
+        const paths = E.map((m) => s("path", { class: "spark-bp__edge", fill: "none", "marker-end": `url(#${mid})`, "stroke-dasharray": m[2] === "~>" ? "5 4" : null }, svg));
+        el.prepend(svg);
+        sr = document.createElement("ul");
+        sr.className = "spark-bp__sr";
+        E.forEach((m) => {
+          const li = document.createElement("li");
+          li.textContent = `${byId.get(m[1]).textContent.trim()} \u2192 ${byId.get(m[3]).textContent.trim()}`;
+          sr.appendChild(li);
+        });
+        el.appendChild(sr);
+        var draw = () => {
+          const W = el.scrollWidth, H = el.scrollHeight;
+          svg.setAttribute("width", W);
+          svg.setAttribute("height", H);
+          svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+          const R = (n) => ({ l: n.offsetLeft, t: n.offsetTop, r: n.offsetLeft + n.offsetWidth, b: n.offsetTop + n.offsetHeight });
+          E.forEach((m, i) => {
+            const a = R(byId.get(m[1])), b = R(byId.get(m[3])), ay = (a.t + a.b) / 2, by = (b.t + b.b) / 2, ax = (a.l + a.r) / 2, bx = (b.l + b.r) / 2;
+            let d;
+            if (Math.abs(ax - bx) < 6) d = b.t >= a.b ? `M${ax},${a.b}V${b.t}` : `M${ax},${a.t}V${b.b}`;
+            else if (b.l >= a.r) {
+              const x = a.r + 12;
+              d = Math.abs(ay - by) < 2 ? `M${a.r},${ay}H${b.l}` : `M${a.r},${ay}H${x}V${by}H${b.l}`;
+            } else if (b.r <= a.l) {
+              const x = a.l - 12;
+              d = Math.abs(ay - by) < 2 ? `M${a.l},${ay}H${b.r}` : `M${a.l},${ay}H${x}V${by}H${b.r}`;
+            } else d = `M${ax},${a.b}V${b.t}`;
+            paths[i].setAttribute("d", d);
+          });
+        };
+        var rs = rafThrottle(draw);
+        draw();
+      }
+      const ro = svg && typeof ResizeObserver !== "undefined" ? new ResizeObserver(rs) : null;
+      ro && ro.observe(el);
+      return () => {
+        ro && ro.disconnect();
+        rs && rs.cancel();
+        made.forEach((n) => n.remove());
+        svg && svg.remove();
+        sr && sr.remove();
+        cards.forEach((c, i) => {
+          c.style.gridArea = saved[i];
+          c.classList.remove("spark-bp__card");
+        });
+        el.style.removeProperty("--spark-bp-cols");
+        if (pos0 !== null) el.style.position = pos0;
+        if (!wasRole) el.removeAttribute("role");
+        if (wasLabel == null) el.removeAttribute("aria-label");
+        else el.setAttribute("aria-label", wasLabel);
+        el.classList.remove("spark-blueprint-on");
+      };
+    }
+  };
 
   // src/charts/diagram-cycle.js
   var wrap = (t, n) => {
@@ -693,7 +1078,7 @@
   var OPP = { r: "l", l: "r", t: "b", b: "t" };
   var f = (p) => p[0].toFixed(1) + "," + p[1].toFixed(1);
   var dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  var uid2 = 0;
+  var uid3 = 0;
   function rounded(P, rad = 10) {
     let d = "M" + f(P[0]);
     for (let i = 1; i < P.length - 1; i++) {
@@ -784,7 +1169,8 @@
       };
       const lanes = o.lanes;
       if (lanes.length || o.layout === "auto") {
-        const ids = [...byId.keys()].filter((i) => byId.get(i).parentElement === el);
+        const ids = [...byId.keys()];
+        const wraps = [...el.querySelectorAll("[data-spark-group]")];
         const { r, back } = rankOf(ids, edges);
         const R = Math.max(0, ...r.values());
         const layers = Array.from({ length: R + 1 }, () => []);
@@ -804,6 +1190,31 @@
           for (let l = 1; l <= R; l++) order(l, true);
           for (let l = R - 1; l >= 0; l--) order(l, false);
         }
+        const topW = (id) => {
+          let w = null;
+          for (let q = byId.get(id).parentElement; q && q !== el; q = q.parentElement) if (q.hasAttribute("data-spark-group")) w = q;
+          return w;
+        };
+        if (wraps.length) {
+          const rel = (id) => (pos.get(id) + 0.5) / layers[r.get(id)].length, sum = /* @__PURE__ */ new Map();
+          ids.forEach((id) => {
+            const w = topW(id);
+            if (w) {
+              const q = sum.get(w) || (sum.set(w, [0, 0]), sum.get(w));
+              q[0] += rel(id);
+              q[1]++;
+            }
+          });
+          const key = (id) => {
+            const w = topW(id), q = w && sum.get(w);
+            return q ? q[0] / q[1] : rel(id);
+          };
+          const K = new Map(ids.map((id) => [id, key(id)]));
+          layers.forEach((L) => {
+            L.sort((x, y) => K.get(x) - K.get(y) || (topW(x) === topW(y) ? pos.get(x) - pos.get(y) : 0));
+          });
+          place();
+        }
         if (lanes.length) {
           const laneIdx = (n) => {
             const v = n.dataset.sparkLane;
@@ -822,19 +1233,79 @@
           set(el, "gridTemplateRows", `repeat(${lanes.length},minmax(var(--spark-lane-h,5.5rem),auto))`);
           addCls(el, "spark-diagram--lanes");
         } else {
-          const LR = /^l/i.test(o.direction), mx = Math.max(...layers.map((L) => L.length));
+          const LR = /^l/i.test(o.direction), mx2 = Math.max(...layers.map((L) => L.length));
+          const A = /* @__PURE__ */ new Map(), AT = /* @__PURE__ */ new Map(), used = layers.map(() => /* @__PURE__ */ new Set());
+          ids.forEach((id) => AT.set(id, 1 + (mx2 - layers[r.get(id)].length) + 2 * pos.get(id)));
+          let span = mx2 * 2;
+          if (wraps.length) {
+            const anchor = /* @__PURE__ */ new Map();
+            layers.forEach((L, li) => {
+              L.filter((id) => !topW(id)).forEach((id) => used[li].add(AT.get(id)));
+              const seen = /* @__PURE__ */ new Map();
+              L.filter((id) => topW(id)).forEach((id) => {
+                const w = topW(id), n = seen.get(w) || 0;
+                seen.set(w, n + 1);
+                if (!anchor.has(w)) {
+                  anchor.set(w, AT.get(id));
+                  used[li].add(AT.get(id));
+                  return;
+                }
+                let c = anchor.get(w) + 2 * n;
+                for (let q = 0; q < 8 && used[li].has(c); q++) c += 2;
+                if (!used[li].has(c)) {
+                  AT.set(id, c);
+                  used[li].add(c);
+                } else used[li].add(AT.get(id));
+              });
+            });
+            AT.forEach((c) => {
+              span = Math.max(span, c + 1);
+            });
+          }
           ids.forEach((id) => {
-            const L = layers[r.get(id)], k = pos.get(id), at = 1 + (mx - L.length) + 2 * k;
-            LR ? cell(byId.get(id), r.get(id) + 1, at, 1, 2) : cell(byId.get(id), at, r.get(id) + 1, 2, 1);
+            const at = AT.get(id);
+            A.set(id, LR ? { c: r.get(id) + 1, r: at, cs: 1, rs: 2 } : { c: at, r: r.get(id) + 1, cs: 2, rs: 1 });
           });
-          gridify(el, LR ? R + 1 : mx * 2);
-          if (LR) set(el, "gridTemplateRows", `repeat(${mx * 2},auto)`);
+          const box = (W) => {
+            let c0 = 1e9, r0 = 1e9, c1 = 0, r1 = 0;
+            ids.forEach((id) => {
+              if (!W.contains(byId.get(id))) return;
+              const a = A.get(id);
+              c0 = Math.min(c0, a.c);
+              r0 = Math.min(r0, a.r);
+              c1 = Math.max(c1, a.c + a.cs - 1);
+              r1 = Math.max(r1, a.r + a.rs - 1);
+            });
+            return c1 ? { c: c0, r: r0, cs: c1 - c0 + 1, rs: r1 - r0 + 1 } : null;
+          };
+          const fill = (X, ox, oy) => {
+            ids.forEach((id) => {
+              const n = byId.get(id);
+              if (n.parentElement === X) {
+                const a = A.get(id);
+                cell(n, a.c - ox + 1, a.r - oy + 1, a.cs, a.rs);
+              }
+            });
+            wraps.forEach((W) => {
+              const b = W.parentElement === X && box(W);
+              if (!b) return;
+              cell(W, b.c - ox + 1, b.r - oy + 1, b.cs, b.rs);
+              set(W, "justifySelf", "stretch");
+              set(W, "alignSelf", "stretch");
+              gridify(W, b.cs);
+              set(W, "gridTemplateRows", `repeat(${b.rs},auto)`);
+              fill(W, b.c, b.r);
+            });
+          };
+          fill(el, 1, 1);
+          gridify(el, LR ? R + 1 : span);
+          if (LR) set(el, "gridTemplateRows", `repeat(${span},auto)`);
         }
       } else {
         [el, ...el.querySelectorAll("[data-spark-group]")].forEach((c) => {
-          const kids = [...c.children].filter((k) => k.dataset.sparkCell);
+          const kids2 = [...c.children].filter((k) => k.dataset.sparkCell);
           let cols = parseInt(c.dataset.sparkCols, 10) || o.cols * (c === el) || 0;
-          kids.forEach((k) => {
+          kids2.forEach((k) => {
             const m = k.dataset.sparkCell.split(",").map((x) => parseInt(x, 10));
             cell(k, m[0] || 1, m[1] || 1, m[2] || 1, m[3] || 1);
             cols = Math.max(cols, (m[0] || 1) + (m[2] || 1) - 1);
@@ -862,7 +1333,7 @@
       setAttr(el, "role", "group");
       setAttr(el, "aria-label", o.title || "Diagram");
       const svg = s("svg", { class: "spark-diagram__svg", "aria-hidden": "true" });
-      const mid = "spark-dg-" + ++uid2;
+      const mid = "spark-dg-" + ++uid3;
       el.appendChild(svg);
       const sr = document.createElement("ul");
       sr.className = "spark-chart__sr spark-diagram__sr";
@@ -1068,6 +1539,12 @@
         }),
         on(window, "resize", lay)
       ];
+      offs.push(onVisible(el, (v) => {
+        try {
+          v ? svg.unpauseAnimations() : svg.pauseAnimations();
+        } catch (_) {
+        }
+      }));
       let ro;
       if (typeof ResizeObserver !== "undefined") {
         ro = new ResizeObserver(lay);
@@ -1087,6 +1564,280 @@
         el.classList.remove("is-focus");
         el.style.isolation = iso0;
         if (restore) el.style.position = "";
+      };
+    }
+  };
+
+  // src/charts/diagram-kanban.js
+  var NOPICK = "a,button,input,select,textarea,label,summary,[contenteditable]";
+  var diagram_kanban_default = {
+    name: "diagram-kanban",
+    selector: ".spark-diagram-kanban",
+    defaults: { delay: 200, animate: true, title: "" },
+    init(el, o) {
+      const undo = [];
+      const attr = (n, k, v) => {
+        undo.push([n, k, n.getAttribute(k)]);
+        n.setAttribute(k, v);
+      };
+      const cols = [...el.querySelectorAll(":scope > [data-spark-col]")].map((c) => ({
+        el: c,
+        title: c.getAttribute("data-spark-col") || "",
+        limit: Math.max(0, parseInt(c.getAttribute("data-spark-limit"), 10) || 0)
+      }));
+      if (!cols.length) return;
+      const colOf = (n) => cols.find((c) => c.el === n);
+      const live = document.createElement("div");
+      live.className = "spark-kanban__live";
+      live.setAttribute("role", "status");
+      live.setAttribute("aria-live", "polite");
+      el.appendChild(live);
+      const say = (t) => {
+        live.textContent = t;
+      };
+      el.classList.add("spark-kanban-on");
+      if (o.title) attr(el, "aria-label", o.title);
+      const isCard = (c) => !c.classList.contains("spark-kanban__head") && !c.classList.contains("spark-kanban__ph") && !/^H[1-6]$/.test(c.tagName);
+      const cards = (c) => [...c.el.children].filter(isCard);
+      cols.forEach((c) => {
+        attr(c.el, "role", "group");
+        attr(c.el, "aria-label", c.title);
+        c.head = c.el.querySelector(":scope > .spark-kanban__head, :scope > h1,:scope > h2,:scope > h3,:scope > h4");
+        if (!c.head) {
+          c.head = document.createElement("div");
+          c.head.className = "spark-kanban__head";
+          const h = document.createElement("h3");
+          h.textContent = c.title;
+          c.head.appendChild(h);
+          c.el.prepend(c.head);
+          undo.push([c.head, 0]);
+        }
+        c.count = document.createElement("span");
+        c.count.className = "spark-kanban__count";
+        c.head.appendChild(c.count);
+        undo.push([c.count, 0]);
+      });
+      const added = /* @__PURE__ */ new Set();
+      const prep = () => cols.forEach((c) => {
+        cards(c).forEach((k) => {
+          k.classList.add("spark-kanban__card");
+          if (!k.hasAttribute("tabindex")) {
+            k.tabIndex = 0;
+            added.add(k);
+          }
+        });
+        const n = cards(c).length;
+        const tx = String(c.limit ? `${n}/${c.limit}` : n);
+        if (c.count.textContent !== tx) c.count.textContent = tx;
+        c.el.classList.toggle("is-over", !!c.limit && n > c.limit);
+      });
+      prep();
+      const mo = new MutationObserver(prep);
+      cols.forEach((c) => mo.observe(c.el, { childList: true }));
+      const full = (c, k) => c.limit && k.parentNode !== c.el && cards(c).length >= c.limit;
+      const flip = (fn) => {
+        const first = new Map(cols.flatMap((c) => cards(c)).map((i) => [i, i.getBoundingClientRect()]));
+        fn();
+        if (!o.animate || !motionOK()) return;
+        first.forEach((a, i) => {
+          const b = i.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+          if ((dx || dy) && i.animate) i.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 180, easing: "ease" });
+        });
+      };
+      const put = (c, k, idx) => {
+        const its = cards(c).filter((x) => x !== k), ref = its[idx];
+        if (ref) c.el.insertBefore(k, ref);
+        else if (its.length) its[its.length - 1].after(k);
+        else c.el.appendChild(k);
+      };
+      const emit = (card, from, to, fromIndex) => {
+        const index = cards(to).indexOf(card);
+        if (from === to && fromIndex === index) return;
+        el.dispatchEvent(new CustomEvent("spark:move", { bubbles: true, detail: { card, from: from.el, to: to.el, index, fromIndex } }));
+      };
+      const mark = (k) => cols.forEach((c) => {
+        c.el.classList.toggle("is-full", !!k && !!full(c, k));
+        if (!k) c.el.classList.remove("is-target");
+      });
+      let d = null, kb = null, offDoc = [];
+      function place(x, y) {
+        const hit = document.elementFromPoint(x, y), t = hit && colOf(hit.closest("[data-spark-col]"));
+        cols.forEach((c) => c.el.classList.toggle("is-target", c === t && !full(c, d.card)));
+        if (!t || full(t, d.card)) return;
+        const its = cards(t).filter((i) => i !== d.card);
+        const ref = its.find((i) => {
+          const r = i.getBoundingClientRect();
+          return y < r.top + r.height / 2;
+        });
+        const sk = (n, f2) => n === d.card ? n[f2] : n, last = its[its.length - 1];
+        if (d.ph.parentNode === t.el && (ref ? sk(d.ph.nextElementSibling, "nextElementSibling") === ref : !last || sk(d.ph.previousElementSibling, "previousElementSibling") === last)) return;
+        flip(() => ref ? t.el.insertBefore(d.ph, ref) : last ? last.after(d.ph) : t.el.appendChild(d.ph));
+      }
+      function start() {
+        const k = d.card, r = k.getBoundingClientRect();
+        d.started = true;
+        d.from = colOf(k.parentNode);
+        d.fromIndex = cards(d.from).indexOf(k);
+        d.css = k.style.cssText;
+        d.gx = d.x - r.left;
+        d.gy = d.y - r.top;
+        const ph = d.ph = document.createElement("div");
+        ph.className = "spark-kanban__ph";
+        ph.setAttribute("aria-hidden", "true");
+        ph.style.height = r.height + "px";
+        k.before(ph);
+        k.classList.add("is-dragging");
+        k.style.cssText += `;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;pointer-events:none;z-index:9999`;
+        mark(k);
+        say("Dragging " + k.textContent.trim().slice(0, 40));
+      }
+      function end(commit) {
+        clearTimeout(d.timer);
+        offDoc.forEach((f2) => f2());
+        offDoc = [];
+        const x = d, k = x.card;
+        d = null;
+        if (!x.started) return;
+        const r = k.getBoundingClientRect(), to = colOf(x.ph.parentNode) || x.from;
+        k.classList.remove("is-dragging");
+        k.style.cssText = x.css;
+        mark(null);
+        if (!commit) return x.ph.remove();
+        x.ph.replaceWith(k);
+        if (o.animate && motionOK() && k.animate) {
+          const b = k.getBoundingClientRect();
+          k.animate([{ transform: `translate(${r.left - b.left}px,${r.top - b.top}px)` }, { transform: "none" }], { duration: 160, easing: "ease-out" });
+        }
+        emit(k, x.from, to, x.fromIndex);
+        say(`Dropped in ${to.title}, position ${cards(to).indexOf(k) + 1}`);
+      }
+      const track = () => {
+        const mv = (e) => {
+          if (!d || e.pointerId !== d.id) return;
+          d.x = e.clientX;
+          d.y = e.clientY;
+          const dist2 = Math.hypot(d.x - d.x0, d.y - d.y0);
+          if (!d.started) {
+            if (d.touch) {
+              if (dist2 > 8) end(false);
+              return;
+            }
+            if (dist2 > 4) start();
+            else return;
+          }
+          d.card.style.left = d.x - d.gx + "px";
+          d.card.style.top = d.y - d.gy + "px";
+          const b = el.getBoundingClientRect();
+          if (d.x < b.left + 40) el.scrollLeft -= 14;
+          else if (d.x > b.right - 40) el.scrollLeft += 14;
+          if (d.y < 40) scrollBy(0, -14);
+          else if (d.y > innerHeight - 40) scrollBy(0, 14);
+          place(d.x, d.y);
+        };
+        const up = (e) => {
+          if (d && e.pointerId === d.id) end(e.type === "pointerup");
+        };
+        offDoc.push(
+          on(document, "pointermove", mv),
+          on(document, "pointerup", up),
+          on(document, "pointercancel", up),
+          on(document, "touchmove", (e) => {
+            if (d && d.started) e.preventDefault();
+          }, { passive: false }),
+          on(document, "selectstart", (e) => e.preventDefault()),
+          on(document, "contextmenu", (e) => {
+            if (d && d.touch) e.preventDefault();
+          }),
+          on(document, "keydown", (e) => {
+            if (e.key === "Escape") end(false);
+          })
+        );
+      };
+      const cardOf = (n) => {
+        const k = n && n.closest(".spark-kanban__card");
+        return k && el.contains(k) && colOf(k.parentNode) ? k : null;
+      };
+      const offs = [
+        on(el, "pointerdown", (e) => {
+          const k = cardOf(e.target);
+          if (!k || d || kb || e.button > 0 && e.pointerType === "mouse") return;
+          const own3 = e.target.closest(NOPICK);
+          if (own3 && k.contains(own3)) return;
+          d = { card: k, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, touch: e.pointerType === "touch" };
+          if (d.touch) d.timer = setTimeout(() => d && start(), o.delay);
+          track();
+        }),
+        on(el, "dragstart", (e) => {
+          if (cardOf(e.target)) e.preventDefault();
+        }),
+        /* --------------------------------------------------------- keyboard */
+        on(el, "keydown", (e) => {
+          const k = e.target;
+          if (e.altKey || e.ctrlKey || e.metaKey || !k.classList || !k.classList.contains("spark-kanban__card") || !colOf(k.parentNode)) return;
+          const key = e.key;
+          if (!kb) {
+            if (key !== " " && key !== "Enter") return;
+            kb = { card: k, from: colOf(k.parentNode), fromIndex: cards(colOf(k.parentNode)).indexOf(k) };
+            k.classList.add("is-picked");
+            k.setAttribute("aria-pressed", "true");
+            mark(k);
+            say(`Picked up card in ${kb.from.title}. Arrows move, Space drops, Escape cancels.`);
+          } else if (kb.card !== k) return;
+          else if (key === " " || key === "Enter" || key === "Escape") {
+            const x = kb, to = colOf(k.parentNode);
+            kb = null;
+            mark(null);
+            k.classList.remove("is-picked");
+            k.removeAttribute("aria-pressed");
+            if (key === "Escape") {
+              flip(() => put(x.from, k, x.fromIndex));
+              say("Cancelled");
+              k.focus();
+            } else {
+              emit(k, x.from, to, x.fromIndex);
+              say(`Dropped in ${to.title}, position ${cards(to).indexOf(k) + 1}`);
+            }
+          } else {
+            const c = colOf(k.parentNode), i = cards(c).indexOf(k), n = cards(c).length;
+            if (key === "ArrowUp" || key === "ArrowDown") {
+              const j = i + (key === "ArrowUp" ? -1 : 1);
+              if (j >= 0 && j < n) flip(() => put(c, k, j));
+            } else if (key === "ArrowLeft" || key === "ArrowRight") {
+              const t = cols[cols.indexOf(c) + (key === "ArrowLeft" ? -1 : 1)];
+              if (!t) return e.preventDefault();
+              if (full(t, k)) say(`${t.title} is full (limit ${t.limit})`);
+              else flip(() => put(t, k, i));
+            } else return;
+            k.focus();
+            const cc = colOf(k.parentNode);
+            if (cc !== c || key.startsWith("ArrowU") || key.startsWith("ArrowD")) say(`${cc.title}, position ${cards(cc).indexOf(k) + 1} of ${cards(cc).length}`);
+          }
+          e.preventDefault();
+        })
+      ];
+      return () => {
+        if (d) end(false);
+        if (kb) {
+          kb.card.classList.remove("is-picked");
+          kb.card.removeAttribute("aria-pressed");
+          put(kb.from, kb.card, kb.fromIndex);
+          kb = null;
+          mark(null);
+        }
+        offs.forEach((f2) => f2());
+        mo.disconnect();
+        live.remove();
+        undo.reverse().forEach(([n, k, v]) => {
+          if (k === 0) n.remove();
+          else if (v == null) n.removeAttribute(k);
+          else n.setAttribute(k, v);
+        });
+        cols.forEach((c) => {
+          c.el.classList.remove("is-over", "is-full", "is-target");
+          cards(c).forEach((k) => k.classList.remove("spark-kanban__card"));
+        });
+        added.forEach((k) => k.removeAttribute("tabindex"));
+        el.classList.remove("spark-kanban-on");
       };
     }
   };
@@ -1533,8 +2284,95 @@
     }
   };
 
+  // src/charts/diagram-storymap.js
+  var own2 = (li) => [...li.childNodes].filter((n) => !(n.nodeType === 1 && /^[UO]L$/.test(n.tagName))).map((n) => n.textContent).join("").trim();
+  var kids = (li) => [...li.children].filter((c) => /^[UO]L$/.test(c.tagName)).flatMap((u) => [...u.children].filter((x) => x.tagName === "LI"));
+  var toneVar = (t) => t ? `var(--sh-${t}, ${t})` : "";
+  var diagram_storymap_default = {
+    name: "diagram-storymap",
+    selector: ".spark-diagram-storymap",
+    lazy: true,
+    defaults: { releases: [], data: "", title: "" },
+    init(el, o) {
+      const list = el.matches("ul,ol") ? el : el.querySelector(":scope > ul, :scope > ol");
+      let acts = [], rel = o.releases.slice();
+      try {
+        const j = el.querySelector(':scope > script[type="application/json"]');
+        const raw = o.data || j && j.textContent;
+        if (raw) {
+          const m = JSON.parse(raw) || {};
+          if (!rel.length && Array.isArray(m.releases)) rel = m.releases.map(String);
+          acts = (Array.isArray(m.activities) ? m.activities : []).map((a) => {
+            var _a;
+            return { name: String((_a = a.name) != null ? _a : ""), tone: a.tone || "", tasks: (Array.isArray(a.tasks) ? a.tasks : []).map((t) => {
+              var _a2;
+              return { name: String((_a2 = t.name) != null ? _a2 : ""), stories: (Array.isArray(t.stories) ? t.stories : []).map((x) => {
+                var _a3;
+                return typeof x === "object" && x ? { name: String((_a3 = x.name) != null ? _a3 : ""), r: x.release } : { name: String(x) };
+              }) };
+            }) };
+          });
+        }
+      } catch (err) {
+        console.warn("[spark] storymap data", err);
+      }
+      if (!acts.length && list) {
+        acts = [...list.children].filter((c) => c.tagName === "LI").map((a) => ({ name: own2(a), tone: a.getAttribute("data-spark-tone") || "", tasks: kids(a).map((t) => ({ name: own2(t), stories: kids(t).map((x) => ({ name: own2(x), r: x.getAttribute("data-spark-release") })) })) }));
+      }
+      if (!acts.length) return;
+      if (!rel.length) acts.forEach((a) => a.tasks.forEach((t) => t.stories.forEach((x) => {
+        if (x.r != null && !rel.includes(String(x.r))) rel.push(String(x.r));
+      })));
+      if (!rel.length) rel = ["Stories"];
+      const ri = (r) => Math.max(0, rel.indexOf(String(r)));
+      const grid = document.createElement("div");
+      grid.className = "spark-storymap__grid";
+      grid.setAttribute("role", "group");
+      const label = o.title || el.getAttribute("aria-label");
+      if (label) grid.setAttribute("aria-label", label);
+      const add = (cls, text, row, col2, span, tone) => {
+        const n = document.createElement("div");
+        n.className = cls;
+        if (text != null) n.textContent = text;
+        n.style.gridArea = `${row} / ${col2} / span 1 / span ${span || 1}`;
+        if (tone) n.style.setProperty("--spark-tone", toneVar(tone));
+        grid.appendChild(n);
+        return n;
+      };
+      let col = 2;
+      acts.forEach((a) => {
+        const ts = a.tasks.length ? a.tasks : [{ name: "", stories: [] }];
+        add("spark-storymap__act", a.name, 1, col, ts.length, a.tone);
+        ts.forEach((t) => {
+          add("spark-storymap__task", t.name, 2, col, 1, a.tone);
+          const row = rel.map((_, r) => add("spark-storymap__cell", null, 3 + r, col, 1, a.tone));
+          t.stories.forEach((x) => {
+            const c = document.createElement("div");
+            c.className = "spark-storymap__story";
+            c.textContent = x.name;
+            row[ri(x.r)].appendChild(c);
+          });
+          col++;
+        });
+      });
+      rel.forEach((r, i) => add("spark-storymap__rel", r, 3 + i, 1));
+      grid.style.gridTemplateColumns = `minmax(5.5rem, max-content) repeat(${col - 2}, minmax(9.5rem, 1fr))`;
+      const wasHidden = list === el ? el.hidden : null;
+      if (list) {
+        list.hidden = true;
+        list.after(grid);
+      } else el.appendChild(grid);
+      el.classList.add("spark-storymap-on");
+      return () => {
+        grid.remove();
+        el.classList.remove("spark-storymap-on");
+        if (list) list.hidden = list === el ? wasHidden : false;
+      };
+    }
+  };
+
   // src/charts/diagram-tree.js
-  var uid3 = 0;
+  var uid4 = 0;
   var EASE = "cubic-bezier(.22,1,.36,1)";
   var diagram_tree_default = {
     name: "diagram-tree",
@@ -1596,7 +2434,7 @@
           if (tone) chip.style.setProperty("--spark-tone", `var(--sh-${tone}, ${tone})`);
           if (sub) {
             if (!sub.id) {
-              attr(sub, "id", "spark-t" + ++uid3);
+              attr(sub, "id", "spark-t" + ++uid4);
             }
             attr(sub, "role", "group");
             attr(chip, "aria-owns", sub.id);
@@ -1946,8 +2784,144 @@
     }
   };
 
+  // src/charts/diagram-wardley.js
+  var EDGE4 = [0, 0.17, 0.4, 0.7, 1];
+  var c01 = (v) => {
+    const n = parseFloat(v);
+    return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0;
+  };
+  var diagram_wardley_default = {
+    name: "diagram-wardley",
+    selector: ".spark-diagram-wardley",
+    lazy: true,
+    defaults: { data: "", stages: ["Genesis", "Custom", "Product", "Commodity"], height: 420, animate: true, title: "", xLabel: "Evolution", yLabel: "Value chain" },
+    init(el, o) {
+      let model = {};
+      try {
+        const j = el.querySelector(':scope > script[type="application/json"]');
+        model = JSON.parse(o.data || j && j.textContent || "{}") || {};
+      } catch (err) {
+        console.warn("[spark] wardley data", err);
+      }
+      const comps = (Array.isArray(model.components) ? model.components : []).filter((c) => c && c.name != null).map((c) => {
+        var _a;
+        return {
+          name: String(c.name),
+          e: c01(c.evolution),
+          v: c01(c.visibility),
+          inertia: !!c.inertia,
+          to: c.to == null && c.move == null ? null : c01((_a = c.to) != null ? _a : c.move),
+          tone: typeof c.tone === "string" ? c.tone : ""
+        };
+      });
+      const byName = new Map(comps.map((c, i) => [c.name, i]));
+      const links = (Array.isArray(model.links) ? model.links : []).map((l) => l && [byName.get(String(l.from)), byName.get(String(l.to))]).filter((l) => l && l[0] != null && l[1] != null && l[0] !== l[1]);
+      if (!comps.length) return;
+      const stages = o.stages.length ? o.stages : EDGE4.slice(1).map(() => "");
+      const bounds = stages.length === 4 ? EDGE4 : stages.map((_, i) => i / stages.length).concat(1);
+      const deps = comps.map((_, i) => links.filter((l) => l[0] === i).map((l) => comps[l[1]].name));
+      const uid5 = "spark-wm" + Math.random().toString(36).slice(2, 7);
+      const H = Math.max(200, o.height | 0 || 420);
+      let svg, W = 0, timer = 0;
+      el.classList.add("spark-wardley-on");
+      function draw(first) {
+        W = Math.max(280, el.clientWidth);
+        if (svg) svg.remove();
+        svg = s("svg", { class: "spark-wardley__svg", viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "group", "aria-label": o.title || el.getAttribute("aria-label") || "Wardley map", focusable: "false" });
+        el.appendChild(svg);
+        const pl = 44, pr = 14, pt2 = 12, pb = 34, iw = W - pl - pr, ih = H - pt2 - pb;
+        const X = (e) => pl + e * iw, Y = (v) => pt2 + (1 - v) * ih;
+        const defs2 = s("defs", {}, svg);
+        const mk = s("marker", { id: uid5, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs2);
+        s("path", { d: "M0,1 L10,5 L0,9 z", fill: "currentColor" }, mk);
+        const ax = s("g", { class: "spark-wardley__axis", "aria-hidden": "true" }, svg);
+        s("path", { d: `M${pl},${pt2}V${pt2 + ih}H${pl + iw}`, class: "spark-wardley__line", fill: "none", "marker-start": `url(#${uid5})`, "marker-end": `url(#${uid5})` }, ax);
+        stages.forEach((name, i) => {
+          if (i) s("line", { x1: X(bounds[i]), x2: X(bounds[i]), y1: pt2, y2: pt2 + ih, class: "spark-wardley__stage" }, ax);
+          s("text", { x: X((bounds[i] + bounds[i + 1]) / 2), y: pt2 + ih + 16, "text-anchor": "middle" }, ax).textContent = name;
+        });
+        s("text", { x: pl + iw, y: H - 4, "text-anchor": "end", class: "spark-wardley__title" }, ax).textContent = o.xLabel + " \u2192";
+        const yt = s("text", { x: 12, y: pt2 + ih / 2, "text-anchor": "middle", transform: `rotate(-90 12 ${pt2 + ih / 2})`, class: "spark-wardley__title" }, ax);
+        yt.textContent = o.yLabel;
+        s("text", { x: pl - 6, y: pt2 + 10, "text-anchor": "end" }, ax).textContent = "Visible";
+        s("text", { x: pl - 6, y: pt2 + ih, "text-anchor": "end" }, ax).textContent = "Hidden";
+        const lg = s("g", { class: "spark-wardley__links", "aria-hidden": "true" }, svg);
+        const lk = links.map(([a, b]) => s("line", { x1: X(comps[a].e), y1: Y(comps[a].v), x2: X(comps[b].e), y2: Y(comps[b].v), class: "spark-wardley__link" }, lg));
+        comps.forEach((c, i) => {
+          if (c.to == null || c.to === c.e) return;
+          const dir = Math.sign(c.to - c.e), x1 = X(c.e) + 9 * dir, x2 = X(c.to);
+          if (Math.abs(x2 - X(c.e)) < 14) return;
+          s("circle", { cx: x2, cy: Y(c.v), r: 6, class: "spark-wardley__ghost" }, lg);
+          s("line", { x1, y1: Y(c.v), x2: x2 - 8 * dir, y2: Y(c.v), class: "spark-wardley__move", "marker-end": `url(#${uid5})` }, lg);
+        });
+        const nodes = comps.map((c, i) => {
+          const g = s("g", {
+            class: "spark-wardley__node",
+            tabindex: 0,
+            role: "img",
+            style: `--i:${i}`,
+            "aria-label": `${c.name}: evolution ${Math.round(c.e * 100)}%, visibility ${Math.round(c.v * 100)}%` + (deps[i].length ? `, depends on ${deps[i].join(", ")}` : "") + (c.to != null ? `, planned to evolve to ${Math.round(c.to * 100)}%` : "")
+          }, svg);
+          if (c.tone) g.style.setProperty("--spark-tone", `var(--sh-${c.tone}, ${c.tone})`);
+          const x = X(c.e), y = Y(c.v), right = c.e > 0.8;
+          s("circle", { cx: x, cy: y, r: 6, class: "spark-wardley__dot" }, g);
+          if (c.inertia) s("rect", { x: x + 10, y: y - 9, width: 3, height: 18, class: "spark-wardley__inertia" }, g);
+          const t = s("text", { x: right ? x - 11 : x + (c.inertia ? 18 : 11), y: y + 4, "text-anchor": right ? "end" : "start" }, g);
+          t.textContent = c.name;
+          return g;
+        });
+        const hot = (i) => {
+          const rel = new Set(i == null ? [] : [i]);
+          links.forEach(([a, b], k) => {
+            const on_ = i != null && (a === i || b === i);
+            lk[k].classList.toggle("is-hot", on_);
+            if (on_) {
+              rel.add(a);
+              rel.add(b);
+            }
+          });
+          svg.classList.toggle("has-hot", i != null);
+          nodes.forEach((g, k) => g.classList.toggle("is-hot", rel.has(k)));
+        };
+        const idx = (e) => nodes.indexOf(e.target.closest && e.target.closest(".spark-wardley__node"));
+        svg.addEventListener("pointerover", (e) => {
+          const i = idx(e);
+          hot(i < 0 ? null : i);
+        });
+        svg.addEventListener("pointerleave", () => hot(null));
+        svg.addEventListener("focusin", (e) => {
+          const i = idx(e);
+          if (i >= 0) hot(i);
+        });
+        svg.addEventListener("focusout", () => hot(null));
+        if (first && o.animate && motionOK()) {
+          el.classList.add("is-anim");
+          timer = setTimeout(() => el.classList.remove("is-anim"), 900 + comps.length * 40);
+        }
+      }
+      draw(true);
+      let lastW = el.clientWidth;
+      const rs = rafThrottle(() => {
+        const w = el.clientWidth;
+        if (Math.abs(w - lastW) > 1) {
+          lastW = w;
+          draw(false);
+        }
+      });
+      const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(rs) : null;
+      ro && ro.observe(el);
+      return () => {
+        clearTimeout(timer);
+        rs.cancel();
+        ro && ro.disconnect();
+        svg && svg.remove();
+        el.classList.remove("spark-wardley-on", "is-anim");
+      };
+    }
+  };
+
   // src/spark-entry.js
-  var defs = [diagram_cycle_default, diagram_fishbone_default, diagram_flow_default, diagram_sequence_default, diagram_tree_default];
+  var defs = [diagram_blueprint_default, diagram_cycle_default, diagram_fishbone_default, diagram_flow_default, diagram_kanban_default, diagram_sequence_default, diagram_storymap_default, diagram_tree_default, diagram_wardley_default];
   if (window.Spark) window.Spark.charts = lib_exports;
   else window.SparkChartKit = lib_exports;
   if (window.Spark) window.Spark.define(defs);

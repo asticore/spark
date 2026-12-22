@@ -1,4 +1,4 @@
-/*! Spark v0.4.1 | MIT | https://github.com/asticore/spark */
+/*! Spark v0.5.0 | MIT | https://github.com/asticore/spark */
 @layer shine, spark;
 @layer spark {
 /* Spark base — shared knobs. Colors fall back to Shine tokens when Shine is loaded.
@@ -240,13 +240,13 @@ video + .spark-ascii__out { cursor: pointer; }
 .spark-cursor__dot.spark-cursor--blend { background: #fff; }
 .spark-cursor-hide, .spark-cursor-hide * { cursor: none !important; }
 
-/* dim — siblings fade while one child is hovered/focused. Keyed on .spark-dim-active (set by JS only when active). */
-.spark-dim-on > * { transition-property: opacity, filter; transition-duration: var(--spark-duration, .3s); transition-timing-function: var(--spark-ease, ease); }
+/* dim — siblings fade while one child is hovered/focused. Keyed on .spark-dim-active (set by JS only when active).
+   Children's own transitions are never touched: dim.js fades them with the Web Animations API. */
 .spark-dim-active > :not(.is-hovered):not(.spark-dim__preview) { opacity: var(--spark-dim-opacity, .35); filter: blur(var(--spark-dim-blur, 0px)) grayscale(var(--spark-dim-gray, 0)); }
 .spark-dim__preview { position: absolute; left: 0; top: 0; width: var(--spark-dim-size, 220px); height: calc(var(--spark-dim-size, 220px) * .7); margin: calc(var(--spark-dim-size, 220px) * -.35) 0 0 calc(var(--spark-dim-size, 220px) * -.5);
   background: center / cover no-repeat; border-radius: var(--sh-radius, .5rem); pointer-events: none; z-index: 5; opacity: 0; scale: .85; transition: opacity .25s var(--spark-ease, ease), scale .25s var(--spark-ease, ease); }
 .spark-dim__preview.is-on { opacity: 1; scale: 1; }
-@media (prefers-reduced-motion: reduce) { .spark-dim-on > *, .spark-dim__preview { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .spark-dim__preview { transition: none; } }
 
 /* direction — fill overlay revealed with clip-path from the entry edge (no overflow:hidden on the host) */
 .spark-direction-fill { isolation: isolate; } /* position:relative is added by JS only when the host is static */
@@ -271,14 +271,23 @@ video + .spark-ascii__out { cursor: pointer; }
 /* divider — svg inherits the next section's color via --sh-bg */
 .spark-divider { display: block; overflow: hidden; line-height: 0; pointer-events: none;
   color: var(--spark-divider-color, var(--sh-bg, #fff)); }
-.spark-divider__svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.spark-divider__w { display: block; position: relative; width: 100%; height: 100%; }
+.spark-divider__svg { display: block; position: absolute; top: 0; height: 100%; fill: currentColor; transform-origin: var(--spark-dv-o, 50% 100%); }
 .spark-divider--drift .spark-divider__svg { animation: spark-div-drift var(--spark-dv-t, 12s) linear infinite; }
-.spark-divider--float .spark-divider__svg { position: relative; height: 112%; top: -6%;
+.spark-divider--mirror .spark-divider__svg { animation: spark-div-mirror var(--spark-dv-t, 12s) ease-in-out infinite alternate; }
+.spark-divider--float .spark-divider__svg { top: -6%; height: 112%;
   animation: spark-div-float calc(var(--spark-dv-t, 12s) / 3) ease-in-out infinite alternate; }
-.spark-divider.is-paused .spark-divider__svg { animation-play-state: paused; }
+.spark-divider--breathe .spark-divider__svg { animation: spark-div-breathe calc(var(--spark-dv-t, 12s) / 3) ease-in-out infinite alternate; }
+.spark-divider--water .spark-divider__w { transform-origin: var(--spark-dv-o, 50% 100%); animation: spark-div-rock var(--spark-dv-per, 8s) ease-in-out infinite; }
+.spark-divider--water .spark-divider__svg { animation: spark-div-pulse calc(var(--spark-dv-per, 8s) * .63) ease-in-out infinite; }
+.spark-divider.is-paused .spark-divider__svg, .spark-divider.is-paused .spark-divider__w { animation-play-state: paused; }
 @keyframes spark-div-drift { to { transform: translateX(-50%); } }
+@keyframes spark-div-mirror { to { transform: translateX(var(--spark-dv-x, -50%)); } }
 @keyframes spark-div-float { to { transform: translateY(calc(var(--spark-dv-dir, -1) * 6%)); } }
-@media (prefers-reduced-motion: reduce) { .spark-divider__svg { animation: none !important; } }
+@keyframes spark-div-breathe { from { transform: scaleY(.85); } to { transform: scaleY(1); } }
+@keyframes spark-div-rock { 0%, 100% { transform: skewX(calc(var(--spark-dv-lean, 1deg) * -1)); } 50% { transform: skewX(var(--spark-dv-lean, 1deg)); } }
+@keyframes spark-div-pulse { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(calc(1 + var(--spark-dv-amp, .045) * 3)); } }
+@media (prefers-reduced-motion: reduce) { .spark-divider__svg, .spark-divider__w { animation: none !important; } }
 
 /* drag — grab cursors; text selection is suppressed only while dragging */
 .spark-drag-on { cursor: grab; }
@@ -680,6 +689,17 @@ svg.spark-shape { fill: var(--spark-color, var(--sh-tone, var(--sh-primary, #636
   .spark-shimmer-text { background: none; -webkit-text-fill-color: currentColor; opacity: .6; }
   .spark-shimmer-btn { background-image: none; }
 }
+
+/* sortable — placeholder, drag lift, focus ring. Scoped to .spark-sortable lists. */
+.spark-sortable__live { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.spark-sortable__item { cursor: grab; touch-action: manipulation; }
+.spark-sortable__item:has([data-spark-handle]) { cursor: auto; }
+.spark-sortable__item [data-spark-handle] { cursor: grab; touch-action: none; }
+.spark-sortable__item.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; box-shadow: var(--sh-shadow-3, 0 10px 28px rgb(0 0 0 / .22)); opacity: .96; scale: 1.02; }
+.spark-sortable__item.is-picked { outline: 2px solid var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))); outline-offset: 2px; box-shadow: var(--sh-shadow-2, 0 4px 14px rgb(0 0 0 / .16)); }
+.spark-sortable__item:focus-visible { outline: 2px solid var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))); outline-offset: 2px; }
+.spark-sortable__ph { box-sizing: border-box; list-style: none; border: 2px dashed color-mix(in oklab, var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))) 55%, transparent);
+  border-radius: var(--sh-radius, .5rem); background: color-mix(in oklab, var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))) 8%, transparent); }
 
 /* sparkles — layer sits over the host; stars scale/rotate in and out */
 .spark-sparkles__layer { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
