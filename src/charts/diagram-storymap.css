@@ -1,0 +1,11 @@
+/* diagram-storymap — activity / task headers, release lanes, story cards. */
+.spark-storymap__grid { display: grid; gap: .5rem; overflow-x: auto; padding-block-end: .5rem; font-size: .875rem; color: var(--sh-text, #0f172a); }
+.spark-storymap__act, .spark-storymap__task { box-sizing: border-box; padding: .5rem .75rem; border-radius: var(--sh-radius, .5rem); border: 1px solid var(--sh-border, #e2e8f0);
+  border-block-start: 3px solid var(--spark-tone, var(--sh-primary, #6366f1)); background: var(--sh-surface, #fff); font-weight: 600; min-inline-size: 0; }
+.spark-storymap__act { background: color-mix(in oklab, var(--spark-tone, var(--sh-primary, #6366f1)) 14%, var(--sh-surface, #fff)); }
+.spark-storymap__task { font-weight: 500; border-block-start-width: 1px; }
+.spark-storymap__cell { display: flex; flex-direction: column; gap: .4rem; min-block-size: 3rem; padding-block-start: .5rem; border-block-start: 2px dashed var(--sh-border, #cbd5e1); min-inline-size: 0; }
+.spark-storymap__rel { position: sticky; inset-inline-start: 0; z-index: 1; padding: .5rem .5rem .5rem 0; border-block-start: 2px dashed var(--sh-border, #cbd5e1);
+  background: var(--sh-bg, var(--sh-surface, #fff)); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--sh-text-muted, #64748b); }
+.spark-storymap__story { padding: .45rem .6rem; border-radius: var(--sh-radius, .5rem); border: 1px solid var(--sh-border, #e2e8f0);
+  background: color-mix(in oklab, var(--spark-tone, var(--sh-primary, #6366f1)) 8%, var(--sh-surface, #fff)); box-shadow: var(--sh-shadow-1, 0 1px 2px rgb(0 0 0 / .08)); }
