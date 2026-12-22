@@ -1,0 +1,2 @@
+/* viz-hexbin — bin outline. */
+.spark-viz__hex { stroke: var(--sh-surface, #fff); stroke-width: 1; }

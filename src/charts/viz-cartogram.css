@@ -1,0 +1,3 @@
+/* viz-cartogram — bubble outline and in-circle labels. */
+.spark-viz__bubble { stroke: var(--sh-surface, #fff); stroke-width: 1.5; }
+.spark-viz__tag { fill: var(--sh-text, #0f172a); font-size: 11px; pointer-events: none; }
