@@ -38,6 +38,7 @@
 .spark-diagram-flow [data-spark-group]::before { content: attr(data-spark-group); position: absolute; inset-block-start: .6rem; inset-inline-start: .95rem; font-size: .68rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--spark-n, var(--sh-text-muted, #64748b)); }
 /* swimlanes */
 .spark-diagram--lanes { padding-inline-start: 7.5rem; row-gap: 0; align-items: center; }
+.spark-diagram-flow.spark-diagram--lanes [data-spark-group] { margin: .5rem -1rem; row-gap: 0; } /* sits in the column gap, so its nodes keep the full column width */
 .spark-diagram__lane { fill: color-mix(in oklab, var(--sh-text, #0f172a) 3.5%, transparent); }
 .spark-diagram__lane:nth-child(odd) { fill: color-mix(in oklab, var(--sh-text, #0f172a) 1.5%, transparent); }
 .spark-diagram__lane-label { fill: var(--sh-text-muted, #64748b); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }

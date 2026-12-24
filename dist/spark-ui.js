@@ -2,6 +2,7 @@
 (() => {
   // spark-host:spark-core
   var get = (...a) => window.Spark.get(...a);
+  var phrase = (...a) => window.Spark.phrase(...a);
   var parseCSV = (...a) => window.Spark.parseCSV(...a);
   var motionOK = (...a) => window.Spark.motionOK(...a);
   var finePointer = (...a) => window.Spark.finePointer(...a);
@@ -88,7 +89,7 @@
         b.setAttribute("aria-label", label);
         return b;
       };
-      const prev = mkBtn("spark-calendar__nav", "\u2039", "Previous month"), nextB = mkBtn("spark-calendar__nav", "\u203A", "Next month");
+      const prev = mkBtn("spark-calendar__nav", "\u2039", phrase("Previous month")), nextB = mkBtn("spark-calendar__nav", "\u203A", phrase("Next month"));
       head.className = c("calendar-head", "spark-calendar__head");
       title.className = "spark-calendar__title";
       title.setAttribute("aria-live", "polite");
@@ -97,7 +98,7 @@
       list.className = "spark-calendar__events";
       head.append(prev, title, nextB);
       el.append(head, grid, list);
-      el.setAttribute("aria-label", o.label);
+      el.setAttribute("aria-label", phrase(o.label));
       const input = o.name ? Object.assign(document.createElement("input"), { type: "hidden", name: o.name }) : null;
       const sync = () => {
         if (input) input.value = sel[0] ? key(sel[0]) + (sel[1] ? "/" + key(sel[1]) : "") : "";
@@ -148,7 +149,7 @@
             b.textContent = d.getDate();
             b.tabIndex = k === fk && inView || !inView && !out && d.getDate() === 1 ? 0 : -1;
             const ev = eventsOn(k);
-            b.setAttribute("aria-label", fmtD.format(d) + (ev.length ? `, ${ev.length} event${ev.length > 1 ? "s" : ""}` : ""));
+            b.setAttribute("aria-label", fmtD.format(d) + (ev.length ? ", " + phrase(ev.length > 1 ? "{0} events" : "{0} event", ev.length) : ""));
             if (out) b.classList.add(sh ? "outside" : "is-outside");
             if (same(d, /* @__PURE__ */ new Date())) b.setAttribute("aria-current", "date");
             if (disabled(d)) b.setAttribute("aria-disabled", "true");
@@ -414,6 +415,7 @@
     selector: ".spark-rating",
     defaults: { value: -1, count: 5, half: false, readonly: true, name: "", label: "Rating" },
     init(el, o) {
+      const label = phrase(o.label), text = (v) => phrase("{0} of {1}", v, count);
       const saved = el.innerHTML, attrs = ["role", "tabindex", "aria-label", "aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext", "aria-readonly"].map((a) => [a, el.getAttribute(a)]);
       const count = Math.max(1, Math.min(20, Math.round(o.count))), step = o.half ? 0.5 : 1;
       const clamp = (v) => Math.max(0, Math.min(count, Math.round(v / step) * step));
@@ -422,12 +424,12 @@
       if (shineWidgets() && count === 5) {
         const cls0 = el.getAttribute("class"), style0 = el.getAttribute("style");
         el.textContent = "";
-        el.setAttribute("aria-label", o.label);
+        el.setAttribute("aria-label", label);
         if (o.readonly) {
           el.classList.add("rating", "is-readonly");
           el.style.setProperty("--sh-rating", value);
           el.setAttribute("role", "img");
-          el.setAttribute("aria-label", `${o.label}: ${value} of 5`);
+          el.setAttribute("aria-label", `${label}: ${text(value)}`);
         } else {
           const id = "spark-rt" + ++uid, nm = o.name || id;
           el.classList.add("rating-input");
@@ -442,7 +444,7 @@
             r.checked = v === value;
             l.htmlFor = r.id;
             l.textContent = v;
-            l.title = `${v} of 5`;
+            l.title = text(v);
             el.append(r, l);
           }
           offs.push(on(el, "change", (e) => {
@@ -471,7 +473,6 @@
         stars.push(st);
       }
       if (input) el.append(input);
-      const text = (v) => `${v} of ${count}`;
       const paint = (v) => stars.forEach((st, i) => st.style.setProperty("--spark-fill", Math.max(0, Math.min(1, v - i))));
       const set = (v, fire) => {
         v = clamp(v);
@@ -486,10 +487,10 @@
       };
       el.classList.add("spark-rating--own");
       el.classList.toggle("is-readonly", o.readonly);
-      el.setAttribute("aria-label", o.label);
+      el.setAttribute("aria-label", label);
       if (o.readonly) {
         el.setAttribute("role", "img");
-        el.setAttribute("aria-label", `${o.label}: ${text(value)}`);
+        el.setAttribute("aria-label", `${label}: ${text(value)}`);
         paint(value);
         if (input) input.value = value;
       } else {
@@ -560,13 +561,13 @@
         return x;
       };
       const list = mk2("ol", sh ? "stepper" : "spark-steps__list"), bar = mk2("div", "spark-steps__bar"), status = mk2("div", "spark-steps__status");
-      const nav = mk2("div", "spark-steps__nav"), back = mk2("button", "btn btn-outline spark-steps__back", o.back), next = mk2("button", "btn spark-steps__next", o.next);
+      const nav = mk2("div", "spark-steps__nav"), back = mk2("button", "btn btn-outline spark-steps__back", phrase(o.back)), next = mk2("button", "btn spark-steps__next", phrase(o.next));
       back.type = next.type = "button";
       status.setAttribute("aria-live", "polite");
-      list.setAttribute("aria-label", o.label);
+      list.setAttribute("aria-label", phrase(o.label));
       bar.setAttribute("aria-hidden", "true");
       const items = panels.map((p, i) => {
-        const li = mk2("li", sh ? "step" : "spark-steps__item"), b = mk2("button", sh ? "step-marker" : "spark-steps__btn"), t = mk2("span", sh ? "step-label" : "spark-steps__title", p.dataset.sparkTitle || `Step ${i + 1}`);
+        const li = mk2("li", sh ? "step" : "spark-steps__item"), b = mk2("button", sh ? "step-marker" : "spark-steps__btn"), t = mk2("span", sh ? "step-label" : "spark-steps__title", p.dataset.sparkTitle || phrase("Step {0}", i + 1));
         b.type = "button";
         if (sh) {
           b.textContent = i + 1;
@@ -583,7 +584,7 @@
         p.setAttribute("role", "group");
         b.id = `${key2}-tab-${i + 1}`;
         p.setAttribute("aria-labelledby", b.id);
-        b.setAttribute("aria-label", `Step ${i + 1} ${t.textContent}`);
+        b.setAttribute("aria-label", `${phrase("Step {0}", i + 1)} ${t.textContent}`);
         offs.push(on(b, "click", () => go(i, true)));
         return { li, b, p, t };
       });
@@ -628,9 +629,9 @@
         el.style.setProperty("--spark-steps-progress", n > 1 ? i / (n - 1) : 1);
         el.setAttribute("data-spark-step", i);
         back.disabled = i === 0;
-        next.textContent = i === n - 1 ? o.finish : o.next;
+        next.textContent = phrase(i === n - 1 ? o.finish : o.next);
         next.classList.toggle("is-last", i === n - 1);
-        status.textContent = `Step ${i + 1} of ${n}: ${items[i].t.textContent}`;
+        status.textContent = `${phrase("Step {0} of {1}", i + 1, n)}: ${items[i].t.textContent}`;
         if (o.hash && !quiet) {
           const h = `#${key2}=${i + 1}`;
           if (location.hash !== h) history.replaceState(null, "", h);
@@ -793,7 +794,7 @@
             return (_a = td && td.dataset.sparkValue) != null ? _a : cells[i];
           }) };
         });
-        if (!cols.length && rows[0]) cols = rows[0].cells.map((_, i) => "Column " + (i + 1));
+        if (!cols.length && rows[0]) cols = rows[0].cells.map((_, i) => phrase("Column {0}", i + 1));
       };
       const fromData = (d) => {
         const n = normalise(d);
@@ -840,9 +841,9 @@
         }
         if (!shown.length) {
           empty = mk("tr", "spark-table__empty");
-          const td = mk("td", "", sh ? null : o.empty);
+          const td = mk("td", "", sh ? null : phrase(o.empty));
           td.colSpan = Math.max(1, cols.length + (o.select ? 1 : 0));
-          if (sh) td.append(mk("div", "dt-empty", o.empty));
+          if (sh) td.append(mk("div", "dt-empty", phrase(o.empty)));
           empty.append(td);
           tb.append(empty);
         }
@@ -857,11 +858,11 @@
         }
         if (o.pageSize > 0) {
           pager.hidden = pages < 2;
-          pager.querySelector(".dt-info, .spark-table__info").textContent = view.length ? `${page * size2 + 1}\u2013${page * size2 + shown.length} of ${view.length}` : "0 of 0";
+          pager.querySelector(".dt-info, .spark-table__info").textContent = view.length ? phrase("{0}\u2013{1} of {2}", page * size2 + 1, page * size2 + shown.length, view.length) : phrase("{0} of {1}", 0, 0);
           pager.querySelector('[data-p="prev"]').disabled = page <= 0;
           pager.querySelector('[data-p="next"]').disabled = page >= pages - 1;
         }
-        if (announce) live.textContent = `${view.length} row${view.length === 1 ? "" : "s"}`;
+        if (announce) live.textContent = phrase(view.length === 1 ? "{0} row" : "{0} rows", view.length);
       }
       const headCell = (i) => table.querySelector(`thead tr:first-child > :nth-child(${i + 1 + (o.select ? 1 : 0)})`);
       const prep = () => {
@@ -872,7 +873,7 @@
           th.scope = "col";
           all = mk("input", "checkbox");
           all.type = "checkbox";
-          all.setAttribute("aria-label", "Select all rows");
+          all.setAttribute("aria-label", phrase("Select all rows"));
           th.append(all);
           row0.prepend(th);
           undo.push(() => th.remove());
@@ -892,7 +893,7 @@
           if (o.select) {
             const td = mk("td", "spark-table__sel"), b = mk("input", "checkbox");
             b.type = "checkbox";
-            b.setAttribute("aria-label", "Select row");
+            b.setAttribute("aria-label", phrase("Select row"));
             keep(r.tr, "class");
             keep(r.tr, "aria-selected");
             undo.push(() => td.remove());
@@ -937,8 +938,8 @@
           cols.forEach((c, i) => {
             const th = mk("th", ""), inp = mk("input", "input input-sm");
             inp.type = "search";
-            inp.placeholder = "Filter";
-            inp.setAttribute("aria-label", "Filter " + c);
+            inp.placeholder = phrase("Filter");
+            inp.setAttribute("aria-label", phrase("Filter {0}", c));
             colF[i] = "";
             th.append(inp);
             fr.append(th);
@@ -956,8 +957,8 @@
         if (o.search) {
           const inp = mk("input", sh ? "input input-sm dt-search" : "input input-sm spark-table__search");
           inp.type = "search";
-          inp.placeholder = o.placeholder;
-          inp.setAttribute("aria-label", "Search table");
+          inp.placeholder = phrase(o.placeholder);
+          inp.setAttribute("aria-label", phrase("Search table"));
           bar.append(inp);
           offs.push(on(inp, "change", quiet), on(inp, "input", () => {
             query = inp.value.trim().toLowerCase();
@@ -966,7 +967,7 @@
           }));
         }
         if (o.columns && cols.length) {
-          const d = mk("details", "spark-table__cols"), sm = mk("summary", "btn btn-sm btn-outline", "Columns"), list = mk("div", "spark-table__colist");
+          const d = mk("details", "spark-table__cols"), sm = mk("summary", "btn btn-sm btn-outline", phrase("Columns")), list = mk("div", "spark-table__colist");
           cols.forEach((c, i) => {
             const lab = mk("label", ""), cb = mk("input", "checkbox");
             cb.type = "checkbox";
@@ -988,7 +989,7 @@
           bar.append(d);
         }
         if (o.csv) {
-          const b = mk("button", "btn btn-sm btn-outline spark-table__csv", "Download CSV");
+          const b = mk("button", "btn btn-sm btn-outline spark-table__csv", phrase("Download CSV"));
           b.type = "button";
           bar.append(b);
           offs.push(on(b, "click", () => {
@@ -1007,7 +1008,7 @@
         if (o.pageSize > 0) {
           pager.append(mk("span", sh ? "dt-info" : "spark-table__info"));
           ["prev", "next"].forEach((k) => {
-            const b = mk("button", "btn btn-sm btn-outline", k === "prev" ? "Previous" : "Next");
+            const b = mk("button", "btn btn-sm btn-outline", phrase(k === "prev" ? "Previous" : "Next"));
             b.type = "button";
             b.dataset.p = k;
             pager.append(b);

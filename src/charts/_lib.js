@@ -7,7 +7,7 @@
      draw(ctx) -> marks[]   ctx = { svg, w, h, data, colors, o, g(), add(), sx/sy helpers… }
      marks: [{ x, y, label, value, series, html?, node? }] — used for tooltip, keyboard
      focus (←/→) and the spark:select event. */
-import { onVisible, motionOK, on, rafThrottle, get, parseCSV } from '../core.js';
+import { onVisible, motionOK, on, rafThrottle, get, parseCSV, phrase } from '../core.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -48,7 +48,7 @@ function fromCSV(text) {
   if (!rows.length) return null;
   const head = rows[0].slice(1).some(c => c.trim() !== '' && Number.isNaN(parseFloat(c)));
   const body = head ? rows.slice(1) : rows, names = head ? rows[0].slice(1) : [];
-  return { labels: body.map(r => r[0]), series: Array.from({ length: Math.max(0, mx(rows.map(r => r.length), 0) - 1) }, (_, i) => ({ name: names[i] || `Series ${i + 1}`, values: body.map(r => num(r[i + 1])) })) };
+  return { labels: body.map(r => r[0]), series: Array.from({ length: Math.max(0, mx(rows.map(r => r.length), 0) - 1) }, (_, i) => ({ name: names[i] || phrase('Series {0}', i + 1), values: body.map(r => num(r[i + 1])) })) };
 }
 const isUrl = t => !/[\n,]/.test(t) && /^(https?:\/\/|\/|\.\.?\/)\S+|\.csv(\?\S*)?$/i.test(t.trim());
 
@@ -90,7 +90,7 @@ export function parseData(el, o) {
   let series = arr(out.series || out.datasets).filter(x => x != null).map((s0, i) => {
     const sr = Array.isArray(s0) ? { values: s0 } : typeof s0 === 'object' ? s0 : { values: [s0] };
     const values = arr(sr.values || sr.data).map(v => num(v && typeof v === 'object' ? v.value : v));
-    return { name: String(sr.name ?? sr.label ?? o.names[i] ?? `Series ${i + 1}`), values, color: typeof sr.color === 'string' ? sr.color : undefined };
+    return { name: String(sr.name ?? sr.label ?? o.names[i] ?? phrase('Series {0}', i + 1)), values, color: typeof sr.color === 'string' ? sr.color : undefined };
   });
   const flat = arr(out.data);
   if (!series.length && flat.length) series = [{ name: String(o.names[0] || ''), values: flat.map(d => num(d && typeof d === 'object' ? d.value : d)) }];
@@ -192,7 +192,7 @@ export { pt as polar };
 /** Value formatter from the chart options; a missing value (null) reads "No data". */
 export function formatter(o) {
   const f = numberFormat(o);
-  return v => (v == null ? 'No data' : f(v));
+  return v => (v == null ? phrase('No data') : f(v));
 }
 function numberFormat(o) {
   const custom = o.format && get('format', o.format);
@@ -332,6 +332,40 @@ export function groupLegend(el, o, onToggle) {
 /* --------------------------------------------------------------- mount */
 let uid = 0;
 
+/** Two-finger pinch on `el`. Calls move([x, y] before, [x, y] now, ratio) with the point between the fingers (client px) and
+    how far they spread since the last call; start() runs once per pinch. Other listeners don't see the fingers meanwhile. */
+export function pinch(el, start, move) {
+  const P = new Map();
+  let last;
+  const read = () => { const [a, b] = [...P.values()]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1]))]; };
+  const hold = id => { try { el.setPointerCapture(id); } catch (e) { /* synthetic pointer */ } }; // the finger's mark may be redrawn away
+  const drop = e => { P.delete(e.pointerId); };
+  const offs = [
+    on(el, 'pointerdown', e => {
+      if (e.pointerType !== 'touch') return;
+      if (e.isPrimary) P.clear();
+      if (P.size > 1) return e.stopImmediatePropagation(); // third finger
+      P.set(e.pointerId, [e.clientX, e.clientY]);
+      if (P.size < 2) return;
+      e.stopImmediatePropagation();
+      [...P.keys()].forEach(hold);
+      last = read(); start();
+    }, true),
+    on(el, 'pointermove', e => {
+      if (!P.has(e.pointerId)) return;
+      P.set(e.pointerId, [e.clientX, e.clientY]);
+      if (P.size < 2) return;
+      e.stopImmediatePropagation();
+      const n = read(), was = last;
+      last = n;
+      move(was, n, n[2] / was[2]);
+    }, true),
+    on(window, 'pointerup', drop), on(window, 'pointercancel', drop),
+    on(el, 'touchmove', e => { if (P.size > 1 && e.cancelable) e.preventDefault(); }, { passive: false }), // not a page scroll or page zoom
+  ];
+  return () => offs.forEach(f => f());
+}
+
 /** Mount a chart on el. Handles container, svg, legend, tooltip, keyboard, resize, entrance, data updates. */
 export function chart(el, o, draw) {
   const id = 'spark-c' + ++uid;
@@ -367,10 +401,10 @@ export function chart(el, o, draw) {
 
   const zoomOn = !!o.zoom && !deco && !!draw.zoomable;
   const reset = document.createElement('button');
-  reset.type = 'button'; reset.className = 'spark-chart__reset'; reset.hidden = true; reset.textContent = 'Reset zoom';
+  reset.type = 'button'; reset.className = 'spark-chart__reset'; reset.hidden = true; reset.textContent = phrase('Reset zoom');
   if (zoomOn) { wrap.appendChild(reset); el.classList.add('spark-chart--zoom'); }
 
-  const name = () => o.title || el.getAttribute('aria-label') || (el.querySelector('h1,h2,h3,h4,h5,h6,figcaption') || {}).textContent || 'Chart';
+  const name = () => o.title || el.getAttribute('aria-label') || (el.querySelector('h1,h2,h3,h4,h5,h6,figcaption') || {}).textContent || phrase('Chart');
 
   function render(again) {
     endTween();
@@ -388,7 +422,7 @@ export function chart(el, o, draw) {
     marks = draw({ el, svg, g, w, h, o, data, visible, hidden, colors, fmt, deco, again, view }) || [];
     reset.hidden = !view;
     if (!deco) {
-      sr.innerHTML = marks.slice(0, 200).map(m => `<li>${esc(m.label)}${m.series ? ' (' + esc(m.series) + ')' : ''}: ${esc(m.valueText ?? fmt(m.value))}</li>`).join('') + (marks.length > 200 ? `<li>${marks.length - 200} more values not listed</li>` : '');
+      sr.innerHTML = marks.slice(0, 200).map(m => `<li>${esc(m.label)}${m.series ? ' (' + esc(m.series) + ')' : ''}: ${esc(m.valueText ?? fmt(m.value))}</li>`).join('') + (marks.length > 200 ? `<li>${esc(phrase('{0} more values not listed', marks.length - 200))}</li>` : '');
       svg.setAttribute('tabindex', marks.length ? '0' : '-1');
     }
   }
@@ -478,7 +512,7 @@ export function chart(el, o, draw) {
       on(svg, 'blur', hide),
     );
   }
-  /* zoom: drag = brush an x-range, ctrl/cmd+wheel = zoom at pointer, dblclick / Esc / button = reset */
+  /* zoom: drag = brush an x-range, ctrl/cmd+wheel or pinch = zoom at pointer, dblclick / Esc / button = reset */
   function setView(v) {
     if (v && v[1] - v[0] > 0.999) v = null;
     view = v; hide(); render(true);
@@ -487,7 +521,15 @@ export function chart(el, o, draw) {
   if (zoomOn) {
     const clampX = px => Math.max(draw.plot.l, Math.min(draw.plot.r, px));
     const stop = () => { if (drag && drag.rect) drag.rect.remove(); drag = null; };
+    /** Zoom by k, keeping the data at px0 under px1. */
+    const zoomAt = (px0, px1, k) => {
+      const p = draw.plot, a = view ? view[0] : 0, b = view ? view[1] : 1, span = Math.max(0.01, Math.min(1, (b - a) / k));
+      const a2 = Math.max(0, Math.min(1 - span, frac(clampX(px0)) - (clampX(px1) - p.l) / (p.r - p.l) * span));
+      setView([a2, a2 + span]);
+    };
+    const at = q => pos({ clientX: q[0], clientY: q[1] })[0];
     offs.push(
+      pinch(svg, () => { stop(); hide(); }, (q0, q1, k) => { if (draw.plot) zoomAt(at(q0), at(q1), k); }),
       on(reset, 'click', () => setView(null)),
       on(svg, 'dblclick', () => view && setView(null)),
       on(svg, 'pointerdown', e => {
@@ -514,11 +556,8 @@ export function chart(el, o, draw) {
       on(svg, 'wheel', e => {
         if (!(e.ctrlKey || e.metaKey) || !draw.plot) return; // plain wheel scrolls the page
         e.preventDefault();
-        const p = draw.plot, a = view ? view[0] : 0, b = view ? view[1] : 1, c = frac(Math.max(p.l, Math.min(p.r, pos(e)[0])));
-        const k = Math.pow(1.005, Math.max(-100, Math.min(100, e.deltaY))), span = Math.max(0.01, Math.min(1, (b - a) * k));
-        let a2 = c - (c - a) * (span / (b - a));
-        a2 = Math.max(0, Math.min(1 - span, a2));
-        setView([a2, a2 + span]);
+        const x = pos(e)[0];
+        zoomAt(x, x, Math.pow(1.005, -Math.max(-100, Math.min(100, e.deltaY))));
       }, { passive: false }),
     );
   }

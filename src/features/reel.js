@@ -3,7 +3,7 @@
      <section class="spark-reel__scene" data-spark-duration="3000" data-spark-transition="slide">…</section> …
    Plays scenes in order, one visible at a time; entering a scene re-runs Spark features inside it.
    Controls, clickable progress segments, ←/→/Space, pauses offscreen. Emits spark:scene {index}. */
-import Spark, { onVisible, motionOK, on, cssVar } from '../core.js';
+import Spark, { onVisible, motionOK, on, cssVar, phrase } from '../core.js';
 
 const snap = (n, attrs) => { const o = attrs.map(a => [a, n.getAttribute(a)]); return () => o.forEach(([a, v]) => v == null ? n.removeAttribute(a) : n.setAttribute(a, v)); };
 const TYPES = ['fade', 'slide', 'wipe', 'zoom', 'cut'], TCLS = ['is-enter', 'is-leave', ...TYPES.map(t => 't-' + t)];
@@ -24,14 +24,14 @@ export default {
     el.classList.add('is-reel');
     if (calm) el.classList.add('is-manual');
     el.setAttribute('role', 'group');
-    el.setAttribute('aria-roledescription', 'scene sequence');
-    if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', 'Scenes');
+    el.setAttribute('aria-roledescription', phrase('scene sequence'));
+    if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', phrase('Scenes'));
     if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
     const dur = s => Math.max(200, parseFloat(s.dataset.sparkDuration) || o.duration);
     scenes.forEach((s, i) => {
       undo.push(snap(s, ['role', 'aria-roledescription', 'aria-label', 'aria-hidden', 'inert']));
-      s.setAttribute('role', 'group'); s.setAttribute('aria-roledescription', 'scene');
-      s.setAttribute('aria-label', `${i + 1} of ${n}`);
+      s.setAttribute('role', 'group'); s.setAttribute('aria-roledescription', phrase('scene'));
+      s.setAttribute('aria-label', phrase('{0} of {1}', i + 1, n));
       s.setAttribute('aria-hidden', 'true'); s.inert = true;
     });
     const live = document.createElement('span');
@@ -44,7 +44,7 @@ export default {
       bar.appendChild(btn);
       scenes.forEach((s, i) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'spark-reel__seg';
-        b.setAttribute('aria-label', `Go to scene ${i + 1} of ${n}`);
+        b.setAttribute('aria-label', phrase('Go to scene {0} of {1}', i + 1, n));
         b.style.setProperty('--spark-d', dur(s) + 'ms');
         b.innerHTML = '<span class="spark-reel__fill"></span>';
         b.onclick = () => go(i, true);
@@ -60,7 +60,7 @@ export default {
       const r = running();
       el.classList.toggle('is-paused', !r);
       if (btn) {
-        btn.setAttribute('aria-label', want ? 'Pause' : 'Play');
+        btn.setAttribute('aria-label', phrase(want ? 'Pause' : 'Play'));
         btn.classList.toggle('is-on', want);
       }
       if (r) { t0 = performance.now(); timer = setTimeout(() => { timer = 0; step(); }, Math.max(0, left)); }
@@ -98,7 +98,7 @@ export default {
       });
       halt(); left = dur(s);
       Spark.refresh(s);
-      if (manual || !running()) live.textContent = `Scene ${i + 1} of ${n}`;
+      if (manual || !running()) live.textContent = phrase('Scene {0} of {1}', i + 1, n);
       el.dispatchEvent(new CustomEvent('spark:scene', { detail: { index: i }, bubbles: true }));
       sync();
     }

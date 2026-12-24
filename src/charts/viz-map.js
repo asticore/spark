@@ -2,8 +2,8 @@
    <div class="spark-viz-map" data-spark-geo-url="/world.geojson" data-spark-data='[{"name":"France","value":12}]'
         data-spark-points='[{"lat":48.8,"lon":2.3,"value":9,"label":"Paris"}]' data-spark-zoom></div>
    No map data is bundled: supply GeoJSON (inline script, data-spark-geo, or data-spark-geo-url). */
-import { COMMON, chart, palette, s, esc } from './_lib.js';
-import { on } from '../core.js';
+import { COMMON, chart, palette, s, esc, pinch } from './_lib.js';
+import { on, phrase } from '../core.js';
 
 const D = Math.PI / 180;
 const PROJ = {
@@ -38,7 +38,7 @@ const zoomHint = el => { // brief "Ctrl + scroll to zoom" overlay on plain wheel
   let h = null, t = 0;
   const show = () => {
     if (!h) {
-      h = document.createElement('div'); h.setAttribute('aria-hidden', 'true'); h.textContent = (/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl') + ' + scroll to zoom';
+      h = document.createElement('div'); h.setAttribute('aria-hidden', 'true'); h.textContent = phrase('{0} + scroll to zoom', /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl');
       h.style.cssText = 'position:fixed;z-index:9;pointer-events:none;padding:.35em .8em;border-radius:99px;font:600 .8rem system-ui,sans-serif;background:rgba(0,0,0,.72);color:#fff;transform:translate(-50%,-50%);transition:opacity .2s';
       document.body.appendChild(h);
     }
@@ -90,15 +90,21 @@ export default {
     offs.push(hint.stop);
     if (o.zoom) {
       let drag = null;
+      const zoomTo = (p0, p1, q) => { // zoom by q, moving what is at p0 to p1
+        const k = Math.max(1, Math.min(14, T.k * q));
+        T.x = p1[0] - (p0[0] - T.x) * k / T.k; T.y = p1[1] - (p0[1] - T.y) * k / T.k; T.k = k;
+        if (k === 1) { T.x = 0; T.y = 0; }
+        apply();
+      };
+      const at = q => svgPos({ clientX: q[0], clientY: q[1] });
       offs.push(
+        pinch(el, () => { drag = null; }, (a, b, q) => { if (cur) zoomTo(at(a), at(b), q); }),
         on(el, 'wheel', e => {
           if (!cur) return;
           if (!e.ctrlKey && !e.metaKey) { hint(); return; } // plain wheel scrolls the page
           e.preventDefault();
-          const [px, py] = svgPos(e), k = Math.max(1, Math.min(14, T.k * Math.exp(-e.deltaY * 0.0015)));
-          T.x = px - (px - T.x) * k / T.k; T.y = py - (py - T.y) * k / T.k; T.k = k;
-          if (k === 1) { T.x = 0; T.y = 0; }
-          apply();
+          const p = svgPos(e);
+          zoomTo(p, p, Math.exp(-e.deltaY * 0.0015));
         }, { passive: false }),
         on(el, 'pointerdown', e => { if (e.button === 0 && T.k > 1) { drag = [e.clientX, e.clientY, T.x, T.y]; moved = 0; } }),
         on(el, 'pointermove', e => { if (drag) { moved = Math.max(moved, Math.abs(e.clientX - drag[0]) + Math.abs(e.clientY - drag[1])); if (moved > 3) { T.x = drag[2] + e.clientX - drag[0]; T.y = drag[3] + e.clientY - drag[1]; apply(); } } }),
@@ -132,7 +138,7 @@ export default {
         // label point = centre of the biggest ring's box
         let best = null, ba = -1;
         rings.forEach(pl => { const r = pl[0] || []; const xs = r.map(c => c[0]), ys = r.map(c => c[1]); const a = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)); if (a > ba) { ba = a; best = [(Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2]; } });
-        fm.push({ x: best ? best[0] : 0, y: best ? best[1] : 0, bx: best ? best[0] : 0, by: best ? best[1] : 0, label: f.name || String(f.id ?? ''), value: v, valueText: v == null ? 'no data' : fmt(v), node, index: i, group: 0,
+        fm.push({ x: best ? best[0] : 0, y: best ? best[1] : 0, bx: best ? best[0] : 0, by: best ? best[1] : 0, label: f.name || String(f.id ?? ''), value: v, valueText: fmt(v), node, index: i, group: 0,
           hit: (px, py) => { const bx = (px - T.x) / T.k, by = (py - T.y) / T.k; return rings.some(pl => pip(pl, bx, by)); } });
       });
       // routes: curved arcs with animated dashes

@@ -26,6 +26,7 @@
     nice: () => nice,
     palette: () => palette,
     parseData: () => parseData,
+    pinch: () => pinch,
     polar: () => pt,
     runs: () => runs,
     s: () => s,
@@ -35,6 +36,7 @@
 
   // spark-host:spark-core
   var get = (...a) => window.Spark.get(...a);
+  var phrase = (...a) => window.Spark.phrase(...a);
   var parseCSV = (...a) => window.Spark.parseCSV(...a);
   var motionOK = (...a) => window.Spark.motionOK(...a);
   var on = (...a) => window.Spark.on(...a);
@@ -91,7 +93,7 @@
     if (!rows.length) return null;
     const head = rows[0].slice(1).some((c) => c.trim() !== "" && Number.isNaN(parseFloat(c)));
     const body = head ? rows.slice(1) : rows, names = head ? rows[0].slice(1) : [];
-    return { labels: body.map((r) => r[0]), series: Array.from({ length: Math.max(0, mx(rows.map((r) => r.length), 0) - 1) }, (_, i) => ({ name: names[i] || `Series ${i + 1}`, values: body.map((r) => num(r[i + 1])) })) };
+    return { labels: body.map((r) => r[0]), series: Array.from({ length: Math.max(0, mx(rows.map((r) => r.length), 0) - 1) }, (_, i) => ({ name: names[i] || phrase("Series {0}", i + 1), values: body.map((r) => num(r[i + 1])) })) };
   }
   var isUrl = (t) => !/[\n,]/.test(t) && /^(https?:\/\/|\/|\.\.?\/)\S+|\.csv(\?\S*)?$/i.test(t.trim());
   function fromTable(table) {
@@ -133,7 +135,7 @@
       var _a, _b, _c;
       const sr = Array.isArray(s0) ? { values: s0 } : typeof s0 === "object" ? s0 : { values: [s0] };
       const values = arr(sr.values || sr.data).map((v) => num(v && typeof v === "object" ? v.value : v));
-      return { name: String((_c = (_b = (_a = sr.name) != null ? _a : sr.label) != null ? _b : o.names[i]) != null ? _c : `Series ${i + 1}`), values, color: typeof sr.color === "string" ? sr.color : void 0 };
+      return { name: String((_c = (_b = (_a = sr.name) != null ? _a : sr.label) != null ? _b : o.names[i]) != null ? _c : phrase("Series {0}", i + 1)), values, color: typeof sr.color === "string" ? sr.color : void 0 };
     });
     const flat = arr(out.data);
     if (!series.length && flat.length) series = [{ name: String(o.names[0] || ""), values: flat.map((d) => num(d && typeof d === "object" ? d.value : d)) }];
@@ -239,7 +241,7 @@
   }
   function formatter(o) {
     const f2 = numberFormat(o);
-    return (v) => v == null ? "No data" : f2(v);
+    return (v) => v == null ? phrase("No data") : f2(v);
   }
   function numberFormat(o) {
     const custom = o.format && get("format", o.format);
@@ -402,6 +404,52 @@
     };
   }
   var uid = 0;
+  function pinch(el, start, move) {
+    const P = /* @__PURE__ */ new Map();
+    let last;
+    const read = () => {
+      const [a, b] = [...P.values()];
+      return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1]))];
+    };
+    const hold = (id) => {
+      try {
+        el.setPointerCapture(id);
+      } catch (e) {
+      }
+    };
+    const drop = (e) => {
+      P.delete(e.pointerId);
+    };
+    const offs = [
+      on(el, "pointerdown", (e) => {
+        if (e.pointerType !== "touch") return;
+        if (e.isPrimary) P.clear();
+        if (P.size > 1) return e.stopImmediatePropagation();
+        P.set(e.pointerId, [e.clientX, e.clientY]);
+        if (P.size < 2) return;
+        e.stopImmediatePropagation();
+        [...P.keys()].forEach(hold);
+        last = read();
+        start();
+      }, true),
+      on(el, "pointermove", (e) => {
+        if (!P.has(e.pointerId)) return;
+        P.set(e.pointerId, [e.clientX, e.clientY]);
+        if (P.size < 2) return;
+        e.stopImmediatePropagation();
+        const n = read(), was = last;
+        last = n;
+        move(was, n, n[2] / was[2]);
+      }, true),
+      on(window, "pointerup", drop),
+      on(window, "pointercancel", drop),
+      on(el, "touchmove", (e) => {
+        if (P.size > 1 && e.cancelable) e.preventDefault();
+      }, { passive: false })
+      // not a page scroll or page zoom
+    ];
+    return () => offs.forEach((f2) => f2());
+  }
   function chart(el, o, draw) {
     const id = "spark-c" + ++uid;
     const restore = { pos: el.style.position, iso: el.style.isolation };
@@ -436,12 +484,12 @@
     reset.type = "button";
     reset.className = "spark-chart__reset";
     reset.hidden = true;
-    reset.textContent = "Reset zoom";
+    reset.textContent = phrase("Reset zoom");
     if (zoomOn) {
       wrap3.appendChild(reset);
       el.classList.add("spark-chart--zoom");
     }
-    const name = () => o.title || el.getAttribute("aria-label") || (el.querySelector("h1,h2,h3,h4,h5,h6,figcaption") || {}).textContent || "Chart";
+    const name = () => o.title || el.getAttribute("aria-label") || (el.querySelector("h1,h2,h3,h4,h5,h6,figcaption") || {}).textContent || phrase("Chart");
     function render(again) {
       endTween();
       w = Math.max(16, el.clientWidth);
@@ -460,7 +508,7 @@
         sr.innerHTML = marks.slice(0, 200).map((m) => {
           var _a;
           return `<li>${esc(m.label)}${m.series ? " (" + esc(m.series) + ")" : ""}: ${esc((_a = m.valueText) != null ? _a : fmt(m.value))}</li>`;
-        }).join("") + (marks.length > 200 ? `<li>${marks.length - 200} more values not listed</li>` : "");
+        }).join("") + (marks.length > 200 ? `<li>${esc(phrase("{0} more values not listed", marks.length - 200))}</li>` : "");
         svg.setAttribute("tabindex", marks.length ? "0" : "-1");
       }
     }
@@ -595,7 +643,19 @@
         if (drag && drag.rect) drag.rect.remove();
         drag = null;
       };
+      const zoomAt = (px0, px1, k) => {
+        const p = draw.plot, a = view ? view[0] : 0, b = view ? view[1] : 1, span = Math.max(0.01, Math.min(1, (b - a) / k));
+        const a2 = Math.max(0, Math.min(1 - span, frac(clampX(px0)) - (clampX(px1) - p.l) / (p.r - p.l) * span));
+        setView([a2, a2 + span]);
+      };
+      const at = (q) => pos({ clientX: q[0], clientY: q[1] })[0];
       offs.push(
+        pinch(svg, () => {
+          stop();
+          hide();
+        }, (q0, q1, k) => {
+          if (draw.plot) zoomAt(at(q0), at(q1), k);
+        }),
         on(reset, "click", () => setView(null)),
         on(svg, "dblclick", () => view && setView(null)),
         on(svg, "pointerdown", (e) => {
@@ -635,11 +695,8 @@
         on(svg, "wheel", (e) => {
           if (!(e.ctrlKey || e.metaKey) || !draw.plot) return;
           e.preventDefault();
-          const p = draw.plot, a = view ? view[0] : 0, b = view ? view[1] : 1, c = frac(Math.max(p.l, Math.min(p.r, pos(e)[0])));
-          const k = Math.pow(1.005, Math.max(-100, Math.min(100, e.deltaY))), span = Math.max(0.01, Math.min(1, (b - a) * k));
-          let a2 = c - (c - a) * (span / (b - a));
-          a2 = Math.max(0, Math.min(1 - span, a2));
-          setView([a2, a2 + span]);
+          const x = pos(e)[0];
+          zoomAt(x, x, Math.pow(1.005, -Math.max(-100, Math.min(100, e.deltaY))));
         }, { passive: false })
       );
     }
@@ -938,7 +995,7 @@
             y,
             label,
             value: i + 1,
-            valueText: d || `Step ${i + 1} of ${n}`,
+            valueText: d || phrase("Step {0} of {1}", i + 1, n),
             node,
             index: i,
             hit: (px, py) => Math.hypot(px - x, py - y) <= nr + 8,
@@ -998,7 +1055,7 @@
       }
       const prevRole = el.getAttribute("role"), prevLabel = el.getAttribute("aria-label");
       if (prevRole == null) el.setAttribute("role", "group");
-      if (prevLabel == null) el.setAttribute("aria-label", o.title || "Cause and effect diagram: " + d.problem);
+      if (prevLabel == null) el.setAttribute("aria-label", o.title || phrase("Cause and effect diagram: {0}", d.problem));
       el.classList.add("spark-diagram");
       const svg = s("svg", { class: "spark-diagram__fish" });
       const sr = document.createElement("ul");
@@ -1189,14 +1246,20 @@
       };
       const lanes = o.lanes;
       if (lanes.length || o.layout === "auto") {
-        const ids = [...byId.keys()];
-        const wraps = [...el.querySelectorAll("[data-spark-group]")];
-        const { r, back } = rankOf(ids, edges);
+        const all = [...byId.keys()], boxes = [...el.querySelectorAll("[data-spark-group]")];
+        const inside = new Map(boxes.map((W) => [W, all.filter((id) => byId.get(id) !== W && W.contains(byId.get(id)) && !byId.get(id).hasAttribute("data-spark-group"))]).filter((x) => x[1].length));
+        const ids = all.filter((id) => !inside.has(byId.get(id)));
+        const ends = (id) => inside.get(byId.get(id)) || [id];
+        const links = edges.flatMap((e) => ends(e.a).flatMap((a) => ends(e.b).filter((x) => x !== a && !(ends(e.a).includes(x) || ends(e.b).includes(a))).map((x) => ({ a, b: x }))));
+        const owner = (n) => {
+          const p = n.parentElement.closest("[data-spark-group]");
+          return inside.has(p) ? p : el;
+        };
+        const { r, back } = rankOf(ids, links);
         const R = Math.max(0, ...r.values());
         const layers = Array.from({ length: R + 1 }, () => []);
         ids.forEach((i) => layers[r.get(i)].push(i));
-        const pos = /* @__PURE__ */ new Map(), fw = edges.filter((e) => !back.has(e.a + ">" + e.b) && r.has(e.a) && r.has(e.b));
-        const place = () => layers.forEach((L) => L.forEach((id, k) => pos.set(id, k)));
+        const pos = /* @__PURE__ */ new Map(), fw = links.filter((e) => !back.has(e.a + ">" + e.b));
         const order = (li, down) => {
           const L = layers[li], b = new Map(L.map((id) => {
             const ns = fw.map((e) => down ? e.b === id ? e.a : null : e.a === id ? e.b : null).filter((x) => x != null);
@@ -1205,121 +1268,98 @@
           L.sort((x, y) => b.get(x) - b.get(y));
           L.forEach((id, k) => pos.set(id, k));
         };
-        place();
+        layers.forEach((L) => L.forEach((id, k) => pos.set(id, k)));
         for (let i = 0; i < 3; i++) {
           for (let l = 1; l <= R; l++) order(l, true);
           for (let l = R - 1; l >= 0; l--) order(l, false);
         }
-        const topW = (id) => {
-          let w = null;
-          for (let q = byId.get(id).parentElement; q && q !== el; q = q.parentElement) if (q.hasAttribute("data-spark-group")) w = q;
-          return w;
+        const unitsOf = (X) => [...ids.filter((id) => owner(byId.get(id)) === X).map((id) => ({ n: byId.get(id), ids: [id] })), ...[...inside].filter(([W]) => owner(W) === X).map(([W, m]) => ({ n: W, ids: m, box: true }))];
+        const range = (L, m) => {
+          const v = L.map((id) => m.get(id));
+          return [Math.min(...v), Math.max(...v)];
         };
-        if (wraps.length) {
-          const rel = (id) => (pos.get(id) + 0.5) / layers[r.get(id)].length, sum = /* @__PURE__ */ new Map();
-          ids.forEach((id) => {
-            const w = topW(id);
-            if (w) {
-              const q = sum.get(w) || (sum.set(w, [0, 0]), sum.get(w));
-              q[0] += rel(id);
-              q[1]++;
-            }
-          });
-          const key = (id) => {
-            const w = topW(id), q = w && sum.get(w);
-            return q ? q[0] / q[1] : rel(id);
-          };
-          const K = new Map(ids.map((id) => [id, key(id)]));
-          layers.forEach((L) => {
-            L.sort((x, y) => K.get(x) - K.get(y) || (topW(x) === topW(y) ? pos.get(x) - pos.get(y) : 0));
-          });
-          place();
-        }
+        const boxed = (W, cols, rows) => {
+          set(W, "justifySelf", "stretch");
+          set(W, "alignSelf", "stretch");
+          gridify(W, cols);
+          set(W, "gridTemplateRows", rows);
+        };
         if (lanes.length) {
-          const laneIdx = (n) => {
-            const v = n.dataset.sparkLane;
-            const i = lanes.indexOf(v);
-            return i >= 0 ? i : Math.max(0, (parseInt(v, 10) || 1) - 1);
+          const laneOf = (n) => {
+            const h = n.closest("[data-spark-lane]"), v = h && el.contains(h) ? h.dataset.sparkLane : "", i = lanes.indexOf(v);
+            return Math.min(lanes.length - 1, i >= 0 ? i : Math.max(0, (parseInt(v, 10) || 1) - 1));
           };
-          let cols = R + 1;
-          byId.forEach((n, id) => {
-            var _a;
-            const m = (n.dataset.sparkCell || "").split(",").map((x) => parseInt(x, 10));
-            const c = m[0] || ((_a = r.get(id)) != null ? _a : 0) + 1;
-            cols = Math.max(cols, c);
-            cell(n, c, laneIdx(n) + 1);
+          const own3 = (id) => parseInt(byId.get(id).dataset.sparkCell, 10) || 0;
+          const lane = new Map(ids.map((id) => [id, laneOf(byId.get(id))])), col = new Map(ids.map((id) => [id, own3(id) || r.get(id) + 1]));
+          const settle = (X) => {
+            const U = unitsOf(X), done = [];
+            U.forEach((u) => {
+              if (u.box) settle(u.n);
+              u.fixed = !u.box && own3(u.ids[0]);
+              u.l = range(u.ids, lane);
+              u.c = range(u.ids, col);
+              u.p = pos.get(u.ids[0]);
+            });
+            U.sort((a, b) => !!b.fixed - !!a.fixed || a.c[0] - b.c[0] || a.p - b.p).forEach((u) => {
+              let d = 0;
+              if (!u.fixed) {
+                fw.forEach((e) => {
+                  if (u.ids.includes(e.b) && !own3(e.a) && done.some((v) => v.ids.includes(e.a))) d = Math.max(d, col.get(e.a) + 1 - col.get(e.b));
+                });
+                while (done.some((v) => u.c[0] + d <= v.c[1] && u.c[1] + d >= v.c[0] && u.l[0] <= v.l[1] && u.l[1] >= v.l[0])) d++;
+              }
+              u.ids.forEach((id) => col.set(id, col.get(id) + d));
+              u.c = [u.c[0] + d, u.c[1] + d];
+              done.push(u);
+            });
+          };
+          settle(el);
+          const fill = (X, c0, l0) => unitsOf(X).forEach((u) => {
+            if (u.n.parentElement !== X) return;
+            const c = range(u.ids, col), l = range(u.ids, lane), cs = c[1] - c[0] + 1, rs = l[1] - l[0] + 1;
+            cell(u.n, c[0] - c0 + 1, l[0] - l0 + 1, cs, rs);
+            if (!u.box) return;
+            boxed(u.n, cs, `repeat(${rs},minmax(0,1fr))`);
+            set(u.n, "gridTemplateColumns", "subgrid");
+            set(u.n, "gridTemplateRows", "subgrid");
+            fill(u.n, c[0], l[0]);
           });
-          gridify(el, cols);
+          fill(el, 1, 0);
+          gridify(el, Math.max(R + 1, ...col.values()));
           set(el, "gridTemplateRows", `repeat(${lanes.length},minmax(var(--spark-lane-h,5.5rem),auto))`);
           addCls(el, "spark-diagram--lanes");
         } else {
-          const LR = /^l/i.test(o.direction), mx2 = Math.max(...layers.map((L) => L.length));
-          const A = /* @__PURE__ */ new Map(), AT = /* @__PURE__ */ new Map(), used = layers.map(() => /* @__PURE__ */ new Set());
-          ids.forEach((id) => AT.set(id, 1 + (mx2 - layers[r.get(id)].length) + 2 * pos.get(id)));
-          let span = mx2 * 2;
-          if (wraps.length) {
-            const anchor = /* @__PURE__ */ new Map();
-            layers.forEach((L, li) => {
-              L.filter((id) => !topW(id)).forEach((id) => used[li].add(AT.get(id)));
-              const seen = /* @__PURE__ */ new Map();
-              L.filter((id) => topW(id)).forEach((id) => {
-                const w = topW(id), n = seen.get(w) || 0;
-                seen.set(w, n + 1);
-                if (!anchor.has(w)) {
-                  anchor.set(w, AT.get(id));
-                  used[li].add(AT.get(id));
-                  return;
-                }
-                let c = anchor.get(w) + 2 * n;
-                for (let q = 0; q < 8 && used[li].has(c); q++) c += 2;
-                if (!used[li].has(c)) {
-                  AT.set(id, c);
-                  used[li].add(c);
-                } else used[li].add(AT.get(id));
-              });
+          const LR = /^l/i.test(o.direction), rel = (id) => (pos.get(id) + 0.5) / layers[r.get(id)].length;
+          const pack = (X) => {
+            const U = unitsOf(X);
+            U.forEach((u) => {
+              u.in = u.box && pack(u.n);
+              u.w = u.box ? u.in.w : 2;
+              u.r = range(u.ids, r);
+              u.k = u.ids.reduce((a, id) => a + rel(id), 0) / u.ids.length;
             });
-            AT.forEach((c) => {
-              span = Math.max(span, c + 1);
+            U.sort((a, b) => a.k - b.k);
+            const hit = (a, b) => a.r[0] <= b.r[1] && a.r[1] >= b.r[0];
+            U.forEach((u, i) => {
+              u.lo = Math.max(0, ...U.slice(0, i).filter((v) => hit(u, v)).map((v) => v.lo + v.w));
             });
-          }
-          ids.forEach((id) => {
-            const at = AT.get(id);
-            A.set(id, LR ? { c: r.get(id) + 1, r: at, cs: 1, rs: 2 } : { c: at, r: r.get(id) + 1, cs: 2, rs: 1 });
+            const w = Math.max(0, ...U.map((u) => u.lo + u.w));
+            for (let i = U.length - 1; i >= 0; i--) U[i].hi = Math.min(w, ...U.slice(i + 1).filter((v) => hit(U[i], v)).map((v) => v.hi)) - U[i].w;
+            return { U, w };
+          };
+          const fill = (X, { U }, r0) => U.forEach((u) => {
+            if (u.n.parentElement !== X) return;
+            const at = (u.lo + u.hi) / 2 + 1, k = u.r[0] - r0 + 1, len = u.r[1] - u.r[0] + 1;
+            if (LR) cell(u.n, k, at, len, u.w);
+            else cell(u.n, at, k, u.w, len);
+            if (!u.box) return;
+            boxed(u.n, LR ? len : u.w, `repeat(${LR ? u.w : len},auto)`);
+            fill(u.n, u.in, u.r[0]);
           });
-          const box = (W) => {
-            let c0 = 1e9, r0 = 1e9, c1 = 0, r1 = 0;
-            ids.forEach((id) => {
-              if (!W.contains(byId.get(id))) return;
-              const a = A.get(id);
-              c0 = Math.min(c0, a.c);
-              r0 = Math.min(r0, a.r);
-              c1 = Math.max(c1, a.c + a.cs - 1);
-              r1 = Math.max(r1, a.r + a.rs - 1);
-            });
-            return c1 ? { c: c0, r: r0, cs: c1 - c0 + 1, rs: r1 - r0 + 1 } : null;
-          };
-          const fill = (X, ox, oy) => {
-            ids.forEach((id) => {
-              const n = byId.get(id);
-              if (n.parentElement === X) {
-                const a = A.get(id);
-                cell(n, a.c - ox + 1, a.r - oy + 1, a.cs, a.rs);
-              }
-            });
-            wraps.forEach((W) => {
-              const b = W.parentElement === X && box(W);
-              if (!b) return;
-              cell(W, b.c - ox + 1, b.r - oy + 1, b.cs, b.rs);
-              set(W, "justifySelf", "stretch");
-              set(W, "alignSelf", "stretch");
-              gridify(W, b.cs);
-              set(W, "gridTemplateRows", `repeat(${b.rs},auto)`);
-              fill(W, b.c, b.r);
-            });
-          };
-          fill(el, 1, 1);
-          gridify(el, LR ? R + 1 : span);
-          if (LR) set(el, "gridTemplateRows", `repeat(${span},auto)`);
+          const P = pack(el);
+          fill(el, P, 0);
+          gridify(el, LR ? R + 1 : P.w);
+          if (LR) set(el, "gridTemplateRows", `repeat(${P.w},auto)`);
         }
       } else {
         [el, ...el.querySelectorAll("[data-spark-group]")].forEach((c) => {
@@ -1351,7 +1391,7 @@
         }
       };
       setAttr(el, "role", "group");
-      setAttr(el, "aria-label", o.title || "Diagram");
+      setAttr(el, "aria-label", o.title || phrase("Diagram"));
       const svg = s("svg", { class: "spark-diagram__svg", "aria-hidden": "true" });
       const mid = "spark-dg-" + ++uid3;
       el.appendChild(svg);
@@ -1709,7 +1749,7 @@
         k.classList.add("is-dragging");
         k.style.cssText += `;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;pointer-events:none;z-index:9999`;
         mark(k);
-        say("Dragging " + k.textContent.trim().slice(0, 40));
+        say(phrase("Dragging {0}", k.textContent.trim().slice(0, 40)));
       }
       function end(commit) {
         clearTimeout(d.timer);
@@ -1729,7 +1769,7 @@
           k.animate([{ transform: `translate(${r.left - b.left}px,${r.top - b.top}px)` }, { transform: "none" }], { duration: 160, easing: "ease-out" });
         }
         emit(k, x.from, to, x.fromIndex);
-        say(`Dropped in ${to.title}, position ${cards(to).indexOf(k) + 1}`);
+        say(phrase("Dropped in {0}, position {1}", to.title, cards(to).indexOf(k) + 1));
       }
       const track = () => {
         const mv = (e) => {
@@ -1761,9 +1801,6 @@
           on(document, "pointermove", mv),
           on(document, "pointerup", up),
           on(document, "pointercancel", up),
-          on(document, "touchmove", (e) => {
-            if (d && d.started) e.preventDefault();
-          }, { passive: false }),
           on(document, "selectstart", (e) => e.preventDefault()),
           on(document, "contextmenu", (e) => {
             if (d && d.touch) e.preventDefault();
@@ -1786,14 +1823,18 @@
         if (!to) return;
         if (cancel) {
           flip(() => put(from, k, fromIndex));
-          say("Cancelled");
+          say(phrase("Cancelled"));
           k.focus();
           return;
         }
         emit(k, from, to, fromIndex);
-        say(`Dropped in ${to.title}, position ${cards(to).indexOf(k) + 1}`);
+        say(phrase("Dropped in {0}, position {1}", to.title, cards(to).indexOf(k) + 1));
       };
       const offs = [
+        // always on: Safari ignores a touchmove listener added while the finger is already down
+        on(el, "touchmove", (e) => {
+          if (d && d.started) e.preventDefault();
+        }, { passive: false }),
         on(el, "pointerdown", (e) => {
           const k = cardOf(e.target);
           if (kb) release();
@@ -1826,7 +1867,7 @@
             k.classList.add("is-picked");
             k.setAttribute("aria-pressed", "true");
             mark(k);
-            say(`Picked up card in ${kb.from.title}. Arrows move, Space drops, Escape cancels.`);
+            say(phrase("Picked up card in {0}. Arrows move, Space drops, Escape cancels.", kb.from.title));
           } else if (kb.card !== k) return;
           else if (key === " " || key === "Enter" || key === "Escape") release(key === "Escape");
           else {
@@ -1837,7 +1878,7 @@
               if (j >= 0 && j < n) flip(() => put(c, k, j));
             } else if (key === "ArrowLeft" || key === "ArrowRight") {
               const t = cols[cols.indexOf(c) + (key === "ArrowLeft" ? -1 : 1)];
-              if (t && full(t, k)) say(`${t.title} is full (limit ${t.limit})`);
+              if (t && full(t, k)) say(phrase("{0} is full (limit {1})", t.title, t.limit));
               else if (t) flip(() => put(t, k, i));
             } else {
               kb.moving = false;
@@ -1846,7 +1887,7 @@
             k.focus();
             kb.moving = false;
             const cc = colOf(k.parentNode);
-            if (cc !== c || key.startsWith("ArrowU") || key.startsWith("ArrowD")) say(`${cc.title}, position ${cards(cc).indexOf(k) + 1} of ${cards(cc).length}`);
+            if (cc !== c || key.startsWith("ArrowU") || key.startsWith("ArrowD")) say(phrase("{0}, position {1} of {2}", cc.title, cards(cc).indexOf(k) + 1, cards(cc).length));
           }
           e.preventDefault();
         })
@@ -2010,8 +2051,8 @@
         msgs = [];
         active = -1;
         tip.hidden = true;
-        const label = o.title || model.title || el.getAttribute("aria-label") || "Sequence diagram";
-        svg.setAttribute("aria-label", label + (o.tooltip ? ". Use arrow keys to step through the messages." : ""));
+        const label = o.title || model.title || el.getAttribute("aria-label") || phrase("Sequence diagram");
+        svg.setAttribute("aria-label", label + (o.tooltip ? ". " + phrase("Use arrow keys to step through the messages.") : ""));
         sr.innerHTML = "";
         if (!parts.length) {
           svg.setAttribute("viewBox", "0 0 10 10");
@@ -2209,13 +2250,13 @@
         const stk = [];
         ev.forEach((e) => {
           let t = "";
-          if (e.t === "msg") t = `${unq(e.from)} ${e.kind === "return" ? "replies to" : e.kind === "async" ? "sends asynchronously to" : "calls"} ${unq(e.to)}${e.text ? ": " + e.text : ""}`;
-          else if (e.t === "note") t = `Note ${e.pos === "over" ? "over" : e.pos + " of"} ${e.on.join(", ")}: ${e.text}`;
+          if (e.t === "msg") t = phrase(e.kind === "return" ? "{0} replies to {1}" : e.kind === "async" ? "{0} sends asynchronously to {1}" : "{0} calls {1}", unq(e.from), unq(e.to)) + (e.text ? ": " + e.text : "");
+          else if (e.t === "note") t = `${phrase(e.pos === "over" ? "Note over {0}" : e.pos === "left" ? "Note left of {0}" : "Note right of {0}", e.on.join(", "))}: ${e.text}`;
           else if (e.t === "open") {
             stk.push(e.kind);
-            t = `Start ${e.kind}${e.text ? ": " + e.text : ""}`;
-          } else if (e.t === "else") t = `Else${e.text ? ": " + e.text : ""}`;
-          else if (e.t === "end" && stk.length) t = `End ${stk.pop()}`;
+            t = phrase("Start {0}", e.kind) + (e.text ? ": " + e.text : "");
+          } else if (e.t === "else") t = phrase("Else") + (e.text ? ": " + e.text : "");
+          else if (e.t === "end" && stk.length) t = phrase("End {0}", stk.pop());
           if (t) sr.appendChild(Object.assign(document.createElement("li"), { textContent: t }));
         });
         render.parts = parts;
@@ -2359,7 +2400,7 @@
       if (!rel.length) acts.forEach((a) => a.tasks.forEach((t) => t.stories.forEach((x) => {
         if (x.r != null && !rel.includes(String(x.r))) rel.push(String(x.r));
       })));
-      if (!rel.length) rel = ["Stories"];
+      if (!rel.length) rel = [phrase("Stories")];
       const ri = (r) => Math.max(0, rel.indexOf(String(r)));
       const grid = document.createElement("div");
       grid.className = "spark-storymap__grid";
@@ -2853,7 +2894,7 @@
       const byName = new Map(comps.map((c, i) => [c.name, i]));
       const links = (Array.isArray(model.links) ? model.links : []).map((l) => l && [byName.get(String(l.from)), byName.get(String(l.to))]).filter((l) => l && l[0] != null && l[1] != null && l[0] !== l[1]);
       if (!comps.length) return;
-      const stages = o.stages.length ? o.stages : EDGE4.slice(1).map(() => "");
+      const stages = o.stages.length ? o.stages.map((x) => phrase(x)) : EDGE4.slice(1).map(() => "");
       const bounds = stages.length === 4 ? EDGE4 : stages.map((_, i) => i / stages.length).concat(1);
       const deps = comps.map((_, i) => links.filter((l) => l[0] === i).map((l) => comps[l[1]].name));
       const uid5 = "spark-wm" + Math.random().toString(36).slice(2, 7);
@@ -2863,7 +2904,7 @@
       function draw(first) {
         W = Math.max(280, el.clientWidth);
         if (svg) svg.remove();
-        svg = s("svg", { class: "spark-wardley__svg", viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "group", "aria-label": o.title || el.getAttribute("aria-label") || "Wardley map", focusable: "false" });
+        svg = s("svg", { class: "spark-wardley__svg", viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "group", "aria-label": o.title || el.getAttribute("aria-label") || phrase("Wardley map"), focusable: "false" });
         el.appendChild(svg);
         const pl = 44, pr = 14, pt2 = 12, pb = 34, iw = W - pl - pr, ih = H - pt2 - pb;
         const X = (e) => pl + e * iw, Y = (v) => pt2 + (1 - v) * ih;
@@ -2876,11 +2917,11 @@
           if (i) s("line", { x1: X(bounds[i]), x2: X(bounds[i]), y1: pt2, y2: pt2 + ih, class: "spark-wardley__stage" }, ax);
           s("text", { x: X((bounds[i] + bounds[i + 1]) / 2), y: pt2 + ih + 16, "text-anchor": "middle" }, ax).textContent = name;
         });
-        s("text", { x: pl + iw, y: H - 4, "text-anchor": "end", class: "spark-wardley__title" }, ax).textContent = o.xLabel + " \u2192";
+        s("text", { x: pl + iw, y: H - 4, "text-anchor": "end", class: "spark-wardley__title" }, ax).textContent = phrase(o.xLabel) + " \u2192";
         const yt = s("text", { x: 12, y: pt2 + ih / 2, "text-anchor": "middle", transform: `rotate(-90 12 ${pt2 + ih / 2})`, class: "spark-wardley__title" }, ax);
-        yt.textContent = o.yLabel;
-        s("text", { x: pl - 6, y: pt2 + 10, "text-anchor": "end" }, ax).textContent = "Visible";
-        s("text", { x: pl - 6, y: pt2 + ih, "text-anchor": "end" }, ax).textContent = "Hidden";
+        yt.textContent = phrase(o.yLabel);
+        s("text", { x: pl - 6, y: pt2 + 10, "text-anchor": "end" }, ax).textContent = phrase("Visible");
+        s("text", { x: pl - 6, y: pt2 + ih, "text-anchor": "end" }, ax).textContent = phrase("Hidden");
         const lg = s("g", { class: "spark-wardley__links", "aria-hidden": "true" }, svg);
         const lk = links.map(([a, b]) => s("line", { x1: X(comps[a].e), y1: Y(comps[a].v), x2: X(comps[b].e), y2: Y(comps[b].v), class: "spark-wardley__link" }, lg));
         comps.forEach((c, i) => {
@@ -2896,7 +2937,7 @@
             tabindex: 0,
             role: "img",
             style: `--i:${i}`,
-            "aria-label": `${c.name}: evolution ${Math.round(c.e * 100)}%, visibility ${Math.round(c.v * 100)}%` + (deps[i].length ? `, depends on ${deps[i].join(", ")}` : "") + (c.to != null ? `, planned to evolve to ${Math.round(c.to * 100)}%` : "")
+            "aria-label": phrase("{0}: evolution {1}%, visibility {2}%", c.name, Math.round(c.e * 100), Math.round(c.v * 100)) + (deps[i].length ? ", " + phrase("depends on {0}", deps[i].join(", ")) : "") + (c.to != null ? ", " + phrase("planned to evolve to {0}%", Math.round(c.to * 100)) : "")
           }, svg);
           if (c.tone) g.style.setProperty("--spark-tone", `var(--sh-${c.tone}, ${c.tone})`);
           const x = X(c.e), y = Y(c.v), right = c.e > 0.8;

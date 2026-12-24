@@ -2,7 +2,7 @@
    <div class="spark-toast" data-spark-show="3000" data-spark-position="bottom-right" data-spark-duration="5000" hidden>New message</div>
    Trigger:  <button data-spark-toast="#id">   Ad-hoc (works once the toast feature is loaded; with the auto-loader run Spark.load('toast') if the page has no template):
    document.dispatchEvent(new CustomEvent('spark:toast', { detail: { text, tone, duration, position } })) */
-import { on } from '../core.js';
+import { on, phrase } from '../core.js';
 
 const POS = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'];
 const stacks = new Map(); // position -> container
@@ -31,7 +31,7 @@ function show(fill, o) {
   body.className = 'spark-toast__body';
   fill(body);
   const x = document.createElement('button');
-  x.type = 'button'; x.className = 'btn-close'; x.setAttribute('aria-label', 'Close');
+  x.type = 'button'; x.className = 'btn-close'; x.setAttribute('aria-label', phrase('Close'));
   t.append(body, x);
   stack.append(t);
 

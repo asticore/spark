@@ -1,6 +1,6 @@
 /* copy — copy text to the clipboard.
    <button class="btn spark-copy" data-spark-target="#code">Copy</button>   or   data-spark-text="literal" */
-import { on } from '../core.js';
+import { on, phrase } from '../core.js';
 
 const fallback = text => {
   const prev = document.activeElement;
@@ -42,10 +42,10 @@ export default {
       let ok = false;
       try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = fallback(text); }
       if (dead || !ok) return;
-      el.textContent = o.done;
+      el.textContent = phrase(o.done);
       changed = true;
       el.classList.add('is-copied');
-      live.textContent = o.done;
+      live.textContent = phrase(o.done);
       clearTimeout(timer);
       timer = setTimeout(restore, o.duration);
     });

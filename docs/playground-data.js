@@ -4156,7 +4156,7 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-zoom",
      "def": "false",
-     "desc": "Drag horizontally to zoom into an x-range, Ctrl/Cmd+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.",
+     "desc": "Drag horizontally to zoom into an x-range, Ctrl/Cmd+wheel zooms at the pointer, two fingers pinch and pan on touch screens; double-click, Esc or the Reset zoom button restores.",
      "type": "bool"
     },
     {
@@ -5062,7 +5062,7 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-zoom",
      "def": "false",
-     "desc": "Drag horizontally to zoom into an x-range, Ctrl/Cmd+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.",
+     "desc": "Drag horizontally to zoom into an x-range, Ctrl/Cmd+wheel zooms at the pointer, two fingers pinch and pan on touch screens; double-click, Esc or the Reset zoom button restores.",
      "type": "bool"
     },
     {
@@ -5668,7 +5668,7 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-zoom",
      "def": "false",
-     "desc": "Drag horizontally to zoom into an x-range, Ctrl/Cmd+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.",
+     "desc": "Drag horizontally to zoom into an x-range, Ctrl/Cmd+wheel zooms at the pointer, two fingers pinch and pan on touch screens; double-click, Esc or the Reset zoom button restores.",
      "type": "bool"
     },
     {
@@ -6376,7 +6376,7 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-lanes",
      "def": "",
-     "desc": "Swimlane names \"Customer|Support|Billing\". Nodes pick a lane with data-spark-lane=\"Support\"; column comes from the flow rank or data-spark-cell.",
+     "desc": "Swimlane names \"Customer|Support|Billing\". Nodes pick a lane with data-spark-lane=\"Support\"; column comes from the flow rank or data-spark-cell. A group can span lanes; put data-spark-lane on the group to give all of its nodes one lane.",
      "type": "text"
     },
     {
@@ -7738,7 +7738,7 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-zoom",
      "def": "false",
-     "desc": "Wheel to zoom, drag to pan, double-click to reset.",
+     "desc": "Ctrl/Cmd+wheel or pinch to zoom, drag to pan, double-click to reset.",
      "type": "bool"
     },
     {
@@ -7954,7 +7954,7 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-zoom",
      "def": "true",
-     "desc": "Wheel zoom and background pan.",
+     "desc": "Ctrl/Cmd+wheel or pinch to zoom, drag the background to pan (two fingers on touch screens).",
      "type": "bool"
     },
     {

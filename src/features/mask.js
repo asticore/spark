@@ -1,7 +1,7 @@
 /* mask — cursor spotlight reveal. Base image is greyscale, a colour copy shows through a circle at the pointer.
    <div class="spark-mask"><img src="a.jpg" alt="…"><img class="spark-mask__reveal" src="b.jpg" alt=""></div>
    (no .spark-mask__reveal = a colour copy of the base image). Touch / keyboard: tap or Enter toggles full reveal. */
-import { on, rafThrottle, finePointer, motionOK } from '../core.js';
+import { on, rafThrottle, finePointer, motionOK, phrase } from '../core.js';
 
 export default {
   name: 'mask',
@@ -31,7 +31,7 @@ export default {
     el.setAttribute('role', 'button');
     el.setAttribute('tabindex', '0');
     el.setAttribute('aria-pressed', 'false');
-    if (!prev.label) el.setAttribute('aria-label', base.alt || 'Reveal image');
+    if (!prev.label) el.setAttribute('aria-label', base.alt || phrase('Reveal image'));
     let r = 0, target = 0, raf = 0;
     const anim = () => {
       r += (target - r) * (motionOK() ? 0.18 : 1);

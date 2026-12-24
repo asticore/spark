@@ -35,7 +35,7 @@ Open work, roughly in priority order. Tick items off (`- [x]`) as they land, and
 - [x] `chart-venn`: 3-set centre overlap is approximate.
 - [x] `toast`: `spark:toast` works without a template (with the auto-loader, call `Spark.load('toast')` first on a page with no toast markup).
 - [x] `popout` no longer overrides Shine's card transitions.
-- [ ] `audio`: no visual for cross-origin media without CORS, or before a user gesture (browser rules); document clearly in its docs box.
+- [x] `audio`: no visual for cross-origin media without CORS, or before a user gesture (browser rules); document clearly in its docs box.
 - [x] Charts redraw instantly on `spark:data`; add animated transitions between datasets (tween bars, lines, arcs).
 - [x] Zoom/pan exists only on `viz-network` and `viz-map`; consider an optional brush/zoom for line, scatter and candlestick.
 
@@ -50,13 +50,13 @@ Open work, roughly in priority order. Tick items off (`- [x]`) as they land, and
 ## 5. Follow-ups from December 2026 work
 
 - [x] Shape divider animations rebuilt to move in place (morph default; layers, mirror, water, breathe, scroll, hover; legacy drift) with 10 new shapes.
-- [ ] `diagram-flow` auto layout: group boxes can still overlap when members of different groups interleave; lanes + groups untested.
-- [ ] Untested on touch: sortable/kanban long-press, media tap-to-toggle; keyboard moves between connected sortable lists.
-- [ ] Lottie playback untested (CDN blocked in the build sandbox).
+- [x] `diagram-flow` auto layout: group boxes no longer overlap; groups work with lanes.
+- [x] Sortable/kanban long-press, media tap-to-toggle and keyboard moves between connected sortable lists are tested (touch in emulated Chromium). - [ ] Still to try on a real iPhone/Android, together with chart pinch zoom.
+- [x] Lottie playback is tested with the real player (`tests/behaviour.js`), served from npm in place of the CDN.
 
 ## 6. Review of v0.5.0, December 2026
 
 Done (see CHANGELOG): missing chart values, calendar / table / stepper form bugs, one registry for all npm entries, types, loader retries, media-query cleanup, keyboard traps, contrast, behaviour and package tests, release after CI, pinned CDN links.
 
-- [ ] Built-in labels are English only ("No data", "Reset zoom", "Previous", "Next", "Search…", screen-reader announcements). Add a way to translate them.
-- [ ] Chart zoom has no pinch gesture on touch screens.
+- [x] Built-in labels are English only ("No data", "Reset zoom", "Previous", "Next", "Search…", screen-reader announcements). Add a way to translate them.
+- [x] Chart zoom has no pinch gesture on touch screens.

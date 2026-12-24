@@ -2,7 +2,7 @@
    <div class="spark-chart-gauge" data-spark-value="72" data-spark-label="Uptime" data-spark-suffix="%"></div>
    <div class="spark-chart-gauge" data-spark-type="radial" data-spark-data="80,60,35" data-spark-labels="Move|Exercise|Stand"></div> */
 import { COMMON, chart, palette, s, esc, polar } from './_lib.js';
-import { on } from '../core.js';
+import { on, phrase } from '../core.js';
 
 const TAU = Math.PI * 2;
 
@@ -39,7 +39,7 @@ export default {
         const [x, y] = polar(cx, cy, r, a1);
         marks.push({
           x, y, label: name, value: v, node, index: i, series: '',
-          html: `<strong>${esc(name)}</strong><b>${esc(fmt(v))}</b>${v == null ? '' : `<span>${Math.round(p(v) * 100)}% of ${esc(fmt(o.max))}</span>`}`,
+          html: `<strong>${esc(name)}</strong><b>${esc(fmt(v))}</b>${v == null ? '' : `<span>${esc(phrase('{0}% of {1}', Math.round(p(v) * 100), fmt(o.max)))}</span>`}`,
           hit: (px, py) => {
             const d = Math.hypot(px - cx, py - cy), an = (((Math.atan2(px - cx, cy - py) - a0) % TAU) + TAU) % TAU;
             return Math.abs(d - r) <= ring / 2 + 4 && an <= sw + 0.05;

@@ -26,6 +26,7 @@
     nice: () => nice,
     palette: () => palette,
     parseData: () => parseData,
+    pinch: () => pinch,
     polar: () => pt,
     runs: () => runs,
     s: () => s,
@@ -35,6 +36,7 @@
 
   // spark-host:spark-core
   var get = (...a) => window.Spark.get(...a);
+  var phrase = (...a) => window.Spark.phrase(...a);
   var parseCSV = (...a) => window.Spark.parseCSV(...a);
   var motionOK = (...a) => window.Spark.motionOK(...a);
   var cssVar = (...a) => window.Spark.cssVar(...a);
@@ -92,7 +94,7 @@
     if (!rows.length) return null;
     const head = rows[0].slice(1).some((c) => c.trim() !== "" && Number.isNaN(parseFloat(c)));
     const body = head ? rows.slice(1) : rows, names = head ? rows[0].slice(1) : [];
-    return { labels: body.map((r) => r[0]), series: Array.from({ length: Math.max(0, mx(rows.map((r) => r.length), 0) - 1) }, (_, i) => ({ name: names[i] || `Series ${i + 1}`, values: body.map((r) => num(r[i + 1])) })) };
+    return { labels: body.map((r) => r[0]), series: Array.from({ length: Math.max(0, mx(rows.map((r) => r.length), 0) - 1) }, (_, i) => ({ name: names[i] || phrase("Series {0}", i + 1), values: body.map((r) => num(r[i + 1])) })) };
   }
   var isUrl = (t) => !/[\n,]/.test(t) && /^(https?:\/\/|\/|\.\.?\/)\S+|\.csv(\?\S*)?$/i.test(t.trim());
   function fromTable(table) {
@@ -134,7 +136,7 @@
       var _a, _b, _c;
       const sr = Array.isArray(s0) ? { values: s0 } : typeof s0 === "object" ? s0 : { values: [s0] };
       const values = arr(sr.values || sr.data).map((v) => num(v && typeof v === "object" ? v.value : v));
-      return { name: String((_c = (_b = (_a = sr.name) != null ? _a : sr.label) != null ? _b : o.names[i]) != null ? _c : `Series ${i + 1}`), values, color: typeof sr.color === "string" ? sr.color : void 0 };
+      return { name: String((_c = (_b = (_a = sr.name) != null ? _a : sr.label) != null ? _b : o.names[i]) != null ? _c : phrase("Series {0}", i + 1)), values, color: typeof sr.color === "string" ? sr.color : void 0 };
     });
     const flat = arr(out.data);
     if (!series.length && flat.length) series = [{ name: String(o.names[0] || ""), values: flat.map((d) => num(d && typeof d === "object" ? d.value : d)) }];
@@ -240,7 +242,7 @@
   }
   function formatter(o) {
     const f = numberFormat(o);
-    return (v) => v == null ? "No data" : f(v);
+    return (v) => v == null ? phrase("No data") : f(v);
   }
   function numberFormat(o) {
     const custom = o.format && get("format", o.format);
@@ -403,6 +405,52 @@
     };
   }
   var uid = 0;
+  function pinch(el, start, move) {
+    const P = /* @__PURE__ */ new Map();
+    let last;
+    const read5 = () => {
+      const [a, b] = [...P.values()];
+      return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1]))];
+    };
+    const hold = (id) => {
+      try {
+        el.setPointerCapture(id);
+      } catch (e) {
+      }
+    };
+    const drop = (e) => {
+      P.delete(e.pointerId);
+    };
+    const offs = [
+      on(el, "pointerdown", (e) => {
+        if (e.pointerType !== "touch") return;
+        if (e.isPrimary) P.clear();
+        if (P.size > 1) return e.stopImmediatePropagation();
+        P.set(e.pointerId, [e.clientX, e.clientY]);
+        if (P.size < 2) return;
+        e.stopImmediatePropagation();
+        [...P.keys()].forEach(hold);
+        last = read5();
+        start();
+      }, true),
+      on(el, "pointermove", (e) => {
+        if (!P.has(e.pointerId)) return;
+        P.set(e.pointerId, [e.clientX, e.clientY]);
+        if (P.size < 2) return;
+        e.stopImmediatePropagation();
+        const n = read5(), was = last;
+        last = n;
+        move(was, n, n[2] / was[2]);
+      }, true),
+      on(window, "pointerup", drop),
+      on(window, "pointercancel", drop),
+      on(el, "touchmove", (e) => {
+        if (P.size > 1 && e.cancelable) e.preventDefault();
+      }, { passive: false })
+      // not a page scroll or page zoom
+    ];
+    return () => offs.forEach((f) => f());
+  }
   function chart(el, o, draw) {
     const id = "spark-c" + ++uid;
     const restore = { pos: el.style.position, iso: el.style.isolation };
@@ -437,12 +485,12 @@
     reset.type = "button";
     reset.className = "spark-chart__reset";
     reset.hidden = true;
-    reset.textContent = "Reset zoom";
+    reset.textContent = phrase("Reset zoom");
     if (zoomOn) {
       wrap2.appendChild(reset);
       el.classList.add("spark-chart--zoom");
     }
-    const name = () => o.title || el.getAttribute("aria-label") || (el.querySelector("h1,h2,h3,h4,h5,h6,figcaption") || {}).textContent || "Chart";
+    const name = () => o.title || el.getAttribute("aria-label") || (el.querySelector("h1,h2,h3,h4,h5,h6,figcaption") || {}).textContent || phrase("Chart");
     function render(again) {
       endTween();
       w = Math.max(16, el.clientWidth);
@@ -461,7 +509,7 @@
         sr.innerHTML = marks.slice(0, 200).map((m) => {
           var _a;
           return `<li>${esc(m.label)}${m.series ? " (" + esc(m.series) + ")" : ""}: ${esc((_a = m.valueText) != null ? _a : fmt(m.value))}</li>`;
-        }).join("") + (marks.length > 200 ? `<li>${marks.length - 200} more values not listed</li>` : "");
+        }).join("") + (marks.length > 200 ? `<li>${esc(phrase("{0} more values not listed", marks.length - 200))}</li>` : "");
         svg.setAttribute("tabindex", marks.length ? "0" : "-1");
       }
     }
@@ -596,7 +644,19 @@
         if (drag && drag.rect) drag.rect.remove();
         drag = null;
       };
+      const zoomAt = (px0, px1, k) => {
+        const p = draw.plot, a = view ? view[0] : 0, b = view ? view[1] : 1, span = Math.max(0.01, Math.min(1, (b - a) / k));
+        const a2 = Math.max(0, Math.min(1 - span, frac(clampX(px0)) - (clampX(px1) - p.l) / (p.r - p.l) * span));
+        setView([a2, a2 + span]);
+      };
+      const at = (q) => pos({ clientX: q[0], clientY: q[1] })[0];
       offs.push(
+        pinch(svg, () => {
+          stop();
+          hide();
+        }, (q0, q1, k) => {
+          if (draw.plot) zoomAt(at(q0), at(q1), k);
+        }),
         on(reset, "click", () => setView(null)),
         on(svg, "dblclick", () => view && setView(null)),
         on(svg, "pointerdown", (e) => {
@@ -636,11 +696,8 @@
         on(svg, "wheel", (e) => {
           if (!(e.ctrlKey || e.metaKey) || !draw.plot) return;
           e.preventDefault();
-          const p = draw.plot, a = view ? view[0] : 0, b = view ? view[1] : 1, c = frac(Math.max(p.l, Math.min(p.r, pos(e)[0])));
-          const k = Math.pow(1.005, Math.max(-100, Math.min(100, e.deltaY))), span = Math.max(0.01, Math.min(1, (b - a) * k));
-          let a2 = c - (c - a) * (span / (b - a));
-          a2 = Math.max(0, Math.min(1 - span, a2));
-          setView([a2, a2 + span]);
+          const x = pos(e)[0];
+          zoomAt(x, x, Math.pow(1.005, -Math.max(-100, Math.min(100, e.deltaY))));
         }, { passive: false })
       );
     }
@@ -927,7 +984,7 @@
           });
           const lo = Math.min(bx.min, ...bx.out), hi = Math.max(bx.max, ...bx.out);
           const [ax, ay] = P(c0 - 2, lo), [bx2, by2] = P(c0 + cw + 2, hi), [mx2, my] = P(cm, bx.median);
-          const row = (t, z) => `<span>${t} <b>${esc(fmt(z))}</b></span>`;
+          const row = (t, z) => `<span>${esc(t)} <b>${esc(fmt(z))}</b></span>`;
           marks.push({
             x: mx2,
             y: my,
@@ -936,7 +993,7 @@
             series: vg.length > 1 ? groups[x.index].name : "",
             node: gr,
             index: i,
-            html: `<strong>${esc(label)}</strong>${vg.length > 1 ? `<span>${esc(groups[x.index].name)}</span>` : ""}${row("Max", bx.max)}${row("Q3", bx.q3)}${row("Median", bx.median)}${row("Q1", bx.q1)}${row("Min", bx.min)}${bx.n ? `<span>n = ${bx.n}</span>` : ""}${bx.out.length ? `<span>${bx.out.length} outlier${bx.out.length > 1 ? "s" : ""}</span>` : ""}`,
+            html: `<strong>${esc(label)}</strong>${vg.length > 1 ? `<span>${esc(groups[x.index].name)}</span>` : ""}${row(phrase("Max"), bx.max)}${row(phrase("Q3"), bx.q3)}${row(phrase("Median"), bx.median)}${row(phrase("Q1"), bx.q1)}${row(phrase("Min"), bx.min)}${bx.n ? `<span>n = ${bx.n}</span>` : ""}${bx.out.length ? `<span>${esc(phrase(bx.out.length > 1 ? "{0} outliers" : "{0} outlier", bx.out.length))}</span>` : ""}`,
             hit: (px, py) => px >= Math.min(ax, bx2) && px <= Math.max(ax, bx2) && py >= Math.min(ay, by2) && py <= Math.max(ay, by2)
           });
         }));
@@ -1031,7 +1088,7 @@
             series: "",
             node: gr,
             index: i,
-            html: `<strong>${esc(r.label)}</strong><b>${esc(fmt(r.value))}</b>${r.target != null ? `<span>Target ${esc(fmt(r.target))}${r.target && r.value != null ? ` \xB7 ${Math.round(r.value / r.target * 100)}%` : ""}</span>` : ""}`,
+            html: `<strong>${esc(r.label)}</strong><b>${esc(fmt(r.value))}</b>${r.target != null ? `<span>${esc(phrase("Target {0}", fmt(r.target)))}${r.target && r.value != null ? ` \xB7 ${Math.round(r.value / r.target * 100)}%` : ""}</span>` : ""}`,
             hit: (px, py) => hz ? py >= c0 && py < c0 + step && px >= pad.l - 4 : px >= c0 && px < c0 + step && py <= h - pad.b + 4
           });
         });
@@ -1119,7 +1176,7 @@
             const t = Math.min(y(d.o), y(d.c));
             s("rect", { x: x - bw / 2, y: t, width: bw, height: Math.max(1, Math.abs(y(d.o) - y(d.c))), rx: bw > 6 ? 1.5 : 0, fill: col }, sh);
           }
-          const chg = d.o ? (d.c - d.o) / d.o * 100 : 0, row = (k, v) => `<span>${k} <b>${esc(fmt(v))}</b></span>`;
+          const chg = d.o ? (d.c - d.o) / d.o * 100 : 0, row = (k, v) => `<span>${esc(k)} <b>${esc(fmt(v))}</b></span>`;
           return {
             x,
             y: y(d.h),
@@ -1129,7 +1186,7 @@
             index: i + za,
             xOnly: true,
             group: i,
-            html: `<strong>${esc(d.label)}</strong>${row("O", d.o)}${row("H", d.h)}${row("L", d.l)}${row("C", d.c)}` + (d.v ? row("Vol", d.v) : "") + `<span style="color:${col}">${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%</span>`
+            html: `<strong>${esc(d.label)}</strong>${row(phrase("O"), d.o)}${row(phrase("H"), d.h)}${row(phrase("L"), d.l)}${row(phrase("C"), d.c)}` + (d.v ? row(phrase("Vol"), d.v) : "") + `<span style="color:${col}">${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%</span>`
           };
         });
       };
@@ -1367,7 +1424,7 @@
             node,
             index: i,
             rel: [A.mi, B.mi],
-            html: `<strong>${esc(A.name)} \u2192 ${esc(B.name)}</strong><b>${esc(fmt(l.v))} (${Math.round(l.v / A.v * 100)}% of ${esc(A.name)})</b>`,
+            html: `<strong>${esc(A.name)} \u2192 ${esc(B.name)}</strong><b>${esc(fmt(l.v))} (${esc(phrase("{0}% of {1}", Math.round(l.v / A.v * 100), A.name))})</b>`,
             hit(px, py) {
               if (px < x0 || px > x1) return false;
               let a = 0, b = 1, t = 0.5;
@@ -1615,7 +1672,7 @@
             node,
             index: i,
             series: "",
-            html: `<strong>${esc(name)}</strong><b>${esc(fmt(v2))}</b>${v2 == null ? "" : `<span>${Math.round(p(v2) * 100)}% of ${esc(fmt(o.max))}</span>`}`,
+            html: `<strong>${esc(name)}</strong><b>${esc(fmt(v2))}</b>${v2 == null ? "" : `<span>${esc(phrase("{0}% of {1}", Math.round(p(v2) * 100), fmt(o.max)))}</span>`}`,
             hit: (px, py) => {
               const d = Math.hypot(px - cx, py - cy), an = ((Math.atan2(px - cx, cy - py) - a0) % TAU + TAU) % TAU;
               return Math.abs(d - r) <= ring / 2 + 4 && an <= sw + 0.05;
@@ -2225,11 +2282,11 @@
             y: ym,
             label: data.labels[i],
             value: has ? (_a = vals[i]) != null ? _a : null : k + 1,
-            valueText: has ? fmt(vals[i]) : `Tier ${k + 1} of ${n}`,
+            valueText: has ? fmt(vals[i]) : phrase("Tier {0} of {1}", k + 1, n),
             node,
             index: i,
             hit: (px, py) => py >= y0 - gp / 2 && py <= y1 + gp / 2,
-            html: `<strong>${esc(data.labels[i])}</strong>` + (note ? `<span>${esc(note)}</span>` : "") + `<b>${esc(has ? fmt(vals[i]) : `Tier ${k + 1} of ${n}`)}</b>`
+            html: `<strong>${esc(data.labels[i])}</strong>` + (note ? `<span>${esc(note)}</span>` : "") + `<b>${esc(has ? fmt(vals[i]) : phrase("Tier {0} of {1}", k + 1, n))}</b>`
           });
         });
         return marks;
@@ -2332,7 +2389,7 @@
             index: i,
             valueText: `${o.xLabel || "x"} ${nf.format(q.x)}, ${o.yLabel || "y"} ${nf.format(q.y)}`,
             hit: (px, py) => Math.hypot(px - d.cx, py - d.cy) <= d.r + 4,
-            html: `<strong>${esc(q.label == null ? "" : q.label)}</strong>` + (qn ? `<span>${esc(qn)}${q.group != null ? " \xB7 " + esc(q.group) : ""}</span>` : q.group != null ? `<span>${esc(q.group)}</span>` : "") + `<span>${esc(o.xLabel || "x")} <b>${nf.format(q.x)}</b></span><span>${esc(o.yLabel || "y")} <b>${nf.format(q.y)}</b></span>` + (q.r != null ? `<span>size <b>${nf.format(q.r)}</b></span>` : "")
+            html: `<strong>${esc(q.label == null ? "" : q.label)}</strong>` + (qn ? `<span>${esc(qn)}${q.group != null ? " \xB7 " + esc(q.group) : ""}</span>` : q.group != null ? `<span>${esc(q.group)}</span>` : "") + `<span>${esc(o.xLabel || "x")} <b>${nf.format(q.x)}</b></span><span>${esc(o.yLabel || "y")} <b>${nf.format(q.y)}</b></span>` + (q.r != null ? `<span>${esc(phrase("size"))} <b>${nf.format(q.r)}</b></span>` : "")
           };
         });
       };
@@ -2406,7 +2463,7 @@
     if (isObj(r[0]) && !Array.isArray(r[0]) && r[0].x != null) r = [r];
     return r.filter(isObj).map((q, i) => {
       const pts = Array.isArray(q) ? q : q.points || q.data || [];
-      return { n: String(!Array.isArray(q) && q.name != null ? q.name : names[i] != null ? names[i] : `Series ${i + 1}`), p: (Array.isArray(pts) ? pts : []).filter(isObj).map((d) => ({ ...d, x: toNum(d.x), y: toNum(d.y), r: +d.r || 1 })).filter((d) => isFinite(d.x) && isFinite(d.y)) };
+      return { n: String(!Array.isArray(q) && q.name != null ? q.name : names[i] != null ? names[i] : phrase("Series {0}", i + 1)), p: (Array.isArray(pts) ? pts : []).filter(isObj).map((d) => ({ ...d, x: toNum(d.x), y: toNum(d.y), r: +d.r || 1 })).filter((d) => isFinite(d.x) && isFinite(d.y)) };
     });
   };
   var nf2 = new Intl.NumberFormat(void 0, { maximumFractionDigits: 2 });
@@ -2499,7 +2556,7 @@
           index: i,
           label: t.p.label || `${nf2.format(t.p.x)}, ${nf2.format(t.p.y)}`,
           hit: (px, py) => Math.hypot(px - t.cx, py - t.cy) <= t.r + 3,
-          html: (t.p.label ? `<strong>${esc(t.p.label)}</strong>` : "") + (multi ? `<span>${esc(t.v.name)}</span>` : "") + `<span>${esc(o.xLabel || "x")} <b>${nf2.format(t.p.x)}</b></span><span>${esc(o.yLabel || "y")} <b>${esc(fmt(t.p.y))}</b></span>` + (o.bubble ? `<span>size <b>${nf2.format(t.p.r)}</b></span>` : "")
+          html: (t.p.label ? `<strong>${esc(t.p.label)}</strong>` : "") + (multi ? `<span>${esc(t.v.name)}</span>` : "") + `<span>${esc(o.xLabel || "x")} <b>${nf2.format(t.p.x)}</b></span><span>${esc(o.yLabel || "y")} <b>${esc(fmt(t.p.y))}</b></span>` + (o.bubble ? `<span>${esc(phrase("size"))} <b>${nf2.format(t.p.r)}</b></span>` : "")
         }));
       };
       draw.zoomable = true;
@@ -2661,7 +2718,7 @@
             node,
             index: n.i,
             rel,
-            html: `<strong>${esc(trail(n))}</strong><b>${esc(fmt(n.v))}</b><span>${(n.v / focus.v * 100).toFixed(1)}% of ${esc(focus.name || "total")}</span>`,
+            html: `<strong>${esc(trail(n))}</strong><b>${esc(fmt(n.v))}</b><span>${esc(phrase("{0}% of {1}", (n.v / focus.v * 100).toFixed(1), focus.name || phrase("total")))}</span>`,
             hit: (px, py) => {
               const q = Math.hypot(px - cx, py - cy);
               let a = Math.atan2(px - cx, cy - py);
@@ -2684,7 +2741,7 @@
           reset();
           if (up) {
             s("circle", { cx, cy, r: rc, fill: "transparent", style: "cursor:pointer" }, g);
-            marks.push({ x: cx, y: cy, label: "Back to " + (up.name || "total"), value: focus.v, series: "", index: -1, html: `<strong>Back to ${esc(up.name || "total")}</strong>`, hit: (px, py) => Math.hypot(px - cx, py - cy) < rc });
+            marks.push({ x: cx, y: cy, label: phrase("Back to {0}", up.name || phrase("total")), value: focus.v, series: "", index: -1, html: `<strong>${esc(phrase("Back to {0}", up.name || phrase("total")))}</strong>`, hit: (px, py) => Math.hypot(px - cx, py - cy) < rc });
           }
         }
         return marks;
@@ -2826,7 +2883,7 @@
             value: dur,
             node,
             index: i,
-            html: `<strong>${esc((_c = d.label) != null ? _c : "")}</strong><span>${esc(df(it.a))} \u2013 ${esc(df(it.b))}</span><span>Duration <b>${esc(dates ? Math.round(dur) + (Math.round(dur) === 1 ? " day" : " days") : fmt(dur))}</b></span>` + (p == null ? "" : `<span>Progress <b>${Math.round(p * 100)}%</b></span>`),
+            html: `<strong>${esc((_c = d.label) != null ? _c : "")}</strong><span>${esc(df(it.a))} \u2013 ${esc(df(it.b))}</span><span>${esc(phrase("Duration"))} <b>${esc(dates ? phrase(Math.round(dur) === 1 ? "{0} day" : "{0} days", Math.round(dur)) : fmt(dur))}</b></span>` + (p == null ? "" : `<span>${esc(phrase("Progress"))} <b>${Math.round(p * 100)}%</b></span>`),
             hit: (px, py) => py >= y0 && py <= y0 + rh && px >= pad.l - 4
           });
           yy += rh;
@@ -2835,7 +2892,7 @@
           const now = Date.now();
           if (now >= lo && now <= hi) {
             s("line", { x1: x(now), x2: x(now), y1: pad.t, y2: h - pad.b, class: "spark-tl__today", stroke: pal[5] }, g);
-            s("text", { x: x(now), y: pad.t - 4, "text-anchor": "middle", class: "spark-tl__tt", fill: pal[5] }, g).textContent = "Today";
+            s("text", { x: x(now), y: pad.t - 4, "text-anchor": "middle", class: "spark-tl__tt", fill: pal[5] }, g).textContent = phrase("Today");
           }
         }
         return marks;
@@ -3200,7 +3257,7 @@
             value: k.d,
             node,
             index: i,
-            html: `<strong>${esc(data.labels[i])}</strong>` + (k.isT ? "" : `<span>Change <b>${esc(sg(k.v))}</b></span>`) + `<span>Total <b>${esc(fmt(k.run))}</b></span>`,
+            html: `<strong>${esc(data.labels[i])}</strong>` + (k.isT ? "" : `<span>${esc(phrase("Change"))} <b>${esc(sg(k.v))}</b></span>`) + `<span>${esc(phrase("Total"))} <b>${esc(fmt(k.run))}</b></span>`,
             hit: (px, py) => px >= b.x(i) && px <= b.x(i) + b.bw && py >= pad.t && py <= h - pad.b
           };
         });

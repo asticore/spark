@@ -9,6 +9,7 @@ const own = li => [...li.childNodes].filter(n => !(n.nodeType === 1 && /^[UO]L$/
 const kids = li => [...li.children].filter(c => /^[UO]L$/.test(c.tagName)).flatMap(u => [...u.children].filter(x => x.tagName === 'LI'));
 const toneVar = t => (t ? `var(--sh-${t}, ${t})` : '');
 
+import { phrase } from '../core.js';
 export default {
   name: 'diagram-storymap',
   selector: '.spark-diagram-storymap',
@@ -31,7 +32,7 @@ export default {
     }
     if (!acts.length) return;
     if (!rel.length) acts.forEach(a => a.tasks.forEach(t => t.stories.forEach(x => { if (x.r != null && !rel.includes(String(x.r))) rel.push(String(x.r)); })));
-    if (!rel.length) rel = ['Stories'];
+    if (!rel.length) rel = [phrase('Stories')];
     const ri = r => Math.max(0, rel.indexOf(String(r)));
 
     const grid = document.createElement('div');

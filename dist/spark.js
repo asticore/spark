@@ -309,6 +309,11 @@
     var _a;
     return [...((_a = ext.get(kind)) == null ? void 0 : _a.keys()) || []];
   };
+  function phrase(s, ...args) {
+    var _a;
+    const p = (_a = get("phrase", s)) != null ? _a : s;
+    return typeof p === "function" ? p(...args) : p.replace(/\{(\d)}/g, (m, i) => args[i]);
+  }
   function setData(el, data) {
     if (typeof el === "string") el = doc && doc.querySelector(el);
     if (el) el.dispatchEvent(new CustomEvent("spark:data", { detail: data }));
@@ -370,6 +375,7 @@
     add,
     get,
     list,
+    phrase,
     setData,
     parseCSV,
     chartSource,
@@ -1538,9 +1544,9 @@
       };
       const nav = document.createElement("div");
       nav.className = "spark-carousel__nav";
-      const prev = btn("btn btn-icon btn-ghost spark-carousel__prev", "Previous slide", "\u2039");
-      const next = btn("btn btn-icon btn-ghost spark-carousel__next", "Next slide", "\u203A");
-      const dots = slides.map((_, i) => btn("spark-carousel__dot", `Go to slide ${i + 1}`));
+      const prev = btn("btn btn-icon btn-ghost spark-carousel__prev", phrase("Previous slide"), "\u2039");
+      const next = btn("btn btn-icon btn-ghost spark-carousel__next", phrase("Next slide"), "\u203A");
+      const dots = slides.map((_, i) => btn("spark-carousel__dot", phrase("Go to slide {0}", i + 1)));
       const dotBox = document.createElement("div");
       dotBox.className = "spark-carousel__dots";
       if (o.arrows) nav.appendChild(prev);
@@ -1551,7 +1557,7 @@
       if (o.arrows) nav.appendChild(next);
       let pause;
       if (auto) {
-        pause = btn("btn btn-icon btn-ghost spark-carousel__pause", "Pause autoplay", "\u23F8");
+        pause = btn("btn btn-icon btn-ghost spark-carousel__pause", phrase("Pause autoplay"), "\u23F8");
         nav.appendChild(pause);
       }
       if (nav.children.length) el.after(nav);
@@ -1637,7 +1643,7 @@
         offs.push(on(pause, "click", () => {
           paused = !paused;
           pause.textContent = paused ? "\u25B6" : "\u23F8";
-          pause.setAttribute("aria-label", paused ? "Play autoplay" : "Pause autoplay");
+          pause.setAttribute("aria-label", phrase(paused ? "Play autoplay" : "Pause autoplay"));
           sched();
         }));
         offs.push(onVisible(el, (v) => {
@@ -1867,7 +1873,7 @@
       handle.setAttribute("aria-hidden", "true");
       handle.appendChild(knob);
       Object.assign(input, { type: "range", min: 0, max: 100, step: 1 });
-      input.setAttribute("aria-label", "Comparison position");
+      input.setAttribute("aria-label", phrase("Comparison position"));
       if (o.vertical) {
         el.classList.add("spark-compare-vertical");
         input.setAttribute("aria-orientation", "vertical");
@@ -2123,10 +2129,10 @@
           ok = fallback(text);
         }
         if (dead || !ok) return;
-        el.textContent = o.done;
+        el.textContent = phrase(o.done);
         changed = true;
         el.classList.add("is-copied");
-        live2.textContent = o.done;
+        live2.textContent = phrase(o.done);
         clearTimeout(timer);
         timer = setTimeout(restore, o.duration);
       });
@@ -2163,7 +2169,7 @@
           cell2.className = "spark-countdown__unit";
           n.className = "spark-countdown__num";
           l.className = "spark-countdown__label";
-          l.textContent = labels["dhms".indexOf(u)] || "";
+          l.textContent = phrase(labels["dhms".indexOf(u)] || "");
           nums[u] = n;
           cell2.append(n, l);
           el.append(cell2);
@@ -2177,7 +2183,7 @@
           left -= v[u] * SEC[u];
         });
         if (o.compact) {
-          const t = us.map((u) => u === "d" ? v.d + "d" : p2(v[u], u));
+          const t = us.map((u) => u === "d" ? phrase("{0}d", v.d) : p2(v[u], u));
           const s = (us[0] === "d" ? t.shift() + " " : "") + t.join(":");
           if (s !== txt) el.textContent = txt = s;
         } else us.forEach((u) => {
@@ -2191,9 +2197,9 @@
           const parts = us.map((u) => {
             const n = Math.floor(s / SEC[u]);
             s -= n * SEC[u];
-            return n ? `${n} ${NAME[u]}${n > 1 ? "s" : ""}` : "";
+            return n ? phrase(`{0} ${NAME[u]}${n > 1 ? "s" : ""}`, n) : "";
           }).filter(Boolean);
-          el.setAttribute("aria-label", rem ? parts.join(", ") + " remaining" : o.expired || "Countdown finished");
+          el.setAttribute("aria-label", rem ? phrase("{0} remaining", parts.join(", ")) : o.expired || phrase("Countdown finished"));
         }
         return rem;
       };
@@ -3897,7 +3903,7 @@
       }
       const count = () => {
         const n = items().filter((c) => !c.hidden && shown2(c)).length;
-        const t = n + " " + o.noun + (n === 1 ? "" : "s");
+        const t = phrase(`{0} ${o.noun}${n === 1 ? "" : "s"}`, n);
         if (status.textContent !== t) status.textContent = t;
       };
       const ctl = /* @__PURE__ */ new Set([...el.querySelectorAll("[data-spark-filter],[data-spark-sort]")]);
@@ -4072,10 +4078,11 @@
   function build() {
     const d = document.createElement("dialog");
     d.className = "modal modal-lg spark-lightbox__dialog";
-    d.setAttribute("aria-label", "Image viewer");
-    d.innerHTML = '<button type="button" class="btn-close spark-lightbox__close" aria-label="Close"></button><button type="button" class="btn btn-icon spark-lightbox__prev" aria-label="Previous image">\u2039</button><figure class="spark-lightbox__fig"><img alt=""><figcaption></figcaption></figure><button type="button" class="btn btn-icon spark-lightbox__next" aria-label="Next image">\u203A</button><div class="spark-lightbox__count" aria-live="polite"></div>';
+    d.setAttribute("aria-label", phrase("Image viewer"));
+    d.innerHTML = '<button type="button" class="btn-close spark-lightbox__close"></button><button type="button" class="btn btn-icon spark-lightbox__prev">\u2039</button><figure class="spark-lightbox__fig"><img alt=""><figcaption></figcaption></figure><button type="button" class="btn btn-icon spark-lightbox__next">\u203A</button><div class="spark-lightbox__count" aria-live="polite"></div>';
     document.body.appendChild(d);
     const q = (c) => d.querySelector(".spark-lightbox__" + c);
+    Object.entries({ close: phrase("Close"), prev: phrase("Previous image"), next: phrase("Next image") }).forEach(([c, t]) => q(c).setAttribute("aria-label", t));
     const s = { d, img: q("fig").firstChild, cap: q("fig").lastChild, count: q("count"), prev: q("prev"), next: q("next"), items: [], i: 0, opts: {}, opener: null, refs: 0, offs: [] };
     const step = (k) => {
       const n = s.items.length;
@@ -4485,7 +4492,7 @@
       el.setAttribute("role", "button");
       el.setAttribute("tabindex", "0");
       el.setAttribute("aria-pressed", "false");
-      if (!prev.label) el.setAttribute("aria-label", base.alt || "Reveal image");
+      if (!prev.label) el.setAttribute("aria-label", base.alt || phrase("Reveal image"));
       let r = 0, target = 0, raf2 = 0;
       const anim = () => {
         r += (target - r) * (motionOK() ? 0.18 : 1);
@@ -4594,7 +4601,7 @@
           const b = document.createElement("button");
           b.type = "button";
           b.className = "spark-media__play";
-          b.setAttribute("aria-label", "Play video");
+          b.setAttribute("aria-label", phrase("Play video"));
           b.addEventListener("click", () => {
             play();
             b.hidden = true;
@@ -4614,11 +4621,10 @@
         vids.forEach((v) => v.pause());
         if (finePointer()) offs.push(on(el, "pointerenter", play), on(el, "pointerleave", stop));
         else {
-          let playing = false;
-          offs.push(on(el, "click", () => {
-            playing = !playing;
-            playing ? play() : stop();
-          }));
+          let was = true;
+          offs.push(on(el, "pointerdown", () => {
+            was = vids[0].paused;
+          }), on(el, "click", () => was ? play() : stop()));
         }
         offs.push(on(el, "focusin", play), on(el, "focusout", stop));
       } else if (o.play === "view") {
@@ -5866,7 +5872,7 @@
       el.setAttribute("aria-valuemin", "0");
       el.setAttribute("aria-valuemax", "100");
       if (!el.hasAttribute("aria-label")) {
-        el.setAttribute("aria-label", "Reading progress");
+        el.setAttribute("aria-label", phrase("Reading progress"));
         el.dataset.sparkAl = "";
       }
       const stop = onScroll((y, h) => {
@@ -6036,15 +6042,15 @@
       el.classList.add("is-reel");
       if (calm) el.classList.add("is-manual");
       el.setAttribute("role", "group");
-      el.setAttribute("aria-roledescription", "scene sequence");
-      if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", "Scenes");
+      el.setAttribute("aria-roledescription", phrase("scene sequence"));
+      if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", phrase("Scenes"));
       if (!el.hasAttribute("tabindex")) el.tabIndex = 0;
       const dur = (s) => Math.max(200, parseFloat(s.dataset.sparkDuration) || o.duration);
       scenes.forEach((s, i) => {
         undo.push(snap(s, ["role", "aria-roledescription", "aria-label", "aria-hidden", "inert"]));
         s.setAttribute("role", "group");
-        s.setAttribute("aria-roledescription", "scene");
-        s.setAttribute("aria-label", `${i + 1} of ${n}`);
+        s.setAttribute("aria-roledescription", phrase("scene"));
+        s.setAttribute("aria-label", phrase("{0} of {1}", i + 1, n));
         s.setAttribute("aria-hidden", "true");
         s.inert = true;
       });
@@ -6065,7 +6071,7 @@
           const b = document.createElement("button");
           b.type = "button";
           b.className = "spark-reel__seg";
-          b.setAttribute("aria-label", `Go to scene ${i + 1} of ${n}`);
+          b.setAttribute("aria-label", phrase("Go to scene {0} of {1}", i + 1, n));
           b.style.setProperty("--spark-d", dur(s) + "ms");
           b.innerHTML = '<span class="spark-reel__fill"></span>';
           b.onclick = () => go(i, true);
@@ -6088,7 +6094,7 @@
         const r = running();
         el.classList.toggle("is-paused", !r);
         if (btn) {
-          btn.setAttribute("aria-label", want ? "Pause" : "Play");
+          btn.setAttribute("aria-label", phrase(want ? "Pause" : "Play"));
           btn.classList.toggle("is-on", want);
         }
         if (r) {
@@ -6155,7 +6161,7 @@
         halt();
         left = dur(s);
         core_default.refresh(s);
-        if (manual || !running()) live2.textContent = `Scene ${i + 1} of ${n}`;
+        if (manual || !running()) live2.textContent = phrase("Scene {0} of {1}", i + 1, n);
         el.dispatchEvent(new CustomEvent("spark:scene", { detail: { index: i }, bubbles: true }));
         sync();
       }
@@ -7039,7 +7045,12 @@
       const mo2 = new MutationObserver(prep);
       mo2.observe(el, { childList: true });
       const peers = () => (o.group && groups.get(o.group) ? [...groups.get(o.group)] : [me]).sort((a, b) => a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1);
-      const name = (L) => L.el.getAttribute("aria-label") || "list " + (peers().indexOf(L) + 1);
+      const name = (L) => L.el.getAttribute("aria-label") || phrase("list {0}", peers().indexOf(L) + 1);
+      const dropped = (it, from, to, i) => {
+        const n = to.items().indexOf(it);
+        emit(it, from, to, i, n);
+        say(phrase("Dropped at position {0} in {1}", n + 1, name(to)));
+      };
       const lists = () => [...new Set(peers().flatMap((L) => L.items()))];
       let d = null, offDoc = [];
       const itemOf = (n) => {
@@ -7081,7 +7092,7 @@
         it.before(ph);
         it.classList.add("is-dragging");
         it.style.cssText += `;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;pointer-events:none;z-index:9999`;
-        say("Dragging");
+        say(phrase("Dragging"));
       }
       function end(commit) {
         clearTimeout(d.timer);
@@ -7095,10 +7106,8 @@
         it.style.cssText = x.css;
         if (commit) {
           x.ph.replaceWith(it);
-          const n = to.items().indexOf(it);
           movedFrom(it, r);
-          emit(it, x.from, to, x.oldIndex, n);
-          say(`Dropped at position ${n + 1}`);
+          dropped(it, x.from, to, x.oldIndex);
         } else x.ph.remove();
       }
       const movedFrom = (it, r) => {
@@ -7108,9 +7117,6 @@
       };
       const track = (e) => {
         const keep = (ev) => ev.preventDefault();
-        const tm = (ev) => {
-          if (d && d.started) ev.preventDefault();
-        };
         const mv = (ev) => {
           if (!d || ev.pointerId !== d.id) return;
           d.x = ev.clientX;
@@ -7137,7 +7143,6 @@
           on(document, "pointermove", mv),
           on(document, "pointerup", up),
           on(document, "pointercancel", up),
-          on(document, "touchmove", tm, { passive: false }),
           on(document, "selectstart", keep),
           on(document, "contextmenu", (ev) => {
             if (d && d.touch) ev.preventDefault();
@@ -7155,13 +7160,11 @@
         if (!L) return;
         if (cancel) {
           flip(lists(), () => put(from, it, oldIndex));
-          say("Cancelled");
+          say(phrase("Cancelled"));
           it.focus();
           return;
         }
-        const n = L.items().indexOf(it);
-        emit(it, from, L, oldIndex, n);
-        say(`Dropped at position ${n + 1} in ${name(L)}`);
+        dropped(it, from, L, oldIndex);
       };
       const offs = [
         on(el, "pointerdown", (e) => {
@@ -7179,6 +7182,10 @@
         on(el, "focusout", (e) => {
           if (kb && e.target === kb.item && !kb.moving && document.activeElement !== kb.item) release2();
         }),
+        // always on: Safari ignores a touchmove listener added while the finger is already down
+        on(el, "touchmove", (e) => {
+          if (d && d.started) e.preventDefault();
+        }, { passive: false }),
         on(el, "dragstart", (e) => {
           if (itemOf(e.target)) e.preventDefault();
         }),
@@ -7193,7 +7200,7 @@
             kb = { item: it, from: me, oldIndex: items().indexOf(it) };
             it.classList.add("is-picked");
             it.setAttribute("aria-pressed", "true");
-            say(`Picked up item ${kb.oldIndex + 1} of ${items().length} in ${name(me)}. Arrow keys move, Space drops, Escape cancels.`);
+            say(phrase("Picked up item {0} of {1} in {2}. Arrow keys move, Space drops, Escape cancels.", kb.oldIndex + 1, items().length, name(me)));
           } else if (kb.item !== it) return;
           else if (k === " " || k === "Enter" || k === "Escape") release2(k === "Escape");
           else {
@@ -7206,7 +7213,7 @@
             const N = reg.get(it.parentNode);
             it.focus();
             kb.moving = false;
-            say(`Position ${N.items().indexOf(it) + 1} of ${N.items().length} in ${name(N)}`);
+            say(phrase("Position {0} of {1} in {2}", N.items().indexOf(it) + 1, N.items().length, name(N)));
           }
           e.preventDefault();
         })
@@ -7306,7 +7313,7 @@
       if (!el.hasAttribute("aria-label") && !el.querySelector(".spark-spinner__label") && !el.textContent.trim()) {
         const l = document.createElement("span");
         l.className = "spark-spinner__label";
-        l.textContent = o.label;
+        l.textContent = phrase(o.label);
         el.append(l);
         undo.push(() => l.remove());
       }
@@ -7703,7 +7710,7 @@
     const x = document.createElement("button");
     x.type = "button";
     x.className = "btn-close";
-    x.setAttribute("aria-label", "Close");
+    x.setAttribute("aria-label", phrase("Close"));
     t.append(body, x);
     stack.append(t);
     let left = o.duration, t0 = 0, timer = 0, paused = false, closed = false;
@@ -7808,7 +7815,7 @@
     init(el, o) {
       const type = el.getAttribute("type"), label = el.hasAttribute("aria-label");
       if (el.tagName === "BUTTON" && !type) el.type = "button";
-      if (!label && !el.textContent.trim().replace(/[↑^▲]/g, "")) el.setAttribute("aria-label", "Back to top");
+      if (!label && !el.textContent.trim().replace(/[↑^▲]/g, "")) el.setAttribute("aria-label", phrase("Back to top"));
       let mark = false;
       const clear = () => {
         if (mark) {

@@ -3,7 +3,7 @@
    <div class="spark-layout grid grid-cols-3 gap-4" id="grid">…<div data-spark-tags="design dev" data-spark-key-price="19">…</div></div>
    Controls (inside or linked with data-spark-for="#grid"): <button data-spark-filter="design"> · <button data-spark-sort="price">
    (filter "*" = all; sort toggles asc/desc; keys read from data-spark-key-<name>). A polite live region announces "6 items". */
-import { on, motionOK } from '../core.js';
+import { on, motionOK, phrase } from '../core.js';
 
 const SKIP = '.spark-layout__ghost,.spark-layout__status,[data-spark-filter],[data-spark-sort],[data-spark-controls]';
 
@@ -75,7 +75,7 @@ export default {
     }
     const count = () => {
       const n = items().filter(c => !c.hidden && shown(c)).length;
-      const t = n + ' ' + o.noun + (n === 1 ? '' : 's');
+      const t = phrase(`{0} ${o.noun}${n === 1 ? '' : 's'}`, n);
       if (status.textContent !== t) status.textContent = t; // no-op write: a count target inside the grid must not retrigger the observer
     };
 

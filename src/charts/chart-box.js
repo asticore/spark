@@ -2,7 +2,7 @@
    <div class="spark-chart-box" data-spark-data='{"labels":["A","B"],"series":[{"data":[[1,2,3,4,9],[3,4,5,6,7]]}]}'></div>
    <div class="spark-chart-box" data-spark-data='[{"label":"A","min":1,"q1":2,"median":3,"q3":4,"max":5,"outliers":[9]}]'></div> */
 import { COMMON, chart, nice, linear, band, axes, s, esc, toNum } from './_lib.js';
-import { on } from '../core.js';
+import { on, phrase } from '../core.js';
 
 const Q = (a, p) => { const i = (a.length - 1) * p, l = Math.floor(i); return a[l] + (a[Math.min(l + 1, a.length - 1)] - a[l]) * (i - l); };
 const stat = c => {
@@ -70,9 +70,9 @@ export default {
         bx.out.forEach(z => { const [cx, cy] = P(cm, z); s('circle', { cx, cy, r: 3, fill: 'var(--sh-surface, #fff)' }, gr); });
         const lo = Math.min(bx.min, ...bx.out), hi = Math.max(bx.max, ...bx.out);
         const [ax, ay] = P(c0 - 2, lo), [bx2, by2] = P(c0 + cw + 2, hi), [mx, my] = P(cm, bx.median);
-        const row = (t, z) => `<span>${t} <b>${esc(fmt(z))}</b></span>`;
+        const row = (t, z) => `<span>${esc(t)} <b>${esc(fmt(z))}</b></span>`;
         marks.push({ x: mx, y: my, label, value: bx.median, series: vg.length > 1 ? groups[x.index].name : '', node: gr, index: i,
-          html: `<strong>${esc(label)}</strong>${vg.length > 1 ? `<span>${esc(groups[x.index].name)}</span>` : ''}${row('Max', bx.max)}${row('Q3', bx.q3)}${row('Median', bx.median)}${row('Q1', bx.q1)}${row('Min', bx.min)}${bx.n ? `<span>n = ${bx.n}</span>` : ''}${bx.out.length ? `<span>${bx.out.length} outlier${bx.out.length > 1 ? 's' : ''}</span>` : ''}`,
+          html: `<strong>${esc(label)}</strong>${vg.length > 1 ? `<span>${esc(groups[x.index].name)}</span>` : ''}${row(phrase('Max'), bx.max)}${row(phrase('Q3'), bx.q3)}${row(phrase('Median'), bx.median)}${row(phrase('Q1'), bx.q1)}${row(phrase('Min'), bx.min)}${bx.n ? `<span>n = ${bx.n}</span>` : ''}${bx.out.length ? `<span>${esc(phrase(bx.out.length > 1 ? '{0} outliers' : '{0} outlier', bx.out.length))}</span>` : ''}`,
           hit: (px, py) => px >= Math.min(ax, bx2) && px <= Math.max(ax, bx2) && py >= Math.min(ay, by2) && py <= Math.max(ay, by2) });
       }));
       return marks;

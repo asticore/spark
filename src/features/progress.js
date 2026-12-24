@@ -1,6 +1,6 @@
 /* progress — scroll progress bar (page, or an article via data-spark-target).
    <div class="spark-progress"></div>   fixed to the top by default */
-import { onScroll } from '../core.js';
+import { onScroll, phrase } from '../core.js';
 
 export default {
   name: 'progress',
@@ -16,7 +16,7 @@ export default {
     el.setAttribute('role', 'progressbar');
     el.setAttribute('aria-valuemin', '0');
     el.setAttribute('aria-valuemax', '100');
-    if (!el.hasAttribute('aria-label')) { el.setAttribute('aria-label', 'Reading progress'); el.dataset.sparkAl = ''; }
+    if (!el.hasAttribute('aria-label')) { el.setAttribute('aria-label', phrase('Reading progress')); el.dataset.sparkAl = ''; }
     const stop = onScroll((y, h) => {
       let p;
       if (t) { const r = t.getBoundingClientRect(); p = -r.top / ((r.height - h) || 1); }

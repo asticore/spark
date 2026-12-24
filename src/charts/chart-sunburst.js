@@ -1,7 +1,7 @@
 /* chart-sunburst — hierarchical radial partition. Click an arc to zoom in, the center to go back up.
    <div class="spark-chart-sunburst" data-spark-data='{"name":"All","children":[{"name":"A","children":[{"name":"a1","value":4}]},{"name":"B","value":6}]}'></div> */
 import { COMMON, chart, palette, polar, arcPath, s, esc } from './_lib.js';
-import { on } from '../core.js';
+import { on, phrase } from '../core.js';
 
 const TAU = Math.PI * 2;
 const build = raw => {
@@ -74,7 +74,7 @@ export default {
         }
         const rel = []; for (let p = n.parent; p && p !== focus; p = p.parent) rel.push(pos.get(p));
         marks.push({ x, y, label: n.name, value: n.v, series: '', node, index: n.i, rel,
-          html: `<strong>${esc(trail(n))}</strong><b>${esc(fmt(n.v))}</b><span>${(n.v / focus.v * 100).toFixed(1)}% of ${esc(focus.name || 'total')}</span>`,
+          html: `<strong>${esc(trail(n))}</strong><b>${esc(fmt(n.v))}</b><span>${esc(phrase('{0}% of {1}', (n.v / focus.v * 100).toFixed(1), focus.name || phrase('total')))}</span>`,
           hit: (px, py) => {
             const q = Math.hypot(px - cx, py - cy); let a = Math.atan2(px - cx, cy - py);
             if (a < 0) a += TAU;
@@ -90,7 +90,7 @@ export default {
         reset();
         if (up) {
           s('circle', { cx, cy, r: rc, fill: 'transparent', style: 'cursor:pointer' }, g);
-          marks.push({ x: cx, y: cy, label: 'Back to ' + (up.name || 'total'), value: focus.v, series: '', index: -1, html: `<strong>Back to ${esc(up.name || 'total')}</strong>`, hit: (px, py) => Math.hypot(px - cx, py - cy) < rc });
+          marks.push({ x: cx, y: cy, label: phrase('Back to {0}', up.name || phrase('total')), value: focus.v, series: '', index: -1, html: `<strong>${esc(phrase('Back to {0}', up.name || phrase('total')))}</strong>`, hit: (px, py) => Math.hypot(px - cx, py - cy) < rc });
         }
       }
       return marks;

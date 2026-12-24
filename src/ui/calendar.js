@@ -3,7 +3,7 @@
    <div class="spark-calendar" data-spark-range data-spark-name="stay"></div>
    Events: JSON array [{ date, end?, title, color? }], an .ics / .json URL, or an inline <script type="application/json">.
    Fires `change` (detail = { value, end, events }) when a day (or range) is picked. */
-import { on } from '../core.js';
+import { on, phrase } from '../core.js';
 import { shineWidgets } from './_shine.js';
 
 const pad = n => String(n).padStart(2, '0');
@@ -60,11 +60,11 @@ export default {
     el.textContent = '';
     const head = document.createElement('div'), title = document.createElement('div'), grid = document.createElement('div'), list = document.createElement('ul');
     const mkBtn = (cls, txt, label) => { const b = document.createElement('button'); b.type = 'button'; b.className = sh ? 'btn btn-ghost btn-icon btn-sm' : cls; b.textContent = txt; b.setAttribute('aria-label', label); return b; };
-    const prev = mkBtn('spark-calendar__nav', '‹', 'Previous month'), nextB = mkBtn('spark-calendar__nav', '›', 'Next month');
+    const prev = mkBtn('spark-calendar__nav', '‹', phrase('Previous month')), nextB = mkBtn('spark-calendar__nav', '›', phrase('Next month'));
     head.className = c('calendar-head', 'spark-calendar__head'); title.className = 'spark-calendar__title'; title.setAttribute('aria-live', 'polite');
     grid.className = c('calendar-grid', 'spark-calendar__grid'); grid.setAttribute('role', 'grid'); list.className = 'spark-calendar__events';
     head.append(prev, title, nextB); el.append(head, grid, list);
-    el.setAttribute('aria-label', o.label);
+    el.setAttribute('aria-label', phrase(o.label));
     const input = o.name ? Object.assign(document.createElement('input'), { type: 'hidden', name: o.name }) : null;
     const sync = () => { if (input) input.value = sel[0] ? key(sel[0]) + (sel[1] ? '/' + key(sel[1]) : '') : ''; };
     if (input) { sync(); el.append(input); }
@@ -96,7 +96,7 @@ export default {
           const b = document.createElement('button'); b.type = 'button'; b.className = sh ? 'calendar-day' : 'spark-calendar__day'; b.dataset.date = k;
           b.textContent = d.getDate(); b.tabIndex = k === fk && inView || (!inView && !out && d.getDate() === 1) ? 0 : -1;
           const ev = eventsOn(k);
-          b.setAttribute('aria-label', fmtD.format(d) + (ev.length ? `, ${ev.length} event${ev.length > 1 ? 's' : ''}` : ''));
+          b.setAttribute('aria-label', fmtD.format(d) + (ev.length ? ', ' + phrase(ev.length > 1 ? '{0} events' : '{0} event', ev.length) : ''));
           if (out) b.classList.add(sh ? 'outside' : 'is-outside');
           if (same(d, new Date())) b.setAttribute('aria-current', 'date');
           if (disabled(d)) b.setAttribute('aria-disabled', 'true'); // not `disabled`: arrow keys must be able to pass over it

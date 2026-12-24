@@ -2,7 +2,7 @@
    <div class="spark-viz-arc" data-spark-data='{"nodes":[{"id":"a","group":"x"},{"id":"b"}],"links":[{"source":"a","target":"b","value":3}]}'></div>
    Same graph JSON as viz-network. data-spark-sort="group|degree" reorders nodes. */
 import { COMMON, chart, palette, s, esc, groupLegend } from './_lib.js';
-import { on } from '../core.js';
+import { on, phrase } from '../core.js';
 
 const arr = v => (Array.isArray(v) ? v : []);
 const norm = (d, sort) => {
@@ -33,7 +33,7 @@ export default {
       if (!n) return [];
       const groups = [...new Set(N.map(x => x.group))], pal = palette(el, o, groups.length);
       const col = x => pal[groups.indexOf(x.group)];
-      gl.set(groups.some(x => x != null) ? groups.map((x, i) => ({ key: x, label: x == null ? 'Other' : String(x), color: pal[i] })) : []);
+      gl.set(groups.some(x => x != null) ? groups.map((x, i) => ({ key: x, label: x == null ? phrase('Other') : String(x), color: pal[i] })) : []);
       const texts = [];
       const pad = deco ? { t: 4, b: 4, l: 8, r: 8 } : { t: 8, b: 56, l: 16, r: 16 };
       const step = n > 1 ? (w - pad.l - pad.r) / (n - 1) : 0, y0 = h - pad.b;
@@ -41,7 +41,7 @@ export default {
       const ix = new Map(N.map((x, i) => [x.id, i]));
       const ratio = Math.min(1, (y0 - pad.t) / Math.max(1, (n - 1) * step / 2));
       const maxV = Math.max(...L.map(l => l.v), 1);
-      const marks = N.map((x, i) => ({ x: X(i), y: y0, label: x.label ?? x.id, series: x.group != null ? String(x.group) : '', value: x.deg, valueText: `${x.deg} link${x.deg === 1 ? '' : 's'}`, index: i, rel: [] }));
+      const marks = N.map((x, i) => ({ x: X(i), y: y0, label: x.label ?? x.id, series: x.group != null ? String(x.group) : '', value: x.deg, valueText: phrase(x.deg === 1 ? '{0} link' : '{0} links', x.deg), index: i, rel: [] }));
       L.forEach((l, k) => {
         const a = ix.get(l.s), b = ix.get(l.t), x1 = X(Math.min(a, b)), x2 = X(Math.max(a, b)), rx = (x2 - x1) / 2;
         const node = s('path', { d: `M${x1},${y0}A${rx},${rx * ratio} 0 0 1 ${x2},${y0}`, fill: 'none', stroke: col(N[a]), 'stroke-opacity': 0.4, 'stroke-width': +(1 + 4 * Math.sqrt(l.v / maxV)).toFixed(2), pathLength: 1, class: 'spark-chart__mark spark-chart__draw spark-viz__arc', style: `--i:${k % 20}` }, g);

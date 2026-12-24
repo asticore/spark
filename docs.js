@@ -140,6 +140,7 @@ const apiRows = [
   ['Spark.setData(el | selector, data)', 'Push new data into a chart or odometer (fires spark:data). See Data input.'],
   ['Spark.add(kind, name, impl)', 'Register a plugin: particle shape, divider shape, ambient mode, easing, chart format… See Extend.'],
   ['Spark.get(kind, name) · Spark.list(kind)', 'Look up / list registered plugins.'],
+  ['Spark.phrase(text, ...values)', 'Built-in label text, translated if you registered one: Spark.add(\'phrase\', { \'No data\': \'Keine Daten\' }). See Extend.'],
   ['Spark.charts', 'The chart toolkit (chart, COMMON, scales, nice, linePath, arcPath, s, axes…) for building your own chart types.'],
 ];
 const knobRows = [
@@ -152,6 +153,16 @@ const knobRows = [
   ['window.SparkConfig = { auto:false, observe:true }', 'Same switches from JS, set before the script loads.'],
 ];
 
+const PHRASE_DEMO = `<script>
+window.SparkConfig = { extend(Spark) {
+  Spark.add('phrase', {
+    'No data': 'Keine Daten',
+    'Reset zoom': 'Zoom zurücksetzen',
+    '{0} of {1}': '{0} von {1}',
+    '{0} rows': n => n + ' Zeilen',
+  });
+} };
+</script>`;
 const DATA_SHAPE = `{
   "labels": ["Mon", "Tue", "Wed"],          // x categories / slices / stages
   "series": [
@@ -425,6 +436,9 @@ document.documentElement.toggleAttribute('data-spark-reduce', editing);`)}
           <div class="card spark-particles" data-spark-shape="heart" data-spark-count="30" data-spark-size-min="9" data-spark-size-max="16" data-spark-interact="attract" style="min-height:180px"><div class="card-body"><strong>Custom particle shape</strong><br><code>data-spark-shape="heart"</code></div></div>
           <div class="card"><div class="card-body stack gap-2"><strong>Custom chart type + format</strong><div class="spark-chart-dots" data-spark-data="420,610,380,720,560" data-spark-labels="A|B|C|D|E" data-spark-format="gbp" data-spark-height="150"></div></div></div>
         </div>
+        <div class="stack gap-2"><h3 class="text-lg font-semibold m-0">Translate the built-in labels</h3>
+        <p class="m-0">Button texts, tooltips and screen-reader messages are English. Register your own with <code>Spark.add('phrase', …)</code> before Spark starts, keyed by the English text. <code>dist/phrases.json</code> lists them all. <code>{0}</code> and <code>{1}</code> are filled in; use a function where plurals need more.</p>
+        ${code('phrase-code', PHRASE_DEMO)}</div>
         ${table(['Kind', 'Used by', 'Signature'], EXT_KINDS, [0, 2])}
       </div>
       ${code('extend-code', EXTEND_DEMO)}

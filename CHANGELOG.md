@@ -1,5 +1,18 @@
 # Changelog
 
+## Next
+
+### New
+- **Translatable labels:** `Spark.add('phrase', { 'No data': 'Keine Daten' })` translates the text Spark shows or announces. `dist/phrases.json` lists every label.
+- **Pinch zoom** on touch screens for line, scatter and candlestick charts with `data-spark-zoom`, and for `viz-network` and `viz-map`. Two fingers also pan.
+- `diagram-flow`: groups work with lanes, and an edge can point at a group's id.
+
+### Fixed
+- **`diagram-flow`:** group boxes no longer overlap each other or cover other nodes in auto layout. In lanes, two nodes with the same rank and lane are placed side by side instead of on top of each other.
+- **`spark-media`** hover mode on touch screens: after tapping elsewhere, the next tap plays the video again. Before, it needed two taps.
+- **`spark-sortable`, `diagram-kanban`:** the touch listener that stops the page from scrolling during a drag is in place before the finger goes down, because Safari can ignore one added later.
+- The docs of `spark-audio` say when browsers give no sound data, and what to do about it.
+
 ## v0.6.0
 
 ### Changed

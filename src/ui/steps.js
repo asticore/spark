@@ -6,7 +6,7 @@
    Before moving forward the step is validated: native form validity of its fields, a `data-spark-validate` name
    registered with Spark.add('step-validate', name, (panel, index) => bool), and a cancelable `spark:validate` event.
    Fires `spark:step` ({ index, count, previous }) on every change and `spark:done` when the last step is completed. */
-import { on, get } from '../core.js';
+import { on, get, phrase } from '../core.js';
 import { shineWidgets } from './_shine.js';
 
 let uid = 0;
@@ -23,18 +23,18 @@ export default {
     const bits = [];
     const mk = (tag, cls, txt) => { const x = document.createElement(tag); x.className = cls; if (txt != null) x.textContent = txt; return x; };
     const list = mk('ol', sh ? 'stepper' : 'spark-steps__list'), bar = mk('div', 'spark-steps__bar'), status = mk('div', 'spark-steps__status');
-    const nav = mk('div', 'spark-steps__nav'), back = mk('button', 'btn btn-outline spark-steps__back', o.back), next = mk('button', 'btn spark-steps__next', o.next);
+    const nav = mk('div', 'spark-steps__nav'), back = mk('button', 'btn btn-outline spark-steps__back', phrase(o.back)), next = mk('button', 'btn spark-steps__next', phrase(o.next));
     back.type = next.type = 'button';
-    status.setAttribute('aria-live', 'polite'); list.setAttribute('aria-label', o.label); bar.setAttribute('aria-hidden', 'true');
+    status.setAttribute('aria-live', 'polite'); list.setAttribute('aria-label', phrase(o.label)); bar.setAttribute('aria-hidden', 'true');
     const items = panels.map((p, i) => {
       // Shine widgets: <li class="step"><button class="step-marker">1</button><span class="step-label">…</span></li>
-      const li = mk('li', sh ? 'step' : 'spark-steps__item'), b = mk('button', sh ? 'step-marker' : 'spark-steps__btn'), t = mk('span', sh ? 'step-label' : 'spark-steps__title', p.dataset.sparkTitle || `Step ${i + 1}`);
+      const li = mk('li', sh ? 'step' : 'spark-steps__item'), b = mk('button', sh ? 'step-marker' : 'spark-steps__btn'), t = mk('span', sh ? 'step-label' : 'spark-steps__title', p.dataset.sparkTitle || phrase('Step {0}', i + 1));
       b.type = 'button';
       if (sh) { b.textContent = i + 1; li.append(b, t); } else { b.append(mk('span', 'spark-steps__num', i + 1), ' ', t); li.append(b); }
       list.append(li);
       if (!p.id) { p.id = `${key}-panel-${i + 1}`; bits.push(p); }
       p.setAttribute('role', 'group'); b.id = `${key}-tab-${i + 1}`; p.setAttribute('aria-labelledby', b.id);
-      b.setAttribute('aria-label', `Step ${i + 1} ${t.textContent}`); // contains the visible "1 Account", for voice control
+      b.setAttribute('aria-label', `${phrase('Step {0}', i + 1)} ${t.textContent}`); // contains the visible "1 Account", for voice control
       offs.push(on(b, 'click', () => go(i, true)));
       return { li, b, p, t };
     });
@@ -65,9 +65,9 @@ export default {
       el.style.setProperty('--spark-steps-progress', n > 1 ? i / (n - 1) : 1);
       el.setAttribute('data-spark-step', i);
       back.disabled = i === 0;
-      next.textContent = i === n - 1 ? o.finish : o.next;
+      next.textContent = phrase(i === n - 1 ? o.finish : o.next);
       next.classList.toggle('is-last', i === n - 1);
-      status.textContent = `Step ${i + 1} of ${n}: ${items[i].t.textContent}`;
+      status.textContent = `${phrase('Step {0} of {1}', i + 1, n)}: ${items[i].t.textContent}`;
       if (o.hash && !quiet) { const h = `#${key}=${i + 1}`; if (location.hash !== h) history.replaceState(null, '', h); }
       if (!quiet || prevI < 0) el.dispatchEvent(new CustomEvent('spark:step', { bubbles: true, detail: { index: i, count: n, previous: prevI } }));
     }

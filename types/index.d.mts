@@ -45,6 +45,8 @@ export interface SparkApi {
   add(kind: string, impls: Record<string, unknown>): SparkApi;
   get(kind: string, name: string): any;
   list(kind: string): string[];
+  /** Built-in label, translated with `add('phrase', { 'No data': '…' })`; {0}, {1}… are filled from args. */
+  phrase(text: string, ...args: unknown[]): string;
   /** Push new data into a chart, table or odometer (fires `spark:data`). */
   setData(el: Element | string | null, data: ChartData | unknown): SparkApi;
   parseCSV(text: string): string[][];

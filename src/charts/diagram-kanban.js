@@ -4,7 +4,7 @@
      <section data-spark-col="Doing">…</section></div>
    Mouse / touch (long-press) drag, or keyboard: focus a card, Space picks up, ←→ change column, ↑↓ reorder,
    Space drops (so does moving focus away), Esc cancels. WIP limit blocks drops into a full column. Fires spark:move { card, from, to, index, fromIndex }. */
-import { motionOK, on } from '../core.js';
+import { motionOK, on, phrase } from '../core.js';
 
 const NOPICK = 'a,button,input,select,textarea,label,summary,[contenteditable]';
 
@@ -89,7 +89,7 @@ export default {
       k.before(ph);
       k.classList.add('is-dragging');
       k.style.cssText += `;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;pointer-events:none;z-index:9999`;
-      mark(k); say('Dragging ' + k.textContent.trim().slice(0, 40));
+      mark(k); say(phrase('Dragging {0}', k.textContent.trim().slice(0, 40)));
     }
     function end(commit) {
       clearTimeout(d.timer);
@@ -105,7 +105,7 @@ export default {
       x.ph.replaceWith(k);
       if (o.animate && motionOK() && k.animate) { const b = k.getBoundingClientRect(); k.animate([{ transform: `translate(${r.left - b.left}px,${r.top - b.top}px)` }, { transform: 'none' }], { duration: 160, easing: 'ease-out' }); }
       emit(k, x.from, to, x.fromIndex);
-      say(`Dropped in ${to.title}, position ${cards(to).indexOf(k) + 1}`);
+      say(phrase('Dropped in {0}, position {1}', to.title, cards(to).indexOf(k) + 1));
     }
     const track = () => {
       const mv = e => {
@@ -124,7 +124,6 @@ export default {
       };
       const up = e => { if (d && e.pointerId === d.id) end(e.type === 'pointerup'); };
       offDoc.push(on(document, 'pointermove', mv), on(document, 'pointerup', up), on(document, 'pointercancel', up),
-        on(document, 'touchmove', e => { if (d && d.started) e.preventDefault(); }, { passive: false }),
         on(document, 'selectstart', e => e.preventDefault()),
         on(document, 'contextmenu', e => { if (d && d.touch) e.preventDefault(); }),
         on(document, 'keydown', e => { if (e.key === 'Escape') end(false); }));
@@ -136,10 +135,12 @@ export default {
       kb = null; mark(null);
       k.classList.remove('is-picked'); k.removeAttribute('aria-pressed');
       if (!to) return; // the page took it off the board
-      if (cancel) { flip(() => put(from, k, fromIndex)); say('Cancelled'); k.focus(); return; }
-      emit(k, from, to, fromIndex); say(`Dropped in ${to.title}, position ${cards(to).indexOf(k) + 1}`);
+      if (cancel) { flip(() => put(from, k, fromIndex)); say(phrase('Cancelled')); k.focus(); return; }
+      emit(k, from, to, fromIndex); say(phrase('Dropped in {0}, position {1}', to.title, cards(to).indexOf(k) + 1));
     };
     const offs = [
+      // always on: Safari ignores a touchmove listener added while the finger is already down
+      on(el, 'touchmove', e => { if (d && d.started) e.preventDefault(); }, { passive: false }),
       on(el, 'pointerdown', e => {
         const k = cardOf(e.target);
         if (kb) release();
@@ -163,7 +164,7 @@ export default {
           if (key !== ' ' && key !== 'Enter') return;
           kb = { card: k, from: colOf(k.parentNode), fromIndex: cards(colOf(k.parentNode)).indexOf(k) };
           k.classList.add('is-picked'); k.setAttribute('aria-pressed', 'true'); mark(k);
-          say(`Picked up card in ${kb.from.title}. Arrows move, Space drops, Escape cancels.`);
+          say(phrase('Picked up card in {0}. Arrows move, Space drops, Escape cancels.', kb.from.title));
         } else if (kb.card !== k) return;
         else if (key === ' ' || key === 'Enter' || key === 'Escape') release(key === 'Escape');
         else {
@@ -174,12 +175,12 @@ export default {
             if (j >= 0 && j < n) flip(() => put(c, k, j));
           } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
             const t = cols[cols.indexOf(c) + (key === 'ArrowLeft' ? -1 : 1)];
-            if (t && full(t, k)) say(`${t.title} is full (limit ${t.limit})`);
+            if (t && full(t, k)) say(phrase('{0} is full (limit {1})', t.title, t.limit));
             else if (t) flip(() => put(t, k, i));
           } else { kb.moving = false; return; }
           k.focus(); kb.moving = false;
           const cc = colOf(k.parentNode);
-          if (cc !== c || key.startsWith('ArrowU') || key.startsWith('ArrowD')) say(`${cc.title}, position ${cards(cc).indexOf(k) + 1} of ${cards(cc).length}`);
+          if (cc !== c || key.startsWith('ArrowU') || key.startsWith('ArrowD')) say(phrase('{0}, position {1} of {2}', cc.title, cards(cc).indexOf(k) + 1, cards(cc).length));
         }
         e.preventDefault();
       }),
