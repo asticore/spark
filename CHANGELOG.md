@@ -7,6 +7,8 @@
 
 ### New
 - npm entries `@asticore/spark/diagrams` and `@asticore/spark/viz` (and their `.css`), TypeScript types, and add-on entries that can be imported on a server.
+- Charts that limit how much data they draw (network, contour, Voronoi, hexbin, edge bundling, cartogram) say so in the console, and the screen-reader list says how many values it leaves out after 200.
+- Tests for behaviour and for the npm package run in CI. A release is now created only after CI has passed in all three browsers, and it includes the UI and visualisation add-ons.
 
 ### Fixed
 - **Loading:** `window.SparkConfig = { observe: true }` also works with the auto-loader. A feature file that failed to download is reported in the console and can be requested again; before, it stayed failed until a reload.

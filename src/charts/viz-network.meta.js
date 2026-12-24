@@ -1,7 +1,7 @@
 module.exports = {
   title: 'Network graph',
   group: 'Visualisations',
-  dataFormat: `Graph JSON: <code>{"nodes":[{"id","group?","size?","label?"}],"links":[{"source","target","value?"}]}</code>.
+  dataFormat: `Graph JSON: <code>{"nodes":[{"id","group?","size?","label?"}],"links":[{"source","target","value?"}]}</code>. Up to 2 000 nodes.
 <code>source</code>/<code>target</code> are node ids. Colour = <code>group</code>, radius = <code>size</code>, link width = <code>value</code>.
 Pass it via <code>data-spark-data</code> or an inline <code>&lt;script type="application/json"&gt;</code>.
 Example: <code>{"nodes":[{"id":"a","group":"x"},{"id":"b","group":"y"}],"links":[{"source":"a","target":"b"}]}</code>`,

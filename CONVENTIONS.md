@@ -84,6 +84,7 @@ src/charts/chart-<type>.js  one chart type (+ .css, + .meta.js)
 - Data: `data-spark-data` ("1,2,3", "1,2|3,4", JSON), `data-spark-labels`, `data-spark-names`, inline
   `<script type="application/json">`, or `data-spark-source="#table"` to read a Shine table. Live updates:
   `el.dispatchEvent(new CustomEvent('spark:data', { detail: { labels, series } }))`.
+- Limits: cut long data with `cap(array, n, 'viz-x points')`, which warns in the console, and state the limit in the meta file. Never drop data silently.
 - Missing values are `null` in `series[].values`, never 0. Skip the mark (`skip: true`, `value: null`) and let `fmt(null)` say "No data"; `linePath` breaks at points whose y is `null`.
 - Colors come from `ctx.colors` (Shine tones → `--spark-chart-1…7` → `data-spark-colors`). No hard-coded colors.
 - `data-spark-background` must work: no axes, fill the element, sit behind its content. Any chart can then decorate a button, card or section.

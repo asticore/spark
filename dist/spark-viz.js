@@ -13,6 +13,7 @@
     arcPath: () => arcPath,
     axes: () => axes,
     band: () => band,
+    cap: () => cap,
     chart: () => chart,
     esc: () => esc,
     formatter: () => formatter,
@@ -79,6 +80,10 @@
   var num = (v) => {
     const n = parseFloat(String(v).replace(/[^\d.eE+-]/g, ""));
     return Number.isFinite(n) ? n : null;
+  };
+  var cap = (a, n, what) => {
+    if (a.length > n) console.warn(`[spark] ${what}: using the first ${n} of ${a.length}`);
+    return a.slice(0, n);
   };
   var toNum = (v) => v == null || v === "" ? NaN : +v;
   function fromCSV(text) {
@@ -455,7 +460,7 @@
         sr.innerHTML = marks.slice(0, 200).map((m) => {
           var _a;
           return `<li>${esc(m.label)}${m.series ? " (" + esc(m.series) + ")" : ""}: ${esc((_a = m.valueText) != null ? _a : fmt(m.value))}</li>`;
-        }).join("");
+        }).join("") + (marks.length > 200 ? `<li>${marks.length - 200} more values not listed</li>` : "");
         svg.setAttribute("tabindex", marks.length ? "0" : "-1");
       }
     }
@@ -825,11 +830,11 @@
       }
       info.set(id, meta);
     };
-    arr2(d.nodes).slice(0, 1500).forEach((n) => {
+    cap(arr2(d.nodes), 1500, "viz-bundle nodes").forEach((n) => {
       const o = n && typeof n === "object" ? n : { id: n };
       if (o.id != null && String(o.id)) add(String(o.id), o);
     });
-    const links = arr2(d.links).slice(0, 4e3).map((l) => l && { s: String(l.source), t: String(l.target) }).filter((l) => l && l.s !== l.t && kids.has(l.s) && kids.has(l.t));
+    const links = cap(arr2(d.links), 4e3, "viz-bundle links").map((l) => l && { s: String(l.source), t: String(l.target) }).filter((l) => l && l.s !== l.t && kids.has(l.s) && kids.has(l.t));
     return { kids, info, links };
   };
   var basis = (P) => {
@@ -958,7 +963,7 @@
   var regions = (d) => {
     d = json(d);
     if (d && !Array.isArray(d) && Array.isArray(d.regions)) d = d.regions;
-    return (Array.isArray(d) ? d : []).slice(0, 400).filter((r) => r && typeof r === "object" && isFinite(r.x) && isFinite(r.y) && r.x !== null && r.y !== null).map((r, i) => {
+    return cap(Array.isArray(d) ? d : [], 400, "viz-cartogram regions").filter((r) => r && typeof r === "object" && isFinite(r.x) && isFinite(r.y) && r.x !== null && r.y !== null).map((r, i) => {
       var _a, _b, _c, _d;
       return { id: String((_a = r.id) != null ? _a : i), label: String((_d = (_c = (_b = r.label) != null ? _b : r.name) != null ? _c : r.id) != null ? _d : i), v: Math.max(0, +r.value || 0), x: +r.x, y: +r.y, g: r.group };
     });
@@ -1164,7 +1169,7 @@
   var pts = (d) => {
     d = json2(d);
     if (d && !Array.isArray(d) && Array.isArray(d.points)) d = d.points;
-    return (Array.isArray(d) ? d : []).slice(0, 5e3).map((p) => Array.isArray(p) ? { x: toNum(p[0]), y: toNum(p[1]) } : p && typeof p === "object" ? { x: toNum(p.x), y: toNum(p.y) } : null).filter((p) => p && isFinite(p.x) && isFinite(p.y));
+    return cap(Array.isArray(d) ? d : [], 5e3, "viz-contour points").map((p) => Array.isArray(p) ? { x: toNum(p[0]), y: toNum(p[1]) } : p && typeof p === "object" ? { x: toNum(p.x), y: toNum(p.y) } : null).filter((p) => p && isFinite(p.x) && isFinite(p.y));
   };
   var SEG = { 1: ["LB"], 2: ["BR"], 3: ["LR"], 4: ["RT"], 6: ["BT"], 7: ["LT"], 8: ["TL"], 9: ["TB"], 11: ["TR"], 12: ["RL"], 13: ["RB"], 14: ["BL"] };
   var viz_contour_default = {
@@ -1248,7 +1253,7 @@
         });
         if (o.points && !deco) {
           const pg = s("g", { class: "spark-viz__pts", "aria-hidden": "true" }, g);
-          P.slice(0, 1500).forEach((p) => s("circle", { cx: sx(p.x), cy: sy(p.y), r: 1.6 }, pg));
+          cap(P, 1500, "viz-contour drawn points").forEach((p) => s("circle", { cx: sx(p.x), cy: sy(p.y), r: 1.6 }, pg));
         }
         const band2 = (px, py) => {
           const i = Math.round((px - pad.l) / st) + 1, j2 = Math.round((py - pad.t) / st) + 1;
@@ -1421,7 +1426,7 @@
             return;
           }
           const r = n > 200 ? 2.2 : 3.3, placed = [], lim = sw / 2 - r;
-          const cap = 2500, pick = t.a.length > cap ? t.a.filter((_, i) => Math.floor(i * cap / t.a.length) !== Math.floor((i - 1) * cap / t.a.length)) : t.a;
+          const cap2 = 2500, pick = t.a.length > cap2 ? t.a.filter((_, i) => Math.floor(i * cap2 / t.a.length) !== Math.floor((i - 1) * cap2 / t.a.length)) : t.a;
           const near = (x, y) => {
             for (let q2 = placed.length - 1; q2 >= 0; q2--) {
               const p = placed[q2];
@@ -1479,7 +1484,7 @@
   var pts2 = (d) => {
     d = json3(d);
     if (d && !Array.isArray(d) && Array.isArray(d.points)) d = d.points;
-    return (Array.isArray(d) ? d : []).slice(0, 5e4).map((p) => Array.isArray(p) ? { x: toNum(p[0]), y: toNum(p[1]) } : p && typeof p === "object" ? { x: toNum(p.x), y: toNum(p.y) } : null).filter((p) => p && isFinite(p.x) && isFinite(p.y));
+    return cap(Array.isArray(d) ? d : [], 5e4, "viz-hexbin points").map((p) => Array.isArray(p) ? { x: toNum(p[0]), y: toNum(p[1]) } : p && typeof p === "object" ? { x: toNum(p.x), y: toNum(p.y) } : null).filter((p) => p && isFinite(p.x) && isFinite(p.y));
   };
   var SIN = Math.sin(Math.PI / 3);
   var viz_hexbin_default = {
@@ -1912,7 +1917,7 @@
   var norm5 = (d) => {
     d = d && typeof d === "object" ? d : {};
     const ix = /* @__PURE__ */ new Map();
-    const N = arr5(d.nodes).slice(0, 2e3).map((n) => n && typeof n === "object" ? { ...n } : { id: n }).filter((n) => n.id != null).map((n, i) => (ix.set(String(n.id), i), { ...n, id: String(n.id), i }));
+    const N = cap(arr5(d.nodes), 2e3, "viz-network nodes").map((n) => n && typeof n === "object" ? { ...n } : { id: n }).filter((n) => n.id != null).map((n, i) => (ix.set(String(n.id), i), { ...n, id: String(n.id), i }));
     const id = (v) => ix.get(String(v && typeof v === "object" ? v.id : v));
     const L = arr5(d.links).map((l) => l && { s: id(l.source), t: id(l.target), v: +l.value || 1 }).filter((l) => l && l.s != null && l.t != null && l.s !== l.t);
     return { N, L };
@@ -2090,8 +2095,8 @@
             if (!raf) raf = requestAnimationFrame(frame);
             return;
           }
-          const cap = Math.max(10, Math.min(300, Math.floor(4e6 / (N.length * N.length))));
-          for (let i = 0; i < cap && (S.a > 1e-3 || S.t && i < 20); i++) tick();
+          const cap2 = Math.max(10, Math.min(300, Math.floor(4e6 / (N.length * N.length))));
+          for (let i = 0; i < cap2 && (S.a > 1e-3 || S.t && i < 20); i++) tick();
           paint();
         };
         draw.onShow = (m) => lines.forEach((ln, i) => ln.classList.toggle("is-dim", !!m && L[i].s !== m.index && L[i].t !== m.index));
@@ -2733,7 +2738,7 @@
   var pts3 = (d) => {
     d = json5(d);
     if (d && !Array.isArray(d) && Array.isArray(d.points)) d = d.points;
-    return (Array.isArray(d) ? d : []).slice(0, 600).map((p) => Array.isArray(p) ? { x: toNum(p[0]), y: toNum(p[1]), g: p[2] } : p && typeof p === "object" ? { x: toNum(p.x), y: toNum(p.y), g: p.group, l: p.label } : null).filter((p) => p && isFinite(p.x) && isFinite(p.y));
+    return cap(Array.isArray(d) ? d : [], 600, "viz-voronoi points").map((p) => Array.isArray(p) ? { x: toNum(p[0]), y: toNum(p[1]), g: p[2] } : p && typeof p === "object" ? { x: toNum(p.x), y: toNum(p.y), g: p.group, l: p.label } : null).filter((p) => p && isFinite(p.x) && isFinite(p.y));
   };
   var clip = (poly, ax, ay, nx, ny) => {
     const out = [], f = (p) => (p[0] - ax) * nx + (p[1] - ay) * ny;

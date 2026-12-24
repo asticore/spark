@@ -37,6 +37,8 @@ export const COMMON = {
 /* --------------------------------------------------------------- data */
 /** Text -> number; null when there is no number, so missing data is never drawn as 0. */
 const num = v => { const n = parseFloat(String(v).replace(/[^\d.eE+-]/g, '')); return Number.isFinite(n) ? n : null; };
+/** First n items of a; says so in the console when some are left out. */
+export const cap = (a, n, what) => { if (a.length > n) console.warn(`[spark] ${what}: using the first ${n} of ${a.length}`); return a.slice(0, n); };
 /** Strict Number(): null, undefined and '' give NaN instead of 0. */
 export const toNum = v => (v == null || v === '' ? NaN : +v);
 
@@ -386,7 +388,7 @@ export function chart(el, o, draw) {
     marks = draw({ el, svg, g, w, h, o, data, visible, hidden, colors, fmt, deco, again, view }) || [];
     reset.hidden = !view;
     if (!deco) {
-      sr.innerHTML = marks.slice(0, 200).map(m => `<li>${esc(m.label)}${m.series ? ' (' + esc(m.series) + ')' : ''}: ${esc(m.valueText ?? fmt(m.value))}</li>`).join('');
+      sr.innerHTML = marks.slice(0, 200).map(m => `<li>${esc(m.label)}${m.series ? ' (' + esc(m.series) + ')' : ''}: ${esc(m.valueText ?? fmt(m.value))}</li>`).join('') + (marks.length > 200 ? `<li>${marks.length - 200} more values not listed</li>` : '');
       svg.setAttribute('tabindex', marks.length ? '0' : '-1');
     }
   }

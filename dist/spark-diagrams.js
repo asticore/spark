@@ -13,6 +13,7 @@
     arcPath: () => arcPath,
     axes: () => axes,
     band: () => band,
+    cap: () => cap,
     chart: () => chart,
     esc: () => esc,
     formatter: () => formatter,
@@ -79,6 +80,10 @@
   var num = (v) => {
     const n = parseFloat(String(v).replace(/[^\d.eE+-]/g, ""));
     return Number.isFinite(n) ? n : null;
+  };
+  var cap = (a, n, what) => {
+    if (a.length > n) console.warn(`[spark] ${what}: using the first ${n} of ${a.length}`);
+    return a.slice(0, n);
   };
   var toNum = (v) => v == null || v === "" ? NaN : +v;
   function fromCSV(text) {
@@ -455,7 +460,7 @@
         sr.innerHTML = marks.slice(0, 200).map((m) => {
           var _a;
           return `<li>${esc(m.label)}${m.series ? " (" + esc(m.series) + ")" : ""}: ${esc((_a = m.valueText) != null ? _a : fmt(m.value))}</li>`;
-        }).join("");
+        }).join("") + (marks.length > 200 ? `<li>${marks.length - 200} more values not listed</li>` : "");
         svg.setAttribute("tabindex", marks.length ? "0" : "-1");
       }
     }

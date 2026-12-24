@@ -1,14 +1,14 @@
 /* viz-cartogram — Dorling cartogram: one circle per region, area = value, nudged apart so none overlap.
    <div class="spark-viz-cartogram" data-spark-data='[{"id":"fr","label":"France","value":68,"x":2,"y":46},…]'></div>
    x/y = approximate centroid on any scale (y grows downward, so use -latitude for maps). Optional "group" sets the colour. */
-import { COMMON, chart, palette, s } from './_lib.js';
+import { COMMON, chart, palette, s, cap } from './_lib.js';
 import { on } from '../core.js';
 
 const json = v => { try { return typeof v === 'string' ? (v.trim() ? JSON.parse(v) : null) : v; } catch (e) { return null; } };
 const regions = d => {
   d = json(d);
   if (d && !Array.isArray(d) && Array.isArray(d.regions)) d = d.regions;
-  return (Array.isArray(d) ? d : []).slice(0, 400).filter(r => r && typeof r === 'object' && isFinite(r.x) && isFinite(r.y) && r.x !== null && r.y !== null)
+  return cap(Array.isArray(d) ? d : [], 400, 'viz-cartogram regions').filter(r => r && typeof r === 'object' && isFinite(r.x) && isFinite(r.y) && r.x !== null && r.y !== null)
     .map((r, i) => ({ id: String(r.id ?? i), label: String(r.label ?? r.name ?? r.id ?? i), v: Math.max(0, +r.value || 0), x: +r.x, y: +r.y, g: r.group }));
 };
 

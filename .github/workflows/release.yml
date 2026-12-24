@@ -1,11 +1,13 @@
 name: GitHub release
 
-# Releases automatically: on every push to main, if no GitHub release exists yet for
-# the version in package.json, build + test and create release v<version> (tag included).
+# Releases automatically: when CI has passed for a push to main and no GitHub release exists yet
+# for the version in package.json, build and create release v<version> (tag included).
 # To ship a new version: bump package.json "version", add a "## v<version>" section to
-# CHANGELOG.md, push to main. Can also be run by hand from the Actions tab.
+# CHANGELOG.md, push to main. Can also be run by hand from the Actions tab (that skips waiting for CI).
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -14,9 +16,14 @@ permissions:
 
 jobs:
   release:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }} # the commit CI tested
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
       - name: Version and whether it is already released
         id: v
         run: |
@@ -30,13 +37,9 @@ jobs:
         with:
           node-version: 22
       - if: steps.v.outputs.exists == 'false'
-        run: npm install --no-audit --no-fund
-      - if: steps.v.outputs.exists == 'false'
-        run: npx playwright install --with-deps chromium
+        run: npm ci --no-audit --no-fund
       - if: steps.v.outputs.exists == 'false'
         run: npm run build
-      - if: steps.v.outputs.exists == 'false'
-        run: node tests/smoke.js chromium
       - name: Release notes from CHANGELOG
         if: steps.v.outputs.exists == 'false'
         run: awk -v t="## $TAG" 'index($0,t)==1{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
@@ -47,12 +50,14 @@ jobs:
       - name: Create release
         if: steps.v.outputs.exists == 'false'
         run: >
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "Spark $TAG" --notes-file notes.md
+          gh release create "$TAG" --target "$SHA" --title "Spark $TAG" --notes-file notes.md
           "spark-$TAG.zip"
           dist/spark.auto.min.js dist/spark.core.min.js dist/spark.core.min.css
           dist/spark.min.js dist/spark.min.css
           dist/spark-charts.min.js dist/spark-charts.min.css
           dist/spark-diagrams.min.js dist/spark-diagrams.min.css
+          dist/spark-viz.min.js dist/spark-viz.min.css
+          dist/spark-ui.min.js dist/spark-ui.min.css
           dist/spark.all.min.js dist/spark.all.min.css
         env:
           GH_TOKEN: ${{ github.token }}

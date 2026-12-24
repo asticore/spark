@@ -13,6 +13,7 @@
     arcPath: () => arcPath,
     axes: () => axes,
     band: () => band,
+    cap: () => cap,
     chart: () => chart,
     esc: () => esc,
     formatter: () => formatter,
@@ -80,6 +81,10 @@
   var num = (v) => {
     const n = parseFloat(String(v).replace(/[^\d.eE+-]/g, ""));
     return Number.isFinite(n) ? n : null;
+  };
+  var cap = (a, n, what) => {
+    if (a.length > n) console.warn(`[spark] ${what}: using the first ${n} of ${a.length}`);
+    return a.slice(0, n);
   };
   var toNum = (v) => v == null || v === "" ? NaN : +v;
   function fromCSV(text) {
@@ -456,7 +461,7 @@
         sr.innerHTML = marks.slice(0, 200).map((m) => {
           var _a;
           return `<li>${esc(m.label)}${m.series ? " (" + esc(m.series) + ")" : ""}: ${esc((_a = m.valueText) != null ? _a : fmt(m.value))}</li>`;
-        }).join("");
+        }).join("") + (marks.length > 200 ? `<li>${marks.length - 200} more values not listed</li>` : "");
         svg.setAttribute("tabindex", marks.length ? "0" : "-1");
       }
     }
@@ -1633,11 +1638,11 @@
           s("circle", { cx, cy, r: 6, class: "spark-gauge-hub" }, g);
         }
         if (text) {
-          const str = fmt(v), cap = o.label || (data.labels[0] && data.labels[0] !== "1" ? data.labels[0] : "");
-          const f = Math.min(ri * (gauge ? o.needle ? 0.36 : 0.5 : 0.5), ri * 1.6 / (str.length * 0.58)), ty0 = gauge ? o.needle ? cy + ri * 0.4 : cy + ri * 0.02 : cy - (cap ? f * 0.3 : 0);
+          const str = fmt(v), cap2 = o.label || (data.labels[0] && data.labels[0] !== "1" ? data.labels[0] : "");
+          const f = Math.min(ri * (gauge ? o.needle ? 0.36 : 0.5 : 0.5), ri * 1.6 / (str.length * 0.58)), ty0 = gauge ? o.needle ? cy + ri * 0.4 : cy + ri * 0.02 : cy - (cap2 ? f * 0.3 : 0);
           const big = s("text", { x: cx, y: ty0, "text-anchor": "middle", "dominant-baseline": "central", class: "spark-chart__value spark-chart__fade", style: `font-size:${f}px` }, g);
           big.textContent = str;
-          if (cap) s("text", { x: cx, y: ty0 + f * 0.8, "text-anchor": "middle", "dominant-baseline": "central", class: "spark-gauge-lab spark-chart__fade" }, g).textContent = cap;
+          if (cap2) s("text", { x: cx, y: ty0 + f * 0.8, "text-anchor": "middle", "dominant-baseline": "central", class: "spark-gauge-lab spark-chart__fade" }, g).textContent = cap2;
         }
         return marks;
       });
@@ -2008,15 +2013,15 @@
           const tot = fmt(total), custom = o.center.replace("{total}", tot);
           const fs = Math.max(12, Math.min(28, r0 * 0.42)), cyy = half ? cy - r0 * 0.3 : cy;
           const big = s("text", { x: cx, y: cyy - (custom ? 0 : 6), "text-anchor": "middle", "dominant-baseline": "central", class: "spark-chart__value spark-pie-c" }, g);
-          const cap = s("text", { x: cx, y: cyy + fs * 0.7, "text-anchor": "middle", "dominant-baseline": "central", class: "spark-pie-s" }, g);
+          const cap2 = s("text", { x: cx, y: cyy + fs * 0.7, "text-anchor": "middle", "dominant-baseline": "central", class: "spark-pie-s" }, g);
           const set = (a) => {
             const v = a ? fmt(vals[a.i]) : custom || tot, c = a ? data.labels[a.i] : custom ? "" : "Total";
             const f = Math.min(fs, r0 * 1.7 / (Math.max(v.length, c.length * 0.6) * 0.58));
             big.style.fontSize = f + "px";
             big.textContent = v;
-            cap.textContent = c;
+            cap2.textContent = c;
             big.setAttribute("y", cyy - (c ? f * 0.35 : 0));
-            cap.setAttribute("y", cyy + f * 0.6);
+            cap2.setAttribute("y", cyy + f * 0.6);
           };
           set();
           center = (m) => set(m ? arcs.find((a) => a.node === m.node) : void 0);

@@ -1,7 +1,7 @@
 module.exports = {
   title: "Edge bundling",
   group: 'Visualisations',
-  dataFormat: "Graph JSON: <code>{\"nodes\":[\"a.b.c\",…],\"links\":[{\"source\",\"target\"}]}</code>. Node ids are dot paths; parents are implied.\nNodes may be objects <code>{\"id\",\"label?\"}</code>. Leaves sit on a circle; links bend through their common ancestors.\nColour = first path segment. Links may only join existing ids.\nPass it via <code>data-spark-data</code> or an inline <code>&lt;script type=\"application/json\"&gt;</code>.\nExample: <code>{\"nodes\":[\"a.x\",\"a.y\",\"b.z\"],\"links\":[{\"source\":\"a.x\",\"target\":\"b.z\"}]}</code>",
+  dataFormat: "Graph JSON: <code>{\"nodes\":[\"a.b.c\",…],\"links\":[{\"source\",\"target\"}]}</code>. Node ids are dot paths; parents are implied.\nNodes may be objects <code>{\"id\",\"label?\"}</code>. Leaves sit on a circle; links bend through their common ancestors.\nColour = first path segment. Links may only join existing ids. Up to 1 500 nodes and 4 000 links.\nPass it via <code>data-spark-data</code> or an inline <code>&lt;script type=\"application/json\"&gt;</code>.\nExample: <code>{\"nodes\":[\"a.x\",\"a.y\",\"b.z\"],\"links\":[{\"source\":\"a.x\",\"target\":\"b.z\"}]}</code>",
   summary: "Hierarchical edge bundling: a radial layout with links drawn as B-splines through shared ancestors. Hover or arrow to a node: outgoing links one color, incoming another.",
   classes: [["spark-viz-bundle", "Renders the edge bundling from your data."]],
   options: [

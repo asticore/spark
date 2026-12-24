@@ -7338,7 +7338,7 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-points",
      "def": "false",
-     "desc": "Overlay the raw points.",
+     "desc": "Overlay the raw points (the first 1 500 are drawn).",
      "type": "bool"
     },
     {
