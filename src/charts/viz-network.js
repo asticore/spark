@@ -1,7 +1,7 @@
 /* viz-network — force-directed graph (own velocity-Verlet simulation, no deps).
    <div class="spark-viz-network" data-spark-data='{"nodes":[{"id":"a","group":"x"},{"id":"b"}],"links":[{"source":"a","target":"b"}]}'></div>
    Drag nodes, Ctrl/Cmd+wheel (or pinch) to zoom, drag background to pan, hover highlights neighbours, arrows move between nodes. */
-import { COMMON, chart, palette, s, esc, groupLegend } from './_lib.js';
+import { COMMON, chart, palette, s, esc, groupLegend, cap } from './_lib.js';
 import { on, motionOK } from '../core.js';
 
 const zoomHint = el => { // brief "Ctrl + scroll to zoom" overlay on plain wheel
@@ -23,7 +23,7 @@ const arr = v => (Array.isArray(v) ? v : []);
 const norm = d => {
   d = d && typeof d === 'object' ? d : {};
   const ix = new Map();
-  const N = arr(d.nodes).slice(0, 2000).map(n => (n && typeof n === 'object' ? { ...n } : { id: n })).filter(n => n.id != null).map((n, i) => (ix.set(String(n.id), i), { ...n, id: String(n.id), i }));
+  const N = cap(arr(d.nodes), 2000, 'viz-network nodes').map(n => (n && typeof n === 'object' ? { ...n } : { id: n })).filter(n => n.id != null).map((n, i) => (ix.set(String(n.id), i), { ...n, id: String(n.id), i }));
   const id = v => ix.get(String(v && typeof v === 'object' ? v.id : v));
   const L = arr(d.links).map(l => l && { s: id(l.source), t: id(l.target), v: +l.value || 1 }).filter(l => l && l.s != null && l.t != null && l.s !== l.t);
   return { N, L };

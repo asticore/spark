@@ -1,7 +1,7 @@
 /* viz-bundle — hierarchical edge bundling: leaves on a circle, links bent through their common ancestors.
    <div class="spark-viz-bundle" data-spark-beta="0.85" data-spark-data='{"nodes":["a.x","a.y","b.z"],"links":[{"source":"a.x","target":"b.z"}]}'></div>
    Node ids are dot paths ("flare.vis.axis"); parents are implied. Hover a node: outgoing links one colour, incoming another. */
-import { COMMON, chart, palette, s } from './_lib.js';
+import { COMMON, chart, palette, s, cap } from './_lib.js';
 import { on } from '../core.js';
 
 const arr = v => (Array.isArray(v) ? v : []);
@@ -17,8 +17,8 @@ const norm = d => {
     }
     info.set(id, meta);
   };
-  arr(d.nodes).slice(0, 1500).forEach(n => { const o = n && typeof n === 'object' ? n : { id: n }; if (o.id != null && String(o.id)) add(String(o.id), o); });
-  const links = arr(d.links).slice(0, 4000).map(l => l && { s: String(l.source), t: String(l.target) }).filter(l => l && l.s !== l.t && kids.has(l.s) && kids.has(l.t));
+  cap(arr(d.nodes), 1500, 'viz-bundle nodes').forEach(n => { const o = n && typeof n === 'object' ? n : { id: n }; if (o.id != null && String(o.id)) add(String(o.id), o); });
+  const links = cap(arr(d.links), 4000, 'viz-bundle links').map(l => l && { s: String(l.source), t: String(l.target) }).filter(l => l && l.s !== l.t && kids.has(l.s) && kids.has(l.t));
   return { kids, info, links };
 };
 // uniform cubic B-spline through control points (d3 curveBasis)

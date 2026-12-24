@@ -222,6 +222,20 @@ test('draggable: a button keeps its role, other elements become a group', async 
   eq(await p.evaluate(() => [a.getAttribute('role'), b.getAttribute('role')]), [null, 'group']);
 });
 
+/* ------------------------------------------------------------------ limits */
+test('charts: data over a limit is cut with a console warning', async open => {
+  const json = v => `<script type="application/json">${JSON.stringify(v)}</script>`, pts = n => Array.from({ length: n }, (_, i) => [i % 71, (i * 7) % 53]), ids = n => Array.from({ length: n }, (_, i) => 'a.' + i);
+  for (const [type, data, n] of [['viz-voronoi', pts(601), 600], ['viz-contour', pts(5001), 5000], ['viz-hexbin', pts(50001), 50000], ['viz-cartogram', pts(401).map(([x, y], i) => ({ id: i, value: 1, x, y })), 400], ['viz-bundle', { nodes: ids(1501), links: [] }, 1500]]) {
+    const p = await chart(open, type, '', json(data));
+    assert(p.warnings.some(w => w.includes(type) && w.includes(`first ${n} of ${n + 1}`)), `${type}: ${p.warnings}`);
+    eq(p.errors, []);
+  }
+});
+test('charts: the screen-reader list says how many values it leaves out', async open => {
+  const p = await chart(open, 'chart-line', `data-spark-data="${Array.from({ length: 230 }, (_, i) => i)}"`);
+  eq((await texts(p, '.spark-chart__sr li')).slice(-2), ['200 (Series 1): 199', '30 more values not listed']);
+});
+
 /* -------------------------------------------------------------------- run */
 (async () => {
   const browsers = process.argv.slice(2).length ? process.argv.slice(2) : ['chromium'];

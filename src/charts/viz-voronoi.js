@@ -1,14 +1,14 @@
 /* viz-voronoi — Voronoi cells of x/y points, coloured by group; hover a cell to highlight its point.
    <div class="spark-viz-voronoi" data-spark-data='[{"x":1,"y":2,"group":"a","label":"Ann"},…]'></div>
    Cells are built by clipping the plot rectangle with each neighbour's bisector (same result as the Delaunay dual). */
-import { COMMON, chart, palette, linear, nice, axes, s, toNum } from './_lib.js';
+import { COMMON, chart, palette, linear, nice, axes, s, toNum, cap } from './_lib.js';
 import { on } from '../core.js';
 
 const json = v => { try { return typeof v === 'string' ? (v.trim() ? JSON.parse(v) : null) : v; } catch (e) { return null; } };
 const pts = d => {
   d = json(d);
   if (d && !Array.isArray(d) && Array.isArray(d.points)) d = d.points;
-  return (Array.isArray(d) ? d : []).slice(0, 600).map(p => (Array.isArray(p) ? { x: toNum(p[0]), y: toNum(p[1]), g: p[2] } : p && typeof p === 'object' ? { x: toNum(p.x), y: toNum(p.y), g: p.group, l: p.label } : null)).filter(p => p && isFinite(p.x) && isFinite(p.y));
+  return cap(Array.isArray(d) ? d : [], 600, 'viz-voronoi points').map(p => (Array.isArray(p) ? { x: toNum(p[0]), y: toNum(p[1]), g: p[2] } : p && typeof p === 'object' ? { x: toNum(p.x), y: toNum(p.y), g: p.group, l: p.label } : null)).filter(p => p && isFinite(p.x) && isFinite(p.y));
 };
 // keep the half-plane (x-ax)*nx + (y-ay)*ny <= 0 side of polygon
 const clip = (poly, ax, ay, nx, ny) => {

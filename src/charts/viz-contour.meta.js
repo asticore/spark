@@ -18,7 +18,7 @@ module.exports = {
   [
     'data-spark-points',
     'false',
-    'Overlay the raw points.'
+    'Overlay the raw points (the first 1 500 are drawn).'
   ],
   [
     'data-spark-height',

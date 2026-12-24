@@ -1,14 +1,14 @@
 /* viz-contour — density contours: gaussian KDE on a grid + marching squares, filled bands.
    <div class="spark-viz-contour" data-spark-thresholds="6" data-spark-points data-spark-data='[{"x":1,"y":2},…]'></div>
    Each threshold fills the region at/above it; stacked low→high they read as isobands. */
-import { COMMON, chart, palette, linear, nice, axes, s, toNum } from './_lib.js';
+import { COMMON, chart, palette, linear, nice, axes, s, toNum, cap } from './_lib.js';
 import { on } from '../core.js';
 
 const json = v => { try { return typeof v === 'string' ? (v.trim() ? JSON.parse(v) : null) : v; } catch (e) { return null; } };
 const pts = d => {
   d = json(d);
   if (d && !Array.isArray(d) && Array.isArray(d.points)) d = d.points;
-  return (Array.isArray(d) ? d : []).slice(0, 5000).map(p => (Array.isArray(p) ? { x: toNum(p[0]), y: toNum(p[1]) } : p && typeof p === 'object' ? { x: toNum(p.x), y: toNum(p.y) } : null)).filter(p => p && isFinite(p.x) && isFinite(p.y));
+  return cap(Array.isArray(d) ? d : [], 5000, 'viz-contour points').map(p => (Array.isArray(p) ? { x: toNum(p[0]), y: toNum(p[1]) } : p && typeof p === 'object' ? { x: toNum(p.x), y: toNum(p.y) } : null)).filter(p => p && isFinite(p.x) && isFinite(p.y));
 };
 // oriented segments per marching-squares case (corners a=TL b=TR c=BR d=BL, bits 8,4,2,1; edges T R B L)
 const SEG = { 1: ['LB'], 2: ['BR'], 3: ['LR'], 4: ['RT'], 6: ['BT'], 7: ['LT'], 8: ['TL'], 9: ['TB'], 11: ['TR'], 12: ['RL'], 13: ['RB'], 14: ['BL'] };
@@ -71,7 +71,7 @@ export default {
         const node = s('path', { d: dstr, 'fill-rule': 'evenodd', class: 'spark-chart__mark spark-chart__fade spark-viz__band', style: `--i:${k};fill:color-mix(in srgb, ${base} ${Math.round(14 + 86 * k / Math.max(1, K - 1))}%, var(--sh-surface, #fff))` }, cg);
         return { node, k };
       });
-      if (o.points && !deco) { const pg = s('g', { class: 'spark-viz__pts', 'aria-hidden': 'true' }, g); P.slice(0, 1500).forEach(p => s('circle', { cx: sx(p.x), cy: sy(p.y), r: 1.6 }, pg)); }
+      if (o.points && !deco) { const pg = s('g', { class: 'spark-viz__pts', 'aria-hidden': 'true' }, g); cap(P, 1500, 'viz-contour drawn points').forEach(p => s('circle', { cx: sx(p.x), cy: sy(p.y), r: 1.6 }, pg)); }
       const band = (px, py) => { // band index (0-based) under a pixel, -1 outside
         const i = Math.round((px - pad.l) / st) + 1, j = Math.round((py - pad.t) / st) + 1;
         if (i < 1 || j < 1 || i > nx || j > ny) return -1;
