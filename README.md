@@ -53,7 +53,7 @@ Without Shine, Spark uses its own indigo default.
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/shine@v1.0.0/dist/shine.min.css">
-<script src="https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark.auto.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/asticore/spark@v0.6.0/dist/spark.auto.min.js" defer></script>
 
 <button class="btn spark-confetti">Party</button>          <!-- fetches features/confetti.min.js -->
 <section class="spark-particles">…</section>               <!-- fetches features/particles.min.js + .css -->
@@ -78,8 +78,8 @@ Every effect has its own `dist/features/<name>.min.js`, plus a `.min.css` where 
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/shine@v1.0.0/dist/shine.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark.min.css">
-<script src="https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/spark@v0.6.0/dist/spark.min.css">
+<script src="https://cdn.jsdelivr.net/gh/asticore/spark@v0.6.0/dist/spark.min.js" defer></script>
 ```
 
 The links name a release, so your page doesn't change when Spark does. To update, change the version in the link.
@@ -87,8 +87,8 @@ The links name a release, so your page doesn't change when Spark does. To update
 Charts and funnels are an optional add-on, so pages without charts never download them. Load order doesn't matter:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark-charts.min.css">
-<script src="https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark-charts.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/spark@v0.6.0/dist/spark-charts.min.css">
+<script src="https://cdn.jsdelivr.net/gh/asticore/spark@v0.6.0/dist/spark-charts.min.js" defer></script>
 ```
 
 You don't need to call anything. Add classes:
