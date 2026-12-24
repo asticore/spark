@@ -1,4 +1,4 @@
-/*! Spark Viz v0.6.0 | MIT | https://github.com/asticore/spark */
+/*! Spark Viz v0.7.0 | MIT | https://github.com/asticore/spark */
 (() => {
   var __defProp = Object.defineProperty;
   var __export = (target, all) => {

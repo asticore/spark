@@ -1,6 +1,6 @@
 # Changelog
 
-## Next
+## v0.7.0
 
 ### New
 - **Translatable labels:** `Spark.add('phrase', { 'No data': 'Keine Daten' })` translates the text Spark shows or announces. `dist/phrases.json` lists every label.
