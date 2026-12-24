@@ -1,7 +1,7 @@
 /* viz-pack — circle packing for a hierarchy. Click a circle to zoom in, click the background (or the focused circle) to zoom out.
    <div class="spark-viz-pack" data-spark-data='{"name":"root","children":[{"name":"a","value":3},{"name":"b","children":[{"name":"c","value":2}]}]}'></div> */
 import { COMMON, chart, palette, s, esc, groupLegend } from './_lib.js';
-import { on, motionOK } from '../core.js';
+import { on, motionOK, phrase } from '../core.js';
 
 const place = (b, a, c) => {
   const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
@@ -112,7 +112,7 @@ export default {
       const { nodes, root } = T;
       if (!root.r) return [];
       const top = root.kids.filter(k => k.r > 0), pal = palette(el, o, top.length);
-      gl.set(top.map((k, i) => ({ key: i, label: k.name || `Group ${i + 1}`, color: pal[i] })));
+      gl.set(top.map((k, i) => ({ key: i, label: k.name || phrase('Group {0}', i + 1), color: pal[i] })));
       const topOf = n => { while (n.depth > 1) n = n.parent; return top.indexOf(n); };
       const hid = n => n.depth > 0 && gl.off(topOf(n));
       const colorOf = n => { while (n.depth > 1) n = n.parent; return pal[top.indexOf(n)] || pal[0]; };
@@ -121,7 +121,7 @@ export default {
         const leaf = !n.kids.length, root0 = !n.depth, c = colorOf(n);
         const node = s('circle', { cx: n.x, cy: n.y, r: n.r, fill: root0 ? 'none' : c, 'fill-opacity': leaf ? 0.8 : 0.06 + 0.05 * n.depth, stroke: root0 ? 'var(--spark-chart-grid)' : c, 'stroke-opacity': 0.55, 'vector-effect': 'non-scaling-stroke', class: 'spark-chart__mark spark-chart__fade', style: `--i:${Math.min(n.depth * 4 + (i % 8), 30)}` }, zg);
         const path = []; for (let q = n; q; q = q.parent) path.unshift(q.name);
-        return { x: 0, y: 0, label: n.name || 'Root', series: n.depth > 1 ? path.slice(1, -1).join(' › ') : '', value: n.value, node, index: i, n, rel: [],
+        return { x: 0, y: 0, label: n.name || phrase('Root'), series: n.depth > 1 ? path.slice(1, -1).join(' › ') : '', value: n.value, node, index: i, n, rel: [],
           html: `<strong>${esc(path.slice(1).join(' › ') || n.name)}</strong><b>${esc(fmt(n.value))}</b>`,
           hit: (px, py) => Math.hypot(px - marks[i].x, py - marks[i].y) <= n.r * K() };
       });

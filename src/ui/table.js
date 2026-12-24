@@ -3,7 +3,7 @@
    <table class="table spark-table" data-spark-search data-spark-page-size="10" data-spark-csv>…</table>
    Data comes from the markup, `data-spark-data` (JSON array of objects/arrays, or CSV text / a URL ending .csv/.json),
    or `spark:data` (detail: array | { columns, rows }). Fires `change` (detail.selected) when the selection changes. */
-import { on, parseCSV } from '../core.js';
+import { on, parseCSV, phrase } from '../core.js';
 import { shineWidgets } from './_shine.js';
 
 const num = v => { const t = String(v).replace(/[\s,$£€%]/g, ''); return t !== '' && /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t) ? parseFloat(t) : NaN; };
@@ -64,7 +64,7 @@ export default {
         const cells = tds.map(td => (td ? td.textContent.trim() : ''));
         return { tr, cells, vals: tds.map((td, i) => (td && td.dataset.sparkValue) ?? cells[i]) };
       });
-      if (!cols.length && rows[0]) cols = rows[0].cells.map((_, i) => 'Column ' + (i + 1));
+      if (!cols.length && rows[0]) cols = rows[0].cells.map((_, i) => phrase('Column {0}', i + 1));
     };
     const fromData = d => {
       const n = normalise(d);
@@ -102,8 +102,8 @@ export default {
       if (empty) { empty.remove(); empty = null; }
       if (!shown.length) {
         empty = mk('tr', 'spark-table__empty');
-        const td = mk('td', '', sh ? null : o.empty); td.colSpan = Math.max(1, cols.length + (o.select ? 1 : 0));
-        if (sh) td.append(mk('div', 'dt-empty', o.empty));
+        const td = mk('td', '', sh ? null : phrase(o.empty)); td.colSpan = Math.max(1, cols.length + (o.select ? 1 : 0));
+        if (sh) td.append(mk('div', 'dt-empty', phrase(o.empty)));
         empty.append(td); tb.append(empty);
       }
       table.querySelectorAll('thead tr:first-child th[aria-sort]').forEach(th => th.setAttribute('aria-sort', 'none'));
@@ -111,11 +111,11 @@ export default {
       if (all) { all.checked = !!shown.length && shown.every(r => selected.has(r)); all.indeterminate = !all.checked && shown.some(r => selected.has(r)); }
       if (o.pageSize > 0) {
         pager.hidden = pages < 2;
-        pager.querySelector('.dt-info, .spark-table__info').textContent = view.length ? `${page * size + 1}–${page * size + shown.length} of ${view.length}` : '0 of 0';
+        pager.querySelector('.dt-info, .spark-table__info').textContent = view.length ? phrase('{0}–{1} of {2}', page * size + 1, page * size + shown.length, view.length) : phrase('{0} of {1}', 0, 0);
         pager.querySelector('[data-p="prev"]').disabled = page <= 0;
         pager.querySelector('[data-p="next"]').disabled = page >= pages - 1;
       }
-      if (announce) live.textContent = `${view.length} row${view.length === 1 ? '' : 's'}`;
+      if (announce) live.textContent = phrase(view.length === 1 ? '{0} row' : '{0} rows', view.length);
     }
     const headCell = i => table.querySelector(`thead tr:first-child > :nth-child(${i + 1 + (o.select ? 1 : 0)})`);
 
@@ -125,7 +125,7 @@ export default {
       if (!row0) return;
       if (o.select) {
         const th = mk('th', 'spark-table__sel'); th.scope = 'col';
-        all = mk('input', 'checkbox'); all.type = 'checkbox'; all.setAttribute('aria-label', 'Select all rows');
+        all = mk('input', 'checkbox'); all.type = 'checkbox'; all.setAttribute('aria-label', phrase('Select all rows'));
         th.append(all); row0.prepend(th); undo.push(() => th.remove());
         offs.push(on(all, 'change', e => {
           quiet(e); // listeners get one `change`, the one with detail.selected
@@ -136,7 +136,7 @@ export default {
       }
       rows.forEach(r => {
         if (o.select) {
-          const td = mk('td', 'spark-table__sel'), b = mk('input', 'checkbox'); b.type = 'checkbox'; b.setAttribute('aria-label', 'Select row');
+          const td = mk('td', 'spark-table__sel'), b = mk('input', 'checkbox'); b.type = 'checkbox'; b.setAttribute('aria-label', phrase('Select row'));
           keep(r.tr, 'class'); keep(r.tr, 'aria-selected'); undo.push(() => td.remove());
           td.append(b); r.tr.prepend(td); r.box = b;
           offs.push(on(b, 'change', e => { quiet(e); b.checked ? selected.add(r) : selected.delete(r); mark(r.tr, b.checked); render(); fire(); }));
@@ -156,7 +156,7 @@ export default {
         const fr = mk('tr', 'spark-table__filters');
         if (o.select) fr.append(mk('th', ''));
         cols.forEach((c, i) => {
-          const th = mk('th', ''), inp = mk('input', 'input input-sm'); inp.type = 'search'; inp.placeholder = 'Filter'; inp.setAttribute('aria-label', 'Filter ' + c);
+          const th = mk('th', ''), inp = mk('input', 'input input-sm'); inp.type = 'search'; inp.placeholder = phrase('Filter'); inp.setAttribute('aria-label', phrase('Filter {0}', c));
           colF[i] = ''; th.append(inp); fr.append(th);
           offs.push(on(inp, 'change', quiet), on(inp, 'input', () => { colF[i] = inp.value.trim().toLowerCase(); page = 0; render(true); }));
         });
@@ -166,12 +166,12 @@ export default {
 
     const buildBar = () => {
       if (o.search) {
-        const inp = mk('input', sh ? 'input input-sm dt-search' : 'input input-sm spark-table__search'); inp.type = 'search'; inp.placeholder = o.placeholder; inp.setAttribute('aria-label', 'Search table');
+        const inp = mk('input', sh ? 'input input-sm dt-search' : 'input input-sm spark-table__search'); inp.type = 'search'; inp.placeholder = phrase(o.placeholder); inp.setAttribute('aria-label', phrase('Search table'));
         bar.append(inp);
         offs.push(on(inp, 'change', quiet), on(inp, 'input', () => { query = inp.value.trim().toLowerCase(); page = 0; render(true); }));
       }
       if (o.columns && cols.length) {
-        const d = mk('details', 'spark-table__cols'), sm = mk('summary', 'btn btn-sm btn-outline', 'Columns'), list = mk('div', 'spark-table__colist');
+        const d = mk('details', 'spark-table__cols'), sm = mk('summary', 'btn btn-sm btn-outline', phrase('Columns')), list = mk('div', 'spark-table__colist');
         cols.forEach((c, i) => {
           const lab = mk('label', ''), cb = mk('input', 'checkbox'); cb.type = 'checkbox'; cb.checked = true;
           lab.append(cb, document.createTextNode(' ' + c)); list.append(lab);
@@ -185,7 +185,7 @@ export default {
         d.append(sm, list); bar.append(d);
       }
       if (o.csv) {
-        const b = mk('button', 'btn btn-sm btn-outline spark-table__csv', 'Download CSV'); b.type = 'button';
+        const b = mk('button', 'btn btn-sm btn-outline spark-table__csv', phrase('Download CSV')); b.type = 'button';
         bar.append(b);
         offs.push(on(b, 'click', () => {
           const keep = cols.map((_, i) => i).filter(i => !hiddenCols.has(i));
@@ -200,7 +200,7 @@ export default {
       if (o.pageSize > 0) {
         pager.append(mk('span', sh ? 'dt-info' : 'spark-table__info'));
         ['prev', 'next'].forEach(k => {
-          const b = mk('button', 'btn btn-sm btn-outline', k === 'prev' ? 'Previous' : 'Next'); b.type = 'button'; b.dataset.p = k;
+          const b = mk('button', 'btn btn-sm btn-outline', phrase(k === 'prev' ? 'Previous' : 'Next')); b.type = 'button'; b.dataset.p = k;
           pager.append(b);
           offs.push(on(b, 'click', () => { page += k === 'prev' ? -1 : 1; render(true); }));
         });

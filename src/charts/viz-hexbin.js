@@ -2,7 +2,7 @@
    <div class="spark-viz-hexbin" data-spark-radius="16" data-spark-data='[{"x":1,"y":2},{"x":1.2,"y":2.1}]'></div>
    Points: [{x,y}] or [[x,y]] (or {"points":[…]}). Bin colour = one Shine colour mixed toward the surface. */
 import { COMMON, chart, palette, linear, nice, axes, s, esc, toNum, cap } from './_lib.js';
-import { on } from '../core.js';
+import { on, phrase } from '../core.js';
 
 const json = v => { try { return typeof v === 'string' ? (v.trim() ? JSON.parse(v) : null) : v; } catch (e) { return null; } };
 const pts = d => {
@@ -45,7 +45,7 @@ export default {
       const hg = s('g', { class: 'spark-viz__hexes' }, g);
       return L.map((b, i) => {
         const node = s('path', { d: hex, transform: `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)})`, class: 'spark-chart__mark spark-chart__fade spark-viz__hex', style: `--i:${i % 20};fill:color-mix(in srgb, ${colors[0]} ${Math.round(18 + 82 * b.n / max)}%, var(--sh-surface, #fff))` }, hg);
-        return { x: b.x, y: b.y, label: `${fmt(sx.invert(b.x))}, ${fmt(sy.invert(b.y))}`, value: b.n, valueText: `${b.n} point${b.n === 1 ? '' : 's'}`, node, index: i, hit: (qx, qy) => Math.hypot(qx - b.x, qy - b.y) <= r * SIN };
+        return { x: b.x, y: b.y, label: `${fmt(sx.invert(b.x))}, ${fmt(sy.invert(b.y))}`, value: b.n, valueText: phrase(b.n === 1 ? '{0} point' : '{0} points', b.n), node, index: i, hit: (qx, qy) => Math.hypot(qx - b.x, qy - b.y) <= r * SIN };
       });
     };
     draw.radius = 1;

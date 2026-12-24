@@ -2,7 +2,7 @@
    <div class="spark-viz-chord" data-spark-labels="A|B|C" data-spark-data="[[0,5,2],[3,0,4],[1,2,0]]"></div>
    or data-spark-data='{"labels":["A","B"],"matrix":[[0,5],[3,0]]}' */
 import { COMMON, chart, palette, polar, s, esc } from './_lib.js';
-import { on } from '../core.js';
+import { on, phrase } from '../core.js';
 
 const TAU = Math.PI * 2;
 const norm = (d, o) => {
@@ -45,7 +45,7 @@ export default {
         const [a0, a1] = A[i], m = (a0 + a1) / 2, e = Math.min(a1, a0 + TAU - 1e-4), c = polar(cx, cy, (R + ri) / 2, m);
         const node = s('path', { d: `M${P(R, a0)}${arc(R, a0, e)}L${P(ri, e)}${arc(ri, e, a0, 0)}Z`, fill: pal[i], class: 'spark-chart__mark spark-chart__fade', style: `--i:${i}` }, g);
         marks.push({ x: c[0], y: c[1], label: L[i], value: tot[i], node, index: i, rel: [], hit: hit(node),
-          html: `<strong>${esc(L[i])}</strong><span>out ${esc(fmt(out[i]))} · in ${esc(fmt(inn[i]))}</span>` });
+          html: `<strong>${esc(L[i])}</strong><span>${esc(phrase('out {0} · in {1}', fmt(out[i]), fmt(inn[i])))}</span>` });
         if (!deco) {
           const [x, y] = polar(cx, cy, R + 8, m), sn = Math.sin(m), cs = Math.cos(m);
           s('text', { x, y, 'text-anchor': sn > 0.1 ? 'start' : sn < -0.1 ? 'end' : 'middle', 'dominant-baseline': cs > 0.3 ? 'auto' : cs < -0.3 ? 'hanging' : 'middle', class: 'spark-chart__value spark-viz__label spark-chart__fade', style: `--i:${i}` }, g).textContent = L[i];

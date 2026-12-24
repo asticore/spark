@@ -1,6 +1,6 @@
 /* totop — back-to-top button that appears after scrolling.
    <button class="btn spark-totop" aria-label="Back to top">↑</button> */
-import { onScroll, motionOK, on } from '../core.js';
+import { onScroll, motionOK, on, phrase } from '../core.js';
 
 export default {
   name: 'totop',
@@ -9,7 +9,7 @@ export default {
   init(el, o) {
     const type = el.getAttribute('type'), label = el.hasAttribute('aria-label');
     if (el.tagName === 'BUTTON' && !type) el.type = 'button';
-    if (!label && !el.textContent.trim().replace(/[↑^▲]/g, '')) el.setAttribute('aria-label', 'Back to top');
+    if (!label && !el.textContent.trim().replace(/[↑^▲]/g, '')) el.setAttribute('aria-label', phrase('Back to top'));
     let mark = false;
     const clear = () => { if (mark) { mark = false; document.body.removeAttribute('tabindex'); } };
     const stop = onScroll(y => el.classList.toggle('is-shown', y > o.show));

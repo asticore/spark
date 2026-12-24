@@ -1,7 +1,7 @@
 /* chart-waterfall — running-total bars: values are deltas, data-spark-totals marks which bars are totals.
    <div class="spark-chart-waterfall" data-spark-data="100,30,-20,15,-10,0" data-spark-labels="Start|Sales|Refunds|Upsell|Costs|End" data-spark-totals="0|5"></div> */
 import { COMMON, chart, nice, linear, band, axes, s, esc } from './_lib.js';
-import { cssVar } from '../core.js';
+import { cssVar, phrase } from '../core.js';
 
 export default {
   name: 'chart-waterfall',
@@ -42,7 +42,7 @@ export default {
         }
         return {
           x: b.x(i) + b.bw / 2, y: top, label: data.labels[i], value: k.d, node, index: i,
-          html: `<strong>${esc(data.labels[i])}</strong>` + (k.isT ? '' : `<span>Change <b>${esc(sg(k.v))}</b></span>`) + `<span>Total <b>${esc(fmt(k.run))}</b></span>`,
+          html: `<strong>${esc(data.labels[i])}</strong>` + (k.isT ? '' : `<span>${esc(phrase('Change'))} <b>${esc(sg(k.v))}</b></span>`) + `<span>${esc(phrase('Total'))} <b>${esc(fmt(k.run))}</b></span>`,
           hit: (px, py) => px >= b.x(i) && px <= b.x(i) + b.bw && py >= pad.t && py <= h - pad.b,
         };
       });

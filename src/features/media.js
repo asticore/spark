@@ -2,7 +2,7 @@
    <video class="spark-media" muted playsinline loop data-spark-src="clip.mp4" poster="p.jpg"></video>
    Or a container with videos: <div class="spark-media" data-spark-play="hover">…<video>…</div>
    play: view (default) | hover (also data-spark-hover) | none. Reduced motion: no autoplay, poster + play control. */
-import { on, onVisible, motionOK, finePointer } from '../core.js';
+import { on, onVisible, motionOK, finePointer, phrase } from '../core.js';
 
 export default {
   name: 'media',
@@ -42,7 +42,7 @@ export default {
       });
       if (el !== vids[0]) {
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'spark-media__play'; b.setAttribute('aria-label', 'Play video');
+        b.type = 'button'; b.className = 'spark-media__play'; b.setAttribute('aria-label', phrase('Play video'));
         b.addEventListener('click', () => { play(); b.hidden = true; });
         let restore = false;
         if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restore = true; }
@@ -53,8 +53,8 @@ export default {
       vids.forEach(v => v.pause());
       if (finePointer()) offs.push(on(el, 'pointerenter', play), on(el, 'pointerleave', stop));
       else { // touch: tap toggles
-        let playing = false;
-        offs.push(on(el, 'click', () => { playing = !playing; playing ? play() : stop(); }));
+        let was = true; // paused before this tap (its focusin already starts the video)
+        offs.push(on(el, 'pointerdown', () => { was = vids[0].paused; }), on(el, 'click', () => (was ? play() : stop())));
       }
       offs.push(on(el, 'focusin', play), on(el, 'focusout', stop));
     } else if (o.play === 'view') {

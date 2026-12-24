@@ -14,6 +14,7 @@ export declare const features: SparkApi['features'];
 export declare const add: SparkApi['add'];
 export declare const get: SparkApi['get'];
 export declare const list: SparkApi['list'];
+export declare const phrase: SparkApi['phrase'];
 export declare const setData: SparkApi['setData'];
 export declare const parseCSV: SparkApi['parseCSV'];
 export declare const chartSource: SparkApi['chartSource'];

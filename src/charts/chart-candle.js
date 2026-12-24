@@ -2,7 +2,7 @@
    <div class="spark-chart-candle" data-spark-data='[{"label":"Mon","o":10,"h":14,"l":9,"c":13,"v":900}]'></div>
    Or series arrays named/ordered open|high|low|close|volume. */
 import { COMMON, chart, nice, linear, band, axes, s, esc, mx, mn, idxRange, toNum } from './_lib.js';
-import { on, cssVar } from '../core.js';
+import { on, cssVar, phrase } from '../core.js';
 
 const KEYS = ['o', 'h', 'l', 'c', 'v'];
 const objRows = r => {
@@ -64,10 +64,10 @@ export default {
           const t = Math.min(y(d.o), y(d.c));
           s('rect', { x: x - bw / 2, y: t, width: bw, height: Math.max(1, Math.abs(y(d.o) - y(d.c))), rx: bw > 6 ? 1.5 : 0, fill: col }, sh);
         }
-        const chg = d.o ? ((d.c - d.o) / d.o) * 100 : 0, row = (k, v) => `<span>${k} <b>${esc(fmt(v))}</b></span>`;
+        const chg = d.o ? ((d.c - d.o) / d.o) * 100 : 0, row = (k, v) => `<span>${esc(k)} <b>${esc(fmt(v))}</b></span>`;
         return {
           x, y: y(d.h), label: d.label, value: d.c, node, index: i + za, xOnly: true, group: i,
-          html: `<strong>${esc(d.label)}</strong>${row('O', d.o)}${row('H', d.h)}${row('L', d.l)}${row('C', d.c)}` + (d.v ? row('Vol', d.v) : '') + `<span style="color:${col}">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</span>`,
+          html: `<strong>${esc(d.label)}</strong>${row(phrase('O'), d.o)}${row(phrase('H'), d.h)}${row(phrase('L'), d.l)}${row(phrase('C'), d.c)}` + (d.v ? row(phrase('Vol'), d.v) : '') + `<span style="color:${col}">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</span>`,
         };
       });
     };

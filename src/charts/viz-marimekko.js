@@ -1,5 +1,6 @@
 /* viz-marimekko — mosaic: column width ∝ column total, segment height ∝ share of the column.
    <div class="spark-viz-marimekko" data-spark-labels="Asia|EU|US" data-spark-data='[{"name":"A","data":[40,20,30]},{"name":"B","data":[10,25,5]}]'></div> */
+import { phrase } from '../core.js';
 import { COMMON, chart, s, esc } from './_lib.js';
 
 export default {
@@ -43,7 +44,7 @@ export default {
           }
           const cy = y, sy = x, sw = cw, shh = sh;
           marks.push({ x: x + cw / 2, y: y + sh / 2, label, series: sr.name, value: v, node, index: i, group: sr.index,
-            html: `<strong>${esc(label)}</strong><span>${esc(sr.name)}</span><b>${esc(fmt(v))}</b><span>${(v / tot[i] * 100).toFixed(1)}% of ${esc(label)} · ${pct(v)} of total</span>`,
+            html: `<strong>${esc(label)}</strong><span>${esc(sr.name)}</span><b>${esc(fmt(v))}</b><span>${esc(phrase('{0}% of {1}', (v / tot[i] * 100).toFixed(1), label))} · ${esc(phrase('{0} of total', pct(v)))}</span>`,
             hit: (px, py) => px >= sy && px <= sy + sw && py >= cy && py <= cy + shh });
         });
         x += cw + o.gap;

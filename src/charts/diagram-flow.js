@@ -5,7 +5,7 @@
    Edges: a>b solid, a~>b dashed, a=>b thick, a<>b both ways; ":label"; ER cardinality ":1..n" (1, n, 0n, 01).
    Place nodes with data-spark-cell="col,row[,colspan,rowspan]" (+ data-spark-cols), or data-spark-layout="auto"
    (direction TB|LR), or swimlanes data-spark-lanes="A|B" + data-spark-lane on nodes. data-spark-group="Name" boxes nodes. */
-import { on, onVisible, rafThrottle, motionOK } from '../core.js';
+import { on, onVisible, rafThrottle, motionOK, phrase } from '../core.js';
 import { s, esc, palette } from './_lib.js';
 
 const OPS = /^([^<~=>:\s][^<~=>:]*?)\s*(<>|~>|=>|>)\s*([^:]+?)\s*(?::(.*))?$/;
@@ -75,14 +75,18 @@ export default {
     const cell = (n, c, r, cs = 1, rs = 1) => { set(n, 'gridColumn', `${c} / span ${cs}`); set(n, 'gridRow', `${r} / span ${rs}`); };
     const lanes = o.lanes;
     if (lanes.length || o.layout === 'auto') {
-      const ids = [...byId.keys()]; // every node, including those inside [data-spark-group] wrappers
-      const wraps = [...el.querySelectorAll('[data-spark-group]')];
-      const { r, back } = rankOf(ids, edges);
+      // boxes: groups that hold nodes; `inside` lists the node ids of each. An edge to a box's own id counts for all of its nodes.
+      const all = [...byId.keys()], boxes = [...el.querySelectorAll('[data-spark-group]')];
+      const inside = new Map(boxes.map(W => [W, all.filter(id => byId.get(id) !== W && W.contains(byId.get(id)) && !byId.get(id).hasAttribute('data-spark-group'))]).filter(x => x[1].length));
+      const ids = all.filter(id => !inside.has(byId.get(id)));
+      const ends = id => inside.get(byId.get(id)) || [id];
+      const links = edges.flatMap(e => ends(e.a).flatMap(a => ends(e.b).filter(x => x !== a && !(ends(e.a).includes(x) || ends(e.b).includes(a))).map(x => ({ a, b: x }))));
+      const owner = n => { const p = n.parentElement.closest('[data-spark-group]'); return inside.has(p) ? p : el; };
+      const { r, back } = rankOf(ids, links);
       const R = Math.max(0, ...r.values());
       const layers = Array.from({ length: R + 1 }, () => []);
       ids.forEach(i => layers[r.get(i)].push(i));
-      const pos = new Map(), fw = edges.filter(e => !back.has(e.a + '>' + e.b) && r.has(e.a) && r.has(e.b));
-      const place = () => layers.forEach(L => L.forEach((id, k) => pos.set(id, k)));
+      const pos = new Map(), fw = links.filter(e => !back.has(e.a + '>' + e.b));
       const order = (li, down) => {
         const L = layers[li], b = new Map(L.map(id => {
           const ns = fw.map(e => (down ? (e.b === id ? e.a : null) : (e.a === id ? e.b : null))).filter(x => x != null);
@@ -90,73 +94,72 @@ export default {
         }));
         L.sort((x, y) => b.get(x) - b.get(y)); L.forEach((id, k) => pos.set(id, k));
       };
-      place();
+      layers.forEach(L => L.forEach((id, k) => pos.set(id, k)));
       for (let i = 0; i < 3; i++) { for (let l = 1; l <= R; l++) order(l, true); for (let l = R - 1; l >= 0; l--) order(l, false); }
-      // keep a group's members adjacent within each layer so its box stays compact
-      const topW = id => { let w = null; for (let q = byId.get(id).parentElement; q && q !== el; q = q.parentElement) if (q.hasAttribute('data-spark-group')) w = q; return w; };
-      if (wraps.length) {
-        // order layers by (group's mean relative position, own position) so groups keep consistent left/right bands in every layer
-        const rel = id => (pos.get(id) + 0.5) / layers[r.get(id)].length, sum = new Map();
-        ids.forEach(id => { const w = topW(id); if (w) { const q = sum.get(w) || (sum.set(w, [0, 0]), sum.get(w)); q[0] += rel(id); q[1]++; } });
-        const key = id => { const w = topW(id), q = w && sum.get(w); return q ? q[0] / q[1] : rel(id); };
-        const K = new Map(ids.map(id => [id, key(id)]));
-        layers.forEach(L => { L.sort((x, y) => K.get(x) - K.get(y) || (topW(x) === topW(y) ? pos.get(x) - pos.get(y) : 0)); });
-        place();
-      }
+      // the nodes and boxes directly inside X
+      const unitsOf = X => [...ids.filter(id => owner(byId.get(id)) === X).map(id => ({ n: byId.get(id), ids: [id] })), ...[...inside].filter(([W]) => owner(W) === X).map(([W, m]) => ({ n: W, ids: m, box: true }))];
+      const range = (L, m) => { const v = L.map(id => m.get(id)); return [Math.min(...v), Math.max(...v)]; };
+      const boxed = (W, cols, rows) => {
+        set(W, 'justifySelf', 'stretch'); set(W, 'alignSelf', 'stretch');
+        gridify(W, cols); set(W, 'gridTemplateRows', rows);
+      };
       if (lanes.length) {
-        const laneIdx = n => { const v = n.dataset.sparkLane; const i = lanes.indexOf(v); return i >= 0 ? i : Math.max(0, (parseInt(v, 10) || 1) - 1); };
-        let cols = R + 1;
-        byId.forEach((n, id) => {
-          const m = (n.dataset.sparkCell || '').split(',').map(x => parseInt(x, 10));
-          const c = m[0] || (r.get(id) ?? 0) + 1; cols = Math.max(cols, c);
-          cell(n, c, laneIdx(n) + 1);
+        const laneOf = n => { const h = n.closest('[data-spark-lane]'), v = h && el.contains(h) ? h.dataset.sparkLane : '', i = lanes.indexOf(v); return Math.min(lanes.length - 1, i >= 0 ? i : Math.max(0, (parseInt(v, 10) || 1) - 1)); };
+        const own = id => parseInt(byId.get(id).dataset.sparkCell, 10) || 0; // the author's column
+        const lane = new Map(ids.map(id => [id, laneOf(byId.get(id))])), col = new Map(ids.map(id => [id, own(id) || r.get(id) + 1]));
+        /* Columns follow the flow. A node or box that would land on another one moves right, and takes what follows it along. */
+        const settle = X => {
+          const U = unitsOf(X), done = [];
+          U.forEach(u => { if (u.box) settle(u.n); u.fixed = !u.box && own(u.ids[0]); u.l = range(u.ids, lane); u.c = range(u.ids, col); u.p = pos.get(u.ids[0]); });
+          U.sort((a, b) => !!b.fixed - !!a.fixed || a.c[0] - b.c[0] || a.p - b.p).forEach(u => {
+            let d = 0;
+            if (!u.fixed) {
+              fw.forEach(e => { if (u.ids.includes(e.b) && !own(e.a) && done.some(v => v.ids.includes(e.a))) d = Math.max(d, col.get(e.a) + 1 - col.get(e.b)); });
+              while (done.some(v => u.c[0] + d <= v.c[1] && u.c[1] + d >= v.c[0] && u.l[0] <= v.l[1] && u.l[1] >= v.l[0])) d++;
+            }
+            u.ids.forEach(id => col.set(id, col.get(id) + d));
+            u.c = [u.c[0] + d, u.c[1] + d]; done.push(u);
+          });
+        };
+        settle(el);
+        const fill = (X, c0, l0) => unitsOf(X).forEach(u => {
+          if (u.n.parentElement !== X) return;
+          const c = range(u.ids, col), l = range(u.ids, lane), cs = c[1] - c[0] + 1, rs = l[1] - l[0] + 1;
+          cell(u.n, c[0] - c0 + 1, l[0] - l0 + 1, cs, rs);
+          if (!u.box) return;
+          boxed(u.n, cs, `repeat(${rs},minmax(0,1fr))`);
+          set(u.n, 'gridTemplateColumns', 'subgrid'); set(u.n, 'gridTemplateRows', 'subgrid'); // line up with the lanes; ignored by browsers without subgrid
+          fill(u.n, c[0], l[0]);
         });
-        gridify(el, cols); set(el, 'gridTemplateRows', `repeat(${lanes.length},minmax(var(--spark-lane-h,5.5rem),auto))`);
+        fill(el, 1, 0);
+        gridify(el, Math.max(R + 1, ...col.values())); set(el, 'gridTemplateRows', `repeat(${lanes.length},minmax(var(--spark-lane-h,5.5rem),auto))`);
         addCls(el, 'spark-diagram--lanes');
       } else {
-        const LR = /^l/i.test(o.direction), mx = Math.max(...layers.map(L => L.length));
-        const A = new Map(), AT = new Map(), used = layers.map(() => new Set());
-        ids.forEach(id => AT.set(id, 1 + (mx - layers[r.get(id)].length) + 2 * pos.get(id)));
-        let span = mx * 2;
-        if (wraps.length) { // snap a group's members to the column band of its first member so group boxes stay disjoint
-          const anchor = new Map();
-          layers.forEach((L, li) => {
-            L.filter(id => !topW(id)).forEach(id => used[li].add(AT.get(id)));
-            const seen = new Map();
-            L.filter(id => topW(id)).forEach(id => {
-              const w = topW(id), n = seen.get(w) || 0;
-              seen.set(w, n + 1);
-              if (!anchor.has(w)) { anchor.set(w, AT.get(id)); used[li].add(AT.get(id)); return; }
-              let c = anchor.get(w) + 2 * n;
-              for (let q = 0; q < 8 && used[li].has(c); q++) c += 2;
-              if (!used[li].has(c)) { AT.set(id, c); used[li].add(c); } else used[li].add(AT.get(id));
-            });
-          });
-          AT.forEach(c => { span = Math.max(span, c + 1); });
-        }
-        ids.forEach(id => {
-          const at = AT.get(id);
-          A.set(id, LR ? { c: r.get(id) + 1, r: at, cs: 1, rs: 2 } : { c: at, r: r.get(id) + 1, cs: 2, rs: 1 });
+        const LR = /^l/i.test(o.direction), rel = id => (pos.get(id) + 0.5) / layers[r.get(id)].length;
+        /* Every node (2 tracks wide) and every box gets tracks of its own for all the ranks it covers, so boxes can't overlap.
+           Packed once towards the start and once towards the end; halfway between the two is centred and still free of overlap. */
+        const pack = X => {
+          const U = unitsOf(X);
+          U.forEach(u => { u.in = u.box && pack(u.n); u.w = u.box ? u.in.w : 2; u.r = range(u.ids, r); u.k = u.ids.reduce((a, id) => a + rel(id), 0) / u.ids.length; });
+          U.sort((a, b) => a.k - b.k);
+          const hit = (a, b) => a.r[0] <= b.r[1] && a.r[1] >= b.r[0];
+          U.forEach((u, i) => { u.lo = Math.max(0, ...U.slice(0, i).filter(v => hit(u, v)).map(v => v.lo + v.w)); });
+          const w = Math.max(0, ...U.map(u => u.lo + u.w));
+          for (let i = U.length - 1; i >= 0; i--) U[i].hi = Math.min(w, ...U.slice(i + 1).filter(v => hit(U[i], v)).map(v => v.hi)) - U[i].w;
+          return { U, w };
+        };
+        const fill = (X, { U }, r0) => U.forEach(u => {
+          if (u.n.parentElement !== X) return;
+          const at = (u.lo + u.hi) / 2 + 1, k = u.r[0] - r0 + 1, len = u.r[1] - u.r[0] + 1;
+          if (LR) cell(u.n, k, at, len, u.w); else cell(u.n, at, k, u.w, len);
+          if (!u.box) return;
+          boxed(u.n, LR ? len : u.w, `repeat(${LR ? u.w : len},auto)`);
+          fill(u.n, u.in, u.r[0]);
         });
-        // a group wrapper spans the cells of its members and lays them out in its own sub-grid
-        const box = W => {
-          let c0 = 1e9, r0 = 1e9, c1 = 0, r1 = 0;
-          ids.forEach(id => { if (!W.contains(byId.get(id))) return; const a = A.get(id); c0 = Math.min(c0, a.c); r0 = Math.min(r0, a.r); c1 = Math.max(c1, a.c + a.cs - 1); r1 = Math.max(r1, a.r + a.rs - 1); });
-          return c1 ? { c: c0, r: r0, cs: c1 - c0 + 1, rs: r1 - r0 + 1 } : null;
-        };
-        const fill = (X, ox, oy) => {
-          ids.forEach(id => { const n = byId.get(id); if (n.parentElement === X) { const a = A.get(id); cell(n, a.c - ox + 1, a.r - oy + 1, a.cs, a.rs); } });
-          wraps.forEach(W => {
-            const b = W.parentElement === X && box(W);
-            if (!b) return;
-            cell(W, b.c - ox + 1, b.r - oy + 1, b.cs, b.rs); set(W, 'justifySelf', 'stretch'); set(W, 'alignSelf', 'stretch');
-            gridify(W, b.cs); set(W, 'gridTemplateRows', `repeat(${b.rs},auto)`);
-            fill(W, b.c, b.r);
-          });
-        };
-        fill(el, 1, 1);
-        gridify(el, LR ? R + 1 : span);
-        if (LR) set(el, 'gridTemplateRows', `repeat(${span},auto)`);
+        const P = pack(el);
+        fill(el, P, 0);
+        gridify(el, LR ? R + 1 : P.w);
+        if (LR) set(el, 'gridTemplateRows', `repeat(${P.w},auto)`);
       }
     } else {
       [el, ...el.querySelectorAll('[data-spark-group]')].forEach(c => {
@@ -181,7 +184,7 @@ export default {
     const attrs = [];
     const setAttr = (n, k, v) => { if (!n.hasAttribute(k)) { n.setAttribute(k, v); attrs.push([n, k]); } };
     setAttr(el, 'role', 'group');
-    setAttr(el, 'aria-label', o.title || 'Diagram');
+    setAttr(el, 'aria-label', o.title || phrase('Diagram'));
 
     /* ---------- svg + screen-reader list */
     const svg = s('svg', { class: 'spark-diagram__svg', 'aria-hidden': 'true' });

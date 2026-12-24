@@ -1,7 +1,7 @@
 /* chart-flow — lightweight Sankey for funnels and journeys.
    <div class="spark-chart-flow" data-spark-data='{"nodes":[{"name":"Visit"},{"name":"Signup"}],"links":[{"source":0,"target":1,"value":120}]}'></div> */
 import { COMMON, chart, palette, s, esc } from './_lib.js';
-import { on } from '../core.js';
+import { on, phrase } from '../core.js';
 
 const safe = v => {
   const d = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
@@ -53,7 +53,7 @@ export default {
         const A = all[l.s], B = all[l.t], x0 = A.x + nw, x1 = B.x, xm = (x0 + x1) / 2, lw = l.v * ky;
         const node = s('path', { d: `M${x0},${l.sy}C${xm},${l.sy} ${xm},${l.ty} ${x1},${l.ty}`, fill: 'none', stroke: pal[A.i], 'stroke-opacity': .35, 'stroke-width': lw, pathLength: 1, class: 'spark-chart__mark spark-chart__draw', style: `--i:${i}` }, g);
         marks.push({ x: xm, y: (l.sy + l.ty) / 2, label: `${A.name} → ${B.name}`, value: l.v, node, index: i, rel: [A.mi, B.mi],
-          html: `<strong>${esc(A.name)} → ${esc(B.name)}</strong><b>${esc(fmt(l.v))} (${Math.round(l.v / A.v * 100)}% of ${esc(A.name)})</b>`,
+          html: `<strong>${esc(A.name)} → ${esc(B.name)}</strong><b>${esc(fmt(l.v))} (${esc(phrase('{0}% of {1}', Math.round(l.v / A.v * 100), A.name))})</b>`,
           hit(px, py) {
             if (px < x0 || px > x1) return false;
             let a = 0, b = 1, t = .5;

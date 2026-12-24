@@ -2,7 +2,7 @@
    <div class="spark-diagram-cycle" data-spark-labels="Plan|Build|Measure|Learn" data-spark-descriptions="Pick a bet|Ship it|Watch the numbers|Decide what's next" data-spark-center="Product loop"></div>
    JSON items also work: [{"label":"Plan","desc":"Pick a bet"}] */
 import { COMMON, chart, palette, polar, s, esc } from './_lib.js';
-import { on } from '../core.js';
+import { on, phrase } from '../core.js';
 
 const wrap = (t, n) => { const out = []; let l = ''; String(t).split(/\s+/).forEach(wd => { if (l && (l + ' ' + wd).length > n) { out.push(l); l = wd; } else l = l ? l + ' ' + wd : wd; }); if (l) out.push(l); return out.slice(0, 3); };
 const descs = d => { const a = Array.isArray(d) ? d : d && (d.items || d.descriptions); return Array.isArray(a) ? a.map(q => (q && typeof q === 'object' ? q.desc ?? q.description : q) ?? '') : []; };
@@ -63,7 +63,7 @@ export default {
         }
         const d = D[i] ? String(D[i]) : (o.descriptions[i] || '');
         return {
-          x, y, label, value: i + 1, valueText: d || `Step ${i + 1} of ${n}`, node, index: i,
+          x, y, label, value: i + 1, valueText: d || phrase('Step {0} of {1}', i + 1, n), node, index: i,
           hit: (px, py) => Math.hypot(px - x, py - y) <= nr + 8,
           html: `<strong>${i + 1}. ${esc(label)}</strong>` + (d ? `<span style="white-space:normal;max-inline-size:16rem">${esc(d)}</span>` : ''),
         };

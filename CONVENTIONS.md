@@ -46,6 +46,7 @@ export default {
 - Cleanup must remove listeners, timers, rAF, observers, injected nodes and inline styles. `Spark.refresh(el)` = destroy + init.
 - Use core helpers instead of private copies: `onVisible` (shared IntersectionObserver per rootMargin), `onScroll`
   (one shared passive scroll/resize rAF loop), `rafThrottle`, `on`, `motionOK`, `finePointer`, `themeColor`, `cssVar`.
+- Text that Spark itself shows or announces goes through `phrase('Step {0} of {1}', i, n)`, with the whole sentence as a literal so `dist/phrases.json` picks it up. Escape the result in HTML like any other text.
 - Never throw on bad input: fall back to defaults.
 
 ## Naming

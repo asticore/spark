@@ -26,6 +26,7 @@
     nice: () => nice,
     palette: () => palette,
     parseData: () => parseData,
+    pinch: () => pinch,
     polar: () => pt,
     runs: () => runs,
     s: () => s,
@@ -35,6 +36,7 @@
 
   // spark-host:spark-core
   var get = (...a) => window.Spark.get(...a);
+  var phrase = (...a) => window.Spark.phrase(...a);
   var parseCSV = (...a) => window.Spark.parseCSV(...a);
   var motionOK = (...a) => window.Spark.motionOK(...a);
   var on = (...a) => window.Spark.on(...a);
@@ -91,7 +93,7 @@
     if (!rows.length) return null;
     const head = rows[0].slice(1).some((c) => c.trim() !== "" && Number.isNaN(parseFloat(c)));
     const body = head ? rows.slice(1) : rows, names = head ? rows[0].slice(1) : [];
-    return { labels: body.map((r) => r[0]), series: Array.from({ length: Math.max(0, mx(rows.map((r) => r.length), 0) - 1) }, (_, i) => ({ name: names[i] || `Series ${i + 1}`, values: body.map((r) => num(r[i + 1])) })) };
+    return { labels: body.map((r) => r[0]), series: Array.from({ length: Math.max(0, mx(rows.map((r) => r.length), 0) - 1) }, (_, i) => ({ name: names[i] || phrase("Series {0}", i + 1), values: body.map((r) => num(r[i + 1])) })) };
   }
   var isUrl = (t) => !/[\n,]/.test(t) && /^(https?:\/\/|\/|\.\.?\/)\S+|\.csv(\?\S*)?$/i.test(t.trim());
   function fromTable(table) {
@@ -133,7 +135,7 @@
       var _a, _b, _c;
       const sr = Array.isArray(s0) ? { values: s0 } : typeof s0 === "object" ? s0 : { values: [s0] };
       const values = arr6(sr.values || sr.data).map((v) => num(v && typeof v === "object" ? v.value : v));
-      return { name: String((_c = (_b = (_a = sr.name) != null ? _a : sr.label) != null ? _b : o.names[i]) != null ? _c : `Series ${i + 1}`), values, color: typeof sr.color === "string" ? sr.color : void 0 };
+      return { name: String((_c = (_b = (_a = sr.name) != null ? _a : sr.label) != null ? _b : o.names[i]) != null ? _c : phrase("Series {0}", i + 1)), values, color: typeof sr.color === "string" ? sr.color : void 0 };
     });
     const flat = arr6(out.data);
     if (!series.length && flat.length) series = [{ name: String(o.names[0] || ""), values: flat.map((d) => num(d && typeof d === "object" ? d.value : d)) }];
@@ -239,7 +241,7 @@
   }
   function formatter(o) {
     const f = numberFormat(o);
-    return (v) => v == null ? "No data" : f(v);
+    return (v) => v == null ? phrase("No data") : f(v);
   }
   function numberFormat(o) {
     const custom = o.format && get("format", o.format);
@@ -402,6 +404,52 @@
     };
   }
   var uid = 0;
+  function pinch(el, start, move) {
+    const P = /* @__PURE__ */ new Map();
+    let last;
+    const read = () => {
+      const [a, b] = [...P.values()];
+      return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1]))];
+    };
+    const hold = (id) => {
+      try {
+        el.setPointerCapture(id);
+      } catch (e) {
+      }
+    };
+    const drop = (e) => {
+      P.delete(e.pointerId);
+    };
+    const offs = [
+      on(el, "pointerdown", (e) => {
+        if (e.pointerType !== "touch") return;
+        if (e.isPrimary) P.clear();
+        if (P.size > 1) return e.stopImmediatePropagation();
+        P.set(e.pointerId, [e.clientX, e.clientY]);
+        if (P.size < 2) return;
+        e.stopImmediatePropagation();
+        [...P.keys()].forEach(hold);
+        last = read();
+        start();
+      }, true),
+      on(el, "pointermove", (e) => {
+        if (!P.has(e.pointerId)) return;
+        P.set(e.pointerId, [e.clientX, e.clientY]);
+        if (P.size < 2) return;
+        e.stopImmediatePropagation();
+        const n = read(), was = last;
+        last = n;
+        move(was, n, n[2] / was[2]);
+      }, true),
+      on(window, "pointerup", drop),
+      on(window, "pointercancel", drop),
+      on(el, "touchmove", (e) => {
+        if (P.size > 1 && e.cancelable) e.preventDefault();
+      }, { passive: false })
+      // not a page scroll or page zoom
+    ];
+    return () => offs.forEach((f) => f());
+  }
   function chart(el, o, draw) {
     const id = "spark-c" + ++uid;
     const restore = { pos: el.style.position, iso: el.style.isolation };
@@ -436,12 +484,12 @@
     reset.type = "button";
     reset.className = "spark-chart__reset";
     reset.hidden = true;
-    reset.textContent = "Reset zoom";
+    reset.textContent = phrase("Reset zoom");
     if (zoomOn) {
       wrap.appendChild(reset);
       el.classList.add("spark-chart--zoom");
     }
-    const name = () => o.title || el.getAttribute("aria-label") || (el.querySelector("h1,h2,h3,h4,h5,h6,figcaption") || {}).textContent || "Chart";
+    const name = () => o.title || el.getAttribute("aria-label") || (el.querySelector("h1,h2,h3,h4,h5,h6,figcaption") || {}).textContent || phrase("Chart");
     function render(again) {
       endTween();
       w = Math.max(16, el.clientWidth);
@@ -460,7 +508,7 @@
         sr.innerHTML = marks.slice(0, 200).map((m) => {
           var _a;
           return `<li>${esc(m.label)}${m.series ? " (" + esc(m.series) + ")" : ""}: ${esc((_a = m.valueText) != null ? _a : fmt(m.value))}</li>`;
-        }).join("") + (marks.length > 200 ? `<li>${marks.length - 200} more values not listed</li>` : "");
+        }).join("") + (marks.length > 200 ? `<li>${esc(phrase("{0} more values not listed", marks.length - 200))}</li>` : "");
         svg.setAttribute("tabindex", marks.length ? "0" : "-1");
       }
     }
@@ -595,7 +643,19 @@
         if (drag && drag.rect) drag.rect.remove();
         drag = null;
       };
+      const zoomAt = (px0, px1, k) => {
+        const p = draw.plot, a = view ? view[0] : 0, b = view ? view[1] : 1, span = Math.max(0.01, Math.min(1, (b - a) / k));
+        const a2 = Math.max(0, Math.min(1 - span, frac(clampX(px0)) - (clampX(px1) - p.l) / (p.r - p.l) * span));
+        setView([a2, a2 + span]);
+      };
+      const at = (q2) => pos({ clientX: q2[0], clientY: q2[1] })[0];
       offs.push(
+        pinch(svg, () => {
+          stop();
+          hide();
+        }, (q0, q1, k) => {
+          if (draw.plot) zoomAt(at(q0), at(q1), k);
+        }),
         on(reset, "click", () => setView(null)),
         on(svg, "dblclick", () => view && setView(null)),
         on(svg, "pointerdown", (e) => {
@@ -635,11 +695,8 @@
         on(svg, "wheel", (e) => {
           if (!(e.ctrlKey || e.metaKey) || !draw.plot) return;
           e.preventDefault();
-          const p = draw.plot, a = view ? view[0] : 0, b = view ? view[1] : 1, c = frac(Math.max(p.l, Math.min(p.r, pos(e)[0])));
-          const k = Math.pow(1.005, Math.max(-100, Math.min(100, e.deltaY))), span = Math.max(0.01, Math.min(1, (b - a) * k));
-          let a2 = c - (c - a) * (span / (b - a));
-          a2 = Math.max(0, Math.min(1 - span, a2));
-          setView([a2, a2 + span]);
+          const x = pos(e)[0];
+          zoomAt(x, x, Math.pow(1.005, -Math.max(-100, Math.min(100, e.deltaY))));
         }, { passive: false })
       );
     }
@@ -748,7 +805,7 @@
         if (!n) return [];
         const groups = [...new Set(N.map((x) => x.group))], pal = palette(el, o, groups.length);
         const col = (x) => pal[groups.indexOf(x.group)];
-        gl.set(groups.some((x) => x != null) ? groups.map((x, i) => ({ key: x, label: x == null ? "Other" : String(x), color: pal[i] })) : []);
+        gl.set(groups.some((x) => x != null) ? groups.map((x, i) => ({ key: x, label: x == null ? phrase("Other") : String(x), color: pal[i] })) : []);
         const texts = [];
         const pad = deco ? { t: 4, b: 4, l: 8, r: 8 } : { t: 8, b: 56, l: 16, r: 16 };
         const step = n > 1 ? (w - pad.l - pad.r) / (n - 1) : 0, y0 = h - pad.b;
@@ -758,7 +815,7 @@
         const maxV = Math.max(...L.map((l) => l.v), 1);
         const marks = N.map((x, i) => {
           var _a;
-          return { x: X(i), y: y0, label: (_a = x.label) != null ? _a : x.id, series: x.group != null ? String(x.group) : "", value: x.deg, valueText: `${x.deg} link${x.deg === 1 ? "" : "s"}`, index: i, rel: [] };
+          return { x: X(i), y: y0, label: (_a = x.label) != null ? _a : x.id, series: x.group != null ? String(x.group) : "", value: x.deg, valueText: phrase(x.deg === 1 ? "{0} link" : "{0} links", x.deg), index: i, rel: [] };
         });
         L.forEach((l, k) => {
           var _a, _b;
@@ -1115,7 +1172,7 @@
             index: i,
             rel: [],
             hit: hit(node),
-            html: `<strong>${esc(L[i])}</strong><span>out ${esc(fmt(out[i]))} \xB7 in ${esc(fmt(inn[i]))}</span>`
+            html: `<strong>${esc(L[i])}</strong><span>${esc(phrase("out {0} \xB7 in {1}", fmt(out[i]), fmt(inn[i])))}</span>`
           });
           if (!deco) {
             const [x, y] = pt(cx, cy, R + 8, m), sn = Math.sin(m), cs = Math.cos(m);
@@ -1276,7 +1333,7 @@
         }
         return bands.map(({ node, k }) => {
           const [x, y, n] = sum[k], lo = Math.round(100 * T[k] / max), hi = k < K - 1 ? Math.round(100 * T[k + 1] / max) : 100;
-          return { x: n ? x / n : w / 2, y: n ? y / n : h / 2, label: `Density band ${k + 1}`, value: lo, valueText: `${lo}\u2013${hi}% of peak density`, node, index: k, hit: (px, py) => band2(px, py) === k };
+          return { x: n ? x / n : w / 2, y: n ? y / n : h / 2, label: phrase("Density band {0}", k + 1), value: lo, valueText: phrase("{0}\u2013{1}% of peak density", lo, hi), node, index: k, hit: (px, py) => band2(px, py) === k };
         });
       };
       draw.radius = 1;
@@ -1535,7 +1592,7 @@
         const hg = s("g", { class: "spark-viz__hexes" }, g);
         return L.map((b, i) => {
           const node = s("path", { d: hex, transform: `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)})`, class: "spark-chart__mark spark-chart__fade spark-viz__hex", style: `--i:${i % 20};fill:color-mix(in srgb, ${colors[0]} ${Math.round(18 + 82 * b.n / max)}%, var(--sh-surface, #fff))` }, hg);
-          return { x: b.x, y: b.y, label: `${fmt(sx.invert(b.x))}, ${fmt(sy.invert(b.y))}`, value: b.n, valueText: `${b.n} point${b.n === 1 ? "" : "s"}`, node, index: i, hit: (qx, qy) => Math.hypot(qx - b.x, qy - b.y) <= r * SIN };
+          return { x: b.x, y: b.y, label: `${fmt(sx.invert(b.x))}, ${fmt(sy.invert(b.y))}`, value: b.n, valueText: phrase(b.n === 1 ? "{0} point" : "{0} points", b.n), node, index: i, hit: (qx, qy) => Math.hypot(qx - b.x, qy - b.y) <= r * SIN };
         });
       };
       draw.radius = 1;
@@ -1594,7 +1651,7 @@
       if (!h) {
         h = document.createElement("div");
         h.setAttribute("aria-hidden", "true");
-        h.textContent = (/Mac|iPhone|iPad/.test(navigator.platform || "") ? "\u2318" : "Ctrl") + " + scroll to zoom";
+        h.textContent = phrase("{0} + scroll to zoom", /Mac|iPhone|iPad/.test(navigator.platform || "") ? "\u2318" : "Ctrl");
         h.style.cssText = "position:fixed;z-index:9;pointer-events:none;padding:.35em .8em;border-radius:99px;font:600 .8rem system-ui,sans-serif;background:rgba(0,0,0,.72);color:#fff;transform:translate(-50%,-50%);transition:opacity .2s";
         document.body.appendChild(h);
       }
@@ -1668,7 +1725,24 @@
       offs.push(hint.stop);
       if (o.zoom) {
         let drag = null;
+        const zoomTo = (p0, p1, q2) => {
+          const k = Math.max(1, Math.min(14, T.k * q2));
+          T.x = p1[0] - (p0[0] - T.x) * k / T.k;
+          T.y = p1[1] - (p0[1] - T.y) * k / T.k;
+          T.k = k;
+          if (k === 1) {
+            T.x = 0;
+            T.y = 0;
+          }
+          apply();
+        };
+        const at = (q2) => svgPos({ clientX: q2[0], clientY: q2[1] });
         offs.push(
+          pinch(el, () => {
+            drag = null;
+          }, (a, b, q2) => {
+            if (cur) zoomTo(at(a), at(b), q2);
+          }),
           on(el, "wheel", (e) => {
             if (!cur) return;
             if (!e.ctrlKey && !e.metaKey) {
@@ -1676,15 +1750,8 @@
               return;
             }
             e.preventDefault();
-            const [px, py] = svgPos(e), k = Math.max(1, Math.min(14, T.k * Math.exp(-e.deltaY * 15e-4)));
-            T.x = px - (px - T.x) * k / T.k;
-            T.y = py - (py - T.y) * k / T.k;
-            T.k = k;
-            if (k === 1) {
-              T.x = 0;
-              T.y = 0;
-            }
-            apply();
+            const p = svgPos(e);
+            zoomTo(p, p, Math.exp(-e.deltaY * 15e-4));
           }, { passive: false }),
           on(el, "pointerdown", (e) => {
             if (e.button === 0 && T.k > 1) {
@@ -1768,7 +1835,7 @@
             by: best ? best[1] : 0,
             label: f.name || String((_b = f.id) != null ? _b : ""),
             value: v,
-            valueText: v == null ? "no data" : fmt(v),
+            valueText: fmt(v),
             node,
             index: i,
             group: 0,
@@ -1874,7 +1941,7 @@
               node,
               index: i,
               group: sr.index,
-              html: `<strong>${esc(label)}</strong><span>${esc(sr.name)}</span><b>${esc(fmt(v))}</b><span>${(v / tot[i] * 100).toFixed(1)}% of ${esc(label)} \xB7 ${pct(v)} of total</span>`,
+              html: `<strong>${esc(label)}</strong><span>${esc(sr.name)}</span><b>${esc(fmt(v))}</b><span>${esc(phrase("{0}% of {1}", (v / tot[i] * 100).toFixed(1), label))} \xB7 ${esc(phrase("{0} of total", pct(v)))}</span>`,
               hit: (px, py) => px >= sy && px <= sy + sw && py >= cy && py <= cy + shh
             });
           });
@@ -1893,7 +1960,7 @@
       if (!h) {
         h = document.createElement("div");
         h.setAttribute("aria-hidden", "true");
-        h.textContent = (/Mac|iPhone|iPad/.test(navigator.platform || "") ? "\u2318" : "Ctrl") + " + scroll to zoom";
+        h.textContent = phrase("{0} + scroll to zoom", /Mac|iPhone|iPad/.test(navigator.platform || "") ? "\u2318" : "Ctrl");
         h.style.cssText = "position:fixed;z-index:9;pointer-events:none;padding:.35em .8em;border-radius:99px;font:600 .8rem system-ui,sans-serif;background:rgba(0,0,0,.72);color:#fff;transform:translate(-50%,-50%);transition:opacity .2s";
         document.body.appendChild(h);
       }
@@ -1944,7 +2011,8 @@
       let applyHide = () => {
       };
       const gl = groupLegend(el, o, () => applyHide());
-      let S, raf = 0, view = { k: 1, x: 0, y: 0 }, bound = 0, cur;
+      let S, raf = 0, offPinch = () => {
+      }, view = { k: 1, x: 0, y: 0 }, bound = 0, cur;
       const cancel = () => {
         cancelAnimationFrame(raf);
         raf = 0;
@@ -2044,14 +2112,14 @@
             label: String((_a = n.label) != null ? _a : n.id),
             series: n.group != null ? String(n.group) : "",
             value: (_b = n.size) != null ? _b : n.deg,
-            valueText: `${n.deg} link${n.deg === 1 ? "" : "s"}`,
+            valueText: phrase(n.deg === 1 ? "{0} link" : "{0} links", n.deg),
             node: circles[i],
             index: i,
             rel: L.filter((l) => l.s === i || l.t === i).map((l) => l.s === i ? l.t : l.s),
             hit: (px, py) => Math.hypot(px - marks[i].x, py - marks[i].y) <= n.r * view.k + 3
           };
         });
-        gl.set(groups.some((x) => x != null) ? groups.map((x, i) => ({ key: x, label: x == null ? "Other" : String(x), color: pal[i] })) : []);
+        gl.set(groups.some((x) => x != null) ? groups.map((x, i) => ({ key: x, label: x == null ? phrase("Other") : String(x), color: pal[i] })) : []);
         applyHide = () => {
           const off = N.map((n) => gl.off(n.group));
           circles.forEach((c, i) => {
@@ -2113,6 +2181,11 @@
             cur.paint();
           };
           let drag, pan;
+          const zoomTo = (p0, p1, z) => {
+            const k = Math.max(0.3, Math.min(8, view.k * z)), q2 = k / view.k;
+            view = { k, x: p1[0] - (p0[0] - view.x) * q2, y: p1[1] - (p0[1] - view.y) * q2 };
+            apply();
+          };
           svg.addEventListener("pointerdown", (e) => {
             const i = e.target.getAttribute && e.target.getAttribute("data-i");
             if (i != null) {
@@ -2147,15 +2220,19 @@
           };
           svg.addEventListener("pointerup", up);
           svg.addEventListener("pointercancel", up);
+          if (o.zoom) {
+            const at = (q2) => P({ clientX: q2[0], clientY: q2[1] });
+            svg.style.touchAction = "pan-x pan-y";
+            offPinch = pinch(svg, up, (a, b, q2) => zoomTo(at(a), at(b), q2));
+          }
           if (o.zoom) svg.addEventListener("wheel", (e) => {
             if (!e.ctrlKey && !e.metaKey) {
               hint();
               return;
             }
             e.preventDefault();
-            const [x, y] = P(e), k = Math.max(0.3, Math.min(8, view.k * Math.exp(-e.deltaY * 15e-4))), q2 = k / view.k;
-            view = { k, x: x - (x - view.x) * q2, y: y - (y - view.y) * q2 };
-            apply();
+            const p = P(e);
+            zoomTo(p, p, Math.exp(-e.deltaY * 15e-4));
           }, { passive: false });
         }
         return marks;
@@ -2164,6 +2241,7 @@
       const stop = chart(el, o, draw);
       return () => {
         cancel();
+        offPinch();
         offData();
         stop();
         hint.stop();
@@ -2358,7 +2436,7 @@
         const { nodes, root } = T;
         if (!root.r) return [];
         const top = root.kids.filter((k) => k.r > 0), pal = palette(el, o, top.length);
-        gl.set(top.map((k, i) => ({ key: i, label: k.name || `Group ${i + 1}`, color: pal[i] })));
+        gl.set(top.map((k, i) => ({ key: i, label: k.name || phrase("Group {0}", i + 1), color: pal[i] })));
         const topOf = (n) => {
           while (n.depth > 1) n = n.parent;
           return top.indexOf(n);
@@ -2377,7 +2455,7 @@
           return {
             x: 0,
             y: 0,
-            label: n.name || "Root",
+            label: n.name || phrase("Root"),
             series: n.depth > 1 ? path.slice(1, -1).join(" \u203A ") : "",
             value: n.value,
             node,
@@ -2717,7 +2795,7 @@
             node: f,
             index: it.index,
             series: "",
-            html: `<strong>${esc(it.name)}</strong>` + (slope ? `<span>${esc(P[ps[0]])} <b>${esc(fmt(it.values[ps[0]]))}</b> \u2192 ${esc(P[ps[1]])} <b>${esc(fmt(it.values[ps[1]]))}</b></span>` + (o.ranks || !has(0) || !has(1) ? "" : `<span>${dl >= 0 ? "+" : ""}${esc(fmt(dl))}</span>`) : ps.map((p, j) => `<span>${esc(P[p])} <b>${has(j) ? "#" + rank[j][k] : "No data"}${o.ranks || !has(j) ? "" : " \xB7 " + esc(fmt(it.values[p]))}</b></span>`).join("")),
+            html: `<strong>${esc(it.name)}</strong>` + (slope ? `<span>${esc(P[ps[0]])} <b>${esc(fmt(it.values[ps[0]]))}</b> \u2192 ${esc(P[ps[1]])} <b>${esc(fmt(it.values[ps[1]]))}</b></span>` + (o.ranks || !has(0) || !has(1) ? "" : `<span>${dl >= 0 ? "+" : ""}${esc(fmt(dl))}</span>`) : ps.map((p, j) => `<span>${esc(P[p])} <b>${has(j) ? "#" + rank[j][k] : esc(phrase("No data"))}${o.ranks || !has(j) ? "" : " \xB7 " + esc(fmt(it.values[p]))}</b></span>`).join("")),
             hit: (px, py) => pts4.length > 1 ? pts4.slice(1).some((q2, i) => dseg2(px, py, pts4[i], q2) < 8) : Math.hypot(px - pts4[0][0], py - pts4[0][1]) < 10
           };
         });

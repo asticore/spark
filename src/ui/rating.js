@@ -2,7 +2,7 @@
    <div class="spark-rating" data-spark-value="3.5"></div>                      read-only (a plain number inside works too)
    <div class="spark-rating" data-spark-readonly="false" data-spark-half data-spark-name="score"></div>
    Fires `change` (detail.value) on user input; sets a hidden input when data-spark-name is given. */
-import { on, finePointer } from '../core.js';
+import { on, finePointer, phrase } from '../core.js';
 import { shineWidgets } from './_shine.js';
 
 let uid = 0;
@@ -12,6 +12,7 @@ export default {
   selector: '.spark-rating',
   defaults: { value: -1, count: 5, half: false, readonly: true, name: '', label: 'Rating' },
   init(el, o) {
+    const label = phrase(o.label), text = v => phrase('{0} of {1}', v, count);
     const saved = el.innerHTML, attrs = ['role', 'tabindex', 'aria-label', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext', 'aria-readonly'].map(a => [a, el.getAttribute(a)]);
     const count = Math.max(1, Math.min(20, Math.round(o.count))), step = o.half ? 0.5 : 1;
     const clamp = v => Math.max(0, Math.min(count, Math.round(v / step) * step));
@@ -20,11 +21,11 @@ export default {
     if (shineWidgets() && count === 5) { // Shine's .rating (display) / .rating-input (radios) when its widgets CSS is loaded
       const cls0 = el.getAttribute('class'), style0 = el.getAttribute('style');
       el.textContent = '';
-      el.setAttribute('aria-label', o.label);
+      el.setAttribute('aria-label', label);
       if (o.readonly) {
         el.classList.add('rating', 'is-readonly');
         el.style.setProperty('--sh-rating', value);
-        el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${o.label}: ${value} of 5`);
+        el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${label}: ${text(value)}`);
       } else {
         const id = 'spark-rt' + ++uid, nm = o.name || id;
         el.classList.add('rating-input'); if (o.half) el.classList.add('rating-half');
@@ -32,7 +33,7 @@ export default {
         for (let k = 1; k <= 5 / step; k++) {
           const v = k * step, r = document.createElement('input'), l = document.createElement('label');
           r.type = 'radio'; r.name = nm; r.id = `${id}-${k}`; r.value = v; r.checked = v === value;
-          l.htmlFor = r.id; l.textContent = v; l.title = `${v} of 5`;
+          l.htmlFor = r.id; l.textContent = v; l.title = text(v);
           el.append(r, l);
         }
         offs.push(on(el, 'change', e => {
@@ -58,7 +59,6 @@ export default {
       el.append(st); stars.push(st);
     }
     if (input) el.append(input);
-    const text = v => `${v} of ${count}`;
     const paint = v => stars.forEach((st, i) => st.style.setProperty('--spark-fill', Math.max(0, Math.min(1, v - i))));
     const set = (v, fire) => {
       v = clamp(v);
@@ -69,9 +69,9 @@ export default {
       if (fire && changed) el.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: { value: v } }));
     };
     el.classList.add('spark-rating--own'); el.classList.toggle('is-readonly', o.readonly);
-    el.setAttribute('aria-label', o.label);
+    el.setAttribute('aria-label', label);
     if (o.readonly) {
-      el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${o.label}: ${text(value)}`); paint(value);
+      el.setAttribute('role', 'img'); el.setAttribute('aria-label', `${label}: ${text(value)}`); paint(value);
       if (input) input.value = value;
     } else {
       el.setAttribute('role', 'slider'); el.tabIndex = 0;

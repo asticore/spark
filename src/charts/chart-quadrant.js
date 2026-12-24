@@ -2,7 +2,7 @@
    <div class="spark-chart-quadrant" data-spark-quadrants="Quick wins|Big bets|Fill-ins|Money pits" data-spark-x-label="Effort →" data-spark-y-label="Impact →"
         data-spark-data='[{"label":"Search","x":20,"y":80},{"label":"Rewrite","x":85,"y":70,"r":8,"group":"Core"}]'></div> */
 import { COMMON, chart, palette, linear, s, esc } from './_lib.js';
-import { on } from '../core.js';
+import { on, phrase } from '../core.js';
 
 const norm = d => (Array.isArray(d) ? d : (d && d.items) || []).filter(q => q && typeof q === 'object')
   .map(q => ({ ...q, x: +q.x, y: +q.y })).filter(q => isFinite(q.x) && isFinite(q.y));
@@ -81,7 +81,7 @@ export default {
           valueText: `${o.xLabel || 'x'} ${nf.format(q.x)}, ${o.yLabel || 'y'} ${nf.format(q.y)}`,
           hit: (px, py) => Math.hypot(px - d.cx, py - d.cy) <= d.r + 4,
           html: `<strong>${esc(q.label == null ? '' : q.label)}</strong>` + (qn ? `<span>${esc(qn)}${q.group != null ? ' · ' + esc(q.group) : ''}</span>` : q.group != null ? `<span>${esc(q.group)}</span>` : '') +
-            `<span>${esc(o.xLabel || 'x')} <b>${nf.format(q.x)}</b></span><span>${esc(o.yLabel || 'y')} <b>${nf.format(q.y)}</b></span>` + (q.r != null ? `<span>size <b>${nf.format(q.r)}</b></span>` : ''),
+            `<span>${esc(o.xLabel || 'x')} <b>${nf.format(q.x)}</b></span><span>${esc(o.yLabel || 'y')} <b>${nf.format(q.y)}</b></span>` + (q.r != null ? `<span>${esc(phrase('size'))} <b>${nf.format(q.r)}</b></span>` : ''),
         };
       });
     };

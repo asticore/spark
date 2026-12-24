@@ -1,6 +1,7 @@
 /* chart-pyramid — layered pyramid (tiers top → bottom), optionally inverted, optional side notes.
    <div class="spark-chart-pyramid" data-spark-labels="Vision|Strategy|Tactics|Tasks" data-spark-notes="Why we exist|Where we play|How we win|What we do"></div>
    With data-spark-data="1,3,6,12" the tier heights follow the values. */
+import { phrase } from '../core.js';
 import { COMMON, chart, palette, s, esc } from './_lib.js';
 
 const wrap = (t, n) => { const out = []; let l = ''; String(t).split(/\s+/).forEach(wd => { if (l && (l + ' ' + wd).length > n) { out.push(l); l = wd; } else l = l ? l + ' ' + wd : wd; }); if (l) out.push(l); return out.slice(0, 3); };
@@ -45,9 +46,9 @@ export default {
           }
         }
         marks.push({
-          x: cx, y: ym, label: data.labels[i], value: has ? vals[i] ?? null : k + 1, valueText: has ? fmt(vals[i]) : `Tier ${k + 1} of ${n}`, node, index: i,
+          x: cx, y: ym, label: data.labels[i], value: has ? vals[i] ?? null : k + 1, valueText: has ? fmt(vals[i]) : phrase('Tier {0} of {1}', k + 1, n), node, index: i,
           hit: (px, py) => py >= y0 - gp / 2 && py <= y1 + gp / 2,
-          html: `<strong>${esc(data.labels[i])}</strong>` + (note ? `<span>${esc(note)}</span>` : '') + `<b>${esc(has ? fmt(vals[i]) : `Tier ${k + 1} of ${n}`)}</b>`,
+          html: `<strong>${esc(data.labels[i])}</strong>` + (note ? `<span>${esc(note)}</span>` : '') + `<b>${esc(has ? fmt(vals[i]) : phrase('Tier {0} of {1}', k + 1, n))}</b>`,
         });
       });
       return marks;

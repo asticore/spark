@@ -2,7 +2,7 @@
    <div class="spark-viz-contour" data-spark-thresholds="6" data-spark-points data-spark-data='[{"x":1,"y":2},…]'></div>
    Each threshold fills the region at/above it; stacked low→high they read as isobands. */
 import { COMMON, chart, palette, linear, nice, axes, s, toNum, cap } from './_lib.js';
-import { on } from '../core.js';
+import { on, phrase } from '../core.js';
 
 const json = v => { try { return typeof v === 'string' ? (v.trim() ? JSON.parse(v) : null) : v; } catch (e) { return null; } };
 const pts = d => {
@@ -84,7 +84,7 @@ export default {
       for (let j = 1; j <= ny; j++) for (let i = 1; i <= nx; i++) { const q = band(pad.l + (i - 1) * st, pad.t + (j - 1) * st); if (q >= 0) { sum[q][0] += cx(i); sum[q][1] += cy(j); sum[q][2]++; } }
       return bands.map(({ node, k }) => {
         const [x, y, n] = sum[k], lo = Math.round(100 * T[k] / max), hi = k < K - 1 ? Math.round(100 * T[k + 1] / max) : 100;
-        return { x: n ? x / n : w / 2, y: n ? y / n : h / 2, label: `Density band ${k + 1}`, value: lo, valueText: `${lo}–${hi}% of peak density`, node, index: k, hit: (px, py) => band(px, py) === k };
+        return { x: n ? x / n : w / 2, y: n ? y / n : h / 2, label: phrase('Density band {0}', k + 1), value: lo, valueText: phrase('{0}–{1}% of peak density', lo, hi), node, index: k, hit: (px, py) => band(px, py) === k };
       });
     };
     draw.radius = 1;

@@ -80,7 +80,7 @@ const addonEntry = (feats, kit = true) => [
   `if (window.Spark) window.Spark.define(defs);`,
   `else (window.SparkPending = window.SparkPending || []).push(...defs);`,
 ].join('\n');
-const CORE_API = ['define', 'init', 'destroy', 'refresh', 'observe', 'disconnect', 'options', 'isMounted', 'features', 'add', 'get', 'list', 'setData', 'parseCSV', 'chartSource',
+const CORE_API = ['define', 'init', 'destroy', 'refresh', 'observe', 'disconnect', 'options', 'isMounted', 'features', 'add', 'get', 'list', 'phrase', 'setData', 'parseCSV', 'chartSource',
   'motionOK', 'finePointer', 'cssVar', 'themeColor', 'on', 'rafThrottle', 'onVisible', 'onScroll'];
 const useHostCore = {
   name: 'spark-host-core',
@@ -106,6 +106,18 @@ const useHostKit = {
       loader: 'js',
     }));
   },
+};
+/* dist/phrases.json: every built-in label, as a template for translators. Read from the phrase('…') calls and the label defaults. */
+const phrases = () => {
+  const out = new Set();
+  for (const f of ALL.concat({ dir: 'charts', name: '_lib' })) {
+    const src = fs.readFileSync(path.join(SRC, f.dir, f.name + '.js'), 'utf8');
+    for (const [, first] of src.matchAll(/\bphrase\((?!labels)((?:[^(),'`]|'[^']*')*)/g)) for (const [, s] of first.replace(/=== '[^']*'/g, '').matchAll(/'([^']+)'/g)) out.add(s);
+    const defs = (src.match(/^  defaults: \{[\s\S]*?\},$/m) || [''])[0];
+    if (/\bphrase\((o\.|labels|x\)|i === n)/.test(src)) for (const [, s] of defs.matchAll(/'([A-Z][^']*)'/g)) if (!/^(TB|LR)$/.test(s)) out.add(s);
+  }
+  ['day', 'hour', 'minute', 'second', 'item'].forEach(n => out.add(`{0} ${n}`).add(`{0} ${n}s`)); // countdown, layout
+  return Object.fromEntries([...out].sort().map(s => [s, s]));
 };
 const FILE_BUDGET = 8 * 1024; // gzip bytes per individual feature file (what pages actually download)
 
@@ -227,6 +239,7 @@ if (!custom) {
       const c = cssOf(path.join(SRC, f.dir, f.name + '.css'));
       if (c) write(`features/${f.name}.min.css`, b + minCss(wrapCss(b, [c])));
     }
+    write('phrases.json', JSON.stringify(phrases(), null, 2) + '\n');
     // everything
     const bA = banner(' (all)', ALL);
     write('spark.all.min.js', bA + await bundle(entry(ALL)));

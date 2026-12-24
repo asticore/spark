@@ -10,14 +10,14 @@ Placement: <code>data-spark-cell="col,row[,colspan,rowspan]"</code>, or <code>da
   summary: 'One engine for flowcharts, process maps, swimlanes, architecture and data-flow diagrams, state machines and ER/UML cards. Your nodes stay real HTML; orthogonal connectors are drawn behind them and redraw on resize. Hover or focus a node to light up its connections.',
   classes: [
     ['spark-diagram-flow', 'The diagram container. Children with ids are nodes.'],
-    ['data-spark-group="Name"', 'On a wrapper element: labelled dashed boundary around the nodes inside (zones, deployment boxes). Add data-spark-cols to lay it out as a grid.'],
+    ['data-spark-group="Name"', 'On a wrapper element: labelled dashed boundary around the nodes inside (zones, deployment boxes). Add data-spark-cols to lay it out as a grid. In auto layout and in lanes the box gets its own space, so boxes never overlap. An edge to the id of a group places it before or after all of its nodes.'],
   ],
   options: [
     ['data-spark-edges', '', 'Connections: "a>b|b>c:label|c~>a". Operators > ~> => <>.'],
     ['data-spark-layout', '', '"auto" = layered layout (longest-path ranks, barycenter ordering) for the container’s direct children. Empty = place with data-spark-cell or let it flow.'],
     ['data-spark-direction', 'TB', 'Auto layout direction: TB (top to bottom) or LR.'],
     ['data-spark-cols', '0', 'Grid columns when using data-spark-cell (inferred from the cells if 0). Also valid on a group.'],
-    ['data-spark-lanes', '', 'Swimlane names "Customer|Support|Billing". Nodes pick a lane with data-spark-lane="Support"; column comes from the flow rank or data-spark-cell.'],
+    ['data-spark-lanes', '', 'Swimlane names "Customer|Support|Billing". Nodes pick a lane with data-spark-lane="Support"; column comes from the flow rank or data-spark-cell. A group can span lanes; put data-spark-lane on the group to give all of its nodes one lane.'],
     ['data-spark-route', 'orth', '"orth" elbow connectors, "curve" or "straight".'],
     ['data-spark-flow', 'false', 'Animated dots travelling along each connector (off for reduced motion).'],
     ['data-spark-colors', 'Shine tones', 'Palette for numeric tones (data-spark-tone="3").'],

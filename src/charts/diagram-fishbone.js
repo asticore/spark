@@ -3,7 +3,7 @@
      <ul><li>People<ul><li>Training</li><li>Turnover</li></ul></li><li>Process<ul>…</ul></li></ul></div>
    or data-spark-data='{"problem":"Late deliveries","causes":[{"name":"People","items":["Training"]}]}'
    (or an inline <script type="application/json">). Categories alternate above/below the spine. */
-import { on, rafThrottle } from '../core.js';
+import { on, rafThrottle, phrase } from '../core.js';
 import { s, esc, palette } from './_lib.js';
 
 const own = li => [...li.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
@@ -33,7 +33,7 @@ export default {
     if (ul && !ul.hidden) { ul.hidden = true; hidden = true; }
     const prevRole = el.getAttribute('role'), prevLabel = el.getAttribute('aria-label');
     if (prevRole == null) el.setAttribute('role', 'group');
-    if (prevLabel == null) el.setAttribute('aria-label', o.title || 'Cause and effect diagram: ' + d.problem);
+    if (prevLabel == null) el.setAttribute('aria-label', o.title || phrase('Cause and effect diagram: {0}', d.problem));
     el.classList.add('spark-diagram');
     const svg = s('svg', { class: 'spark-diagram__fish' });
     const sr = document.createElement('ul');

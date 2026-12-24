@@ -1,6 +1,7 @@
 /* spinner — CSS loaders; JS only adds role="status" and a visually hidden label when missing.
    <span class="spark-spinner" data-spark-type="dots"></span>   types: ring dots bars pulse orbit wave square (or class spark-spinner-<type>).
    Size: --spark-spinner-size. data-spark-label="Loading". */
+import { phrase } from '../core.js';
 export default {
   name: 'spinner',
   selector: '.spark-spinner, [class*="spark-spinner-"]',
@@ -12,7 +13,7 @@ export default {
     if (!el.hasAttribute('role')) { el.setAttribute('role', 'status'); undo.push(() => el.removeAttribute('role')); }
     if (!el.hasAttribute('aria-label') && !el.querySelector('.spark-spinner__label') && !el.textContent.trim()) {
       const l = document.createElement('span');
-      l.className = 'spark-spinner__label'; l.textContent = o.label;
+      l.className = 'spark-spinner__label'; l.textContent = phrase(o.label);
       el.append(l); undo.push(() => l.remove());
     }
     return () => undo.forEach(f => f());

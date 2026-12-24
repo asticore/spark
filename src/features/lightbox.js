@@ -1,7 +1,7 @@
 /* lightbox — click images to view them in one shared Shine modal.
    <div class="spark-lightbox"><a href="full.jpg" data-spark-caption="Sunset"><img src="thumb.jpg" alt="Sunset"></a>…</div>
    Links stay normal links without JS. Links in containers sharing data-spark-group form one set. */
-import { on } from '../core.js';
+import { on, phrase } from '../core.js';
 
 const SEL = 'a[href],[data-spark-src]';
 let S = null; // shared dialog state, created lazily, removed when the last instance goes
@@ -15,14 +15,15 @@ const meta = a => {
 function build() {
   const d = document.createElement('dialog');
   d.className = 'modal modal-lg spark-lightbox__dialog';
-  d.setAttribute('aria-label', 'Image viewer');
-  d.innerHTML = '<button type="button" class="btn-close spark-lightbox__close" aria-label="Close"></button>'
-    + '<button type="button" class="btn btn-icon spark-lightbox__prev" aria-label="Previous image">‹</button>'
+  d.setAttribute('aria-label', phrase('Image viewer'));
+  d.innerHTML = '<button type="button" class="btn-close spark-lightbox__close"></button>'
+    + '<button type="button" class="btn btn-icon spark-lightbox__prev">‹</button>'
     + '<figure class="spark-lightbox__fig"><img alt=""><figcaption></figcaption></figure>'
-    + '<button type="button" class="btn btn-icon spark-lightbox__next" aria-label="Next image">›</button>'
+    + '<button type="button" class="btn btn-icon spark-lightbox__next">›</button>'
     + '<div class="spark-lightbox__count" aria-live="polite"></div>';
   document.body.appendChild(d);
   const q = c => d.querySelector('.spark-lightbox__' + c);
+  Object.entries({ close: phrase('Close'), prev: phrase('Previous image'), next: phrase('Next image') }).forEach(([c, t]) => q(c).setAttribute('aria-label', t));
   const s = { d, img: q('fig').firstChild, cap: q('fig').lastChild, count: q('count'), prev: q('prev'), next: q('next'), items: [], i: 0, opts: {}, opener: null, refs: 0, offs: [] };
   const step = k => {
     const n = s.items.length;

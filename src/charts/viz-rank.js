@@ -1,5 +1,6 @@
 /* viz-rank — bump chart (rank over periods) or slope chart (two periods).
    <div class="spark-viz-rank" data-spark-mode="bump" data-spark-labels="2022|2023|2024" data-spark-data='[{"name":"A","data":[10,30,50]},{"name":"B","data":[20,25,30]}]'></div> */
+import { phrase } from '../core.js';
 import { COMMON, chart, linear, nice, s, esc } from './_lib.js';
 
 const dseg = (px, py, a, b) => {
@@ -69,7 +70,7 @@ export default {
           x: last[0], y: last[1], label: it.name, value: it.values[ps[n - 1]] ?? null, node: f, index: it.index, series: '',
           html: `<strong>${esc(it.name)}</strong>` + (slope
             ? `<span>${esc(P[ps[0]])} <b>${esc(fmt(it.values[ps[0]]))}</b> → ${esc(P[ps[1]])} <b>${esc(fmt(it.values[ps[1]]))}</b></span>` + (o.ranks || !has(0) || !has(1) ? '' : `<span>${dl >= 0 ? '+' : ''}${esc(fmt(dl))}</span>`)
-            : ps.map((p, j) => `<span>${esc(P[p])} <b>${has(j) ? '#' + rank[j][k] : 'No data'}${o.ranks || !has(j) ? '' : ' · ' + esc(fmt(it.values[p]))}</b></span>`).join('')),
+            : ps.map((p, j) => `<span>${esc(P[p])} <b>${has(j) ? '#' + rank[j][k] : esc(phrase('No data'))}${o.ranks || !has(j) ? '' : ' · ' + esc(fmt(it.values[p]))}</b></span>`).join('')),
           hit: (px, py) => pts.length > 1 ? pts.slice(1).some((q, i) => dseg(px, py, pts[i], q) < 8) : Math.hypot(px - pts[0][0], py - pts[0][1]) < 10,
         };
       });

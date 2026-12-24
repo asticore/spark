@@ -10,7 +10,7 @@ Example: <code>{"nodes":[{"id":"a","group":"x"},{"id":"b","group":"y"}],"links":
   options: [
     ['data-spark-data', '', 'Graph JSON (see data format).'],
     ['data-spark-label', 'false', 'Print node labels (label or id).'],
-    ['data-spark-zoom', 'true', 'Wheel zoom and background pan.'],
+    ['data-spark-zoom', 'true', 'Ctrl/Cmd+wheel or pinch to zoom, drag the background to pan (two fingers on touch screens).'],
     ['data-spark-link-distance', '70', 'Preferred link length in px.'],
     ['data-spark-charge', '60', 'Repulsion strength between nodes.'],
     ['data-spark-radius', '5', 'Average node radius.'],

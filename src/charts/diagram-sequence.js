@@ -10,7 +10,7 @@
    Hover a message to highlight it and its participants; ← → step through messages;
    data-spark-play draws the messages in one by one when scrolled into view. */
 import { s, palette } from './_lib.js';
-import { onVisible, motionOK, on } from '../core.js';
+import { onVisible, motionOK, on, phrase } from '../core.js';
 
 const ARROW = /^(.+?)\s*(-->>|->>|-->|->)([+-]?)\s*(.+?)\s*(?::\s*(.*))?$/;
 const unq = v => String(v == null ? '' : v).trim().replace(/^"(.*)"$/, '$1');
@@ -121,8 +121,8 @@ export default {
       [...svg.childNodes].forEach(n => n.remove());
       cache.clear();
       msgs = []; active = -1; tip.hidden = true;
-      const label = o.title || model.title || el.getAttribute('aria-label') || 'Sequence diagram';
-      svg.setAttribute('aria-label', label + (o.tooltip ? '. Use arrow keys to step through the messages.' : ''));
+      const label = o.title || model.title || el.getAttribute('aria-label') || phrase('Sequence diagram');
+      svg.setAttribute('aria-label', label + (o.tooltip ? '. ' + phrase('Use arrow keys to step through the messages.') : ''));
       sr.innerHTML = '';
       if (!parts.length) { svg.setAttribute('viewBox', '0 0 10 10'); return; }
       meas = s('text', { class: 'spark-seq__m', x: 0, y: 0, 'aria-hidden': 'true' }, svg);
@@ -281,11 +281,11 @@ export default {
       const stk = [];
       ev.forEach(e => {
         let t = '';
-        if (e.t === 'msg') t = `${unq(e.from)} ${e.kind === 'return' ? 'replies to' : e.kind === 'async' ? 'sends asynchronously to' : 'calls'} ${unq(e.to)}${e.text ? ': ' + e.text : ''}`;
-        else if (e.t === 'note') t = `Note ${e.pos === 'over' ? 'over' : e.pos + ' of'} ${e.on.join(', ')}: ${e.text}`;
-        else if (e.t === 'open') { stk.push(e.kind); t = `Start ${e.kind}${e.text ? ': ' + e.text : ''}`; }
-        else if (e.t === 'else') t = `Else${e.text ? ': ' + e.text : ''}`;
-        else if (e.t === 'end' && stk.length) t = `End ${stk.pop()}`;
+        if (e.t === 'msg') t = phrase(e.kind === 'return' ? '{0} replies to {1}' : e.kind === 'async' ? '{0} sends asynchronously to {1}' : '{0} calls {1}', unq(e.from), unq(e.to)) + (e.text ? ': ' + e.text : '');
+        else if (e.t === 'note') t = `${phrase(e.pos === 'over' ? 'Note over {0}' : e.pos === 'left' ? 'Note left of {0}' : 'Note right of {0}', e.on.join(', '))}: ${e.text}`;
+        else if (e.t === 'open') { stk.push(e.kind); t = phrase('Start {0}', e.kind) + (e.text ? ': ' + e.text : ''); }
+        else if (e.t === 'else') t = phrase('Else') + (e.text ? ': ' + e.text : '');
+        else if (e.t === 'end' && stk.length) t = phrase('End {0}', stk.pop());
         if (t) sr.appendChild(Object.assign(document.createElement('li'), { textContent: t }));
       });
       render.parts = parts; render.life = life; render.nodeFor = nodeFor; render.plot = plot;

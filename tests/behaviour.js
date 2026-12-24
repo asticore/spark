@@ -17,9 +17,10 @@ const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
 const eq = (a, b, msg) => assert.deepStrictEqual(a, b, msg);
 
-/** open(body, { head, html, script, block }) -> page. block(url) = true makes that request fail. */
-const opener = browser => async (body, { head = '', html = '', script = ALL, block } = {}) => {
-  const p = await browser.newPage({ viewport: { width: 1000, height: 800 }, reducedMotion: 'reduce' });
+/** open(body, { head, html, script, block, page, files }) -> page. block(url) = true makes that request fail.
+    page: extra browser options; files: { url: { contentType, body } } served besides dist. */
+const opener = browser => async (body, { head = '', html = '', script = ALL, block, page = {}, files = {} } = {}) => {
+  const p = await browser.newPage({ viewport: { width: 1000, height: 800 }, reducedMotion: 'reduce', ...page });
   p.setDefaultTimeout(8000); p.errors = []; p.warnings = [];
   p.on('pageerror', e => p.errors.push(String(e.message || e)));
   p.on('console', m => m.type() === 'warning' && p.warnings.push(m.text()));
@@ -30,6 +31,7 @@ const opener = browser => async (body, { head = '', html = '', script = ALL, blo
     const f = path.join(DIST, u);
     return fs.existsSync(f) ? r.fulfill({ contentType: TYPES[path.extname(f)], body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' });
   });
+  for (const url in files) await p.route(url, r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, ...files[url] }));
   await p.goto('http://spark.test/');
   return p;
 };
@@ -234,6 +236,185 @@ test('charts: data over a limit is cut with a console warning', async open => {
 test('charts: the screen-reader list says how many values it leaves out', async open => {
   const p = await chart(open, 'chart-line', `data-spark-data="${Array.from({ length: 230 }, (_, i) => i)}"`);
   eq((await texts(p, '.spark-chart__sr li')).slice(-2), ['200 (Series 1): 199', '30 more values not listed']);
+});
+
+/* ------------------------------------------------------------ flow diagrams */
+const node = (id, lane = '') => `<div id="${id}" data-spark-shape="pill" ${lane && `data-spark-lane="${lane}"`}>${id}</div>`;
+/** Pairs of nodes / group boxes that overlap, or stick out of the group they are in. */
+const clashes = p => p.evaluate(() => {
+  const B = [...document.querySelectorAll('#c [data-spark-group], #c .spark-diagram__node')], out = [], nm = n => n.dataset.sparkGroup || n.id;
+  B.forEach((a, i) => B.slice(i + 1).forEach(b => {
+    const p = a.getBoundingClientRect(), q = b.getBoundingClientRect();
+    if (a.contains(b)) { if (q.left < p.left - 1 || q.right > p.right + 1 || q.top < p.top - 1 || q.bottom > p.bottom + 1) out.push(nm(b) + ' outside ' + nm(a)); }
+    else if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) out.push(nm(a) + ' x ' + nm(b));
+  }));
+  return out;
+});
+for (const dir of ['TB', 'LR'])
+  test(`flow: group boxes never overlap in auto layout (${dir})`, async open => {
+    const p = await chart(open, 'diagram-flow', `data-spark-layout="auto" data-spark-direction="${dir}" data-spark-edges="a>b|a>k|b>d|k>e|d>f|e>g|a>x|x>g|f>h|g>h|b>e"`,
+      `<div data-spark-group="One">${node('a')}${node('e')}${node('f')}</div><div data-spark-group="Two">${node('b')}${node('g')}<div data-spark-group="Inner">${node('k')}${node('d')}</div></div>${node('x')}${node('h')}`);
+    eq(await clashes(p), []);
+  });
+test('flow: an edge to a group ranks the nodes inside it', async open => {
+  const p = await chart(open, 'diagram-flow', 'data-spark-layout="auto" data-spark-edges="a>g|g>z"', `${node('a')}<div id="g" data-spark-group="G">${node('b')}${node('k')}</div>${node('z')}`);
+  eq(await clashes(p), []);
+  const y = await p.evaluate(() => ['a', 'b', 'k', 'z'].map(i => document.getElementById(i).getBoundingClientRect().top));
+  assert(y[0] < y[1] && y[1] === y[2] && y[2] < y[3], String(y));
+});
+test('flow: groups work with lanes, and nodes stay in their own lane', async open => {
+  const p = await chart(open, 'diagram-flow', 'data-spark-lanes="One|Two|Three" data-spark-edges="a>b|a>k|b>d|k>d|d>e|a>x|x>e"',
+    `${node('a', 'One')}<div data-spark-group="G">${node('b', 'One')}${node('d', 'Two')}</div>${node('k', 'Two')}${node('x', 'Two')}${node('e', 'Three')}`);
+  eq(await clashes(p), []);
+  eq(await p.evaluate(() => {
+    const L = [...document.querySelectorAll('.spark-diagram__lane')].map(n => n.getBoundingClientRect());
+    return ['a', 'b', 'k', 'd', 'x', 'e'].map(i => { const r = document.getElementById(i).getBoundingClientRect(), y = (r.top + r.bottom) / 2; return L.findIndex(q => y > q.top && y < q.bottom); });
+  }), [0, 0, 1, 1, 1, 2]);
+});
+
+/* ------------------------------------------------------------------- touch */
+/** Pinch open over sel with made-up pointer events, so it runs in every browser. */
+const pinch = (p, sel) => p.evaluate(sel => {
+  const el = document.querySelector(sel), r = el.getBoundingClientRect(), y = r.top + r.height / 2, x = r.left + r.width / 2;
+  const f = (type, id, dx) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: id, isPrimary: id === 11, pointerType: 'touch', clientX: x + dx, clientY: y }));
+  f('pointerdown', 11, -40); f('pointerdown', 12, 40);
+  for (let i = 1; i <= 4; i++) { f('pointermove', 11, -40 - i * 10); f('pointermove', 12, 40 + i * 10); }
+  f('pointerup', 11, -80); f('pointerup', 12, 80);
+}, sel);
+test('charts: pinch zooms into the middle, reset goes back', async open => {
+  const p = await chart(open, 'chart-line', `data-spark-zoom data-spark-data="${Array.from({ length: 41 }, (_, i) => i)}"`);
+  await pinch(p, '#c svg');
+  const li = await texts(p, '#c .spark-chart__sr li');
+  assert(li.length > 15 && li.length < 27, 'about half of the 41 points are left: ' + li.length);
+  assert(li.some(t => t.endsWith(': 20')), 'the middle stays in view');
+  eq(await p.$$eval('.spark-chart__brush', n => n.length), 0, 'no brush is left behind');
+  await p.click('.spark-chart__reset');
+  eq((await texts(p, '#c .spark-chart__sr li')).length, 41);
+  eq(p.errors, []);
+});
+test('network and map: pinch zooms', async open => {
+  const p = await open(`<div id="n" class="spark-viz-network" data-spark-data='{"nodes":[{"id":"a"},{"id":"b"}],"links":[{"source":"a","target":"b"}]}'></div>
+    <div id="m" class="spark-viz-map" data-spark-zoom data-spark-points='[{"lat":0,"lon":0},{"lat":40,"lon":40}]'></div>`);
+  for (const id of ['n', 'm']) {
+    await p.$eval('#' + id, n => n.scrollIntoView()); await ready(p, '#' + id);
+    await pinch(p, `#${id} svg`);
+    const k = await p.$$eval(`#${id} g[transform*="scale("]`, n => n.map(g => +g.getAttribute('transform').match(/scale\(([\d.]+)/)[1]));
+    assert(k.some(v => v > 1.9 && v < 2.1), id + ' scale ' + k);
+  }
+  eq(p.errors, []);
+});
+/** Real touch input (only Chromium can send it). */
+const touch = async p => {
+  const c = await p.context().newCDPSession(p), send = (type, pts) => c.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+  return { down: (...a) => send('touchStart', a), move: (...a) => send('touchMove', a), up: () => send('touchEnd', []) };
+};
+const PHONE = { page: { hasTouch: true, isMobile: true, viewport: { width: 400, height: 700 } }, head: '<meta name="viewport" content="width=device-width">' };
+const mid = (p, sel) => p.$eval(sel, n => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+test('charts: a real two-finger pinch zooms the chart, not the page', async (open, name) => {
+  if (name !== 'chromium') return;
+  const p = await open(`<div id="c" class="spark-chart-line" data-spark-zoom data-spark-data="${Array.from({ length: 41 }, (_, i) => i)}"></div><div style="height:2000px"></div>`, PHONE);
+  await ready(p, '#c');
+  const [x, y] = await mid(p, '#c svg'), t = await touch(p);
+  await t.down([x - 30, y - 30], [x + 30, y + 30]);
+  for (let i = 1; i <= 6; i++) await t.move([x - 30 - i * 6, y - 30 - i * 6], [x + 30 + i * 6, y + 30 + i * 6]);
+  await t.up();
+  assert((await texts(p, '#c .spark-chart__sr li')).length < 27);
+  eq(await p.evaluate(() => [visualViewport.scale, scrollY]), [1, 0]);
+});
+const press = async (p, from, to, wait) => {
+  const t = await touch(p);
+  await t.down(from); await p.waitForTimeout(wait);
+  for (let i = 1; i <= 8; i++) { await t.move([from[0] + (to[0] - from[0]) * i / 8, from[1] + (to[1] - from[1]) * i / 8]); await p.waitForTimeout(16); }
+  await t.up(); await p.waitForTimeout(50);
+};
+const LISTS = `<style>li,article{height:40px}</style><script>window.log = []; for (const t of ['spark:sort', 'spark:move']) document.addEventListener(t, e => log.push([t, e.detail.oldIndex ?? e.detail.fromIndex, e.detail.newIndex ?? e.detail.index]));</script>`;
+for (const [what, body, item] of [
+  ['sortable', '<ul class="spark-sortable"><li id="a">a</li><li>b</li><li id="z">c</li></ul>', 'li'],
+  ['kanban', '<div class="spark-diagram-kanban"><section data-spark-col="To do"><article id="a">a</article><article>b</article><article id="z">c</article></section></div>', 'article'],
+]) test(`${what}: long-press drags by touch, a quick swipe scrolls`, async (open, name) => {
+  if (name !== 'chromium') return;
+  const p = await open(`${LISTS}${body}<div style="height:2000px"></div>`, PHONE);
+  const a = await mid(p, '#a'), z = await mid(p, '#z');
+  await press(p, a, [z[0], z[1] + 15], 350);
+  eq(await texts(p, item), ['b', 'c', 'a']);
+  eq(await p.evaluate(() => [log.map(x => x.slice(1)), scrollY]), [[[0, 2]], 0]);
+  await press(p, z, [z[0], z[1] - 90], 0);
+  eq(await texts(p, item), ['b', 'c', 'a']);
+  assert(await p.evaluate(() => scrollY) > 20, 'the page scrolled');
+});
+test('sortable: keyboard moves an item into the next list and back', async open => {
+  const p = await open(`${LISTS}<ul class="spark-sortable" data-spark-group="g" aria-label="Left"><li id="a">a</li><li>b</li></ul><ul id="r" class="spark-sortable" data-spark-group="g" aria-label="Right"><li>c</li></ul>`);
+  const say = () => p.$eval('.spark-sortable__live', n => n.textContent), state = () => p.$$eval('ul', u => u.map(x => x.textContent.trim()));
+  await p.focus('#a');
+  for (const k of ['Space', 'ArrowDown', 'ArrowDown']) await p.keyboard.press(k);
+  eq(await state(), ['b', 'ac']); eq(await say(), 'Position 1 of 2 in Right');
+  await p.keyboard.press('ArrowUp');
+  eq(await state(), ['ba', 'c']);
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('Space');
+  eq(await say(), 'Dropped at position 1 in Right');
+  eq(await p.evaluate(() => [document.activeElement.id, log]), ['a', [['spark:sort', 0, 0]]]);
+  for (const k of ['Space', 'ArrowUp', 'Escape']) await p.keyboard.press(k);
+  eq(await state(), ['b', 'ac'], 'Escape puts it back in the list it was picked up from');
+});
+test('media: tap plays, tap again pauses, also after tapping elsewhere', async (open, name) => {
+  if (name !== 'chromium') return;
+  const p = await open(`<script>{ const P = HTMLMediaElement.prototype, on = new WeakSet(); Object.defineProperty(P, 'paused', { get() { return !on.has(this); } });
+      P.play = function () { on.add(this); return Promise.resolve(); }; P.pause = function () { on.delete(this); }; }</script>
+    <div id="m" class="spark-media" data-spark-play="hover" tabindex="0" style="height:200px"><video></video></div><button id="b">x</button>`, { ...PHONE, page: { ...PHONE.page, reducedMotion: 'no-preference' } });
+  const paused = () => p.$eval('video', v => v.paused), seen = [];
+  for (const s of ['#m', '#m', '#m', '#b', '#m', '#m']) { await p.tap(s); seen.push(await paused()); }
+  eq(seen, [false, true, false, true, false, true]);
+});
+
+/* ------------------------------------------------------------------ labels */
+test('labels: Spark.add("phrase") translates built-in text', async open => {
+  const p = await open(`<div id="c" class="spark-chart-line" data-spark-data="[1,null]"></div><table id="t" class="spark-table" data-spark-search data-spark-page-size="1"><thead><tr><th>A</th></tr></thead><tbody><tr><td>x</td></tr><tr><td>y</td></tr></tbody></table>
+    <div class="spark-steps"><section class="spark-step">1</section><section class="spark-step">2</section></div>`, { head: `<script>window.SparkConfig = { extend(S) { S.add('phrase', {
+      'No data': 'Keine <b>Daten</b>', 'Search…': 'Suchen…', 'Next': 'Weiter', '{0}–{1} of {2}': '{0}–{1} von {2}', '{0} rows': n => n + ' Zeilen', 'Step {0} of {1}': 'Schritt {0} von {1}' }); } };</script>` });
+  await ready(p, '#c');
+  eq((await texts(p, '#c .spark-chart__sr li'))[1], '2: Keine <b>Daten</b>', 'shown as text, not markup');
+  eq(await p.$eval('.spark-table__search', n => n.placeholder), 'Suchen…');
+  eq(await texts(p, '.spark-table__info'), ['1–1 von 2']);
+  eq(await texts(p, '.spark-steps__next'), ['Weiter']);
+  assert((await texts(p, '.spark-steps__status'))[0].startsWith('Schritt 1 von 2'));
+  await p.click('[data-p="next"]');
+  eq(await texts(p, '.spark-table__live'), ['2 Zeilen']);
+  eq(await p.evaluate(() => [Spark.phrase('Close'), Spark.phrase('{0} of {1}', 1, 2)]), ['Close', '1 of 2'], 'the rest stays English');
+});
+test('labels: dist/phrases.json lists them', async () => {
+  const all = JSON.parse(fs.readFileSync(path.join(DIST, 'phrases.json'), 'utf8'));
+  for (const k of ['No data', 'Reset zoom', 'Previous', 'Next', 'Search…', 'Copied!', 'Days', '{0} rows', '{0} items', 'Picked up item {0} of {1} in {2}. Arrow keys move, Space drops, Escape cancels.']) assert.strictEqual(all[k], k);
+});
+
+/* ------------------------------------------------------------------ lottie */
+test('lottie: plays with the real player from the pinned CDN address', async open => {
+  const lib = path.dirname(require.resolve('@lottiefiles/dotlottie-web')), cdn = 'https://cdn.jsdelivr.net/npm/@lottiefiles/dotlottie-web@0.84.0/'; // same version as src/ui/lottie.js
+  const key = (t, s) => ({ t, s, i: { x: [1], y: [1] }, o: { x: [0], y: [0] } });
+  const anim = { v: '5.7.0', fr: 30, ip: 0, op: 30, w: 100, h: 100, layers: [{ ty: 4, ip: 0, op: 30, st: 0, ks: { o: { a: 0, k: 100 }, r: { a: 0, k: 0 }, a: { a: 0, k: [0, 0] }, s: { a: 0, k: [100, 100] }, p: { a: 1, k: [key(0, [20, 50]), key(29, [80, 50])] } },
+    shapes: [{ ty: 'gr', it: [{ ty: 'rc', p: { a: 0, k: [0, 0] }, s: { a: 0, k: [40, 40] }, r: { a: 0, k: 0 } }, { ty: 'fl', c: { a: 0, k: [1, 0, 0, 1] }, o: { a: 0, k: 100 } }, { ty: 'tr', p: { a: 0, k: [0, 0] }, a: { a: 0, k: [0, 0] }, s: { a: 0, k: [100, 100] }, r: { a: 0, k: 0 }, o: { a: 0, k: 100 } }] }] }] };
+  const p = await open(`<script>window.done = 0; document.addEventListener('spark:done', () => done++);</script>
+    <div id="c" class="spark-lottie" data-spark-src="/a.json" data-spark-loop="false" style="width:100px;height:100px"></div>
+    <div id="k" class="spark-lottie" data-spark-src="/a.json" data-spark-trigger="click" style="width:100px;height:100px"></div>`, {
+    page: { reducedMotion: 'no-preference' },
+    files: { [cdn + '+esm']: { contentType: 'text/javascript', body: fs.readFileSync(path.join(lib, 'index.js')) },
+      [cdn + 'dist/dotlottie-player.wasm']: { contentType: 'application/wasm', body: fs.readFileSync(path.join(lib, 'dotlottie-player.wasm')) },
+      'http://spark.test/a.json': { contentType: 'application/json', body: JSON.stringify(anim) } },
+  });
+  /** x of the red square's middle, as a share of the canvas width */
+  const x = sel => p.$eval(sel + ' canvas', c => { const t = document.createElement('canvas'); t.width = c.width; t.height = c.height; const g = t.getContext('2d'); g.drawImage(c, 0, 0);
+    const d = g.getImageData(0, c.height >> 1, c.width, 1).data; let s = 0, n = 0; for (let i = 0; i < c.width; i++) if (d[i * 4] > 200 && d[i * 4 + 3] > 200) { s += i; n++; } return n ? s / n / c.width : -1; });
+  await p.waitForSelector('#c.is-ready'); await p.waitForSelector('#k.is-ready');
+  await p.waitForFunction(() => done === 1);
+  const end = await x('#c');
+  assert(end > 0.7, 'the square moved to the right: ' + end);
+  const still = await x('#k');
+  assert(still > 0.1 && still < 0.3, 'click: waits on the first frame: ' + still);
+  await p.click('#k'); await p.waitForTimeout(300); await p.click('#k');
+  const a = await x('#k'); await p.waitForTimeout(200);
+  assert(a !== still, 'the click started it'); eq(await x('#k'), a, 'the second click paused it');
+  await p.evaluate(() => Spark.destroy());
+  eq(await p.$$eval('canvas', n => n.length), 0);
+  eq(p.errors, []);
 });
 
 /* -------------------------------------------------------------------- run */

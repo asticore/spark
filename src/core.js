@@ -291,6 +291,13 @@ export const get = (kind, name) => ext.get(kind)?.get(name);
 /** Names registered for a kind. */
 export const list = kind => [...(ext.get(kind)?.keys() || [])];
 
+/** Built-in label `s` (English), translated when the page registered one: Spark.add('phrase', { 'Reset zoom': 'Zoom zurücksetzen' }).
+    {0}, {1}… stand for `args`. A translation may also be a function of the args, e.g. for plural forms. */
+export function phrase(s, ...args) {
+  const p = get('phrase', s) ?? s;
+  return typeof p === 'function' ? p(...args) : p.replace(/\{(\d)}/g, (m, i) => args[i]);
+}
+
 /** Push new data into a chart, odometer or any feature that listens for `spark:data`. */
 export function setData(el, data) {
   if (typeof el === 'string') el = doc && doc.querySelector(el);
@@ -328,7 +335,7 @@ export const features = () => [...registry.keys()];
 
 export const api = {
   version,
-  define, init, destroy, refresh, observe, disconnect, options, isMounted, features, add, get, list, setData, parseCSV, chartSource,
+  define, init, destroy, refresh, observe, disconnect, options, isMounted, features, add, get, list, phrase, setData, parseCSV, chartSource,
   motionOK, finePointer, cssVar, themeColor, on, rafThrottle, onVisible, onScroll,
 };
 

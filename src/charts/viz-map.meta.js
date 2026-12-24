@@ -28,7 +28,7 @@ Live update: <code>spark:data</code> with detail <code>{geo, data, points, route
     ['data-spark-points', '', 'Bubbles [{lat, lon, value, label}], radius by sqrt(value).'],
     ['data-spark-routes', '', 'Curved animated arcs [{from:[lat,lon], to:[lat,lon]}].'],
     ['data-spark-steps', '6', 'Colour steps in the ramp.'],
-    ['data-spark-zoom', 'false', 'Wheel to zoom, drag to pan, double-click to reset.'],
+    ['data-spark-zoom', 'false', 'Ctrl/Cmd+wheel or pinch to zoom, drag to pan, double-click to reset.'],
     ['data-spark-colors', 'Shine tones', 'First colour = choropleth ramp, second = bubbles and routes.'],
     ['data-spark-prefix / suffix / compact / decimals / format', '', 'Value formatting.'],
     ['data-spark-height', 'auto', 'px; default follows the map aspect ratio.'],

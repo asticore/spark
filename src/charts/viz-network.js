@@ -1,14 +1,14 @@
 /* viz-network — force-directed graph (own velocity-Verlet simulation, no deps).
    <div class="spark-viz-network" data-spark-data='{"nodes":[{"id":"a","group":"x"},{"id":"b"}],"links":[{"source":"a","target":"b"}]}'></div>
    Drag nodes, Ctrl/Cmd+wheel (or pinch) to zoom, drag background to pan, hover highlights neighbours, arrows move between nodes. */
-import { COMMON, chart, palette, s, esc, groupLegend, cap } from './_lib.js';
-import { on, motionOK } from '../core.js';
+import { COMMON, chart, palette, s, esc, groupLegend, cap, pinch } from './_lib.js';
+import { on, motionOK, phrase } from '../core.js';
 
 const zoomHint = el => { // brief "Ctrl + scroll to zoom" overlay on plain wheel
   let h = null, t = 0;
   const show = () => {
     if (!h) {
-      h = document.createElement('div'); h.setAttribute('aria-hidden', 'true'); h.textContent = (/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl') + ' + scroll to zoom';
+      h = document.createElement('div'); h.setAttribute('aria-hidden', 'true'); h.textContent = phrase('{0} + scroll to zoom', /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl');
       h.style.cssText = 'position:fixed;z-index:9;pointer-events:none;padding:.35em .8em;border-radius:99px;font:600 .8rem system-ui,sans-serif;background:rgba(0,0,0,.72);color:#fff;transform:translate(-50%,-50%);transition:opacity .2s';
       document.body.appendChild(h);
     }
@@ -42,7 +42,7 @@ export default {
     const hint = zoomHint(el);
     let applyHide = () => {};
     const gl = groupLegend(el, o, () => applyHide());
-    let S, raf = 0, view = { k: 1, x: 0, y: 0 }, bound = 0, cur;
+    let S, raf = 0, offPinch = () => {}, view = { k: 1, x: 0, y: 0 }, bound = 0, cur;
     const cancel = () => { cancelAnimationFrame(raf); raf = 0; };
 
     const tick = () => {
@@ -90,12 +90,12 @@ export default {
       const circles = N.map((n, i) => s('circle', { r: n.r, fill: pal[groups.indexOf(n.group)], class: 'spark-chart__mark spark-chart__fade spark-viz__node', 'data-i': i, style: `--i:${i % 20}` }, zg));
       const texts = o.label && !deco ? N.map(n => { const t = s('text', { class: 'spark-viz__label', 'text-anchor': 'middle' }, zg); t.textContent = n.label ?? n.id; return t; }) : [];
       const marks = N.map((n, i) => ({
-        label: String(n.label ?? n.id), series: n.group != null ? String(n.group) : '', value: n.size ?? n.deg, valueText: `${n.deg} link${n.deg === 1 ? '' : 's'}`, node: circles[i], index: i,
+        label: String(n.label ?? n.id), series: n.group != null ? String(n.group) : '', value: n.size ?? n.deg, valueText: phrase(n.deg === 1 ? '{0} link' : '{0} links', n.deg), node: circles[i], index: i,
         rel: L.filter(l => l.s === i || l.t === i).map(l => (l.s === i ? l.t : l.s)),
         hit: (px, py) => Math.hypot(px - marks[i].x, py - marks[i].y) <= n.r * view.k + 3,
       }));
       // group legend: hide/show a group's nodes, their links and labels (no re-render)
-      gl.set(groups.some(x => x != null) ? groups.map((x, i) => ({ key: x, label: x == null ? 'Other' : String(x), color: pal[i] })) : []);
+      gl.set(groups.some(x => x != null) ? groups.map((x, i) => ({ key: x, label: x == null ? phrase('Other') : String(x), color: pal[i] })) : []);
       applyHide = () => {
         const off = N.map(n => gl.off(n.group));
         circles.forEach((c, i) => { c.style.display = off[i] ? 'none' : ''; marks[i].skip = off[i]; if (texts[i]) texts[i].style.display = off[i] ? 'none' : ''; });
@@ -128,6 +128,11 @@ export default {
         const P = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * (svg.viewBox.baseVal.width / r.width), (e.clientY - r.top) * (svg.viewBox.baseVal.height / r.height)]; };
         const apply = () => { cur.zg.setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.k})`); cur.paint(); };
         let drag, pan;
+        const zoomTo = (p0, p1, z) => { // zoom by z, moving what is at p0 to p1
+          const k = Math.max(0.3, Math.min(8, view.k * z)), q = k / view.k;
+          view = { k, x: p1[0] - (p0[0] - view.x) * q, y: p1[1] - (p0[1] - view.y) * q };
+          apply();
+        };
         svg.addEventListener('pointerdown', e => {
           const i = e.target.getAttribute && e.target.getAttribute('data-i');
           if (i != null) { drag = S.N[i]; S.t = 0.3; svg.setPointerCapture(e.pointerId); cur.go(); }
@@ -139,18 +144,22 @@ export default {
         });
         const up = () => { if (drag) { drag.fx = drag.fy = null; S.t = 0; cur.go(); } drag = pan = null; };
         svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+        if (o.zoom) {
+          const at = q => P({ clientX: q[0], clientY: q[1] });
+          svg.style.touchAction = 'pan-x pan-y'; // one finger scrolls the page, two zoom the graph
+          offPinch = pinch(svg, up, (a, b, q) => zoomTo(at(a), at(b), q));
+        }
         if (o.zoom) svg.addEventListener('wheel', e => {
           if (!e.ctrlKey && !e.metaKey) { hint(); return; } // plain wheel scrolls the page
           e.preventDefault();
-          const [x, y] = P(e), k = Math.max(0.3, Math.min(8, view.k * Math.exp(-e.deltaY * 0.0015))), q = k / view.k;
-          view = { k, x: x - (x - view.x) * q, y: y - (y - view.y) * q };
-          apply();
+          const p = P(e);
+          zoomTo(p, p, Math.exp(-e.deltaY * 0.0015));
         }, { passive: false });
       }
       return marks;
     };
     draw.radius = 1;
     const stop = chart(el, o, draw);
-    return () => { cancel(); offData(); stop(); hint.stop(); gl.destroy(); };
+    return () => { cancel(); offPinch(); offData(); stop(); hint.stop(); gl.destroy(); };
   },
 };

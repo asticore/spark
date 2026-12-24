@@ -1,7 +1,7 @@
 /* compare — before/after image slider.
    <div class="spark-compare"><img src="before.jpg" alt="Before"><img src="after.jpg" alt="After"></div>
    Drag anywhere; keyboard and screen readers use a hidden range input. */
-import { on, finePointer } from '../core.js';
+import { on, finePointer, phrase } from '../core.js';
 
 export default {
   name: 'compare',
@@ -15,7 +15,7 @@ export default {
     handle.setAttribute('aria-hidden', 'true');
     handle.appendChild(knob);
     Object.assign(input, { type: 'range', min: 0, max: 100, step: 1 });
-    input.setAttribute('aria-label', 'Comparison position');
+    input.setAttribute('aria-label', phrase('Comparison position'));
     if (o.vertical) { el.classList.add('spark-compare-vertical'); input.setAttribute('aria-orientation', 'vertical'); }
     const pos = el.style.position, setPos = getComputedStyle(el).position === 'static';
     if (setPos) el.style.position = 'relative';

@@ -3,7 +3,7 @@
      <li><span data-spark-handle>⋮⋮</span> Write docs</li> <li>Ship it</li></ul>
    Connected lists share data-spark-group. Keyboard: focus an item, Space/Enter picks it up, arrows move,
    Space/Enter drops (so does moving focus away), Esc cancels. Fires spark:sort { item, from, to, oldIndex, newIndex } on the target list. */
-import { motionOK, on } from '../core.js';
+import { motionOK, on, phrase } from '../core.js';
 
 const reg = new WeakMap();   // list el -> api
 const groups = new Map();    // group -> Set(api)
@@ -51,7 +51,8 @@ export default {
     const mo = new MutationObserver(prep);
     mo.observe(el, { childList: true });
     const peers = () => (o.group && groups.get(o.group) ? [...groups.get(o.group)] : [me]).sort((a, b) => (a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1));
-    const name = L => L.el.getAttribute('aria-label') || 'list ' + (peers().indexOf(L) + 1);
+    const name = L => L.el.getAttribute('aria-label') || phrase('list {0}', peers().indexOf(L) + 1);
+    const dropped = (it, from, to, i) => { const n = to.items().indexOf(it); emit(it, from, to, i, n); say(phrase('Dropped at position {0} in {1}', n + 1, name(to))); };
     const lists = () => [...new Set(peers().flatMap(L => L.items()))];
 
     /* ---------------------------------------------------------- pointer */
@@ -87,7 +88,7 @@ export default {
       it.before(ph);
       it.classList.add('is-dragging');
       it.style.cssText += `;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;pointer-events:none;z-index:9999`;
-      say('Dragging');
+      say(phrase('Dragging'));
     }
     function end(commit) {
       clearTimeout(d.timer);
@@ -98,7 +99,7 @@ export default {
       const r = it.getBoundingClientRect(), to = reg.get(x.ph.parentNode) || x.from;
       it.classList.remove('is-dragging');
       it.style.cssText = x.css;
-      if (commit) { x.ph.replaceWith(it); const n = to.items().indexOf(it); movedFrom(it, r); emit(it, x.from, to, x.oldIndex, n); say(`Dropped at position ${n + 1}`); }
+      if (commit) { x.ph.replaceWith(it); movedFrom(it, r); dropped(it, x.from, to, x.oldIndex); }
       else x.ph.remove();
     }
     const movedFrom = (it, r) => {
@@ -108,7 +109,6 @@ export default {
     };
     const track = (e) => {
       const keep = ev => ev.preventDefault();
-      const tm = ev => { if (d && d.started) ev.preventDefault(); };
       const mv = ev => {
         if (!d || ev.pointerId !== d.id) return;
         d.x = ev.clientX; d.y = ev.clientY;
@@ -123,7 +123,7 @@ export default {
       };
       const up = ev => { if (d && ev.pointerId === d.id) end(ev.type === 'pointerup'); };
       offDoc.push(on(document, 'pointermove', mv), on(document, 'pointerup', up), on(document, 'pointercancel', up),
-        on(document, 'touchmove', tm, { passive: false }), on(document, 'selectstart', keep), on(document, 'contextmenu', ev => { if (d && d.touch) ev.preventDefault(); }),
+        on(document, 'selectstart', keep), on(document, 'contextmenu', ev => { if (d && d.touch) ev.preventDefault(); }),
         on(document, 'keydown', ev => { if (ev.key === 'Escape') end(false); }));
     };
     /** End a keyboard pick-up: drop where it is, or cancel back to where it was. */
@@ -132,9 +132,8 @@ export default {
       kb = null;
       it.classList.remove('is-picked'); it.removeAttribute('aria-pressed');
       if (!L) return; // the page took it out of the list
-      if (cancel) { flip(lists(), () => put(from, it, oldIndex)); say('Cancelled'); it.focus(); return; }
-      const n = L.items().indexOf(it);
-      emit(it, from, L, oldIndex, n); say(`Dropped at position ${n + 1} in ${name(L)}`);
+      if (cancel) { flip(lists(), () => put(from, it, oldIndex)); say(phrase('Cancelled')); it.focus(); return; }
+      dropped(it, from, L, oldIndex);
     };
     const offs = [
       on(el, 'pointerdown', e => {
@@ -150,6 +149,8 @@ export default {
       }),
       // activeElement is still the item when only the window lost focus: keep it picked up then
       on(el, 'focusout', e => { if (kb && e.target === kb.item && !kb.moving && document.activeElement !== kb.item) release(); }),
+      // always on: Safari ignores a touchmove listener added while the finger is already down
+      on(el, 'touchmove', e => { if (d && d.started) e.preventDefault(); }, { passive: false }),
       on(el, 'dragstart', e => { if (itemOf(e.target)) e.preventDefault(); }),
       /* ---------------------------------------------------------- keyboard */
       on(el, 'keydown', e => {
@@ -161,7 +162,7 @@ export default {
           if (k !== ' ' && k !== 'Enter') return;
           kb = { item: it, from: me, oldIndex: items().indexOf(it) };
           it.classList.add('is-picked'); it.setAttribute('aria-pressed', 'true');
-          say(`Picked up item ${kb.oldIndex + 1} of ${items().length} in ${name(me)}. Arrow keys move, Space drops, Escape cancels.`);
+          say(phrase('Picked up item {0} of {1} in {2}. Arrow keys move, Space drops, Escape cancels.', kb.oldIndex + 1, items().length, name(me)));
         } else if (kb.item !== it) return;
         else if (k === ' ' || k === 'Enter' || k === 'Escape') release(k === 'Escape');
         else {
@@ -173,7 +174,7 @@ export default {
           else if (ps[pj]) flip(lists(), () => put(ps[pj], it, dl > 0 ? 0 : 1e9));
           const N = reg.get(it.parentNode);
           it.focus(); kb.moving = false;
-          say(`Position ${N.items().indexOf(it) + 1} of ${N.items().length} in ${name(N)}`);
+          say(phrase('Position {0} of {1} in {2}', N.items().indexOf(it) + 1, N.items().length, name(N)));
         }
         e.preventDefault();
       }),

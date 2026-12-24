@@ -1,7 +1,7 @@
 /* chart-timeline — Gantt / timeline. One row per item, optional group headers, date or numeric axis.
    <div class="spark-chart-timeline" data-spark-data='[{"label":"Design","start":"2026-01-05","end":"2026-02-01","progress":0.6}]'></div> */
 import { COMMON, chart, nice, linear, palette, s, esc } from './_lib.js';
-import { on } from '../core.js';
+import { on, phrase } from '../core.js';
 
 const DAY = 864e5, ROW = 30;
 const mon = new Intl.DateTimeFormat(undefined, { month: 'short', timeZone: 'UTC' });
@@ -99,7 +99,7 @@ export default {
         const y0 = yy;
         marks.push({
           x: x0 + bw / 2, y: by, label: String(d.label ?? i + 1), value: dur, node, index: i,
-          html: `<strong>${esc(d.label ?? '')}</strong><span>${esc(df(it.a))} – ${esc(df(it.b))}</span><span>Duration <b>${esc(dates ? Math.round(dur) + (Math.round(dur) === 1 ? ' day' : ' days') : fmt(dur))}</b></span>` + (p == null ? '' : `<span>Progress <b>${Math.round(p * 100)}%</b></span>`),
+          html: `<strong>${esc(d.label ?? '')}</strong><span>${esc(df(it.a))} – ${esc(df(it.b))}</span><span>${esc(phrase('Duration'))} <b>${esc(dates ? phrase(Math.round(dur) === 1 ? '{0} day' : '{0} days', Math.round(dur)) : fmt(dur))}</b></span>` + (p == null ? '' : `<span>${esc(phrase('Progress'))} <b>${Math.round(p * 100)}%</b></span>`),
           hit: (px, py) => py >= y0 && py <= y0 + rh && px >= pad.l - 4,
         });
         yy += rh;
@@ -108,7 +108,7 @@ export default {
         const now = Date.now();
         if (now >= lo && now <= hi) {
           s('line', { x1: x(now), x2: x(now), y1: pad.t, y2: h - pad.b, class: 'spark-tl__today', stroke: pal[5] }, g);
-          s('text', { x: x(now), y: pad.t - 4, 'text-anchor': 'middle', class: 'spark-tl__tt', fill: pal[5] }, g).textContent = 'Today';
+          s('text', { x: x(now), y: pad.t - 4, 'text-anchor': 'middle', class: 'spark-tl__tt', fill: pal[5] }, g).textContent = phrase('Today');
         }
       }
       return marks;

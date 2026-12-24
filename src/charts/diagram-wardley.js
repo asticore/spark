@@ -4,7 +4,7 @@
       "links":[{"from":"Customer","to":"Cup of tea"}]}</script></div>
    Hover or focus a component to highlight what it connects to. `to` draws a movement arrow; `inertia` a bar. */
 import { s } from './_lib.js';
-import { motionOK, rafThrottle } from '../core.js';
+import { motionOK, rafThrottle, phrase } from '../core.js';
 
 const EDGE4 = [0, .17, .4, .7, 1];
 const c01 = v => { const n = parseFloat(v); return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0; };
@@ -26,7 +26,7 @@ export default {
     const byName = new Map(comps.map((c, i) => [c.name, i]));
     const links = (Array.isArray(model.links) ? model.links : []).map(l => l && [byName.get(String(l.from)), byName.get(String(l.to))]).filter(l => l && l[0] != null && l[1] != null && l[0] !== l[1]);
     if (!comps.length) return;
-    const stages = o.stages.length ? o.stages : EDGE4.slice(1).map(() => '');
+    const stages = o.stages.length ? o.stages.map(x => phrase(x)) : EDGE4.slice(1).map(() => '');
     const bounds = stages.length === 4 ? EDGE4 : stages.map((_, i) => i / stages.length).concat(1);
     const deps = comps.map((_, i) => links.filter(l => l[0] === i).map(l => comps[l[1]].name));
     const uid = 'spark-wm' + Math.random().toString(36).slice(2, 7);
@@ -37,7 +37,7 @@ export default {
     function draw(first) {
       W = Math.max(280, el.clientWidth);
       if (svg) svg.remove();
-      svg = s('svg', { class: 'spark-wardley__svg', viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'group', 'aria-label': o.title || el.getAttribute('aria-label') || 'Wardley map', focusable: 'false' });
+      svg = s('svg', { class: 'spark-wardley__svg', viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'group', 'aria-label': o.title || el.getAttribute('aria-label') || phrase('Wardley map'), focusable: 'false' });
       el.appendChild(svg);
       const pl = 44, pr = 14, pt = 12, pb = 34, iw = W - pl - pr, ih = H - pt - pb;
       const X = e => pl + e * iw, Y = v => pt + (1 - v) * ih;
@@ -50,11 +50,11 @@ export default {
         if (i) s('line', { x1: X(bounds[i]), x2: X(bounds[i]), y1: pt, y2: pt + ih, class: 'spark-wardley__stage' }, ax);
         s('text', { x: X((bounds[i] + bounds[i + 1]) / 2), y: pt + ih + 16, 'text-anchor': 'middle' }, ax).textContent = name;
       });
-      s('text', { x: pl + iw, y: H - 4, 'text-anchor': 'end', class: 'spark-wardley__title' }, ax).textContent = o.xLabel + ' →';
+      s('text', { x: pl + iw, y: H - 4, 'text-anchor': 'end', class: 'spark-wardley__title' }, ax).textContent = phrase(o.xLabel) + ' →';
       const yt = s('text', { x: 12, y: pt + ih / 2, 'text-anchor': 'middle', transform: `rotate(-90 12 ${pt + ih / 2})`, class: 'spark-wardley__title' }, ax);
-      yt.textContent = o.yLabel;
-      s('text', { x: pl - 6, y: pt + 10, 'text-anchor': 'end' }, ax).textContent = 'Visible';
-      s('text', { x: pl - 6, y: pt + ih, 'text-anchor': 'end' }, ax).textContent = 'Hidden';
+      yt.textContent = phrase(o.yLabel);
+      s('text', { x: pl - 6, y: pt + 10, 'text-anchor': 'end' }, ax).textContent = phrase('Visible');
+      s('text', { x: pl - 6, y: pt + ih, 'text-anchor': 'end' }, ax).textContent = phrase('Hidden');
 
       const lg = s('g', { class: 'spark-wardley__links', 'aria-hidden': 'true' }, svg);
       const lk = links.map(([a, b]) => s('line', { x1: X(comps[a].e), y1: Y(comps[a].v), x2: X(comps[b].e), y2: Y(comps[b].v), class: 'spark-wardley__link' }, lg));
@@ -67,7 +67,7 @@ export default {
       });
       const nodes = comps.map((c, i) => {
         const g = s('g', { class: 'spark-wardley__node', tabindex: 0, role: 'img', style: `--i:${i}`,
-          'aria-label': `${c.name}: evolution ${Math.round(c.e * 100)}%, visibility ${Math.round(c.v * 100)}%` + (deps[i].length ? `, depends on ${deps[i].join(', ')}` : '') + (c.to != null ? `, planned to evolve to ${Math.round(c.to * 100)}%` : '') }, svg);
+          'aria-label': phrase('{0}: evolution {1}%, visibility {2}%', c.name, Math.round(c.e * 100), Math.round(c.v * 100)) + (deps[i].length ? ', ' + phrase('depends on {0}', deps[i].join(', ')) : '') + (c.to != null ? ', ' + phrase('planned to evolve to {0}%', Math.round(c.to * 100)) : '') }, svg);
         if (c.tone) g.style.setProperty('--spark-tone', `var(--sh-${c.tone}, ${c.tone})`);
         const x = X(c.e), y = Y(c.v), right = c.e > .8;
         s('circle', { cx: x, cy: y, r: 6, class: 'spark-wardley__dot' }, g);

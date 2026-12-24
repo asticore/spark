@@ -1,7 +1,7 @@
 /* carousel — buttons, dots, keyboard, autoplay and fade mode for Shine's .carousel (the scroll-snap track).
    <div class="carousel spark-carousel" data-spark-autoplay="5000" tabindex="0" aria-label="Gallery">
      <div>Slide 1</div><div>Slide 2</div></div> */
-import { on, onVisible, motionOK } from '../core.js';
+import { on, onVisible, motionOK, phrase } from '../core.js';
 
 export default {
   name: 'carousel',
@@ -21,9 +21,9 @@ export default {
     };
     const nav = document.createElement('div');
     nav.className = 'spark-carousel__nav';
-    const prev = btn('btn btn-icon btn-ghost spark-carousel__prev', 'Previous slide', '‹');
-    const next = btn('btn btn-icon btn-ghost spark-carousel__next', 'Next slide', '›');
-    const dots = slides.map((_, i) => btn('spark-carousel__dot', `Go to slide ${i + 1}`));
+    const prev = btn('btn btn-icon btn-ghost spark-carousel__prev', phrase('Previous slide'), '‹');
+    const next = btn('btn btn-icon btn-ghost spark-carousel__next', phrase('Next slide'), '›');
+    const dots = slides.map((_, i) => btn('spark-carousel__dot', phrase('Go to slide {0}', i + 1)));
     const dotBox = document.createElement('div');
     dotBox.className = 'spark-carousel__dots';
     if (o.arrows) nav.appendChild(prev);
@@ -31,7 +31,7 @@ export default {
     if (o.arrows) nav.appendChild(next);
     let pause;
     if (auto) {
-      pause = btn('btn btn-icon btn-ghost spark-carousel__pause', 'Pause autoplay', '⏸');
+      pause = btn('btn btn-icon btn-ghost spark-carousel__pause', phrase('Pause autoplay'), '⏸');
       nav.appendChild(pause);
     }
     if (nav.children.length) el.after(nav);
@@ -79,7 +79,7 @@ export default {
       offs.push(on(pause, 'click', () => {
         paused = !paused;
         pause.textContent = paused ? '▶' : '⏸';
-        pause.setAttribute('aria-label', paused ? 'Play autoplay' : 'Pause autoplay');
+        pause.setAttribute('aria-label', phrase(paused ? 'Play autoplay' : 'Pause autoplay'));
         sched();
       }));
       offs.push(onVisible(el, v => { seen = v; sched(); }));
