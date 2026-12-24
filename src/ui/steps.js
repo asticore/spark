@@ -92,6 +92,12 @@ export default {
       el.classList.add('is-done');
       el.dispatchEvent(new CustomEvent('spark:done', { bubbles: true }));
     }));
+    // Enter in a field means Next until the last step; there the browser submits the form as usual.
+    offs.push(on(el, 'keydown', e => {
+      const f = e.target;
+      if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing || cur >= n - 1 || f.tagName !== 'INPUT' || /^(button|submit|reset|image|file)$/.test(f.type) || !panels[cur].contains(f)) return;
+      e.preventDefault(); go(cur + 1);
+    }));
     offs.push(on(el, 'spark:goto', e => { const i = Math.round(e.detail && e.detail.index); if (Number.isFinite(i)) { reached = Math.max(reached, i); go(i, 'quiet'); } }));
     const fromHash = () => { const m = new RegExp(`[#&]${key.replace(/[^\w-]/g, '')}=(\\d+)`).exec(location.hash); return m ? +m[1] - 1 : null; };
     if (o.hash) offs.push(on(window, 'hashchange', () => { const i = fromHash(); if (i != null && i >= 0 && i < n && i !== cur) { reached = Math.max(reached, i); show(i, true); } }));

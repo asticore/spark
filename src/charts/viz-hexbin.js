@@ -1,14 +1,14 @@
 /* viz-hexbin — hexagonal binning of x/y points, coloured by count.
    <div class="spark-viz-hexbin" data-spark-radius="16" data-spark-data='[{"x":1,"y":2},{"x":1.2,"y":2.1}]'></div>
    Points: [{x,y}] or [[x,y]] (or {"points":[…]}). Bin colour = one Shine colour mixed toward the surface. */
-import { COMMON, chart, palette, linear, nice, axes, s, esc } from './_lib.js';
+import { COMMON, chart, palette, linear, nice, axes, s, esc, toNum } from './_lib.js';
 import { on } from '../core.js';
 
 const json = v => { try { return typeof v === 'string' ? (v.trim() ? JSON.parse(v) : null) : v; } catch (e) { return null; } };
 const pts = d => {
   d = json(d);
   if (d && !Array.isArray(d) && Array.isArray(d.points)) d = d.points;
-  return (Array.isArray(d) ? d : []).slice(0, 50000).map(p => (Array.isArray(p) ? { x: +p[0], y: +p[1] } : p && typeof p === 'object' ? { x: +p.x, y: +p.y } : null)).filter(p => p && isFinite(p.x) && isFinite(p.y));
+  return (Array.isArray(d) ? d : []).slice(0, 50000).map(p => (Array.isArray(p) ? { x: toNum(p[0]), y: toNum(p[1]) } : p && typeof p === 'object' ? { x: toNum(p.x), y: toNum(p.y) } : null)).filter(p => p && isFinite(p.x) && isFinite(p.y));
 };
 const SIN = Math.sin(Math.PI / 3);
 

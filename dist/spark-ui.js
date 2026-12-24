@@ -99,7 +99,13 @@
       el.append(head, grid, list);
       el.setAttribute("aria-label", o.label);
       const input = o.name ? Object.assign(document.createElement("input"), { type: "hidden", name: o.name }) : null;
-      if (input) el.append(input);
+      const sync = () => {
+        if (input) input.value = sel[0] ? key(sel[0]) + (sel[1] ? "/" + key(sel[1]) : "") : "";
+      };
+      if (input) {
+        sync();
+        el.append(input);
+      }
       const fmtM = new Intl.DateTimeFormat(loc, { month: "long", year: "numeric" }), fmtD = new Intl.DateTimeFormat(loc, { dateStyle: "full" });
       const wk = new Intl.DateTimeFormat(loc, { weekday: "short" }), wkL = new Intl.DateTimeFormat(loc, { weekday: "long" });
       const eventsOn = (k) => events.filter((e) => k >= e.date && k <= (e.end || e.date));
@@ -213,7 +219,7 @@
           else sel = d < sel[0] ? [d, sel[0]] : [sel[0], d];
         } else sel = [d, null];
         const done = !o.range || !!sel[1];
-        if (input) input.value = sel[0] ? key(sel[0]) + (sel[1] ? "/" + key(sel[1]) : "") : "";
+        sync();
         focus = d;
         render();
         const b = grid.querySelector(`[data-date="${key(d)}"]`);
@@ -659,6 +665,12 @@
         el.classList.add("is-done");
         el.dispatchEvent(new CustomEvent("spark:done", { bubbles: true }));
       }));
+      offs.push(on(el, "keydown", (e) => {
+        const f = e.target;
+        if (e.key !== "Enter" || e.defaultPrevented || e.isComposing || cur >= n - 1 || f.tagName !== "INPUT" || /^(button|submit|reset|image|file)$/.test(f.type) || !panels[cur].contains(f)) return;
+        e.preventDefault();
+        go(cur + 1);
+      }));
       offs.push(on(el, "spark:goto", (e) => {
         const i = Math.round(e.detail && e.detail.index);
         if (Number.isFinite(i)) {
@@ -746,7 +758,17 @@
     init(el, o) {
       const table = el.tagName === "TABLE" ? el : el.querySelector("table");
       if (!table) return;
-      const saved = table.innerHTML, parent = table.parentNode;
+      const parent = table.parentNode;
+      const kids = [...table.childNodes], bodies = [...table.tBodies].map((b) => [b, [...b.childNodes]]), undo = [], quiet = (e) => e.stopPropagation();
+      const keep = (n, a) => {
+        const v = n.getAttribute(a);
+        undo.push(() => v === null ? n.removeAttribute(a) : n.setAttribute(a, v));
+      };
+      const restore = () => {
+        undo.splice(0).reverse().forEach((f) => f());
+        table.replaceChildren(...kids);
+        bodies.forEach(([b, n]) => b.replaceChildren(...n));
+      };
       const sh = shineWidgets();
       const cls0 = table.className, bar = mk("div", sh ? "dt-toolbar" : "spark-table__bar"), pager = mk("div", sh ? "dt-pagebar" : "spark-table__pager");
       const mark = (tr, on_) => {
@@ -764,9 +786,11 @@
         cols = ths.map((th) => th.textContent.trim());
         rows = [...table.querySelectorAll(":scope > tbody > tr")].map((tr) => {
           const tds = [...tr.children];
-          return { tr, cells: tds.map((td) => td.textContent.trim()), vals: tds.map((td) => {
+          while (tds.length < cols.length) tds.push(null);
+          const cells = tds.map((td) => td ? td.textContent.trim() : "");
+          return { tr, cells, vals: tds.map((td, i) => {
             var _a;
-            return (_a = td.dataset.sparkValue) != null ? _a : td.textContent.trim();
+            return (_a = td && td.dataset.sparkValue) != null ? _a : cells[i];
           }) };
         });
         if (!cols.length && rows[0]) cols = rows[0].cells.map((_, i) => "Column " + (i + 1));
@@ -800,8 +824,8 @@
       };
       const selectedRows = () => rows.filter((r) => selected.has(r)).map((r) => r.cells);
       const fire = () => el.dispatchEvent(new CustomEvent("change", { bubbles: true, detail: { selected: selectedRows(), count: selected.size } }));
-      const tbody = () => table.tBodies[0];
-      let empty = null, all = null;
+      const tbody = () => table.tBodies[0] || table.createTBody();
+      let empty = null, all = null, colsKept = false;
       function render(announce) {
         view = rows.filter(pass);
         if (sortCol >= 0) view = view.map((r, i) => [r, i]).sort((a, b) => cmp(a[0], b[0]) || a[1] - b[1]).map((x) => x[0]);
@@ -851,7 +875,9 @@
           all.setAttribute("aria-label", "Select all rows");
           th.append(all);
           row0.prepend(th);
-          offs.push(on(all, "change", () => {
+          undo.push(() => th.remove());
+          offs.push(on(all, "change", (e) => {
+            quiet(e);
             const shown = [...tbody().children].map((tr) => rows.find((r) => r.tr === tr)).filter(Boolean);
             shown.forEach((r) => {
               all.checked ? selected.add(r) : selected.delete(r);
@@ -867,10 +893,14 @@
             const td = mk("td", "spark-table__sel"), b = mk("input", "checkbox");
             b.type = "checkbox";
             b.setAttribute("aria-label", "Select row");
+            keep(r.tr, "class");
+            keep(r.tr, "aria-selected");
+            undo.push(() => td.remove());
             td.append(b);
             r.tr.prepend(td);
             r.box = b;
-            offs.push(on(b, "change", () => {
+            offs.push(on(b, "change", (e) => {
+              quiet(e);
               b.checked ? selected.add(r) : selected.delete(r);
               mark(r.tr, b.checked);
               render();
@@ -879,7 +909,10 @@
           }
           if (o.stack) [...r.tr.children].forEach((td, i) => {
             const k = i - (o.select ? 1 : 0);
-            if (k >= 0 && cols[k]) td.dataset.label = cols[k];
+            if (k >= 0 && cols[k]) {
+              keep(td, "data-label");
+              td.dataset.label = cols[k];
+            }
           });
         });
         cols.forEach((c, i) => {
@@ -887,7 +920,9 @@
           if (!th || !o.sort) return;
           const b = mk("button", sh ? "" : "spark-table__sort");
           b.type = "button";
+          keep(th, "aria-sort");
           th.setAttribute("aria-sort", "none");
+          undo.push(() => b.replaceWith(...b.childNodes));
           while (th.firstChild) b.append(th.firstChild);
           th.append(b);
           offs.push(on(b, "click", () => {
@@ -907,13 +942,14 @@
             colF[i] = "";
             th.append(inp);
             fr.append(th);
-            offs.push(on(inp, "input", () => {
+            offs.push(on(inp, "change", quiet), on(inp, "input", () => {
               colF[i] = inp.value.trim().toLowerCase();
               page = 0;
               render(true);
             }));
           });
           row0.after(fr);
+          undo.push(() => fr.remove());
         }
       };
       const buildBar = () => {
@@ -923,7 +959,7 @@
           inp.placeholder = o.placeholder;
           inp.setAttribute("aria-label", "Search table");
           bar.append(inp);
-          offs.push(on(inp, "input", () => {
+          offs.push(on(inp, "change", quiet), on(inp, "input", () => {
             query = inp.value.trim().toLowerCase();
             page = 0;
             render(true);
@@ -937,7 +973,8 @@
             cb.checked = true;
             lab.append(cb, document.createTextNode(" " + c));
             list.append(lab);
-            offs.push(on(cb, "change", () => {
+            offs.push(on(cb, "change", (e) => {
+              quiet(e);
               cb.checked ? hiddenCols.delete(i) : hiddenCols.add(i);
               if (hiddenCols.size >= cols.length) {
                 hiddenCols.delete(i);
@@ -955,9 +992,9 @@
           b.type = "button";
           bar.append(b);
           offs.push(on(b, "click", () => {
-            const keep = cols.map((_, i) => i).filter((i) => !hiddenCols.has(i));
+            const keep2 = cols.map((_, i) => i).filter((i) => !hiddenCols.has(i));
             const src = selected.size ? view.filter((r) => selected.has(r)) : view;
-            const text = [keep.map((i) => cols[i]), ...src.map((r) => keep.map((i) => r.cells[i]))].map((r) => r.map(csvCell).join(",")).join("\r\n");
+            const text = [keep2.map((i) => cols[i]), ...src.map((r) => keep2.map((i) => r.cells[i]))].map((r) => r.map(csvCell).join(",")).join("\r\n");
             const a = document.createElement("a"), url = URL.createObjectURL(new Blob(["\uFEFF" + text], { type: "text/csv;charset=utf-8" }));
             a.href = url;
             a.download = (o.filename || "table").replace(/[^\w.-]+/g, "_") + ".csv";
@@ -981,10 +1018,15 @@
           });
         }
       };
+      const trs = () => [...table.querySelectorAll("thead tr"), ...rows.map((r) => r.tr)];
       const applyCols = () => {
         const off = o.select ? 1 : 0;
-        table.querySelectorAll("tr").forEach((tr) => {
-          if (!tr.classList.contains("spark-table__empty")) [...tr.children].forEach((c, i) => {
+        if (!colsKept) {
+          colsKept = true;
+          trs().forEach((tr) => [...tr.children].forEach((c) => keep(c, "hidden")));
+        }
+        trs().forEach((tr) => {
+          [...tr.children].forEach((c, i) => {
             c.hidden = i >= off && hiddenCols.has(i - off);
           });
         });
@@ -992,7 +1034,8 @@
       const start = (d) => {
         if (dead) return;
         offs.splice(0).forEach((f) => f());
-        table.innerHTML = saved;
+        restore();
+        colsKept = false;
         bar.textContent = "";
         pager.textContent = "";
         sortCol = -1;
@@ -1068,7 +1111,7 @@
         dead = true;
         offs.forEach((f) => f());
         stat.forEach((f) => f());
-        table.innerHTML = saved;
+        restore();
         table.className = cls0;
         bar.remove();
         pager.remove();

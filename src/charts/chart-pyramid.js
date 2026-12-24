@@ -32,7 +32,7 @@ export default {
         const node = s('polygon', { points: `${cx - a},${y0} ${cx + a},${y0} ${cx + b},${y1} ${cx - b},${y1}`, fill: pal[i], class: 'spark-chart__mark spark-pyr__b', style: `--i:${inv ? n - 1 - k : k}` }, g);
         const note = o.notes[k];
         if (!deco) {
-          const label = data.labels[i], val = has ? fmt(vals[i] || 0) : '', mid = hw(ym) * 2, fit = mid >= label.length * 6.8 + 14;
+          const label = data.labels[i], val = has ? fmt(vals[i]) : '', mid = hw(ym) * 2, fit = mid >= label.length * 6.8 + 14;
           const two = val && fit && bh >= 38 && mid >= val.length * 6.4 + 14;
           const t = (x, yy, cls, str, anchor) => { const e = s('text', { x, y: yy, 'text-anchor': anchor || 'middle', 'dominant-baseline': 'middle', class: cls + ' spark-chart__fade', style: `--i:${(inv ? n - 1 - k : k) * 2 + 2}` }, g); e.textContent = str; };
           if (fit) { t(cx, ym - (two ? 7 : 0), 'spark-pyr__t', label); if (two) t(cx, ym + 8, 'spark-pyr__t spark-pyr__t2', val); }
@@ -45,9 +45,9 @@ export default {
           }
         }
         marks.push({
-          x: cx, y: ym, label: data.labels[i], value: has ? vals[i] || 0 : k + 1, valueText: has ? fmt(vals[i] || 0) : `Tier ${k + 1} of ${n}`, node, index: i,
+          x: cx, y: ym, label: data.labels[i], value: has ? vals[i] ?? null : k + 1, valueText: has ? fmt(vals[i]) : `Tier ${k + 1} of ${n}`, node, index: i,
           hit: (px, py) => py >= y0 - gp / 2 && py <= y1 + gp / 2,
-          html: `<strong>${esc(data.labels[i])}</strong>` + (note ? `<span>${esc(note)}</span>` : '') + `<b>${esc(has ? fmt(vals[i] || 0) : `Tier ${k + 1} of ${n}`)}</b>`,
+          html: `<strong>${esc(data.labels[i])}</strong>` + (note ? `<span>${esc(note)}</span>` : '') + `<b>${esc(has ? fmt(vals[i]) : `Tier ${k + 1} of ${n}`)}</b>`,
         });
       });
       return marks;

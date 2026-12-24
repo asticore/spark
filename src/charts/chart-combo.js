@@ -1,7 +1,7 @@
 /* chart-combo — bars + lines on one plot, optional second (right) y-axis.
    <div class="spark-chart-combo" data-spark-data='[{"name":"Revenue","data":[4,6,5],"type":"bar"},{"name":"Margin %","data":[20,30,25],"type":"line","axis":"right"}]' data-spark-labels="Jan|Feb|Mar"></div>
    Or plain data + data-spark-types="bar|line" data-spark-axes="left|right". */
-import { COMMON, chart, nice, linear, band, linePath, axes, formatter, s, esc } from './_lib.js';
+import { COMMON, chart, nice, linear, band, linePath, runs, axes, formatter, s, esc } from './_lib.js';
 import { on } from '../core.js';
 
 const safeColor = c => { try { return typeof c === 'string' && CSS.supports('color', c) && !/[;{}"'<>]/.test(c) ? c : '#6366f1'; } catch (e) { return '#6366f1'; } };
@@ -36,11 +36,12 @@ export default {
       const sc = [0, 1].map(a => {
         const rr = rows.filter(r => r.a === a);
         if (!rr.length) return null;
-        let vals = rr.flatMap(r => r.sr.values.map(v => v || 0)).concat(rr.some(r => r.k === 'bar') ? 0 : []);
+        let vals = rr.flatMap(r => r.sr.values.filter(v => v != null)).concat(rr.some(r => r.k === 'bar') ? 0 : []);
         if (o.stacked) { // bars stack: the domain must hold the running totals
           const bs = rr.filter(r => r.k === 'bar');
-          vals = rr.filter(r => r.k === 'line').flatMap(r => r.sr.values.map(v => v || 0)).concat(0, ...data.labels.flatMap((_, i) => [bs.reduce((t, r) => t + Math.max(0, r.sr.values[i] || 0), 0), bs.reduce((t, r) => t + Math.min(0, r.sr.values[i] || 0), 0)]));
+          vals = rr.filter(r => r.k === 'line').flatMap(r => r.sr.values.filter(v => v != null)).concat(0, ...data.labels.flatMap((_, i) => [bs.reduce((t, r) => t + Math.max(0, r.sr.values[i] || 0), 0), bs.reduce((t, r) => t + Math.min(0, r.sr.values[i] || 0), 0)]));
         }
+        if (!vals.length) vals = [0];
         const nc = nice(Math.min(...vals), Math.max(...vals), cnt);
         return { ...nc, f: linear([nc.min, nc.max], [h - pad.b, pad.t]) };
       });
@@ -60,21 +61,21 @@ export default {
       bars.forEach((r, k) => {
         const f = Y(r), z = f(0);
         r.sr.values.forEach((v, i) => {
-          if (i >= n) return;
-          const y1 = f(v || 0), thick = Math.max(1, bw - (!st && bars.length > 1 ? 2 : 0));
+          if (i >= n || v == null) return;
+          const y1 = f(v), thick = Math.max(1, bw - (!st && bars.length > 1 ? 2 : 0));
           let y = Math.min(z, y1), hh = Math.abs(y1 - z);
-          if (st) { const t = acc[r.a][i], j = (v || 0) < 0 ? 1 : 0; y = j ? f(t[1]) : f(t[0] + (v || 0)); t[j] += v || 0; }
+          if (st) { const t = acc[r.a][i], j = v < 0 ? 1 : 0; y = j ? f(t[1]) : f(t[0] + v); t[j] += v; }
           s('rect', { x: b.x(i) + (st ? 0 : k * bw), y, width: thick, height: hh, rx: st ? 0 : Math.min(o.radius, thick / 2), fill: r.c, class: 'spark-chart__grow', style: `--i:${i}` }, g);
         });
       });
       const base = h - pad.b;
       rows.filter(r => r.k === 'line').forEach((r, k) => {
-        const pts = r.sr.values.slice(0, n).map((v, i) => [cx(i), Y(r)(v || 0)]);
+        const pts = r.sr.values.slice(0, n).map((v, i) => [cx(i), v == null ? null : Y(r)(v)]);
         if (o.area && pts.length > 1) {
           const id = 'spark-cg' + ++uid, defs = s('defs', {}, g), lg = s('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
           s('stop', { offset: 0, 'stop-color': r.c, 'stop-opacity': .3 }, lg);
           s('stop', { offset: 1, 'stop-color': r.c, 'stop-opacity': 0 }, lg);
-          s('path', { d: linePath(pts, o.smooth) + `L${pts[pts.length - 1][0]},${base}L${pts[0][0]},${base}Z`, fill: `url(#${id})`, class: 'spark-chart__fade', style: `--i:${k}` }, g);
+          s('path', { d: runs(pts).map(q => linePath(q, o.smooth) + `L${q[q.length - 1][0]},${base}L${q[0][0]},${base}Z`).join(''), fill: `url(#${id})`, class: 'spark-chart__fade', style: `--i:${k}` }, g);
         }
         s('path', { d: linePath(pts, o.smooth), pathLength: 1, fill: 'none', stroke: r.c, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'spark-chart__draw' }, g);
       });
@@ -83,12 +84,14 @@ export default {
       return data.labels.map((label, i) => {
         const node = s('g', { class: 'spark-chart__mark spark-combo__pt' }, g);
         s('rect', { x: b.x(i) - (b.step - b.bw) / 2, y: pad.t, width: b.step, height: base - pad.t, class: 'spark-combo__band' }, node);
-        rows.filter(r => r.k === 'line').forEach(r => s('circle', { cx: cx(i), cy: Y(r)(r.sr.values[i] || 0), r: 4, fill: r.c, class: 'spark-combo__dot ' + (o.dots ? 'spark-chart__fade' : 'spark-combo__hid'), style: `--i:${i * step}` }, node));
+        const has = rows.filter(r => r.sr.values[i] != null);
+        has.filter(r => r.k === 'line').forEach(r => s('circle', { cx: cx(i), cy: Y(r)(r.sr.values[i]), r: 4, fill: r.c, class: 'spark-combo__dot ' + (o.dots ? 'spark-chart__fade' : 'spark-combo__hid'), style: `--i:${i * step}` }, node));
         const F = r => (r.a ? fmt2 : fmt);
         return {
-          x: cx(i), y: Math.min(...rows.map(r => Y(r)(r.sr.values[i] || 0))), label, node, index: i, xOnly: true, group: i,
-          value: rows[0].sr.values[i] || 0, series: rows.length > 1 ? '' : rows[0].sr.name,
-          html: `<strong>${esc(label)}</strong>` + rows.map(r => `<span><i style="color:${esc(safeColor(r.c))}">●</i> ${esc(r.sr.name)} <b>${esc(F(r)(r.sr.values[i] || 0))}</b></span>`).join(''),
+          x: cx(i), y: Math.min(...has.map(r => Y(r)(r.sr.values[i]))), skip: !has.length, label, node, index: i, xOnly: true, group: i,
+          value: rows[0].sr.values[i] ?? null, series: rows.length > 1 ? '' : rows[0].sr.name,
+          valueText: rows.length > 1 ? rows.map(r => `${r.sr.name} ${F(r)(r.sr.values[i])}`).join(', ') : undefined,
+          html: `<strong>${esc(label)}</strong>` + rows.map(r => `<span><i style="color:${esc(safeColor(r.c))}">●</i> ${esc(r.sr.name)} <b>${esc(F(r)(r.sr.values[i]))}</b></span>`).join(''),
         };
       });
     };

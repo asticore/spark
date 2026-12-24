@@ -1,7 +1,7 @@
 /* chart-candle — candlestick / OHLC with optional volume.
    <div class="spark-chart-candle" data-spark-data='[{"label":"Mon","o":10,"h":14,"l":9,"c":13,"v":900}]'></div>
    Or series arrays named/ordered open|high|low|close|volume. */
-import { COMMON, chart, nice, linear, band, axes, s, esc, mx, mn, idxRange } from './_lib.js';
+import { COMMON, chart, nice, linear, band, axes, s, esc, mx, mn, idxRange, toNum } from './_lib.js';
 import { on, cssVar } from '../core.js';
 
 const KEYS = ['o', 'h', 'l', 'c', 'v'];
@@ -22,7 +22,7 @@ export default {
     read(!o.source && o.data ? o.data : j && j.textContent);
     const offData = on(el, 'spark:data', e => read(e.detail)); // registered before chart(): runs first
     const draw = ({ g, w, h, data, colors, fmt, deco, view }) => {
-      let R = rows && rows.map((d, i) => ({ label: String(d.label ?? i + 1), o: +d.o, h: +d.h, l: +d.l, c: +d.c, v: +d.v || 0 }));
+      let R = rows && rows.map((d, i) => ({ label: String(d.label ?? i + 1), o: toNum(d.o), h: toNum(d.h), l: toNum(d.l), c: toNum(d.c), v: +d.v || 0 }));
       if (!R) { // series form: by name (open/high/low/close/volume) else by order
         const by = {};
         data.series.forEach((sr, i) => { const k = KEYS.find(k => k === sr.name.toLowerCase()[0] && !by[k]); by[k || KEYS[i]] = sr.values; });

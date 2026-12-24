@@ -35,7 +35,10 @@ export const COMMON = {
 };
 
 /* --------------------------------------------------------------- data */
-const num = v => { const n = parseFloat(String(v).replace(/[^\d.eE+-]/g, '')); return Number.isFinite(n) ? n : 0; };
+/** Text -> number; null when there is no number, so missing data is never drawn as 0. */
+const num = v => { const n = parseFloat(String(v).replace(/[^\d.eE+-]/g, '')); return Number.isFinite(n) ? n : null; };
+/** Strict Number(): null, undefined and '' give NaN instead of 0. */
+export const toNum = v => (v == null || v === '' ? NaN : +v);
 
 /** CSV rows -> { labels, series }. First column = labels, other columns = series; header row optional. */
 function fromCSV(text) {
@@ -57,7 +60,7 @@ function fromTable(table) {
   };
 }
 
-/** Normalise every supported input into { labels: string[], series: [{name, values:number[]}] }. */
+/** Normalise every supported input into { labels: string[], series: [{name, values:(number|null)[]}] }. null = missing. */
 export function parseData(el, o) {
   let out = null;
   const json = el.querySelector(':scope > script[type="application/json"]');
@@ -107,9 +110,9 @@ export function palette(el, o, n) {
 }
 
 /* -------------------------------------------------------------- scales */
-/** Stack-safe Math.max / Math.min over an array (spreading 300k values overflows the call stack). */
-export const mx = (a, init = -Infinity) => { let m = init; for (let i = 0; i < a.length; i++) if (a[i] > m) m = a[i]; return m; };
-export const mn = (a, init = Infinity) => { let m = init; for (let i = 0; i < a.length; i++) if (a[i] < m) m = a[i]; return m; };
+/** Stack-safe Math.max / Math.min over an array, skipping null (spreading 300k values overflows the call stack). */
+export const mx = (a, init = -Infinity) => { let m = init; for (let i = 0; i < a.length; i++) if (a[i] != null && a[i] > m) m = a[i]; return m; };
+export const mn = (a, init = Infinity) => { let m = init; for (let i = 0; i < a.length; i++) if (a[i] != null && a[i] < m) m = a[i]; return m; };
 /** Inclusive index range [a,b] (at least 2 points) of a zoom view [f0,f1] over n items. */
 export const idxRange = (view, n) => {
   if (!view || n < 3) return [0, Math.max(0, n - 1)];
@@ -151,9 +154,13 @@ export function band(n, [r0, r1], padding = 0.25) {
 }
 
 /* --------------------------------------------------------------- paths */
-/** Polyline or monotone-cubic (Fritsch–Carlson, as d3.curveMonotoneX) path through points. */
+/** Split points into runs without gaps (a point whose y is null is missing). */
+export const runs = pts => pts.reduce((a, p) => { if (p[1] == null) a.push([]); else a[a.length - 1].push(p); return a; }, [[]]).filter(r => r.length);
+/** Polyline or monotone-cubic (Fritsch–Carlson, as d3.curveMonotoneX) path through points; breaks at missing ones. */
 export function linePath(pts, smooth = true) {
   if (!pts.length) return '';
+  if (pts.some(p => p[1] == null)) return runs(pts).map(r => linePath(r, smooth)).join('');
+  if (pts.length === 1) return `M${pts[0][0]},${pts[0][1]}h0`; // a dot with round line caps
   if (!smooth || pts.length < 3) return 'M' + pts.map(p => `${p[0]},${p[1]}`).join('L');
   const n = pts.length, dx = [], m = [], t = [];
   for (let i = 0; i < n - 1; i++) { dx[i] = pts[i + 1][0] - pts[i][0]; m[i] = (pts[i + 1][1] - pts[i][1]) / (dx[i] || 1); }
@@ -180,7 +187,12 @@ export function arcPath(cx, cy, r0, r1, a0, a1) {
 export { pt as polar };
 
 /* -------------------------------------------------------------- format */
+/** Value formatter from the chart options; a missing value (null) reads "No data". */
 export function formatter(o) {
+  const f = numberFormat(o);
+  return v => (v == null ? 'No data' : f(v));
+}
+function numberFormat(o) {
   const custom = o.format && get('format', o.format);
   if (typeof custom === 'function') return v => String(custom(v, o));
   const opts = o.compact ? { notation: 'compact', maximumFractionDigits: 1 } : {};

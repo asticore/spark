@@ -22,7 +22,7 @@ const pkg = require('./package.json');
 const BUDGET = { // gzip bytes
   'spark.min.js': 60 * 1024, 'spark.min.css': 14 * 1024,
   'spark-ui.min.js': 24 * 1024, 'spark-ui.min.css': 8 * 1024,
-  'spark-charts.min.js': 36 * 1024, 'spark-charts.min.css': 5 * 1024,
+  'spark-charts.min.js': 38 * 1024, 'spark-charts.min.css': 5 * 1024,
   'spark-diagrams.min.js': 34 * 1024, 'spark-diagrams.min.css': 7 * 1024,
   'spark-viz.min.js': 32 * 1024, 'spark-viz.min.css': 4 * 1024,
 };

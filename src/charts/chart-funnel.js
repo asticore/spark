@@ -14,7 +14,7 @@ export default {
   defaults: { ...COMMON, height: 320, style: 'curved', horizontal: false, neck: 0.25, gap: 4, conversion: true, show: 'inside', dynamic: true, compare: 'mirror' },
   init(el, o) {
     const draw = ({ g, w, h, data, hidden, fmt, deco }) => {
-      const S = data.series, idx = data.labels.map((_, i) => i).filter(i => !hidden.has(i)), n = idx.length;
+      const S = data.series, idx = data.labels.map((_, i) => i).filter(i => !hidden.has(i) && S.some(q => q.values[i] != null)), n = idx.length; // stages without data are left out
       if (!n || !S.length) return [];
       const pal = palette(el, o, data.labels.length);
       const hz = o.horizontal, st = o.style, bars = st === 'bars', pyr = st === 'pyramid', curved = st === 'curved';

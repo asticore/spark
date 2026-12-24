@@ -6,7 +6,7 @@ import { on } from '../core.js';
 
 const DAY = 864e5;
 const utc = d => { const m = String(d).match(/\d+/g) || []; return Date.UTC(m[0], m[1] - 1, m[2]); };
-const parseDays = raw => { let r = typeof raw === 'string' ? JSON.parse(raw) : raw; r = Array.isArray(r) ? r : r && r.data || []; if (!Array.isArray(r)) return []; return capDays(r.filter(d => d && d.date).map(d => ({ t: utc(d.date), v: +d.value || 0 })).filter(d => Number.isFinite(d.t))); };
+const parseDays = raw => { let r = typeof raw === 'string' ? JSON.parse(raw) : raw; r = Array.isArray(r) ? r : r && r.data || []; if (!Array.isArray(r)) return []; return capDays(r.filter(d => d && d.date).map(d => ({ t: utc(d.date), v: d.value == null ? null : +d.value || 0 })).filter(d => Number.isFinite(d.t))); };
 const capDays = a => { if (!a.length) return a; const max = Math.max(...a.map(d => d.t)), min = max - (53 * 7 - 1) * DAY; return a.filter(d => d.t >= min); };
 const rd = (el, t) => { try { const j = el.querySelector(':scope > script[type="application/json"]'); return parseDays(j ? j.textContent : t); } catch (e) { return []; } };
 

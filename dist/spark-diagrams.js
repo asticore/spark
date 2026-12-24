@@ -26,8 +26,10 @@
     palette: () => palette,
     parseData: () => parseData,
     polar: () => pt,
+    runs: () => runs,
     s: () => s,
-    tickStep: () => tickStep
+    tickStep: () => tickStep,
+    toNum: () => toNum
   });
 
   // spark-host:spark-core
@@ -76,8 +78,9 @@
   };
   var num = (v) => {
     const n = parseFloat(String(v).replace(/[^\d.eE+-]/g, ""));
-    return Number.isFinite(n) ? n : 0;
+    return Number.isFinite(n) ? n : null;
   };
+  var toNum = (v) => v == null || v === "" ? NaN : +v;
   function fromCSV(text) {
     const rows = parseCSV(text);
     if (!rows.length) return null;
@@ -143,12 +146,12 @@
   }
   var mx = (a, init = -Infinity) => {
     let m = init;
-    for (let i = 0; i < a.length; i++) if (a[i] > m) m = a[i];
+    for (let i = 0; i < a.length; i++) if (a[i] != null && a[i] > m) m = a[i];
     return m;
   };
   var mn = (a, init = Infinity) => {
     let m = init;
-    for (let i = 0; i < a.length; i++) if (a[i] < m) m = a[i];
+    for (let i = 0; i < a.length; i++) if (a[i] != null && a[i] < m) m = a[i];
     return m;
   };
   var idxRange = (view, n) => {
@@ -192,8 +195,15 @@
     const bw = step * (1 - padding);
     return { x: (i) => r0 + i * step + (step - bw) / 2, bw, step };
   }
+  var runs = (pts) => pts.reduce((a, p) => {
+    if (p[1] == null) a.push([]);
+    else a[a.length - 1].push(p);
+    return a;
+  }, [[]]).filter((r) => r.length);
   function linePath(pts, smooth = true) {
     if (!pts.length) return "";
+    if (pts.some((p) => p[1] == null)) return runs(pts).map((r) => linePath(r, smooth)).join("");
+    if (pts.length === 1) return `M${pts[0][0]},${pts[0][1]}h0`;
     if (!smooth || pts.length < 3) return "M" + pts.map((p) => `${p[0]},${p[1]}`).join("L");
     const n = pts.length, dx = [], m = [], t = [];
     for (let i = 0; i < n - 1; i++) {
@@ -223,6 +233,10 @@
     return d;
   }
   function formatter(o) {
+    const f2 = numberFormat(o);
+    return (v) => v == null ? "No data" : f2(v);
+  }
+  function numberFormat(o) {
     const custom = o.format && get("format", o.format);
     if (typeof custom === "function") return (v) => String(custom(v, o));
     const opts = o.compact ? { notation: "compact", maximumFractionDigits: 1 } : {};

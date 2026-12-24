@@ -1,11 +1,11 @@
 /* chart-bullet — Stephen Few bullet chart: qualitative bands, measure bar, target tick.
    <div class="spark-chart-bullet" data-spark-data='[{"label":"Revenue","value":270,"target":300,"ranges":[150,225,300]}]'></div>
    <div class="spark-chart-bullet" data-spark-data="270,45" data-spark-labels="Revenue|Profit" data-spark-targets="300|50" data-spark-ranges="150,225,300"></div> */
-import { COMMON, chart, nice, linear, s, esc } from './_lib.js';
+import { COMMON, chart, nice, linear, s, esc, toNum } from './_lib.js';
 import { on } from '../core.js';
 
 const nums = a => (Array.isArray(a) ? a : []).map(Number).filter(Number.isFinite).sort((x, y) => x - y);
-const rowsOf = (a, o) => (Array.isArray(a) ? a : []).filter(r => r && typeof r === 'object').map(r => ({ label: String(r.label ?? r.name ?? ''), value: +r.value || 0, target: r.target == null || !Number.isFinite(+r.target) ? null : +r.target, ranges: nums(r.ranges || o.ranges), max: +r.max || 0, color: r.color }));
+const rowsOf = (a, o) => (Array.isArray(a) ? a : []).filter(r => r && typeof r === 'object').map(r => ({ label: String(r.label ?? r.name ?? ''), value: Number.isFinite(toNum(r.value)) ? +r.value : null, target: r.target == null || !Number.isFinite(+r.target) ? null : +r.target, ranges: nums(r.ranges || o.ranges), max: +r.max || 0, color: r.color }));
 const read = (el, o) => {
   try { return rowsOf(JSON.parse((o.data || '').trim() || el.querySelector(':scope > script[type="application/json"]').textContent), o); } catch (e) { return null; }
 };
@@ -69,7 +69,7 @@ export default {
         }
         const [ex, ey] = hz ? [sc(Math.min(r.value, max)), cc + th / 2] : [cc + th / 2, sc(Math.min(r.value, max))];
         marks.push({ x: ex, y: ey, label: r.label, value: r.value, series: '', node: gr, index: i,
-          html: `<strong>${esc(r.label)}</strong><b>${esc(fmt(r.value))}</b>${r.target != null ? `<span>Target ${esc(fmt(r.target))}${r.target ? ` · ${Math.round(r.value / r.target * 100)}%` : ''}</span>` : ''}`,
+          html: `<strong>${esc(r.label)}</strong><b>${esc(fmt(r.value))}</b>${r.target != null ? `<span>Target ${esc(fmt(r.target))}${r.target && r.value != null ? ` · ${Math.round(r.value / r.target * 100)}%` : ''}</span>` : ''}`,
           hit: (px, py) => (hz ? py >= c0 && py < c0 + step && px >= pad.l - 4 : px >= c0 && px < c0 + step && py <= h - pad.b + 4) });
       });
       return marks;

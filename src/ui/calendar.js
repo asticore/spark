@@ -66,7 +66,8 @@ export default {
     head.append(prev, title, nextB); el.append(head, grid, list);
     el.setAttribute('aria-label', o.label);
     const input = o.name ? Object.assign(document.createElement('input'), { type: 'hidden', name: o.name }) : null;
-    if (input) el.append(input);
+    const sync = () => { if (input) input.value = sel[0] ? key(sel[0]) + (sel[1] ? '/' + key(sel[1]) : '') : ''; };
+    if (input) { sync(); el.append(input); }
 
     const fmtM = new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric' }), fmtD = new Intl.DateTimeFormat(loc, { dateStyle: 'full' });
     const wk = new Intl.DateTimeFormat(loc, { weekday: 'short' }), wkL = new Intl.DateTimeFormat(loc, { weekday: 'long' });
@@ -144,7 +145,7 @@ export default {
       if (o.range) { if (!sel[0] || sel[1]) sel = [d, null]; else sel = d < sel[0] ? [d, sel[0]] : [sel[0], d]; }
       else sel = [d, null];
       const done = !o.range || !!sel[1];
-      if (input) input.value = sel[0] ? key(sel[0]) + (sel[1] ? '/' + key(sel[1]) : '') : '';
+      sync();
       focus = d; render();
       const b = grid.querySelector(`[data-date="${key(d)}"]`); if (b) b.focus();
       if (done) { const a = sel[0], z = sel[1]; el.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: { value: key(a), end: z ? key(z) : '', events: events.filter(e => e.date <= key(z || a) && (e.end || e.date) >= key(a)) } })); }

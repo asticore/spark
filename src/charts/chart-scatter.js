@@ -2,7 +2,7 @@
    <div class="spark-chart-scatter" data-spark-data='[{"x":1,"y":4},{"x":3,"y":7,"r":5,"label":"A"}]' data-spark-bubble></div>
    data-spark-connected joins points in data order with an arrow at the end (paths, trajectories).
    Series: [[{x,y}…],[…]] or [{"name":"A","points":[…]}] */
-import { COMMON, chart, palette, nice, linear, axes, s, esc } from './_lib.js';
+import { COMMON, chart, palette, nice, linear, axes, s, esc, toNum } from './_lib.js';
 import { on } from '../core.js';
 
 const isObj = d => d && typeof d === 'object';
@@ -13,7 +13,7 @@ const norm = (r, names = []) => {
   if (isObj(r[0]) && !Array.isArray(r[0]) && r[0].x != null) r = [r];
   return r.filter(isObj).map((q, i) => {
     const pts = Array.isArray(q) ? q : q.points || q.data || [];
-    return { n: String(!Array.isArray(q) && q.name != null ? q.name : names[i] != null ? names[i] : `Series ${i + 1}`), p: (Array.isArray(pts) ? pts : []).filter(isObj).map(d => ({ ...d, x: +d.x, y: +d.y, r: +d.r || 1 })).filter(d => isFinite(d.x) && isFinite(d.y)) };
+    return { n: String(!Array.isArray(q) && q.name != null ? q.name : names[i] != null ? names[i] : `Series ${i + 1}`), p: (Array.isArray(pts) ? pts : []).filter(isObj).map(d => ({ ...d, x: toNum(d.x), y: toNum(d.y), r: +d.r || 1 })).filter(d => isFinite(d.x) && isFinite(d.y)) };
   });
 };
 const nf = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });

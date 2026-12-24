@@ -1,7 +1,7 @@
 /* chart-line — multi-series line chart with optional gradient area / stacked area.
    <div class="spark-chart-line" data-spark-data="3,5,4,8|2,4,6,5" data-spark-labels="Mon|Tue|Wed|Thu" data-spark-area></div>
    data-spark-stream = streamgraph (stacked, wiggle baseline centred on zero, smooth). */
-import { COMMON, chart, nice, linear, linePath, axes, s, esc, mx, mn, idxRange } from './_lib.js';
+import { COMMON, chart, nice, linear, linePath, runs, axes, s, esc, mx, mn, idxRange } from './_lib.js';
 
 const safeColor = c => { try { return typeof c === 'string' && CSS.supports('color', c) && !/[;{}"'<>]/.test(c) ? c : '#6366f1'; } catch (e) { return '#6366f1'; } };
 
@@ -17,7 +17,7 @@ export default {
       const [za, zb] = idxRange(view, d0.labels.length), cut = a => (view ? a.slice(za, zb + 1) : a);
       const data = view ? { ...d0, labels: cut(d0.labels) } : d0, visible = view ? v0.map(sr => ({ ...sr, values: cut(sr.values) })) : v0;
       const n = data.labels.length;
-      if (!n || !visible.length) return [];
+      if (!n || !visible.some(sr => sr.values.some(v => v != null))) return [];
       const pad = deco ? { t: 6, r: 0, b: 6, l: 0 } : { t: 12, r: 16, b: 28, l: o.stream ? 8 : 44 };
       const sk = o.stream, stack = o.stacked || sk, area = o.area || stack;
       let acc = Array(n).fill(0);
@@ -36,7 +36,7 @@ export default {
       }
       const rows = visible.map(sr => {
         const lo = acc, hi = sr.values.map((_, i) => 0);
-        for (let i = 0; i < n; i++) hi[i] = (stack ? lo[i] : 0) + (sr.values[i] || 0);
+        for (let i = 0; i < n; i++) hi[i] = stack ? lo[i] + (sr.values[i] || 0) : sr.values[i] ?? null; // missing: gap, or nothing added to a stack
         if (stack) acc = hi;
         return { sr, lo, hi, c: colors[sr.index] };
       });
@@ -47,7 +47,7 @@ export default {
       const x = i => n > 1 ? pad.l + i * (w - pad.l - pad.r) / (n - 1) : (pad.l + w - pad.r) / 2;
       draw.plot = { l: pad.l, r: w - pad.r, t: pad.t, b: h - pad.b };
       if (!deco) axes(g, { w, h, pad, y, ticks: sc.ticks, labels: data.labels, x, fmt, grid: o.grid });
-      const P = a => a.map((v, i) => [x(i), y(v)]);
+      const P = a => a.map((v, i) => [x(i), v == null ? null : y(v)]);
       const base = y(Math.max(sc.min, 0));
       if (area) {
         const defs = s('defs', {}, g);
@@ -56,8 +56,9 @@ export default {
           const lg = s('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
           s('stop', { offset: 0, 'stop-color': r.c, 'stop-opacity': sk ? .85 : .35 }, lg);
           s('stop', { offset: 1, 'stop-color': r.c, 'stop-opacity': sk ? .85 : 0 }, lg);
-          const tail = stack ? 'L' + linePath(P(r.lo).reverse(), o.smooth).slice(1) : `L${x(n - 1)},${base}L${x(0)},${base}`;
-          s('path', { d: linePath(P(r.hi), o.smooth) + tail + 'Z', fill: `url(#${id})`, class: 'spark-chart__fade', style: `--i:${k}` }, g);
+          const d = stack ? linePath(P(r.hi), o.smooth) + 'L' + linePath(P(r.lo).reverse(), o.smooth).slice(1) + 'Z'
+            : runs(P(r.hi)).map(q => linePath(q, o.smooth) + `L${q[q.length - 1][0]},${base}L${q[0][0]},${base}Z`).join('');
+          s('path', { d, fill: `url(#${id})`, class: 'spark-chart__fade', style: `--i:${k}` }, g);
         });
       }
       if (!sk) rows.forEach(r => s('path', { d: linePath(P(r.hi), o.smooth), pathLength: 1, fill: 'none', stroke: r.c, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'spark-chart__draw' }, g));
@@ -66,12 +67,13 @@ export default {
       return data.labels.map((label, i) => {
         const node = s('g', { class: 'spark-chart__mark spark-chart-line__pt' }, g);
         s('line', { x1: x(i), x2: x(i), y1: pad.t, y2: h - pad.b, class: 'spark-chart-line__x' }, node);
-        rows.forEach(r => s('circle', { cx: x(i), cy: y(sk ? (r.lo[i] + r.hi[i]) / 2 : r.hi[i]), r: 4, fill: r.c, class: 'spark-chart-line__dot ' + (o.dots ? 'spark-chart__fade' : 'spark-chart-line__hid'), style: `--i:${i * step}` }, node));
-        const multi = rows.length > 1;
+        rows.forEach(r => r.sr.values[i] != null && s('circle', { cx: x(i), cy: y(sk ? (r.lo[i] + r.hi[i]) / 2 : r.hi[i]), r: 4, fill: r.c, class: 'spark-chart-line__dot ' + (o.dots ? 'spark-chart__fade' : 'spark-chart-line__hid'), style: `--i:${i * step}` }, node));
+        const multi = rows.length > 1, has = rows.filter(r => r.sr.values[i] != null);
         return {
-          x: x(i), y: Math.min(...rows.map(r => y(r.hi[i]))), label, node, index: i + za, xOnly: true, group: i,
-          value: stack ? rows[rows.length - 1].hi[i] : rows[0].sr.values[i] || 0, series: multi ? '' : rows[0].sr.name,
-          html: `<strong>${esc(label)}</strong>` + rows.map(r => `<span>${multi ? `<i style="color:${esc(safeColor(r.c))}">●</i> ${esc(r.sr.name)} ` : ''}<b>${esc(fmt(r.sr.values[i] || 0))}</b></span>`).join(''),
+          x: x(i), y: Math.min(...has.map(r => y(r.hi[i]))), skip: !has.length, label, node, index: i + za, xOnly: true, group: i,
+          value: stack ? rows[rows.length - 1].hi[i] : rows[0].sr.values[i] ?? null, series: multi ? '' : rows[0].sr.name,
+          valueText: multi ? rows.map(r => `${r.sr.name} ${fmt(r.sr.values[i])}`).join(', ') : undefined,
+          html: `<strong>${esc(label)}</strong>` + rows.map(r => `<span>${multi ? `<i style="color:${esc(safeColor(r.c))}">●</i> ${esc(r.sr.name)} ` : ''}<b>${esc(fmt(r.sr.values[i]))}</b></span>`).join(''),
         };
       });
     };

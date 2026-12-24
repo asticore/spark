@@ -8,7 +8,7 @@ Rules every feature follows. Read this before adding one.
    Never re-implement something Shine already does with CSS (buttons, modals, carousel track, tooltips, colors, spacing).
 2. **Only pay for what is on the page.** On boot the core runs one `querySelectorAll` per registered feature. Absent features
    cost nothing. Heavy features set `lazy: true` (initialised when first near the viewport) and pause their loops off-screen.
-3. **Budget.** Effects bundle ≤ 60 KB gzip JS + 14 KB CSS (the auto-loader is the recommended path; the full bundle is for sites using many features), UI widgets add-on (`src/ui/`) ≤ 24 KB JS + 8 KB CSS, charts + diagrams add-on ≤ 36 KB JS + 5 KB CSS (`build.js` fails above). Core ≈ 2 KB. Aim for ≤ 1 KB gzip per feature.
+3. **Budget.** Effects bundle ≤ 60 KB gzip JS + 14 KB CSS (the auto-loader is the recommended path; the full bundle is for sites using many features), UI widgets add-on (`src/ui/`) ≤ 24 KB JS + 8 KB CSS, charts + diagrams add-on ≤ 38 KB JS + 5 KB CSS (`build.js` fails above). Core ≈ 2 KB. Aim for ≤ 1 KB gzip per feature.
 4. **Zero runtime dependencies.** esbuild + Playwright are dev-only.
 
 ## Loading model
@@ -82,6 +82,7 @@ src/charts/chart-<type>.js  one chart type (+ .css, + .meta.js)
 - Data: `data-spark-data` ("1,2,3", "1,2|3,4", JSON), `data-spark-labels`, `data-spark-names`, inline
   `<script type="application/json">`, or `data-spark-source="#table"` to read a Shine table. Live updates:
   `el.dispatchEvent(new CustomEvent('spark:data', { detail: { labels, series } }))`.
+- Missing values are `null` in `series[].values`, never 0. Skip the mark (`skip: true`, `value: null`) and let `fmt(null)` say "No data"; `linePath` breaks at points whose y is `null`.
 - Colors come from `ctx.colors` (Shine tones → `--spark-chart-1…7` → `data-spark-colors`). No hard-coded colors.
 - `data-spark-background` must work: no axes, fill the element, sit behind its content. Any chart can then decorate a button, card or section.
 - Entrance animation uses the toolkit classes (`spark-chart__grow`, `__grow-x`, `__draw` + `pathLength="1"`, `__fade`, `--i` stagger).

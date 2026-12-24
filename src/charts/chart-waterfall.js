@@ -23,7 +23,7 @@ export default {
         const isT = tot.has(i), from = isT ? 0 : run;
         // a total bar shows the running total; a non-zero value on it resets the total to that figure
         if (isT) run = v || run; else run += v;
-        return { v, isT, from, to: run, d: isT ? run : v, run };
+        return { v, isT, from, to: run, d: isT ? run : v, run, none: !isT && v == null };
       });
       const all = bars.flatMap(b => [b.from, b.to]).concat(0);
       const pad = deco ? { t: 4, r: 0, b: 4, l: 0 } : { t: 18, r: 8, b: 28, l: 44 };
@@ -33,6 +33,7 @@ export default {
       if (!deco) axes(g, { w, h, pad, y, ticks: sc.ticks, labels: data.labels, x: i => b.x(i) + b.bw / 2, fmt, grid: o.grid, rotate: b.step < 44 });
       if (o.connectors && !deco) bars.slice(1).forEach((k, i) => s('line', { x1: b.x(i) + b.bw, x2: b.x(i + 1), y1: y(bars[i].to), y2: y(bars[i].to), class: 'spark-chart__fade spark-wf__c', style: `--i:${i}` }, g));
       return bars.map((k, i) => {
+        if (k.none) return { x: b.x(i) + b.bw / 2, y: y(k.to), label: data.labels[i], value: null, index: i, skip: true };
         const col = k.isT ? cT : k.v < 0 ? cD : cU, y0 = y(k.from), y1 = y(k.to), top = Math.min(y0, y1), bh = Math.max(1, Math.abs(y1 - y0));
         const node = s('rect', { x: b.x(i), y: top, width: b.bw, height: bh, rx: Math.min(o.radius, b.bw / 2, bh / 2), fill: col, class: 'spark-chart__mark spark-chart__grow', style: `--i:${i}` }, g);
         if (o.values && !deco && b.bw > 18) {
