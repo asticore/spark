@@ -30,12 +30,13 @@ export default {
       const marks = [];
       idx.forEach((i, k) => {
         const a0 = k * span, a1 = a0 + span, v = Math.max(0, vals[i] || 0), r = R * Math.min(1, v / mx), m = (a0 + a1) / 2;
+        if (vals[i] == null) { marks.push({ x: cx, y: cy, label: data.labels[i], value: null, index: i, skip: true }); return; }
         const [dx, dy] = polar(0, 0, 6, m);
         const node = s('path', { d: arcPath(cx, cy, 0, Math.max(0.5, r), a0 + gap / 2, a1 - gap / 2), fill: pal[i], 'fill-opacity': 0.85, class: 'spark-chart__mark spark-polar-arc', style: `--i:${k};--dx:${dx}px;--dy:${dy}px;transform-origin:${cx}px ${cy}px` }, g);
         const [mx2, my2] = polar(cx, cy, r * 0.7, m);
         marks.push({
-          x: mx2, y: my2, label: data.labels[i], value: vals[i] || 0, node, index: i, group: k,
-          html: `<strong>${esc(data.labels[i])}</strong><b>${esc(fmt(vals[i] || 0))}</b>`,
+          x: mx2, y: my2, label: data.labels[i], value: vals[i], node, index: i, group: k,
+          html: `<strong>${esc(data.labels[i])}</strong><b>${esc(fmt(vals[i]))}</b>`,
           hit: (px, py) => {
             const d = Math.hypot(px - cx, py - cy);
             if (d > r + 6) return false;

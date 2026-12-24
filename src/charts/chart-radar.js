@@ -37,11 +37,12 @@ export default {
       const marks = [];
       visible.forEach((sr, si) => {
         const col = colors[sr.index], pts = data.labels.map((_, k) => pt(k, (R * Math.min(1, Math.max(0, sr.values[k] || 0) / mx))));
-        const d = 'M' + pts.map(p => p.join(',')).join('L') + 'Z';
+        const has = k => sr.values[k] != null, d = 'M' + pts.filter((_, k) => has(k)).map(p => p.join(',')).join('L') + 'Z'; // a missing axis is left out of the polygon
+        if (!data.labels.some((_, k) => has(k))) return;
         s('path', { d, fill: o.area ? col : 'none', 'fill-opacity': o.area ? 0.18 : null, stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round', class: 'spark-rd-poly', style: `--i:${si};transform-origin:${cx}px ${cy}px` }, g);
         data.labels.forEach((l, k) => {
-          const node = s('circle', { cx: pts[k][0], cy: pts[k][1], r: 4, fill: col, stroke: 'var(--sh-surface, #fff)', 'stroke-width': 1.5, class: 'spark-chart__mark spark-rd-dot' + (o.dots || deco ? '' : ' spark-rd-h'), style: `--i:${k + si}` }, g);
-          marks.push({ x: pts[k][0], y: pts[k][1], label: l, value: sr.values[k] || 0, series: data.series.length > 1 ? sr.name : '', node, index: k, group: sr.index + 1 });
+          const node = has(k) && s('circle', { cx: pts[k][0], cy: pts[k][1], r: 4, fill: col, stroke: 'var(--sh-surface, #fff)', 'stroke-width': 1.5, class: 'spark-chart__mark spark-rd-dot' + (o.dots || deco ? '' : ' spark-rd-h'), style: `--i:${k + si}` }, g);
+          marks.push({ x: pts[k][0], y: pts[k][1], label: l, value: sr.values[k] ?? null, series: data.series.length > 1 ? sr.name : '', node, skip: !node, index: k, group: sr.index + 1 });
         });
       });
       return marks;

@@ -1,9 +1,9 @@
 /* viz-distribution — density / violin / ridgeline / beeswarm from raw samples.
    <div class="spark-viz-distribution" data-spark-mode="violin" data-spark-data='{"labels":["A","B"],"series":[{"data":[[1,2,2,3],[4,5,5,9]]}]}'></div> */
-import { COMMON, chart, palette, nice, linear, band, axes, linePath, s, esc } from './_lib.js';
+import { COMMON, chart, palette, nice, linear, band, axes, linePath, s, esc, toNum } from './_lib.js';
 import { on } from '../core.js';
 
-const fin = a => a.map(Number).filter(Number.isFinite);
+const fin = a => a.map(toNum).filter(Number.isFinite);
 const arr = a => (Array.isArray(a) ? a : []);
 function norm(raw, o) {
   let d = raw;

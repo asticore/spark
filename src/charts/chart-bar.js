@@ -44,7 +44,8 @@ export default {
       data.labels.forEach((label, i) => {
         let acc = 0;
         visible.forEach((sr, k) => {
-          const raw = sr.values[i] || 0, val = V(sr, i);
+          const raw = sr.values[i] ?? null, val = V(sr, i), series = visible.length > 1 || data.series.length > 1 ? sr.name : '';
+          if (raw == null) { marks.push({ x: b.x(i), y: v(Math.max(sc.min, 0)), label, value: null, series, index: i, skip: true }); return; }
           const a = st ? acc : Math.min(0, Math.max(sc.min, 0));
           const z = st ? acc + val : val;
           acc += Math.max(0, val);
@@ -69,7 +70,7 @@ export default {
             t.textContent = fmt(raw);
           }
           const cx = attrs.x + attrs.width / 2, cy = attrs.y + (hz ? attrs.height / 2 : 0);
-          marks.push({ x: cx, y: cy, label, value: raw, valueText: o.normalize ? `${+val.toFixed(1)}% (${fmt(raw)})` : undefined, series: visible.length > 1 || data.series.length > 1 ? sr.name : '', node, index: i,
+          marks.push({ x: cx, y: cy, label, value: raw, valueText: o.normalize ? `${+val.toFixed(1)}% (${fmt(raw)})` : undefined, series, node, index: i,
             hit: (px, py) => px >= attrs.x && px <= attrs.x + attrs.width && py >= attrs.y - 4 && py <= attrs.y + attrs.height });
         });
       });
@@ -98,13 +99,14 @@ function radial({ g, w, h, data, visible, colors, fmt, deco, V, sc, st }) {
   data.labels.forEach((label, i) => {
     let acc = 0;
     visible.forEach((sr, k) => {
-      const raw = sr.values[i] || 0, val = V(sr, i), lo = st ? acc : 0;
+      const raw = sr.values[i] ?? null, val = V(sr, i), lo = st ? acc : 0, series = visible.length > 1 || data.series.length > 1 ? sr.name : '';
+      if (raw == null) { marks.push({ x: cx, y: cy, label, value: null, series, index: i, skip: true }); return; }
       acc += Math.max(0, val);
       const bw = (slot - gap) / per, a0 = i * slot + gap / 2 + (st ? 0 : k * bw), a1 = a0 + bw;
       const ri = st ? rad(lo) : r0, ro = rad(lo + Math.max(0, val));
       const node = s('path', { d: arcPath(cx, cy, ri, Math.max(ro, ri + 1), a0, a1), fill: colors[sr.index], class: 'spark-chart__mark spark-chart__fade', style: `--i:${i}` }, g);
       const [x, y] = polar(cx, cy, Math.max(ro, ri + 1), (a0 + a1) / 2);
-      marks.push({ x, y, label, value: raw, series: visible.length > 1 || data.series.length > 1 ? sr.name : '', node, index: i, hit: (px, py) => {
+      marks.push({ x, y, label, value: raw, series, node, index: i, hit: (px, py) => {
         const d = Math.hypot(px - cx, py - cy); let a = Math.atan2(px - cx, cy - py); if (a < 0) a += Math.PI * 2;
         return d >= ri && d <= Math.max(ro, ri + 1) && a >= a0 && a <= a1;
       } });

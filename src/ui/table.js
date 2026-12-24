@@ -40,7 +40,11 @@ export default {
   init(el, o) {
     const table = el.tagName === 'TABLE' ? el : el.querySelector('table');
     if (!table) return;
-    const saved = table.innerHTML, parent = table.parentNode;
+    const parent = table.parentNode;
+    // The author's own nodes are kept and put back, so their listeners and references survive.
+    const kids = [...table.childNodes], bodies = [...table.tBodies].map(b => [b, [...b.childNodes]]), undo = [], quiet = e => e.stopPropagation();
+    const keep = (n, a) => { const v = n.getAttribute(a); undo.push(() => (v === null ? n.removeAttribute(a) : n.setAttribute(a, v))); };
+    const restore = () => { undo.splice(0).reverse().forEach(f => f()); table.replaceChildren(...kids); bodies.forEach(([b, n]) => b.replaceChildren(...n)); };
     const sh = shineWidgets(); // Shine's .dt / .dt-toolbar / .dt-pagebar / .dt-empty / .table-sticky-head markup when its widgets CSS is loaded
     const cls0 = table.className, bar = mk('div', sh ? 'dt-toolbar' : 'spark-table__bar'), pager = mk('div', sh ? 'dt-pagebar' : 'spark-table__pager');
     const mark = (tr, on_) => { tr.classList.toggle('is-selected', on_); if (sh) tr.setAttribute('aria-selected', String(on_)); };
@@ -56,7 +60,9 @@ export default {
       cols = ths.map(th => th.textContent.trim());
       rows = [...table.querySelectorAll(':scope > tbody > tr')].map(tr => {
         const tds = [...tr.children];
-        return { tr, cells: tds.map(td => td.textContent.trim()), vals: tds.map(td => td.dataset.sparkValue ?? td.textContent.trim()) };
+        while (tds.length < cols.length) tds.push(null); // short row (colspan, missing cells)
+        const cells = tds.map(td => (td ? td.textContent.trim() : ''));
+        return { tr, cells, vals: tds.map((td, i) => (td && td.dataset.sparkValue) ?? cells[i]) };
       });
       if (!cols.length && rows[0]) cols = rows[0].cells.map((_, i) => 'Column ' + (i + 1));
     };
@@ -83,8 +89,8 @@ export default {
     const selectedRows = () => rows.filter(r => selected.has(r)).map(r => r.cells);
     const fire = () => el.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: { selected: selectedRows(), count: selected.size } }));
 
-    const tbody = () => table.tBodies[0];
-    let empty = null, all = null;
+    const tbody = () => table.tBodies[0] || table.createTBody();
+    let empty = null, all = null, colsKept = false;
     function render(announce) {
       view = rows.filter(pass);
       if (sortCol >= 0) view = view.map((r, i) => [r, i]).sort((a, b) => cmp(a[0], b[0]) || a[1] - b[1]).map(x => x[0]);
@@ -120,8 +126,9 @@ export default {
       if (o.select) {
         const th = mk('th', 'spark-table__sel'); th.scope = 'col';
         all = mk('input', 'checkbox'); all.type = 'checkbox'; all.setAttribute('aria-label', 'Select all rows');
-        th.append(all); row0.prepend(th);
-        offs.push(on(all, 'change', () => {
+        th.append(all); row0.prepend(th); undo.push(() => th.remove());
+        offs.push(on(all, 'change', e => {
+          quiet(e); // listeners get one `change`, the one with detail.selected
           const shown = [...tbody().children].map(tr => rows.find(r => r.tr === tr)).filter(Boolean);
           shown.forEach(r => { all.checked ? selected.add(r) : selected.delete(r); r.box.checked = all.checked; mark(r.tr, all.checked); });
           render(); fire();
@@ -130,15 +137,17 @@ export default {
       rows.forEach(r => {
         if (o.select) {
           const td = mk('td', 'spark-table__sel'), b = mk('input', 'checkbox'); b.type = 'checkbox'; b.setAttribute('aria-label', 'Select row');
+          keep(r.tr, 'class'); keep(r.tr, 'aria-selected'); undo.push(() => td.remove());
           td.append(b); r.tr.prepend(td); r.box = b;
-          offs.push(on(b, 'change', () => { b.checked ? selected.add(r) : selected.delete(r); mark(r.tr, b.checked); render(); fire(); }));
+          offs.push(on(b, 'change', e => { quiet(e); b.checked ? selected.add(r) : selected.delete(r); mark(r.tr, b.checked); render(); fire(); }));
         }
-        if (o.stack) [...r.tr.children].forEach((td, i) => { const k = i - (o.select ? 1 : 0); if (k >= 0 && cols[k]) td.dataset.label = cols[k]; });
+        if (o.stack) [...r.tr.children].forEach((td, i) => { const k = i - (o.select ? 1 : 0); if (k >= 0 && cols[k]) { keep(td, 'data-label'); td.dataset.label = cols[k]; } });
       });
       cols.forEach((c, i) => {
         const th = headCell(i);
         if (!th || !o.sort) return;
-        const b = mk('button', sh ? '' : 'spark-table__sort'); b.type = 'button'; th.setAttribute('aria-sort', 'none');
+        const b = mk('button', sh ? '' : 'spark-table__sort'); b.type = 'button'; keep(th, 'aria-sort'); th.setAttribute('aria-sort', 'none');
+        undo.push(() => b.replaceWith(...b.childNodes));
         while (th.firstChild) b.append(th.firstChild);
         th.append(b);
         offs.push(on(b, 'click', () => { sortDir = sortCol === i ? -sortDir : 1; sortCol = i; render(true); }));
@@ -149,9 +158,9 @@ export default {
         cols.forEach((c, i) => {
           const th = mk('th', ''), inp = mk('input', 'input input-sm'); inp.type = 'search'; inp.placeholder = 'Filter'; inp.setAttribute('aria-label', 'Filter ' + c);
           colF[i] = ''; th.append(inp); fr.append(th);
-          offs.push(on(inp, 'input', () => { colF[i] = inp.value.trim().toLowerCase(); page = 0; render(true); }));
+          offs.push(on(inp, 'change', quiet), on(inp, 'input', () => { colF[i] = inp.value.trim().toLowerCase(); page = 0; render(true); }));
         });
-        row0.after(fr);
+        row0.after(fr); undo.push(() => fr.remove());
       }
     };
 
@@ -159,14 +168,15 @@ export default {
       if (o.search) {
         const inp = mk('input', sh ? 'input input-sm dt-search' : 'input input-sm spark-table__search'); inp.type = 'search'; inp.placeholder = o.placeholder; inp.setAttribute('aria-label', 'Search table');
         bar.append(inp);
-        offs.push(on(inp, 'input', () => { query = inp.value.trim().toLowerCase(); page = 0; render(true); }));
+        offs.push(on(inp, 'change', quiet), on(inp, 'input', () => { query = inp.value.trim().toLowerCase(); page = 0; render(true); }));
       }
       if (o.columns && cols.length) {
         const d = mk('details', 'spark-table__cols'), sm = mk('summary', 'btn btn-sm btn-outline', 'Columns'), list = mk('div', 'spark-table__colist');
         cols.forEach((c, i) => {
           const lab = mk('label', ''), cb = mk('input', 'checkbox'); cb.type = 'checkbox'; cb.checked = true;
           lab.append(cb, document.createTextNode(' ' + c)); list.append(lab);
-          offs.push(on(cb, 'change', () => {
+          offs.push(on(cb, 'change', e => {
+            quiet(e);
             cb.checked ? hiddenCols.delete(i) : hiddenCols.add(i);
             if (hiddenCols.size >= cols.length) { hiddenCols.delete(i); cb.checked = true; }
             applyCols(); render(true);
@@ -196,15 +206,17 @@ export default {
         });
       }
     };
+    const trs = () => [...table.querySelectorAll('thead tr'), ...rows.map(r => r.tr)]; // rows on other pages too
     const applyCols = () => {
       const off = o.select ? 1 : 0;
-      table.querySelectorAll('tr').forEach(tr => { if (!tr.classList.contains('spark-table__empty')) [...tr.children].forEach((c, i) => { c.hidden = i >= off && hiddenCols.has(i - off); }); });
+      if (!colsKept) { colsKept = true; trs().forEach(tr => [...tr.children].forEach(c => keep(c, 'hidden'))); }
+      trs().forEach(tr => { [...tr.children].forEach((c, i) => { c.hidden = i >= off && hiddenCols.has(i - off); }); });
     };
 
     const start = d => {
       if (dead) return;
       offs.splice(0).forEach(f => f());
-      table.innerHTML = saved;
+      restore(); colsKept = false;
       bar.textContent = ''; pager.textContent = '';
       sortCol = -1; query = ''; page = 0; selected = new Set(); hiddenCols = new Set(); colF.length = 0; all = null;
       if (d === undefined) fromMarkup(); else fromData(d);
@@ -245,7 +257,7 @@ export default {
 
     return () => {
       dead = true; offs.forEach(f => f()); stat.forEach(f => f());
-      table.innerHTML = saved; table.className = cls0;
+      restore(); table.className = cls0;
       bar.remove(); pager.remove(); live.remove();
       if (wrap) { wrap.before(table); wrap.remove(); }
       if (dt) {

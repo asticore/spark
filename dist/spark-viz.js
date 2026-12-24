@@ -26,8 +26,10 @@
     palette: () => palette,
     parseData: () => parseData,
     polar: () => pt,
+    runs: () => runs,
     s: () => s,
-    tickStep: () => tickStep
+    tickStep: () => tickStep,
+    toNum: () => toNum
   });
 
   // spark-host:spark-core
@@ -76,8 +78,9 @@
   };
   var num = (v) => {
     const n = parseFloat(String(v).replace(/[^\d.eE+-]/g, ""));
-    return Number.isFinite(n) ? n : 0;
+    return Number.isFinite(n) ? n : null;
   };
+  var toNum = (v) => v == null || v === "" ? NaN : +v;
   function fromCSV(text) {
     const rows = parseCSV(text);
     if (!rows.length) return null;
@@ -143,12 +146,12 @@
   }
   var mx = (a, init = -Infinity) => {
     let m = init;
-    for (let i = 0; i < a.length; i++) if (a[i] > m) m = a[i];
+    for (let i = 0; i < a.length; i++) if (a[i] != null && a[i] > m) m = a[i];
     return m;
   };
   var mn = (a, init = Infinity) => {
     let m = init;
-    for (let i = 0; i < a.length; i++) if (a[i] < m) m = a[i];
+    for (let i = 0; i < a.length; i++) if (a[i] != null && a[i] < m) m = a[i];
     return m;
   };
   var idxRange = (view, n) => {
@@ -192,8 +195,15 @@
     const bw = step * (1 - padding);
     return { x: (i) => r0 + i * step + (step - bw) / 2, bw, step };
   }
+  var runs = (pts4) => pts4.reduce((a, p) => {
+    if (p[1] == null) a.push([]);
+    else a[a.length - 1].push(p);
+    return a;
+  }, [[]]).filter((r) => r.length);
   function linePath(pts4, smooth = true) {
     if (!pts4.length) return "";
+    if (pts4.some((p) => p[1] == null)) return runs(pts4).map((r) => linePath(r, smooth)).join("");
+    if (pts4.length === 1) return `M${pts4[0][0]},${pts4[0][1]}h0`;
     if (!smooth || pts4.length < 3) return "M" + pts4.map((p) => `${p[0]},${p[1]}`).join("L");
     const n = pts4.length, dx = [], m = [], t = [];
     for (let i = 0; i < n - 1; i++) {
@@ -223,6 +233,10 @@
     return d;
   }
   function formatter(o) {
+    const f = numberFormat(o);
+    return (v) => v == null ? "No data" : f(v);
+  }
+  function numberFormat(o) {
     const custom = o.format && get("format", o.format);
     if (typeof custom === "function") return (v) => String(custom(v, o));
     const opts = o.compact ? { notation: "compact", maximumFractionDigits: 1 } : {};
@@ -1149,7 +1163,7 @@
   var pts = (d) => {
     d = json2(d);
     if (d && !Array.isArray(d) && Array.isArray(d.points)) d = d.points;
-    return (Array.isArray(d) ? d : []).slice(0, 5e3).map((p) => Array.isArray(p) ? { x: +p[0], y: +p[1] } : p && typeof p === "object" ? { x: +p.x, y: +p.y } : null).filter((p) => p && isFinite(p.x) && isFinite(p.y));
+    return (Array.isArray(d) ? d : []).slice(0, 5e3).map((p) => Array.isArray(p) ? { x: toNum(p[0]), y: toNum(p[1]) } : p && typeof p === "object" ? { x: toNum(p.x), y: toNum(p.y) } : null).filter((p) => p && isFinite(p.x) && isFinite(p.y));
   };
   var SEG = { 1: ["LB"], 2: ["BR"], 3: ["LR"], 4: ["RT"], 6: ["BT"], 7: ["LT"], 8: ["TL"], 9: ["TB"], 11: ["TR"], 12: ["RL"], 13: ["RB"], 14: ["BL"] };
   var viz_contour_default = {
@@ -1269,7 +1283,7 @@
   };
 
   // src/charts/viz-distribution.js
-  var fin = (a) => a.map(Number).filter(Number.isFinite);
+  var fin = (a) => a.map(toNum).filter(Number.isFinite);
   var arr3 = (a) => Array.isArray(a) ? a : [];
   function norm4(raw, o) {
     let d = raw;
@@ -1464,7 +1478,7 @@
   var pts2 = (d) => {
     d = json3(d);
     if (d && !Array.isArray(d) && Array.isArray(d.points)) d = d.points;
-    return (Array.isArray(d) ? d : []).slice(0, 5e4).map((p) => Array.isArray(p) ? { x: +p[0], y: +p[1] } : p && typeof p === "object" ? { x: +p.x, y: +p.y } : null).filter((p) => p && isFinite(p.x) && isFinite(p.y));
+    return (Array.isArray(d) ? d : []).slice(0, 5e4).map((p) => Array.isArray(p) ? { x: toNum(p[0]), y: toNum(p[1]) } : p && typeof p === "object" ? { x: toNum(p.x), y: toNum(p.y) } : null).filter((p) => p && isFinite(p.x) && isFinite(p.y));
   };
   var SIN = Math.sin(Math.PI / 3);
   var viz_hexbin_default = {
@@ -2646,14 +2660,15 @@
         const ps = slope ? [0, P.length - 1] : P.map((_, i) => i), n = ps.length;
         const rank = ps.map((p) => {
           if (o.ranks) return items.map((it) => it.values[p]);
-          const ord = items.map((_, k) => k).sort((a, b) => items[b].values[p] - items[a].values[p] || a - b), r = [];
+          const ord = items.map((_, k) => k).filter((k) => items[k].values[p] != null).sort((a, b) => items[b].values[p] - items[a].values[p] || a - b), r = [];
           ord.forEach((k, i) => {
             r[k] = i + 1;
           });
           return r;
         });
         const val = (k, j) => slope && !o.ranks ? items[k].values[ps[j]] : rank[j][k];
-        const all = items.flatMap((_, k) => ps.map((_2, j) => val(k, j)));
+        const all = items.flatMap((_, k) => ps.map((_2, j) => val(k, j))).filter((v) => v != null);
+        if (!all.length) return [];
         const sc = slope ? nice(Math.min(...all), Math.max(...all), 4) : { min: Math.min(...all), max: Math.max(...all) };
         const txt = items.map((it, k) => slope ? [it.name + " " + fmt(it.values[ps[0]]), fmt(it.values[ps[1]]) + " " + it.name] : [it.name, it.name]);
         const lw = deco ? 0 : Math.min(w * 0.3, Math.max(...txt.flat().map((t) => t.length)) * 6.4 + 16);
@@ -2670,29 +2685,34 @@
             s("text", { x: X(j), y: 12, "text-anchor": slope ? j ? "end" : "start" : "middle", style: "font-weight:600" }, ax).textContent = P[p];
           });
         }
-        const ly = slope && !deco ? [0, 1].map((j) => spread(items.map((_, k) => Y(val(k, j))), 14, top, bot)) : null;
+        const ly = slope && !deco ? [0, 1].map((j) => spread(items.map((_, k) => {
+          var _a;
+          return Y((_a = val(k, j)) != null ? _a : sc.min);
+        }), 14, top, bot)) : null;
         return items.map((it, k) => {
-          const pts4 = ps.map((_, j) => [X(j), Y(val(k, j))]);
+          var _a;
+          const has = (j) => val(k, j) != null, pts4 = ps.map((_, j) => j).filter(has).map((j) => [X(j), Y(val(k, j))]);
+          if (!pts4.length) return { x: X(0), y: top, label: it.name, value: null, index: it.index, series: "", skip: true };
           const f = s("g", { class: "spark-chart__mark spark-vr__item" }, g);
           const d = pts4.reduce((a, [x, y], i) => a + (i ? o.smooth ? `C${(pts4[i - 1][0] + x) / 2},${pts4[i - 1][1]} ${(pts4[i - 1][0] + x) / 2},${y} ${x},${y}` : `L${x},${y}` : `M${x},${y}`), "");
           s("path", { d, fill: "none", stroke: colors[it.index], "stroke-width": 3, "stroke-linecap": "round", pathLength: 1, class: "spark-chart__draw", style: `--i:${k}` }, f);
           const fd = s("g", { class: "spark-chart__fade", style: `--i:${k}` }, f);
           pts4.forEach((p) => s("circle", { cx: p[0], cy: p[1], r: deco ? 3 : 4.5, fill: colors[it.index], style: "stroke:var(--sh-surface,#fff);stroke-width:2" }, fd));
           if (!deco) [0, n - 1].forEach((j, e) => {
-            if (n < 2 && e) return;
-            s("text", { x: X(j) + (e ? 10 : -10), y: ly ? ly[e][k] : pts4[j][1], "text-anchor": e ? "start" : "end", "dominant-baseline": "middle", class: "spark-chart__value" }, fd).textContent = cut(txt[k][e], mc);
+            if (n < 2 && e || !has(j)) return;
+            s("text", { x: X(j) + (e ? 10 : -10), y: ly ? ly[e][k] : Y(val(k, j)), "text-anchor": e ? "start" : "end", "dominant-baseline": "middle", class: "spark-chart__value" }, fd).textContent = cut(txt[k][e], mc);
           });
-          const dl = slope ? it.values[ps[1]] - it.values[ps[0]] : 0;
+          const last = pts4[pts4.length - 1], dl = slope && has(0) && has(1) ? it.values[ps[1]] - it.values[ps[0]] : 0;
           return {
-            x: pts4[n - 1][0],
-            y: pts4[n - 1][1],
+            x: last[0],
+            y: last[1],
             label: it.name,
-            value: it.values[ps[n - 1]],
+            value: (_a = it.values[ps[n - 1]]) != null ? _a : null,
             node: f,
             index: it.index,
             series: "",
-            html: `<strong>${esc(it.name)}</strong>` + (slope ? `<span>${esc(P[ps[0]])} <b>${esc(fmt(it.values[ps[0]]))}</b> \u2192 ${esc(P[ps[1]])} <b>${esc(fmt(it.values[ps[1]]))}</b></span>` + (o.ranks ? "" : `<span>${dl >= 0 ? "+" : ""}${esc(fmt(dl))}</span>`) : ps.map((p, j) => `<span>${esc(P[p])} <b>#${rank[j][k]}${o.ranks ? "" : " \xB7 " + esc(fmt(it.values[p]))}</b></span>`).join("")),
-            hit: (px, py) => n > 1 ? pts4.slice(1).some((q2, i) => dseg2(px, py, pts4[i], q2) < 8) : Math.hypot(px - pts4[0][0], py - pts4[0][1]) < 10
+            html: `<strong>${esc(it.name)}</strong>` + (slope ? `<span>${esc(P[ps[0]])} <b>${esc(fmt(it.values[ps[0]]))}</b> \u2192 ${esc(P[ps[1]])} <b>${esc(fmt(it.values[ps[1]]))}</b></span>` + (o.ranks || !has(0) || !has(1) ? "" : `<span>${dl >= 0 ? "+" : ""}${esc(fmt(dl))}</span>`) : ps.map((p, j) => `<span>${esc(P[p])} <b>${has(j) ? "#" + rank[j][k] : "No data"}${o.ranks || !has(j) ? "" : " \xB7 " + esc(fmt(it.values[p]))}</b></span>`).join("")),
+            hit: (px, py) => pts4.length > 1 ? pts4.slice(1).some((q2, i) => dseg2(px, py, pts4[i], q2) < 8) : Math.hypot(px - pts4[0][0], py - pts4[0][1]) < 10
           };
         });
       };
@@ -2712,7 +2732,7 @@
   var pts3 = (d) => {
     d = json5(d);
     if (d && !Array.isArray(d) && Array.isArray(d.points)) d = d.points;
-    return (Array.isArray(d) ? d : []).slice(0, 600).map((p) => Array.isArray(p) ? { x: +p[0], y: +p[1], g: p[2] } : p && typeof p === "object" ? { x: +p.x, y: +p.y, g: p.group, l: p.label } : null).filter((p) => p && isFinite(p.x) && isFinite(p.y));
+    return (Array.isArray(d) ? d : []).slice(0, 600).map((p) => Array.isArray(p) ? { x: toNum(p[0]), y: toNum(p[1]), g: p[2] } : p && typeof p === "object" ? { x: toNum(p.x), y: toNum(p.y), g: p.group, l: p.label } : null).filter((p) => p && isFinite(p.x) && isFinite(p.y));
   };
   var clip = (poly, ax, ay, nx, ny) => {
     const out = [], f = (p) => (p[0] - ax) * nx + (p[1] - ay) * ny;

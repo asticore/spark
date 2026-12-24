@@ -28,12 +28,13 @@ export default {
       const ps = slope ? [0, P.length - 1] : P.map((_, i) => i), n = ps.length;
       const rank = ps.map(p => {
         if (o.ranks) return items.map(it => it.values[p]);
-        const ord = items.map((_, k) => k).sort((a, b) => items[b].values[p] - items[a].values[p] || a - b), r = [];
+        const ord = items.map((_, k) => k).filter(k => items[k].values[p] != null).sort((a, b) => items[b].values[p] - items[a].values[p] || a - b), r = [];
         ord.forEach((k, i) => { r[k] = i + 1; });
         return r;
       });
       const val = (k, j) => (slope && !o.ranks ? items[k].values[ps[j]] : rank[j][k]);
-      const all = items.flatMap((_, k) => ps.map((_, j) => val(k, j)));
+      const all = items.flatMap((_, k) => ps.map((_, j) => val(k, j))).filter(v => v != null); // a missing period has no rank
+      if (!all.length) return [];
       const sc = slope ? nice(Math.min(...all), Math.max(...all), 4) : { min: Math.min(...all), max: Math.max(...all) };
       const txt = items.map((it, k) => slope ? [it.name + ' ' + fmt(it.values[ps[0]]), fmt(it.values[ps[1]]) + ' ' + it.name] : [it.name, it.name]);
       const lw = deco ? 0 : Math.min(w * 0.3, Math.max(...txt.flat().map(t => t.length)) * 6.4 + 16);
@@ -50,25 +51,26 @@ export default {
           s('text', { x: X(j), y: 12, 'text-anchor': slope ? (j ? 'end' : 'start') : 'middle', style: 'font-weight:600' }, ax).textContent = P[p];
         });
       }
-      const ly = slope && !deco ? [0, 1].map(j => spread(items.map((_, k) => Y(val(k, j))), 14, top, bot)) : null;
+      const ly = slope && !deco ? [0, 1].map(j => spread(items.map((_, k) => Y(val(k, j) ?? sc.min)), 14, top, bot)) : null;
       return items.map((it, k) => {
-        const pts = ps.map((_, j) => [X(j), Y(val(k, j))]);
+        const has = j => val(k, j) != null, pts = ps.map((_, j) => j).filter(has).map(j => [X(j), Y(val(k, j))]);
+        if (!pts.length) return { x: X(0), y: top, label: it.name, value: null, index: it.index, series: '', skip: true };
         const f = s('g', { class: 'spark-chart__mark spark-vr__item' }, g);
         const d = pts.reduce((a, [x, y], i) => a + (i ? (o.smooth ? `C${(pts[i - 1][0] + x) / 2},${pts[i - 1][1]} ${(pts[i - 1][0] + x) / 2},${y} ${x},${y}` : `L${x},${y}`) : `M${x},${y}`), '');
         s('path', { d, fill: 'none', stroke: colors[it.index], 'stroke-width': 3, 'stroke-linecap': 'round', pathLength: 1, class: 'spark-chart__draw', style: `--i:${k}` }, f);
         const fd = s('g', { class: 'spark-chart__fade', style: `--i:${k}` }, f);
         pts.forEach(p => s('circle', { cx: p[0], cy: p[1], r: deco ? 3 : 4.5, fill: colors[it.index], style: 'stroke:var(--sh-surface,#fff);stroke-width:2' }, fd));
         if (!deco) [0, n - 1].forEach((j, e) => {
-          if (n < 2 && e) return;
-          s('text', { x: X(j) + (e ? 10 : -10), y: ly ? ly[e][k] : pts[j][1], 'text-anchor': e ? 'start' : 'end', 'dominant-baseline': 'middle', class: 'spark-chart__value' }, fd).textContent = cut(txt[k][e], mc);
+          if ((n < 2 && e) || !has(j)) return;
+          s('text', { x: X(j) + (e ? 10 : -10), y: ly ? ly[e][k] : Y(val(k, j)), 'text-anchor': e ? 'start' : 'end', 'dominant-baseline': 'middle', class: 'spark-chart__value' }, fd).textContent = cut(txt[k][e], mc);
         });
-        const dl = slope ? it.values[ps[1]] - it.values[ps[0]] : 0;
+        const last = pts[pts.length - 1], dl = slope && has(0) && has(1) ? it.values[ps[1]] - it.values[ps[0]] : 0;
         return {
-          x: pts[n - 1][0], y: pts[n - 1][1], label: it.name, value: it.values[ps[n - 1]], node: f, index: it.index, series: '',
+          x: last[0], y: last[1], label: it.name, value: it.values[ps[n - 1]] ?? null, node: f, index: it.index, series: '',
           html: `<strong>${esc(it.name)}</strong>` + (slope
-            ? `<span>${esc(P[ps[0]])} <b>${esc(fmt(it.values[ps[0]]))}</b> → ${esc(P[ps[1]])} <b>${esc(fmt(it.values[ps[1]]))}</b></span>` + (o.ranks ? '' : `<span>${dl >= 0 ? '+' : ''}${esc(fmt(dl))}</span>`)
-            : ps.map((p, j) => `<span>${esc(P[p])} <b>#${rank[j][k]}${o.ranks ? '' : ' · ' + esc(fmt(it.values[p]))}</b></span>`).join('')),
-          hit: (px, py) => n > 1 ? pts.slice(1).some((q, i) => dseg(px, py, pts[i], q) < 8) : Math.hypot(px - pts[0][0], py - pts[0][1]) < 10,
+            ? `<span>${esc(P[ps[0]])} <b>${esc(fmt(it.values[ps[0]]))}</b> → ${esc(P[ps[1]])} <b>${esc(fmt(it.values[ps[1]]))}</b></span>` + (o.ranks || !has(0) || !has(1) ? '' : `<span>${dl >= 0 ? '+' : ''}${esc(fmt(dl))}</span>`)
+            : ps.map((p, j) => `<span>${esc(P[p])} <b>${has(j) ? '#' + rank[j][k] : 'No data'}${o.ranks || !has(j) ? '' : ' · ' + esc(fmt(it.values[p]))}</b></span>`).join('')),
+          hit: (px, py) => pts.length > 1 ? pts.slice(1).some((q, i) => dseg(px, py, pts[i], q) < 8) : Math.hypot(px - pts[0][0], py - pts[0][1]) < 10,
         };
       });
     };

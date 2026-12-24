@@ -1,5 +1,12 @@
 # Changelog
 
+## Next
+
+### Fixed
+- **Charts:** missing values (`null`, empty CSV or table cells) are no longer drawn as 0. Lines break, bars are skipped, and tooltips and screen readers say "No data". The screen-reader list of `chart-line` and `chart-combo` now covers every series, not only the first.
+- **Forms:** `spark-calendar` puts a preset `data-spark-value` in its form field straight away. Enter in a `spark-steps` field moves to the next step instead of submitting the form early.
+- **`spark-table`:** keeps the original row elements, so their listeners keep working and `destroy` puts the same nodes back. Rows with missing cells or a `colspan` no longer break filtering. Listeners get one `change` event per selection, always with `detail`. Hidden columns stay hidden on every page.
+
 ## v0.5.0
 
 129 features.

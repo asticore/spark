@@ -18,7 +18,7 @@ export default {
       const ty = o.type, rad = ty === 'radial', gauge = ty === 'gauge', S = data.series[0] || { values: [] };
       const pal = palette(el, o, Math.max(1, data.labels.length));
       if (rad && !S.values.length) return [];
-      const vals = rad ? S.values : [Number.isFinite(o.value) ? o.value : S.values[0] || 0];
+      const vals = rad ? S.values : [Number.isFinite(o.value) ? o.value : S.values[0] ?? null];
       const span = o.max - o.min || 1, p = v => Math.min(1, Math.max(0, (v - o.min) / span));
       const a0 = gauge ? (-2 * Math.PI) / 3 : 0, sw = rad ? 1.5 * Math.PI : gauge ? (4 * Math.PI) / 3 : TAU;
       const m = deco ? 2 : 6;
@@ -39,7 +39,7 @@ export default {
         const [x, y] = polar(cx, cy, r, a1);
         marks.push({
           x, y, label: name, value: v, node, index: i, series: '',
-          html: `<strong>${esc(name)}</strong><b>${esc(fmt(v))}</b><span>${Math.round(p(v) * 100)}% of ${esc(fmt(o.max))}</span>`,
+          html: `<strong>${esc(name)}</strong><b>${esc(fmt(v))}</b>${v == null ? '' : `<span>${Math.round(p(v) * 100)}% of ${esc(fmt(o.max))}</span>`}`,
           hit: (px, py) => {
             const d = Math.hypot(px - cx, py - cy), an = (((Math.atan2(px - cx, cy - py) - a0) % TAU) + TAU) % TAU;
             return Math.abs(d - r) <= ring / 2 + 4 && an <= sw + 0.05;

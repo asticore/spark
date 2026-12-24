@@ -1,7 +1,7 @@
 module.exports = {
   title: 'Stepper (multi-step)',
   group: 'Data',
-  summary: 'Multi-step helper: shows one .spark-step at a time with a numbered progress list, a progress bar, Back / Next / Finish, validation before moving on and optional URL hash sync.',
+  summary: 'Multi-step helper: shows one .spark-step at a time with a numbered progress list, a progress bar, Back / Next / Finish, validation before moving on and optional URL hash sync. Enter in a field moves to the next step; on the last step it submits the form.',
   classes: [
     ['spark-steps', 'Container. Its direct children with .spark-step are the panels.'],
     ['spark-step', 'A panel. data-spark-title sets its label in the progress list.'],

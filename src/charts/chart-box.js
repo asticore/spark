@@ -1,19 +1,19 @@
 /* chart-box — box-and-whisker plot (quartiles by linear interpolation, 1.5×IQR whiskers, outlier dots).
    <div class="spark-chart-box" data-spark-data='{"labels":["A","B"],"series":[{"data":[[1,2,3,4,9],[3,4,5,6,7]]}]}'></div>
    <div class="spark-chart-box" data-spark-data='[{"label":"A","min":1,"q1":2,"median":3,"q3":4,"max":5,"outliers":[9]}]'></div> */
-import { COMMON, chart, nice, linear, band, axes, s, esc } from './_lib.js';
+import { COMMON, chart, nice, linear, band, axes, s, esc, toNum } from './_lib.js';
 import { on } from '../core.js';
 
 const Q = (a, p) => { const i = (a.length - 1) * p, l = Math.floor(i); return a[l] + (a[Math.min(l + 1, a.length - 1)] - a[l]) * (i - l); };
 const stat = c => {
   if (Array.isArray(c)) {
-    const a = c.map(Number).filter(Number.isFinite).sort((x, y) => x - y);
+    const a = c.map(toNum).filter(Number.isFinite).sort((x, y) => x - y);
     if (!a.length) return null;
     const q1 = Q(a, .25), q3 = Q(a, .75), r = 1.5 * (q3 - q1), k = a.filter(v => v >= q1 - r && v <= q3 + r);
     return { n: a.length, min: k[0], q1, median: Q(a, .5), q3, max: k[k.length - 1], out: a.filter(v => v < q1 - r || v > q3 + r) };
   }
   if (!c || typeof c !== 'object') return null;
-  const m = { min: +c.min, q1: +c.q1, median: +c.median, q3: +c.q3, max: +c.max };
+  const m = { min: toNum(c.min), q1: toNum(c.q1), median: toNum(c.median), q3: toNum(c.q3), max: toNum(c.max) };
   return Object.values(m).some(isNaN) ? null : { ...m, out: (c.outliers || []).map(Number).filter(Number.isFinite), l: c.label };
 };
 const read = (el, o, raw) => {
