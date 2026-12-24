@@ -20,7 +20,7 @@ const eq = (a, b, msg) => assert.deepStrictEqual(a, b, msg);
 /** open(body, { head, html, script, block }) -> page. block(url) = true makes that request fail. */
 const opener = browser => async (body, { head = '', html = '', script = ALL, block } = {}) => {
   const p = await browser.newPage({ viewport: { width: 1000, height: 800 }, reducedMotion: 'reduce' });
-  p.errors = []; p.warnings = [];
+  p.setDefaultTimeout(8000); p.errors = []; p.warnings = [];
   p.on('pageerror', e => p.errors.push(String(e.message || e)));
   p.on('console', m => m.type() === 'warning' && p.warnings.push(m.text()));
   await p.route('http://spark.test/**', r => {
@@ -134,6 +134,92 @@ test('steps: Enter stays put while the step is invalid', async open => {
   const p = await open(STEPS('required'));
   await p.focus('#i'); await p.keyboard.press('Enter');
   eq(await p.evaluate(() => [window.sent || 0, document.querySelector('.spark-steps').dataset.sparkStep]), [0, '0']);
+});
+
+/* --------------------------------------------------- loading and cleanup */
+const add = (p, html) => p.evaluate(h => document.body.insertAdjacentHTML('beforeend', h), html);
+for (const [how, o] of [['<html data-spark-observe>', { html: 'data-spark-observe' }], ['SparkConfig.observe', { head: '<script>window.SparkConfig = { observe: true }</script>' }]])
+  test(`auto-loader: ${how} loads features added later`, async open => {
+    const p = await open('', { ...o, script: AUTO });
+    await p.waitForFunction(() => window.Spark);
+    await add(p, '<button id="z" class="spark-ripple">x</button>');
+    await ready(p, '#z');
+  });
+for (const [file, html, name] of [['ripple.min.js', '<button id="z" class="spark-ripple">x</button>', 'ripple'], ['_chartkit.min.js', '<div id="z" class="spark-chart-bar" data-spark-data="1,2"></div>', 'chart-bar']])
+  test(`auto-loader: ${file} can be retried after a failed download`, async open => {
+    let down = true;
+    const p = await open(html, { script: AUTO, block: u => down && u.endsWith(file) });
+    eq(await p.evaluate(n => Spark.load(n), name), false);
+    assert(p.warnings.some(w => w.includes(file)), 'warns about the file');
+    eq(p.errors, []);
+    down = false;
+    eq(await p.evaluate(n => Spark.load(n), name), true);
+    await ready(p, '#z');
+  });
+test('destroy: a container also stops children waiting for their media query', async open => {
+  const p = await open('<div id="c"><button id="z" class="spark-ripple" data-spark-media="(max-width: 600px)">x</button></div><button id="k" class="spark-ripple" data-spark-media="(max-width: 600px)">x</button>');
+  await p.evaluate(() => Spark.destroy(c));
+  await p.setViewportSize({ width: 500, height: 800 });
+  await ready(p, '#k'); // control: same query, not destroyed
+  eq(await p.getAttribute('#z', 'data-spark-ready'), null);
+});
+
+/* ---------------------------------------------------------------- keyboard */
+const LIST = '<ul id="u" class="spark-sortable"><li>a</li><li>b</li><li>c</li></ul><button id="q">q</button>';
+const BOARD = '<div id="u" class="spark-diagram-kanban"><section data-spark-col="To do"><article>a</article><article>b</article><article>c</article></section><section data-spark-col="Done"></section></div><button id="q">q</button>';
+for (const [what, html, item, ev] of [['sortable', LIST, '#u li', 'spark:sort'], ['kanban', BOARD, '#u article', 'spark:move']]) {
+  const order = p => p.$$eval(item, n => n.map(x => x.textContent).join('')), picked = p => p.$$eval('.is-picked', n => n.length);
+  const drag = async p => {
+    const [a, , c] = await p.$$eval(item, l => l.map(i => { const r = i.getBoundingClientRect(); return [r.x + 20, r.y + r.height / 2]; }));
+    await p.mouse.move(...a); await p.mouse.down(); await p.mouse.move(c[0], c[1] + 8, { steps: 6 }); await p.mouse.up();
+  };
+  test(`${what}: leaving a picked-up item drops it, and the mouse still works`, async open => {
+    const p = await open(html); await ready(p, '#u');
+    await p.evaluate(n => { window.ev = 0; document.addEventListener(n, () => ev++); }, ev);
+    await p.focus(item); await p.keyboard.press('Space'); await p.keyboard.press('ArrowDown');
+    eq([await order(p), await picked(p)], ['bac', 1], 'still picked up after a move');
+    await p.focus('#q');
+    eq([await order(p), await picked(p), await p.evaluate(() => window.ev)], ['bac', 0, 1]);
+    await drag(p);
+    eq(await order(p), 'acb');
+  });
+  test(`${what}: the mouse works straight after a pick-up`, async open => {
+    const p = await open(html); await ready(p, '#u');
+    await p.focus(item + ':last-child'); await p.keyboard.press('Space');
+    await drag(p);
+    eq([await order(p), await picked(p)], ['bca', 0]);
+  });
+  test(`${what}: Escape puts the item back`, async open => {
+    const p = await open(html); await ready(p, '#u');
+    await p.focus(item); await p.keyboard.press('Space'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Escape');
+    eq([await order(p), await picked(p), await p.evaluate(() => document.activeElement.textContent)], ['abc', 0, 'a']);
+  });
+}
+test('calendar: arrows cross unavailable days, which cannot be picked', async open => {
+  const p = await open('<div id="c" class="spark-calendar" data-spark-value="2026-11-10" data-spark-min="2026-11-10"></div>');
+  await p.evaluate(() => { window.n = 0; c.addEventListener('change', () => n++); });
+  await p.focus('[data-date="2026-11-10"]'); await p.keyboard.press('ArrowLeft');
+  eq(await p.evaluate(() => [document.activeElement.dataset.date, document.activeElement.getAttribute('aria-disabled')]), ['2026-11-09', 'true']);
+  await p.keyboard.press('Enter'); await p.click('[data-date="2026-11-05"]', { force: true });
+  eq(await p.evaluate(() => n), 0);
+  await p.click('[data-date="2026-11-12"]');
+  eq(await p.evaluate(() => n), 1);
+});
+test('charts: keyboard select works with the tooltip off', async open => {
+  const p = await chart(open, 'chart-bar', 'data-spark-tooltip="false" data-spark-data="1,2,3"');
+  await p.evaluate(() => { window.got = []; c.addEventListener('spark:select', e => got.push(e.detail.value)); });
+  await p.focus('#c svg'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter');
+  eq(await p.evaluate(() => [got, document.querySelector('.spark-chart__tip').hidden]), [[2], true]);
+});
+for (const key of ['ctrlKey', 'metaKey'])
+  test(`charts: ${key} + wheel zooms, a plain wheel does not`, async open => {
+    const p = await chart(open, 'chart-line', 'data-spark-zoom data-spark-data="1,2,3,4,5,6,7,8"');
+    const wheel = mods => p.evaluate(m => { const s = c.querySelector('svg'), r = s.getBoundingClientRect(); s.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, clientX: r.x + r.width / 2, clientY: r.y + 100, bubbles: true, cancelable: true, ...m })); return !c.querySelector('.spark-chart__reset').hidden; }, mods);
+    eq([await wheel({}), await wheel({ [key]: true })], [false, true]);
+  });
+test('draggable: a button keeps its role, other elements become a group', async open => {
+  const p = await open('<button id="a" class="spark-draggable">Drag</button><div id="b" class="spark-draggable">x</div>');
+  eq(await p.evaluate(() => [a.getAttribute('role'), b.getAttribute('role')]), [null, 'group']);
 });
 
 /* -------------------------------------------------------------------- run */

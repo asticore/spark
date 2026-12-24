@@ -30,11 +30,11 @@ export default {
       // Shine widgets: <li class="step"><button class="step-marker">1</button><span class="step-label">…</span></li>
       const li = mk('li', sh ? 'step' : 'spark-steps__item'), b = mk('button', sh ? 'step-marker' : 'spark-steps__btn'), t = mk('span', sh ? 'step-label' : 'spark-steps__title', p.dataset.sparkTitle || `Step ${i + 1}`);
       b.type = 'button';
-      if (sh) { b.textContent = i + 1; li.append(b, t); } else { b.append(mk('span', 'spark-steps__num', i + 1), t); li.append(b); }
+      if (sh) { b.textContent = i + 1; li.append(b, t); } else { b.append(mk('span', 'spark-steps__num', i + 1), ' ', t); li.append(b); }
       list.append(li);
       if (!p.id) { p.id = `${key}-panel-${i + 1}`; bits.push(p); }
       p.setAttribute('role', 'group'); b.id = `${key}-tab-${i + 1}`; p.setAttribute('aria-labelledby', b.id);
-      b.setAttribute('aria-label', `Step ${i + 1}: ${t.textContent}`);
+      b.setAttribute('aria-label', `Step ${i + 1} ${t.textContent}`); // contains the visible "1 Account", for voice control
       offs.push(on(b, 'click', () => go(i, true)));
       return { li, b, p, t };
     });

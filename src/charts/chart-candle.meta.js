@@ -19,7 +19,7 @@ Rows where close &ge; open are drawn green, others red. <code>data-spark-volume<
     ['data-spark-height', '260', 'Chart height in px.'],
     ['data-spark-tooltip / animate / grid', 'true', 'Turn parts off.'],
     ['data-spark-background', 'false', 'Decorative: fills the element behind its content.'],
-    ['data-spark-zoom', 'false', 'Drag horizontally to zoom into an x-range, Ctrl+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.'],
+    ['data-spark-zoom', 'false', 'Drag horizontally to zoom into an x-range, Ctrl/Cmd+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.'],
     ['data-spark-title', '', 'Accessible name.'],
   ],
   vars: [

@@ -18,7 +18,7 @@ Also <code>{"series":[…]}</code> or an inline <code>&lt;script type="applicati
     ['data-spark-prefix / suffix / compact / decimals', '', 'Formatting for y values and y ticks.'],
     ['data-spark-legend / tooltip / animate', 'true', 'Turn parts off.'],
     ['data-spark-background', 'false', 'Decorative: fills the element behind its content.'],
-    ['data-spark-zoom', 'false', 'Drag horizontally to zoom into an x-range, Ctrl+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.'],
+    ['data-spark-zoom', 'false', 'Drag horizontally to zoom into an x-range, Ctrl/Cmd+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.'],
     ['data-spark-title', '', 'Accessible name (else aria-label or first heading).'],
   ],
   vars: [

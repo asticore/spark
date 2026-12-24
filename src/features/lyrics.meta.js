@@ -22,9 +22,9 @@ module.exports = {
   ],
   vars: [
     ['--spark-lyrics-height', '16rem', 'Max height of the box.'],
-    ['--spark-lyrics-active', 'var(--sh-primary)', 'Active line color.'],
+    ['--spark-lyrics-active', '--sh-primary mixed with the text color', 'Active line color.'],
     ['--spark-lyrics-fill', 'var(--sh-primary)', 'Karaoke filled color.'],
-    ['--spark-lyrics-dim', '45% currentColor', 'Karaoke unfilled color.'],
+    ['--spark-lyrics-dim', '70% currentColor', 'Karaoke unfilled color.'],
   ],
   examples: [
     { html: `<div class="stack gap-3 p-4">

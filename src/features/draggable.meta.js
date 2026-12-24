@@ -4,7 +4,7 @@ module.exports = {
   group: 'Pointer',
   summary: 'Drag any element with mouse, touch or pen. Keep it inside bounds, snap it to a grid, and on release spring it home, throw it with inertia (bouncing off the bounds) or leave it. Arrow keys move it when focused.',
   classes: [
-    ['spark-draggable', 'Make this element draggable. It moves with the `translate` property (not `transform`), is focusable and gets role="group" + aria-roledescription="draggable".'],
+    ['spark-draggable', 'Make this element draggable. It moves with the `translate` property (not `transform`), is focusable and gets role="group" (unless it is a button, link or field) + aria-roledescription="draggable".'],
   ],
   options: [
     ['data-spark-axis', 'both', 'x · y · both'],

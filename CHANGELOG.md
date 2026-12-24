@@ -9,6 +9,10 @@
 - npm entries `@asticore/spark/diagrams` and `@asticore/spark/viz` (and their `.css`), TypeScript types, and add-on entries that can be imported on a server.
 
 ### Fixed
+- **Loading:** `window.SparkConfig = { observe: true }` also works with the auto-loader. A feature file that failed to download is reported in the console and can be requested again; before, it stayed failed until a reload.
+- **Cleanup:** `Spark.destroy(container)` also stops `data-spark-media` elements inside it that are waiting for their breakpoint, so they no longer start later.
+- **Keyboard:** leaving a picked-up item in `spark-sortable` or `diagram-kanban` drops it where it is, and mouse dragging keeps working. Arrow keys in `spark-calendar` can cross unavailable days without losing focus. Charts with `data-spark-tooltip="false"` can be used with the keyboard. Cmd+wheel zooms charts on a Mac.
+- **Contrast and names:** calendar days outside the month, inactive lyrics and kanban headings meet WCAG AA. Buttons made draggable keep their accessible name.
 - **Charts:** missing values (`null`, empty CSV or table cells) are no longer drawn as 0. Lines break, bars are skipped, and tooltips and screen readers say "No data". The screen-reader list of `chart-line` and `chart-combo` now covers every series, not only the first.
 - **Forms:** `spark-calendar` puts a preset `data-spark-value` in its form field straight away. Enter in a `spark-steps` field moves to the next step instead of submitting the form early.
 - **`spark-table`:** keeps the original row elements, so their listeners keep working and `destroy` puts the same nodes back. Rows with missing cells or a `colspan` no longer break filtering. Listeners get one `change` event per selection, always with `detail`. Hidden columns stay hidden on every page.

@@ -144,7 +144,7 @@
 .spark-kanban-on > [data-spark-col] { display: flex; flex-direction: column; gap: .5rem; padding: .75rem; min-block-size: 6rem; border-radius: var(--sh-radius, .5rem);
   background: color-mix(in oklab, var(--sh-text-muted, #64748b) 9%, var(--sh-surface, #fff)); border: 1px solid var(--sh-border, #e2e8f0); transition: box-shadow .2s, border-color .2s; }
 .spark-kanban__head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-.spark-kanban-on h3 { margin: 0; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--sh-text-muted, #64748b); }
+.spark-kanban-on h3 { margin: 0; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: color-mix(in oklab, var(--sh-text, #0f172a) 30%, var(--sh-text-muted, #64748b)); }
 .spark-kanban__count { font-size: .75rem; font-variant-numeric: tabular-nums; padding: .05rem .5rem; border-radius: 99px; background: var(--sh-surface, #fff); border: 1px solid var(--sh-border, #e2e8f0); }
 .is-over > .spark-kanban__head .spark-kanban__count { background: var(--sh-danger, #ef4444); border-color: transparent; color: #fff; }
 .spark-kanban-on > .is-target { border-color: var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))); box-shadow: 0 0 0 2px color-mix(in oklab, var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))) 25%, transparent); }

@@ -196,7 +196,7 @@ export function init(root = doc, only) {
 /** Tear down features on `root` and its descendants (all, or only `name`). */
 export function destroy(root = doc, name) {
   if (!root) return api;
-  const sel = '[data-spark-ready], [data-spark-lazy]';
+  const sel = '[data-spark-ready], [data-spark-lazy], [data-spark-media]';
   const els = root.nodeType === 1 ? [root, ...root.querySelectorAll(sel)] : [...root.querySelectorAll(sel)];
   for (const el of els) {
     teardown(el, name);

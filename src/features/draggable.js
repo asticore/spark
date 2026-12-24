@@ -110,7 +110,7 @@ export default {
     ];
     hs.touchAction = 'none'; hs.cursor = 'grab';
     if (saved.ti === null) el.setAttribute('tabindex', '0');
-    if (saved.ro === null) el.setAttribute('role', 'group');
+    if (saved.ro === null && !el.matches('a[href],button,input,select,textarea,summary')) el.setAttribute('role', 'group'); // a control keeps its own role and name
     el.setAttribute('aria-roledescription', 'draggable');
     el.classList.add('spark-draggable-on');
     return () => {

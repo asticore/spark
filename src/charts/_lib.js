@@ -415,7 +415,7 @@ export function chart(el, o, draw) {
 
   /* tooltip + highlight */
   function show(i) {
-    if (deco || !o.tooltip) return;
+    if (deco) return;
     active = i;
     const m = marks[i];
     if (!m) return hide();
@@ -424,6 +424,7 @@ export function chart(el, o, draw) {
     marks.forEach((k, j) => k.node && k.node.classList.toggle('is-dim', j !== i && !rel.has(j) && (m.group == null || k.group !== m.group)));
     if (m.node) m.node.classList.add('is-active');
     if (draw.onShow) draw.onShow(m);
+    if (!o.tooltip) return;
     tip.innerHTML = m.html || `<strong>${esc(m.label)}</strong>${m.series ? `<span>${esc(m.series)}</span>` : ''}<b>${esc(m.valueText ?? fmt(m.value))}</b>`;
     tip.hidden = false;
     const r = el.getBoundingClientRect(), sv = svg.getBoundingClientRect();
@@ -475,7 +476,7 @@ export function chart(el, o, draw) {
       on(svg, 'blur', hide),
     );
   }
-  /* zoom: drag = brush an x-range, ctrl+wheel = zoom at pointer, dblclick / Esc / button = reset */
+  /* zoom: drag = brush an x-range, ctrl/cmd+wheel = zoom at pointer, dblclick / Esc / button = reset */
   function setView(v) {
     if (v && v[1] - v[0] > 0.999) v = null;
     view = v; hide(); render(true);
@@ -509,7 +510,7 @@ export function chart(el, o, draw) {
       }),
       on(svg, 'pointercancel', stop),
       on(svg, 'wheel', e => {
-        if (!e.ctrlKey || !draw.plot) return; // plain wheel scrolls the page
+        if (!(e.ctrlKey || e.metaKey) || !draw.plot) return; // plain wheel scrolls the page
         e.preventDefault();
         const p = draw.plot, a = view ? view[0] : 0, b = view ? view[1] : 1, c = frac(Math.max(p.l, Math.min(p.r, pos(e)[0])));
         const k = Math.pow(1.005, Math.max(-100, Math.min(100, e.deltaY))), span = Math.max(0.01, Math.min(1, (b - a) * k));

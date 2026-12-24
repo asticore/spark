@@ -201,7 +201,7 @@
   }
   function destroy(root = doc, name) {
     if (!root) return api;
-    const sel = "[data-spark-ready], [data-spark-lazy]";
+    const sel = "[data-spark-ready], [data-spark-lazy], [data-spark-media]";
     const els = root.nodeType === 1 ? [root, ...root.querySelectorAll(sel)] : [...root.querySelectorAll(sel)];
     for (const el of els) {
       teardown(el, name);
@@ -3133,7 +3133,7 @@
       hs.touchAction = "none";
       hs.cursor = "grab";
       if (saved.ti === null) el.setAttribute("tabindex", "0");
-      if (saved.ro === null) el.setAttribute("role", "group");
+      if (saved.ro === null && !el.matches("a[href],button,input,select,textarea,summary")) el.setAttribute("role", "group");
       el.setAttribute("aria-roledescription", "draggable");
       el.classList.add("spark-draggable-on");
       return () => {
@@ -7147,9 +7147,26 @@
           })
         );
       };
+      const release2 = (cancel) => {
+        const { item: it, from, oldIndex } = kb, L = reg.get(it.parentNode);
+        kb = null;
+        it.classList.remove("is-picked");
+        it.removeAttribute("aria-pressed");
+        if (!L) return;
+        if (cancel) {
+          flip(lists(), () => put(from, it, oldIndex));
+          say("Cancelled");
+          it.focus();
+          return;
+        }
+        const n = L.items().indexOf(it);
+        emit(it, from, L, oldIndex, n);
+        say(`Dropped at position ${n + 1} in ${name(L)}`);
+      };
       const offs = [
         on(el, "pointerdown", (e) => {
-          if (d || kb || e.button > 0 && e.pointerType === "mouse") return;
+          if (kb) release2();
+          if (d || e.button > 0 && e.pointerType === "mouse") return;
           const it = itemOf(e.target);
           if (!it || !items().includes(it)) return;
           const h = it.querySelector("[data-spark-handle]");
@@ -7158,12 +7175,17 @@
           if (d.touch) d.timer = setTimeout(() => d && start(), o.delay);
           track();
         }),
+        // activeElement is still the item when only the window lost focus: keep it picked up then
+        on(el, "focusout", (e) => {
+          if (kb && e.target === kb.item && !kb.moving && document.activeElement !== kb.item) release2();
+        }),
         on(el, "dragstart", (e) => {
           if (itemOf(e.target)) e.preventDefault();
         }),
         /* ---------------------------------------------------------- keyboard */
         on(el, "keydown", (e) => {
           const it = e.target;
+          if (kb && !kb.item.isConnected) kb = null;
           if (e.altKey || e.ctrlKey || e.metaKey || it.parentNode !== el || !items().includes(it)) return;
           const k = e.key;
           if (!kb) {
@@ -7173,29 +7195,17 @@
             it.setAttribute("aria-pressed", "true");
             say(`Picked up item ${kb.oldIndex + 1} of ${items().length} in ${name(me)}. Arrow keys move, Space drops, Escape cancels.`);
           } else if (kb.item !== it) return;
-          else if (k === " " || k === "Enter" || k === "Escape") {
-            const x = kb, L = reg.get(it.parentNode);
-            kb = null;
-            it.classList.remove("is-picked");
-            it.removeAttribute("aria-pressed");
-            if (k === "Escape") {
-              flip(lists(), () => put(x.from, it, x.oldIndex));
-              say("Cancelled");
-              it.focus();
-            } else {
-              const n = L.items().indexOf(it);
-              emit(it, x.from, L, x.oldIndex, n);
-              say(`Dropped at position ${n + 1} in ${name(L)}`);
-            }
-          } else {
+          else if (k === " " || k === "Enter" || k === "Escape") release2(k === "Escape");
+          else {
             const dl = k === "ArrowUp" || k === "ArrowLeft" ? -1 : k === "ArrowDown" || k === "ArrowRight" ? 1 : 0;
             if (!dl) return;
             const L = reg.get(it.parentNode), its = L.items(), i = its.indexOf(it), j = i + dl, ps2 = peers(), pj = ps2.indexOf(L) + dl;
+            kb.moving = true;
             if (j >= 0 && j < its.length) flip(lists(), () => put(L, it, j));
             else if (ps2[pj]) flip(lists(), () => put(ps2[pj], it, dl > 0 ? 0 : 1e9));
-            else return e.preventDefault();
             const N = reg.get(it.parentNode);
             it.focus();
+            kb.moving = false;
             say(`Position ${N.items().indexOf(it) + 1} of ${N.items().length} in ${name(N)}`);
           }
           e.preventDefault();
