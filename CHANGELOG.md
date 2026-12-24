@@ -4,6 +4,7 @@
 
 ### Changed
 - **npm entries share one Spark.** `@asticore/spark`, its add-ons, per-feature imports and the React / Vue / Svelte helpers now use the same registry. Before, `useSpark` and friends saw a second, empty one, so components that mounted late never started. The package's main entry is now `src/entry/effects.js`; `dist/spark.esm.js` stays for `<script type="module">`.
+- CDN links in the README, docs and playground name a release instead of `@main`, so pages that copy them don't change by themselves.
 
 ### New
 - npm entries `@asticore/spark/diagrams` and `@asticore/spark/viz` (and their `.css`), TypeScript types, and add-on entries that can be imported on a server.

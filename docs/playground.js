@@ -5,7 +5,6 @@
   var DATA = (window.SPARK_PLAYGROUND && window.SPARK_PLAYGROUND.features) || [];
   var html = document.documentElement;
   var $ = function (id) { return document.getElementById(id); };
-  var CDN = 'https://cdn.jsdelivr.net/gh/asticore';
 
   /* ---------- small helpers ---------- */
   var store = {
@@ -169,8 +168,8 @@
   function headTags() {
     // The auto-loader fetches only the files for the spark-* classes on the page (charts add-on included).
     return [
-      '<link rel="stylesheet" href="' + CDN + '/shine@main/dist/shine.min.css">',
-      '<script src="' + CDN + '/spark@main/dist/spark.auto.min.js" defer></script>'
+      '<link rel="stylesheet" href="' + window.SPARK_PLAYGROUND.cdn.shine + '/dist/shine.min.css">',
+      '<script src="' + window.SPARK_PLAYGROUND.cdn.spark + '/dist/spark.auto.min.js" defer></script>'
     ].join('\n');
   }
 

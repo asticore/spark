@@ -123,8 +123,8 @@ document.addEventListener('spark:ready', ({ detail: E }) => {
       <div class="card spark-tilt spark-spotlight" data-spark-glare="true">
         <div class="card-body stack">
           <p class="label m-0">Drop it in your &lt;head&gt;</p>
-          <div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="install-code" tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/shine@main/dist/shine.min.css&quot;&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark.auto.min.js&quot; defer&gt;&lt;/script&gt;</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#install-code">Copy</button></div>
+          <div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="install-code" tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/shine@v1.0.0/dist/shine.min.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark.auto.min.js&quot; defer&gt;&lt;/script&gt;</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#install-code">Copy</button></div>
           <p class="text-sm text-muted m-0">Then add classes: <code>spark-reveal</code>, <code>spark-particles</code>, <code>spark-tilt</code>…</p>
         </div>
       </div>
@@ -136,30 +136,34 @@ document.addEventListener('spark:ready', ({ detail: E }) => {
   <div class="container mx-auto max-w-7xl stack gap-6">
     <header class="stack gap-2 max-w-3xl"><p class="label m-0 text-primary">Quick start</p><h2 id="h-start" class="text-3xl md:text-4xl font-bold tracking-tight m-0">Four ways in</h2></header>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="card"><div class="card-body stack"><h3 class="card-title m-0">1 · Auto-loader <span class="badge tone-success">easiest</span></h3><p class="text-sm m-0">One tag. It looks for <code>spark-*</code> classes and fetches only those features' small files; charts, diagrams and visualisations add one shared chart toolkit file the first time one appears. Add <code>class="spark-confetti"</code> to a button and the confetti file loads by itself. With <code>&lt;html data-spark-observe&gt;</code> it also loads files for elements added later.</p><div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="q-cdn" tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/shine@main/dist/shine.min.css&quot;&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark.auto.min.js&quot; defer&gt;&lt;/script&gt;</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#q-cdn">Copy</button></div></div></div>
-      <div class="card"><div class="card-body stack"><h3 class="card-title m-0">2 · Pick files yourself</h3><p class="text-sm m-0">The core plus one tag per feature, from <code>dist/features/</code>. Tag order doesn't matter.</p><div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="q-pick" tabindex="0"><code>&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark.core.min.js&quot; defer&gt;&lt;/script&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark.core.min.css&quot;&gt;
+      <div class="card"><div class="card-body stack"><h3 class="card-title m-0">1 · Auto-loader <span class="badge tone-success">easiest</span></h3><p class="text-sm m-0">One tag. It looks for <code>spark-*</code> classes and fetches only those features' small files; charts, diagrams and visualisations add one shared chart toolkit file the first time one appears. Add <code>class="spark-confetti"</code> to a button and the confetti file loads by itself. With <code>&lt;html data-spark-observe&gt;</code> it also loads files for elements added later.</p><div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="q-cdn" tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/shine@v1.0.0/dist/shine.min.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark.auto.min.js&quot; defer&gt;&lt;/script&gt;</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#q-cdn">Copy</button></div></div></div>
+      <div class="card"><div class="card-body stack"><h3 class="card-title m-0">2 · Pick files yourself</h3><p class="text-sm m-0">The core plus one tag per feature, from <code>dist/features/</code>. Tag order doesn't matter.</p><div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="q-pick" tabindex="0"><code>&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark.core.min.js&quot; defer&gt;&lt;/script&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark.core.min.css&quot;&gt;
 &lt;!-- then one tag per feature you use --&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/features/confetti.min.js&quot; defer&gt;&lt;/script&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/features/particles.min.js&quot; defer&gt;&lt;/script&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/features/particles.min.css&quot;&gt;</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#q-pick">Copy</button></div></div></div>
-      <div class="card"><div class="card-body stack"><h3 class="card-title m-0">3 · Everything bundled</h3><p class="text-sm m-0">All effects in one file, plus the optional charts add-on. Best when a site uses many features on every page.</p><div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="q-bundle" tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/shine@main/dist/shine.min.css&quot;&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark.min.css&quot;&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark.min.js&quot; defer&gt;&lt;/script&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/features/confetti.min.js&quot; defer&gt;&lt;/script&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/features/particles.min.js&quot; defer&gt;&lt;/script&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/features/particles.min.css&quot;&gt;</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#q-pick">Copy</button></div></div></div>
+      <div class="card"><div class="card-body stack"><h3 class="card-title m-0">3 · Everything bundled</h3><p class="text-sm m-0">All effects in one file, plus optional add-ons. Best when a site uses many features on every page.</p><div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="q-bundle" tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/shine@v1.0.0/dist/shine.min.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark.min.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark.min.js&quot; defer&gt;&lt;/script&gt;
 
 &lt;!-- optional: charts &amp; funnels add-on --&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark-charts.min.css&quot;&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark-charts.min.js&quot; defer&gt;&lt;/script&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark-charts.min.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark-charts.min.js&quot; defer&gt;&lt;/script&gt;
 
 &lt;!-- optional: diagrams add-on (tree, flow, sequence, cycle, fishbone) --&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark-diagrams.min.css&quot;&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark-diagrams.min.js&quot; defer&gt;&lt;/script&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark-diagrams.min.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark-diagrams.min.js&quot; defer&gt;&lt;/script&gt;
+
+&lt;!-- optional: visualisations add-on (network, map, chord, hexbin, contour, …) --&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark-viz.min.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark-viz.min.js&quot; defer&gt;&lt;/script&gt;
 
 &lt;!-- optional: UI widgets add-on (table, rating, calendar, steps, timeline, lottie) --&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark-ui.min.css&quot;&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark-ui.min.js&quot; defer&gt;&lt;/script&gt;</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#q-bundle">Copy</button></div></div></div>
-      <div class="card"><div class="card-body stack"><h3 class="card-title m-0">4 · npm / bundlers</h3><p class="text-sm m-0">Import the bundle, or only the features you use from the ES sources.</p><div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="q-esm" tabindex="0"><code>npm i @asticore/spark shine-css
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark-ui.min.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark-ui.min.js&quot; defer&gt;&lt;/script&gt;</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#q-bundle">Copy</button></div></div></div>
+      <div class="card"><div class="card-body stack"><h3 class="card-title m-0">4 · npm / bundlers</h3><p class="text-sm m-0">Import the bundle, or only the features you use from the ES sources. <strong>Not on npm yet:</strong> until then use the CDN, or <code>npm i github:asticore/spark</code>.</p><div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="q-esm" tabindex="0"><code>npm i @asticore/spark shine-css
 
 import 'shine-css';
 import '@asticore/spark/css';
