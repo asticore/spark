@@ -3,7 +3,7 @@
      <section data-spark-col="To do" data-spark-limit="3"><article>Write docs</article><article>Fix bug</article></section>
      <section data-spark-col="Doing">…</section></div>
    Mouse / touch (long-press) drag, or keyboard: focus a card, Space picks up, ←→ change column, ↑↓ reorder,
-   Space drops, Esc cancels. WIP limit blocks drops into a full column. Fires spark:move { card, from, to, index, fromIndex }. */
+   Space drops (so does moving focus away), Esc cancels. WIP limit blocks drops into a full column. Fires spark:move { card, from, to, index, fromIndex }. */
 import { motionOK, on } from '../core.js';
 
 const NOPICK = 'a,button,input,select,textarea,label,summary,[contenteditable]';
@@ -130,20 +130,33 @@ export default {
         on(document, 'keydown', e => { if (e.key === 'Escape') end(false); }));
     };
     const cardOf = n => { const k = n && n.closest('.spark-kanban__card'); return k && el.contains(k) && colOf(k.parentNode) ? k : null; };
+    /** End a keyboard pick-up: drop where it is, or cancel back to where it was. */
+    const release = cancel => {
+      const { card: k, from, fromIndex } = kb, to = colOf(k.parentNode);
+      kb = null; mark(null);
+      k.classList.remove('is-picked'); k.removeAttribute('aria-pressed');
+      if (!to) return; // the page took it off the board
+      if (cancel) { flip(() => put(from, k, fromIndex)); say('Cancelled'); k.focus(); return; }
+      emit(k, from, to, fromIndex); say(`Dropped in ${to.title}, position ${cards(to).indexOf(k) + 1}`);
+    };
     const offs = [
       on(el, 'pointerdown', e => {
         const k = cardOf(e.target);
-        if (!k || d || kb || (e.button > 0 && e.pointerType === 'mouse')) return;
+        if (kb) release();
+        if (!k || d || (e.button > 0 && e.pointerType === 'mouse')) return;
         const own = e.target.closest(NOPICK);
         if (own && k.contains(own)) return;
         d = { card: k, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch' };
         if (d.touch) d.timer = setTimeout(() => d && start(), o.delay);
         track();
       }),
+      // activeElement is still the card when only the window lost focus: keep it picked up then
+      on(el, 'focusout', e => { if (kb && e.target === kb.card && !kb.moving && document.activeElement !== kb.card) release(); }),
       on(el, 'dragstart', e => { if (cardOf(e.target)) e.preventDefault(); }),
       /* --------------------------------------------------------- keyboard */
       on(el, 'keydown', e => {
         const k = e.target;
+        if (kb && !kb.card.isConnected) { kb = null; mark(null); } // removed by the page while picked up
         if (e.altKey || e.ctrlKey || e.metaKey || !k.classList || !k.classList.contains('spark-kanban__card') || !colOf(k.parentNode)) return;
         const key = e.key;
         if (!kb) {
@@ -152,24 +165,19 @@ export default {
           k.classList.add('is-picked'); k.setAttribute('aria-pressed', 'true'); mark(k);
           say(`Picked up card in ${kb.from.title}. Arrows move, Space drops, Escape cancels.`);
         } else if (kb.card !== k) return;
-        else if (key === ' ' || key === 'Enter' || key === 'Escape') {
-          const x = kb, to = colOf(k.parentNode);
-          kb = null; mark(null);
-          k.classList.remove('is-picked'); k.removeAttribute('aria-pressed');
-          if (key === 'Escape') { flip(() => put(x.from, k, x.fromIndex)); say('Cancelled'); k.focus(); }
-          else { emit(k, x.from, to, x.fromIndex); say(`Dropped in ${to.title}, position ${cards(to).indexOf(k) + 1}`); }
-        } else {
+        else if (key === ' ' || key === 'Enter' || key === 'Escape') release(key === 'Escape');
+        else {
           const c = colOf(k.parentNode), i = cards(c).indexOf(k), n = cards(c).length;
+          kb.moving = true; // moving the node blurs it for a moment
           if (key === 'ArrowUp' || key === 'ArrowDown') {
             const j = i + (key === 'ArrowUp' ? -1 : 1);
             if (j >= 0 && j < n) flip(() => put(c, k, j));
           } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
             const t = cols[cols.indexOf(c) + (key === 'ArrowLeft' ? -1 : 1)];
-            if (!t) return e.preventDefault();
-            if (full(t, k)) say(`${t.title} is full (limit ${t.limit})`);
-            else flip(() => put(t, k, i));
-          } else return;
-          k.focus();
+            if (t && full(t, k)) say(`${t.title} is full (limit ${t.limit})`);
+            else if (t) flip(() => put(t, k, i));
+          } else { kb.moving = false; return; }
+          k.focus(); kb.moving = false;
           const cc = colOf(k.parentNode);
           if (cc !== c || key.startsWith('ArrowU') || key.startsWith('ArrowD')) say(`${cc.title}, position ${cards(cc).indexOf(k) + 1} of ${cards(cc).length}`);
         }

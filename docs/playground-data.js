@@ -4152,7 +4152,7 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-zoom",
      "def": "false",
-     "desc": "Drag horizontally to zoom into an x-range, Ctrl+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.",
+     "desc": "Drag horizontally to zoom into an x-range, Ctrl/Cmd+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.",
      "type": "bool"
     },
     {
@@ -5058,7 +5058,7 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-zoom",
      "def": "false",
-     "desc": "Drag horizontally to zoom into an x-range, Ctrl+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.",
+     "desc": "Drag horizontally to zoom into an x-range, Ctrl/Cmd+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.",
      "type": "bool"
     },
     {
@@ -5664,7 +5664,7 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-zoom",
      "def": "false",
-     "desc": "Drag horizontally to zoom into an x-range, Ctrl+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.",
+     "desc": "Drag horizontally to zoom into an x-range, Ctrl/Cmd+wheel zooms at the pointer; double-click, Esc or the Reset zoom button restores.",
      "type": "bool"
     },
     {

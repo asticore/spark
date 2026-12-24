@@ -99,7 +99,7 @@ export default {
           b.setAttribute('aria-label', fmtD.format(d) + (ev.length ? `, ${ev.length} event${ev.length > 1 ? 's' : ''}` : ''));
           if (out) b.classList.add(sh ? 'outside' : 'is-outside');
           if (same(d, new Date())) b.setAttribute('aria-current', 'date');
-          if (disabled(d)) b.disabled = true;
+          if (disabled(d)) b.setAttribute('aria-disabled', 'true'); // not `disabled`: arrow keys must be able to pass over it
           const picked = o.picker && lo && d >= lo && d <= hi;
           if (picked) {
             cell.setAttribute('aria-selected', 'true'); b.classList.add('is-selected'); if (same(d, lo)) b.classList.add('is-start'); if (same(d, hi)) b.classList.add('is-end');

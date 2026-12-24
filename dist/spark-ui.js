@@ -151,7 +151,7 @@
             b.setAttribute("aria-label", fmtD.format(d) + (ev.length ? `, ${ev.length} event${ev.length > 1 ? "s" : ""}` : ""));
             if (out) b.classList.add(sh ? "outside" : "is-outside");
             if (same(d, /* @__PURE__ */ new Date())) b.setAttribute("aria-current", "date");
-            if (disabled(d)) b.disabled = true;
+            if (disabled(d)) b.setAttribute("aria-disabled", "true");
             const picked = o.picker && lo && d >= lo && d <= hi;
             if (picked) {
               cell.setAttribute("aria-selected", "true");
@@ -572,7 +572,7 @@
           b.textContent = i + 1;
           li.append(b, t);
         } else {
-          b.append(mk2("span", "spark-steps__num", i + 1), t);
+          b.append(mk2("span", "spark-steps__num", i + 1), " ", t);
           li.append(b);
         }
         list.append(li);
@@ -583,7 +583,7 @@
         p.setAttribute("role", "group");
         b.id = `${key2}-tab-${i + 1}`;
         p.setAttribute("aria-labelledby", b.id);
-        b.setAttribute("aria-label", `Step ${i + 1}: ${t.textContent}`);
+        b.setAttribute("aria-label", `Step ${i + 1} ${t.textContent}`);
         offs.push(on(b, "click", () => go(i, true)));
         return { li, b, p, t };
       });
