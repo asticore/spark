@@ -52,15 +52,15 @@ Without Shine, Spark uses its own indigo default.
 ### Easiest: the auto-loader (one tag, loads only what the page uses)
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/shine@main/dist/shine.min.css">
-<script src="https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark.auto.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/shine@v1.0.0/dist/shine.min.css">
+<script src="https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark.auto.min.js" defer></script>
 
 <button class="btn spark-confetti">Party</button>          <!-- fetches features/confetti.min.js -->
 <section class="spark-particles">…</section>               <!-- fetches features/particles.min.js + .css -->
 <div class="spark-chart-funnel" data-spark-data="…"></div>   <!-- fetches the chart toolkit once + chart-funnel.min.js -->
 ```
 
-The loader is 3.6 KB. It looks for `spark-*` classes and fetches only the matching files from the same folder it was loaded from, including each file's CSS. With `<html data-spark-observe>` it also loads files for elements added later. You can load a file by hand with `Spark.load('confetti')`, and `data-spark-base="…/dist/"` on the script tag points it at another folder.
+The loader is 5.5 KB. It looks for `spark-*` classes and fetches only the matching files from the same folder it was loaded from, including each file's CSS. With `<html data-spark-observe>` it also loads files for elements added later. You can load a file by hand with `Spark.load('confetti')`, and `data-spark-base="…/dist/"` on the script tag points it at another folder.
 
 ### Pick files yourself (no loader)
 
@@ -77,16 +77,18 @@ Every effect has its own `dist/features/<name>.min.js`, plus a `.min.css` where 
 ### Everything in one file
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/shine@main/dist/shine.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark.min.css">
-<script src="https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/shine@v1.0.0/dist/shine.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark.min.css">
+<script src="https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark.min.js" defer></script>
 ```
+
+The links name a release, so your page doesn't change when Spark does. To update, change the version in the link.
 
 Charts and funnels are an optional add-on, so pages without charts never download them. Load order doesn't matter:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark-charts.min.css">
-<script src="https://cdn.jsdelivr.net/gh/asticore/spark@main/dist/spark-charts.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark-charts.min.css">
+<script src="https://cdn.jsdelivr.net/gh/asticore/spark@v0.5.0/dist/spark-charts.min.js" defer></script>
 ```
 
 You don't need to call anything. Add classes:
@@ -111,8 +113,10 @@ You don't need to call anything. Add classes:
 
 ### npm
 
+Spark is not on the npm registry yet. Until it is, install it from GitHub:
+
 ```bash
-npm i @asticore/spark shine-css
+npm i github:asticore/spark github:asticore/shine
 ```
 
 ```js
@@ -142,7 +146,7 @@ init();
 - **Only features on the page start.** When the page loads, the core runs one `querySelectorAll` per feature. A missing feature costs nothing.
 - **Heavy features are lazy.** Particles only start when they come near the viewport. Every animation loop pauses when it scrolls off-screen or the tab is hidden.
 - **Shared observers.** All reveal, sticky and parallax elements share one `IntersectionObserver` and one passive, rAF-throttled scroll loop. Elements don't get their own.
-- **Tiny core.** The core is about 2 KB gzip and most features add under 1 KB (sizes per feature are in the table below and in the docs). Custom builds can cut it further: `node build.js --only=reveal,tilt`.
+- **Tiny core.** The core is 2.9 KB gzip and most features add under 1 KB (sizes per feature are in the table below and in the docs). Custom builds can cut it further: `node build.js --only=reveal,tilt`.
 - **Accessible defaults.**
   - Reduced-motion users see the static end state.
   - Pointer effects only run on mouse or trackpad.
@@ -448,6 +452,7 @@ npm test                                        # behaviour, npm package and smo
 |---|---|
 | `dist/spark.min.js` | Minified bundle: `window.Spark`, starts itself |
 | `dist/spark-charts.min.js` / `spark-diagrams.min.js` | Charts add-on and diagrams add-on (tree, flow, sequence, cycle, fishbone); the auto-loader fetches each only when used |
+| `dist/spark-viz.min.js` | Visualisations add-on: network, arc, chord, map, hexbin, contour, Voronoi, edge bundling, word cloud and more |
 | `dist/spark-ui.min.js` | Data widgets add-on: table, rating, calendar, steps, timeline, lottie |
 | `dist/spark.esm.js` | Self-contained ES module for `<script type="module">`. Apps with a bundler should import `@asticore/spark` instead |
 | `dist/spark.min.css` | Styles, in `@layer spark` (ordered after Shine's layers) |

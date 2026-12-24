@@ -23,9 +23,9 @@ Open work, roughly in priority order. Tick items off (`- [x]`) as they land, and
 
 - [x] **README: document the `src/ui` data-widget add-on** (table, rating, calendar, steps, timeline, lottie) and how the auto-loader picks it up.
 - [x] **Docs group order:** add `Data` and `Media` to `GROUPS` in `docs.js` (they currently sort last).
-- [ ] **Repository About panel** still describes Effix: update description, website (`https://asticore.github.io/spark/docs/`) and topics.
-- [ ] **Make the repository public** so search engines, GitHub topics and jsDelivr CDN links work.
-- [ ] **Publish to npm as `@asticore/spark`.** Needs an npm token: add an `NPM_TOKEN` repository secret and a publish step, or run `npm publish --access public` by hand. Until then the README's `npm i` instructions don't work.
+- [x] **Repository About panel** updated after the rename.
+- [x] **Make the repository public** so search engines, GitHub topics and jsDelivr CDN links work.
+- [ ] **Publish to npm as `@asticore/spark`.** Needs an npm token: add an `NPM_TOKEN` repository secret and a publish step, or run `npm publish --access public` by hand. Until then the README tells people to install from GitHub; change that line and the docs' npm card when it is published.
 - [x] Check every docs example and the playground after the Effix → Spark rename (spot-check in a browser, light and dark).
 
 ## 3. Known limitations to fix
@@ -53,3 +53,10 @@ Open work, roughly in priority order. Tick items off (`- [x]`) as they land, and
 - [ ] `diagram-flow` auto layout: group boxes can still overlap when members of different groups interleave; lanes + groups untested.
 - [ ] Untested on touch: sortable/kanban long-press, media tap-to-toggle; keyboard moves between connected sortable lists.
 - [ ] Lottie playback untested (CDN blocked in the build sandbox).
+
+## 6. Review of v0.5.0, December 2026
+
+Done (see CHANGELOG): missing chart values, calendar / table / stepper form bugs, one registry for all npm entries, types, loader retries, media-query cleanup, keyboard traps, contrast, behaviour and package tests, release after CI, pinned CDN links.
+
+- [ ] Built-in labels are English only ("No data", "Reset zoom", "Previous", "Next", "Search…", screen-reader announcements). Add a way to translate them.
+- [ ] Chart zoom has no pinch gesture on touch screens.
