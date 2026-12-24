@@ -1,4 +1,4 @@
-/*! Spark Diagrams v0.5.0 | MIT | https://github.com/asticore/spark */
+/*! Spark Diagrams v0.6.0 | MIT | https://github.com/asticore/spark */
 (() => {
   var __defProp = Object.defineProperty;
   var __export = (target, all) => {

@@ -1,7 +1,7 @@
-/*! Spark v0.5.0 | MIT | https://github.com/asticore/spark */
+/*! Spark v0.6.0 | MIT | https://github.com/asticore/spark */
 (() => {
   // src/version.js
-  var version = "0.5.0";
+  var version = "0.6.0";
 
   // src/core.js
   var registry = /* @__PURE__ */ new Map();
