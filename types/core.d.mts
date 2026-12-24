@@ -1,0 +1,30 @@
+import type { SparkApi } from './index.mjs';
+export type * from './index.mjs';
+
+export declare const api: SparkApi;
+export declare const define: SparkApi['define'];
+export declare const init: SparkApi['init'];
+export declare const destroy: SparkApi['destroy'];
+export declare const refresh: SparkApi['refresh'];
+export declare const observe: SparkApi['observe'];
+export declare const disconnect: SparkApi['disconnect'];
+export declare const options: SparkApi['options'];
+export declare const isMounted: SparkApi['isMounted'];
+export declare const features: SparkApi['features'];
+export declare const add: SparkApi['add'];
+export declare const get: SparkApi['get'];
+export declare const list: SparkApi['list'];
+export declare const setData: SparkApi['setData'];
+export declare const parseCSV: SparkApi['parseCSV'];
+export declare const chartSource: SparkApi['chartSource'];
+export declare const motionOK: SparkApi['motionOK'];
+export declare const finePointer: SparkApi['finePointer'];
+export declare const cssVar: SparkApi['cssVar'];
+export declare const themeColor: SparkApi['themeColor'];
+export declare const on: SparkApi['on'];
+export declare const rafThrottle: SparkApi['rafThrottle'];
+export declare const onVisible: SparkApi['onVisible'];
+export declare const onScroll: SparkApi['onScroll'];
+/** Start Spark the way the bundles do (honours SparkConfig and data-spark-manual). */
+export declare function autoBoot(): void;
+export default api;

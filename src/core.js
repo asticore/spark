@@ -9,6 +9,8 @@
    Speed rules: one querySelectorAll per registered feature on boot, nothing runs
    for features that are absent from the page, heavy loops pause off-screen. */
 
+import { version } from './version.js';
+
 const registry = new Map();
 const mounted = new WeakMap(); // el -> Map(name -> cleanup)
 const doc = typeof document !== 'undefined' ? document : null;
@@ -325,14 +327,16 @@ export const isMounted = (el, name) => !!mounted.get(el)?.has(name);
 export const features = () => [...registry.keys()];
 
 export const api = {
-  version: '__VERSION__',
+  version,
   define, init, destroy, refresh, observe, disconnect, options, isMounted, features, add, get, list, setData, parseCSV, chartSource,
   motionOK, finePointer, cssVar, themeColor, on, rafThrottle, onVisible, onScroll,
 };
 
-/** Auto-boot unless <html data-spark-manual> or window.SparkConfig = { auto: false }. */
+let bootDone = false;
+/** Auto-boot (once, however many entries ask for it) unless <html data-spark-manual> or window.SparkConfig = { auto: false }. */
 export function autoBoot() {
-  if (!doc) return;
+  if (!doc || bootDone) return;
+  bootDone = true;
   const html = doc.documentElement;
   const cfg = (typeof window !== 'undefined' && window.SparkConfig) || {};
   // Add-on bundles (e.g. spark-charts) loaded before this file park their features here.
