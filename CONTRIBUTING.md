@@ -13,12 +13,14 @@ npx playwright install chromium   # for the smoke test
 ## Workflow
 ```bash
 npm run build   # dist/ + docs/index.html (fails over the gzip budget)
-npm test        # cross-browser smoke test (chromium firefox webkit)
-node tests/smoke.js chromium      # one browser
+npm test        # behaviour, npm package and smoke tests (chromium firefox webkit)
+node tests/smoke.js chromium      # every feature starts and cleans up, one browser
+node tests/behaviour.js chromium  # values, forms, focus, events; add a test here when you fix a bug
+node tests/package.js             # npm entries, types and a small React app
 ```
 Open `docs/index.html` in a browser to try every feature live.
 
-`dist/` and `docs/index.html` are generated **and committed**; CI fails if they are out of date, so run `npm run build` before you push.
+`dist/`, `src/entry/`, `src/version.js` and `docs/index.html` are generated **and committed**; CI fails if they are out of date, so run `npm run build` before you push.
 
 ## Adding a feature
 1. Create `src/features/<name>.js` (default export `{ name, selector, defaults, init }`; `init` returns a cleanup).

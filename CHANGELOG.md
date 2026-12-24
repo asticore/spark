@@ -2,6 +2,12 @@
 
 ## Next
 
+### Changed
+- **npm entries share one Spark.** `@asticore/spark`, its add-ons, per-feature imports and the React / Vue / Svelte helpers now use the same registry. Before, `useSpark` and friends saw a second, empty one, so components that mounted late never started. The package's main entry is now `src/entry/effects.js`; `dist/spark.esm.js` stays for `<script type="module">`.
+
+### New
+- npm entries `@asticore/spark/diagrams` and `@asticore/spark/viz` (and their `.css`), TypeScript types, and add-on entries that can be imported on a server.
+
 ### Fixed
 - **Charts:** missing values (`null`, empty CSV or table cells) are no longer drawn as 0. Lines break, bars are skipped, and tooltips and screen readers say "No data". The screen-reader list of `chart-line` and `chart-combo` now covers every series, not only the first.
 - **Forms:** `spark-calendar` puts a preset `data-spark-value` in its form field straight away. Enter in a `spark-steps` field moves to the next step instead of submitting the form early.

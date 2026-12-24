@@ -3,3 +3,4 @@ node_modules/
 dist/custom/
 dist/_smoke.html
 dist/_*.html
+tests/.pkg/

@@ -1,53 +1,94 @@
 {
   "name": "@asticore/spark",
   "version": "0.5.0",
-  "description": "Class-driven JavaScript effects (particles, parallax, reveal, tilt, carousels, popups\u2026) plus interactive SVG charts and funnels, built to pair with Shine CSS. Only features found on the page start.",
+  "description": "Class-driven JavaScript effects (particles, parallax, reveal, tilt, carousels, popups…) plus interactive SVG charts and funnels, built to pair with Shine CSS. Only features found on the page start.",
   "main": "dist/spark.min.js",
-  "module": "dist/spark.esm.js",
+  "module": "src/entry/effects.js",
+  "types": "types/index.d.mts",
   "style": "dist/spark.min.css",
   "unpkg": "dist/spark.min.js",
   "jsdelivr": "dist/spark.min.js",
   "exports": {
     ".": {
-      "import": "./dist/spark.esm.js",
-      "default": "./dist/spark.min.js"
+      "types": "./types/index.d.mts",
+      "default": "./src/entry/effects.js"
     },
     "./all": {
-      "import": "./dist/spark.all.esm.js",
-      "default": "./dist/spark.all.min.js"
+      "types": "./types/index.d.mts",
+      "default": "./src/entry/all.js"
     },
-    "./charts": "./dist/spark-charts.min.js",
-    "./ui": "./dist/spark-ui.min.js",
-    "./ui.css": "./dist/spark-ui.min.css",
-    "./ui/*": "./src/ui/*.js",
+    "./charts": {
+      "types": "./types/index.d.mts",
+      "default": "./src/entry/charts.js"
+    },
+    "./diagrams": {
+      "types": "./types/index.d.mts",
+      "default": "./src/entry/diagrams.js"
+    },
+    "./viz": {
+      "types": "./types/index.d.mts",
+      "default": "./src/entry/viz.js"
+    },
+    "./ui": {
+      "types": "./types/index.d.mts",
+      "default": "./src/entry/ui.js"
+    },
     "./css": "./dist/spark.min.css",
-    "./charts.css": "./dist/spark-charts.min.css",
     "./all.css": "./dist/spark.all.min.css",
-    "./core": "./src/core.js",
-    "./features/*": "./src/features/*.js",
-    "./charts/*": "./src/charts/*.js",
-    "./src/*": "./src/*",
-    "./dist/*": "./dist/*",
-    "./package.json": "./package.json",
+    "./charts.css": "./dist/spark-charts.min.css",
+    "./diagrams.css": "./dist/spark-diagrams.min.css",
+    "./viz.css": "./dist/spark-viz.min.css",
+    "./ui.css": "./dist/spark-ui.min.css",
+    "./core": {
+      "types": "./types/core.d.mts",
+      "default": "./src/core.js"
+    },
+    "./features/*": {
+      "types": "./types/feature.d.mts",
+      "default": "./src/features/*.js"
+    },
+    "./charts/*": {
+      "types": "./types/feature.d.mts",
+      "default": "./src/charts/*.js"
+    },
+    "./ui/*": {
+      "types": "./types/feature.d.mts",
+      "default": "./src/ui/*.js"
+    },
+    "./react": {
+      "types": "./types/react.d.mts",
+      "default": "./src/integrations/react.js"
+    },
+    "./vue": {
+      "types": "./types/vue.d.mts",
+      "default": "./src/integrations/vue.js"
+    },
+    "./svelte": {
+      "types": "./types/svelte.d.mts",
+      "default": "./src/integrations/svelte.js"
+    },
     "./auto": "./dist/spark.auto.min.js",
     "./core.min": "./dist/spark.core.min.js",
-    "./react": "./src/integrations/react.js",
-    "./vue": "./src/integrations/vue.js",
-    "./svelte": "./src/integrations/svelte.js"
+    "./src/*": "./src/*",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "src",
-    "!src/**/*.meta.js"
+    "types",
+    "!src/**/*.meta.js",
+    "!dist/_*"
   ],
   "sideEffects": [
     "*.css",
-    "./dist/*.js"
+    "./dist/**/*.js",
+    "./src/entry/*.js"
   ],
   "scripts": {
     "build": "node build.js && node docs.js",
     "docs": "node docs.js",
-    "test": "node tests/behaviour.js chromium firefox webkit && node tests/smoke.js chromium firefox webkit"
+    "test": "node tests/behaviour.js chromium firefox webkit && node tests/package.js && node tests/smoke.js chromium firefox webkit"
   },
   "repository": {
     "type": "git",
@@ -71,8 +112,20 @@
   "author": "Matt Peterman",
   "license": "MIT",
   "devDependencies": {
+    "@types/react": "^19.3.4",
     "esbuild": "^0.24.0",
-    "playwright": "^1.56.0"
+    "playwright": "^1.56.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3"
   },
-  "homepage": "https://asticore.github.io/spark/docs/"
+  "homepage": "https://asticore.github.io/spark/docs/",
+  "peerDependencies": {
+    "react": ">=16.8"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
 }

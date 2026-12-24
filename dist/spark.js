@@ -1,5 +1,8 @@
 /*! Spark v0.5.0 | MIT | https://github.com/asticore/spark */
 (() => {
+  // src/version.js
+  var version = "0.5.0";
+
   // src/core.js
   var registry = /* @__PURE__ */ new Map();
   var mounted = /* @__PURE__ */ new WeakMap();
@@ -354,7 +357,7 @@
   };
   var features = () => [...registry.keys()];
   var api = {
-    version: "0.5.0",
+    version,
     define,
     init,
     destroy,
@@ -379,8 +382,10 @@
     onVisible,
     onScroll
   };
+  var bootDone = false;
   function autoBoot() {
-    if (!doc) return;
+    if (!doc || bootDone) return;
+    bootDone = true;
     const html = doc.documentElement;
     const cfg = typeof window !== "undefined" && window.SparkConfig || {};
     const pending = typeof window !== "undefined" && window.SparkPending || [];
