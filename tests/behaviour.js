@@ -535,8 +535,8 @@ test('notes: found by label (also one with a colon), in the tooltip and the list
 test('notes: texts and leader lines never cross another note', async open => {
   const p = await chart(open, 'chart-line', `data-spark-data="4,3,5,6,4,4,3,5,7,8,6,5" data-spark-notes="1:First note|2:Second note|3:Third note|4:Fourth|11:Eleventh note|12:The last one"`, '');
   const bad = await p.evaluate(() => {
-    const T = [...document.querySelectorAll('.spark-chart__over text')].map(n => n.getBoundingClientRect()), L = [...document.querySelectorAll('.spark-chart__lead')].map(n => n.getBoundingClientRect());
-    const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 3 && b.top < a.bottom - 3;
+    const T = [...document.querySelectorAll('.spark-chart__over text')].map(n => { const m = n.getScreenCTM(), x = m.e + +n.getAttribute('x'), y = m.f + +n.getAttribute('y'); return { left: x, right: x + n.getComputedTextLength(), top: y - 10, bottom: y + 3 }; }), L = [...document.querySelectorAll('.spark-chart__lead')].map(n => n.getBoundingClientRect());
+    const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     return T.some((a, i) => T.some((b, j) => i < j && hit(a, b)) || L.some(l => l.left > a.left + 2 && l.left < a.right - 2 && l.top < a.bottom - 3 && a.top < l.bottom - 3));
   });
   assert(!bad);
@@ -566,7 +566,7 @@ test('download: the page can take the image itself', async open => {
 });
 
 /* ------------------------------------------------------ combobox, upload, tour */
-const SELECT = '<form id="f"><label for="s">Country</label><select id="s" name="c" class="spark-combobox" required><option value="">Choose…</option><optgroup label="Americas"><option value="br">Brasília</option><option value="ca">Canada</option></optgroup><option value="fr" disabled>France</option><option value="de">Germany</option></select></form>';
+const SELECT = '<form id="f"><label for="s">Country</label><select id="s" name="c" class="spark-combobox" required><option value="">Choose…</option><optgroup label="Americas"><option value="br">Brasília</option><option value="ca">Canada</option></optgroup><option value="fr" disabled>France</option><option value="de">Germany</option></select></form><button>after</button>';
 const formData = p => p.evaluate(() => new URLSearchParams(new FormData(document.querySelector('form'))).toString());
 test('combobox: type, pick with the keyboard, form value and change event', async open => {
   const p = await open(SELECT);

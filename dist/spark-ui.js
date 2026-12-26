@@ -485,7 +485,10 @@
             list.scrollTop = top;
             onScrollNow();
           }
-        } else hide();
+        } else {
+          hide();
+          if (document.activeElement === input) input.select();
+        }
         if (multi || !was) tell();
       };
       const onScrollNow = () => place()();
@@ -508,6 +511,7 @@
           if (n) return pick(shown[+n.dataset.i]);
           if (list.contains(e.target) || x.contains(e.target)) return;
           input.focus();
+          if (!multi && !typed) input.select();
           if (open && e.target !== input) hide();
           else show();
         }),
