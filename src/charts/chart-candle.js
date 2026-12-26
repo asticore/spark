@@ -1,7 +1,7 @@
 /* chart-candle — candlestick / OHLC with optional volume.
    <div class="spark-chart-candle" data-spark-data='[{"label":"Mon","o":10,"h":14,"l":9,"c":13,"v":900}]'></div>
    Or series arrays named/ordered open|high|low|close|volume. */
-import { COMMON, chart, nice, linear, band, axes, s, esc, mx, mn, idxRange, toNum } from './_lib.js';
+import { COMMON, chart, nice, linear, band, axes, s, esc, mx, mn, idxRange, toNum, withGoals } from './_lib.js';
 import { on, cssVar, phrase } from '../core.js';
 
 const KEYS = ['o', 'h', 'l', 'c', 'v'];
@@ -37,7 +37,7 @@ export default {
       const pad = deco ? { t: 4, r: 0, b: 4, l: 0 } : { t: 12, r: 8, b: 28, l: 48 };
       const vh = vol ? (h - pad.t - pad.b) * 0.2 : 0, pb = h - pad.b - (vol ? vh + 8 : 0);
       const lo = mn(R.map(d => d.l)), hi = mx(R.map(d => d.h)), m = (hi - lo) * 0.04 || 1;
-      const sc = nice(lo - m, hi + m, Math.max(2, Math.floor((pb - pad.t) / 46)));
+      const sc = nice(...withGoals(o, lo - m, hi + m), Math.max(2, Math.floor((pb - pad.t) / 46)));
       const y = linear([sc.min, sc.max], [pb, pad.t]);
       const b = band(n, [pad.l, w - pad.r], 0.3);
       const cx = i => b.x(i) + b.bw / 2;

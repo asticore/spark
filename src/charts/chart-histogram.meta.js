@@ -20,6 +20,8 @@ Live update: <code>spark:data</code> with <code>{series:[{values:[…]}]}</code>
     ['data-spark-tooltip / animate', 'true', 'Turn parts off.'],
     ['data-spark-background', 'false', 'Decorative: fills the element behind its content (no axes/tooltip).'],
     ['data-spark-title', '', 'Accessible name (else aria-label or first heading).'],
+    ['data-spark-goals / notes', '', 'Target lines "500:Goal|300" and notes "Wed:New advert"; see "Target lines and notes".'],
+    ['data-spark-download', '', 'Button that saves the chart as an image; see "Download as image".'],
   ],
   vars: [
     ['--spark-chart-1 … 2', 'Shine tones', 'Bars (1) and curve (2).'],

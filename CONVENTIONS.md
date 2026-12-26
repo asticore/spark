@@ -8,11 +8,11 @@ Rules every feature follows. Read this before adding one.
    Never re-implement something Shine already does with CSS (buttons, modals, carousel track, tooltips, colors, spacing).
 2. **Only pay for what is on the page.** On boot the core runs one `querySelectorAll` per registered feature. Absent features
    cost nothing. Heavy features set `lazy: true` (initialised when first near the viewport) and pause their loops off-screen.
-3. **Budget.** Effects bundle ≤ 60 KB gzip JS + 14 KB CSS (the auto-loader is the recommended path; the full bundle is for sites using many features), UI widgets add-on (`src/ui/`) ≤ 24 KB JS + 8 KB CSS, charts + diagrams add-on ≤ 38 KB JS + 5 KB CSS (`build.js` fails above). Core ≈ 3 KB. Aim for ≤ 1 KB gzip per feature.
+3. **Budget.** Effects bundle ≤ 61 KB gzip JS + 14 KB CSS (the auto-loader is the recommended path; the full bundle is for sites using many features), UI widgets add-on (`src/ui/`) ≤ 24 KB JS + 8 KB CSS, charts add-on ≤ 43 KB JS + 5 KB CSS (`build.js` fails above). Core ≈ 3 KB. Aim for ≤ 1 KB gzip per feature.
 4. **Zero runtime dependencies.** esbuild + Playwright are dev-only.
 
 ## Loading model
-Pages load `spark.auto.min.js` (core + loader). It fetches one small file per feature found on the page from `dist/features/`; chart, diagram and viz types first fetch the shared `features/_chartkit.min.js` once. `build.js` fails if any single feature file exceeds 8 KB gzip — keep each file small. The all-in-one bundles are optional extras.
+Pages load `spark.auto.min.js` (core + loader). It fetches one small file per feature found on the page from `dist/features/`; chart, diagram and viz types first fetch the shared `features/_chartkit.min.js` once. `build.js` fails if any single feature file exceeds 8 KB gzip (the shared chart toolkit: 8.5 KB) — keep each file small. The all-in-one bundles are optional extras.
 
 ## Files
 ```
@@ -23,7 +23,7 @@ src/css/base.css            shared knobs (--spark-duration, --spark-ease, --spar
 src/features/<name>.js      the feature (ES module, default export = definition)
 src/features/<name>.css     optional CSS (build wraps everything in @layer spark)
 src/features/<name>.meta.js docs data (CommonJS, never bundled) -> docs/index.html
-src/ui/<name>.*             same shape, but for data widgets (table, rating, calendar, steps, timeline, lottie): they ship as the spark-ui add-on
+src/ui/<name>.*             same shape, but for widgets for data and forms (table, rating, combobox, upload, calendar, steps, timeline, tour, lottie): they ship as the spark-ui add-on
 ```
 Adding a file to `src/features/` is enough; `build.js` and `docs.js` discover it.
 
@@ -89,4 +89,5 @@ src/charts/chart-<type>.js  one chart type (+ .css, + .meta.js)
 - Missing values are `null` in `series[].values`, never 0. Skip the mark (`skip: true`, `value: null`) and let `fmt(null)` say "No data"; `linePath` breaks at points whose y is `null`.
 - Colors come from `ctx.colors` (Shine tones → `--spark-chart-1…7` → `data-spark-colors`). No hard-coded colors.
 - `data-spark-background` must work: no axes, fill the element, sit behind its content. Any chart can then decorate a button, card or section.
+- Every chart that calls `axes()` gets target lines and notes from `chart-notes`: widen the value axis with `withGoals(o, min, max)`, and for a sideways value axis set `g.ax = { v, pad, w, h, fmt, hz }`. If a mark's `x`/`y` is not its far end, give it `top`.
 - Entrance animation uses the toolkit classes (`spark-chart__grow`, `__grow-x`, `__draw` + `pathLength="1"`, `__fade`, `--i` stagger).

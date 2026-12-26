@@ -54,13 +54,19 @@ export default {
         dx *= k; dy *= k;
         B.vx -= dx * l.b; B.vy -= dy * l.b; A.vx += dx * (1 - l.b); A.vy += dy * (1 - l.b);
       });
-      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
-        const A = N[i], B = N[j];
+      const push = (A, B) => {
         let dx = B.x - A.x || Math.random() * 1e-3, dy = B.y - A.y || Math.random() * 1e-3, d2 = dx * dx + dy * dy;
         if (d2 < 4e4) { const f = o.charge * a / Math.max(d2, 1); A.vx -= dx * f; A.vy -= dy * f; B.vx += dx * f; B.vy += dy * f; }
         const rr = A.r + B.r + 1, dd = Math.sqrt(d2);
         if (dd < rr) { const m = (rr - dd) / dd * 0.35; A.vx -= dx * m; A.vy -= dy * m; B.vx += dx * m; B.vy += dy * m; }
-      }
+      };
+      // Nodes only push others less than 200px away, so sort them into 200px squares and compare neighbouring squares.
+      const cells = new Map();
+      N.forEach(p => { const k = Math.floor(p.x / 200) * 4096 + Math.floor(p.y / 200), c = cells.get(k); if (c) c.push(p); else cells.set(k, [p]); });
+      cells.forEach((c, k) => {
+        for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) push(c[i], c[j]);
+        for (const q of [1, 4095, 4096, 4097]) { const d = cells.get(k + q); if (d) for (const A of c) for (const B of d) push(A, B); }
+      });
       let sx = 0, sy = 0;
       N.forEach(p => { p.vx += (S.cx - p.x) * 0.03 * a; p.vy += (S.cy - p.y) * 0.03 * a; sx += p.x; sy += p.y; });
       sx = sx / n - S.cx; sy = sy / n - S.cy;
@@ -85,9 +91,10 @@ export default {
         Object.assign(S, { cx: w / 2, cy: h / 2, a: Math.max(S.a, 0.3) });
       }
       const groups = [...new Set(N.map(n => n.group))], pal = palette(el, o, groups.length);
-      const zg = s('g', { class: 'spark-viz__zoom', transform: `translate(${view.x} ${view.y}) scale(${view.k})` }, g);
+      const big = N.length > 300; // no fades: moving hundreds of shapes that have CSS transitions takes twice as long
+      const zg = s('g', { class: 'spark-viz__zoom' + (big ? ' is-big' : ''), transform: `translate(${view.x} ${view.y}) scale(${view.k})` }, g);
       const lines = L.map(l => s('line', { class: 'spark-viz__link', 'stroke-width': Math.min(4, 0.6 + Math.sqrt(l.v)) }, zg));
-      const circles = N.map((n, i) => s('circle', { r: n.r, fill: pal[groups.indexOf(n.group)], class: 'spark-chart__mark spark-chart__fade spark-viz__node', 'data-i': i, style: `--i:${i % 20}` }, zg));
+      const circles = N.map((n, i) => s('circle', { r: n.r, fill: pal[groups.indexOf(n.group)], class: 'spark-chart__mark spark-viz__node' + (big ? '' : ' spark-chart__fade'), 'data-i': i, style: `--i:${i % 20}` }, zg));
       const texts = o.label && !deco ? N.map(n => { const t = s('text', { class: 'spark-viz__label', 'text-anchor': 'middle' }, zg); t.textContent = n.label ?? n.id; return t; }) : [];
       const marks = N.map((n, i) => ({
         label: String(n.label ?? n.id), series: n.group != null ? String(n.group) : '', value: n.size ?? n.deg, valueText: phrase(n.deg === 1 ? '{0} link' : '{0} links', n.deg), node: circles[i], index: i,
@@ -111,7 +118,16 @@ export default {
         L.forEach((l, i) => { const A = N[l.s], B = N[l.t]; lines[i].setAttribute('x1', A.x); lines[i].setAttribute('y1', A.y); lines[i].setAttribute('x2', B.x); lines[i].setAttribute('y2', B.y); });
       };
       const still = () => !motionOK() || !o.animate;
-      const frame = () => { raf = 0; if (!seen) { resume = go; return; } tick(); paint(); if (S.a > 0.001 || S.t) raf = requestAnimationFrame(frame); };
+      let last = 0;
+      const frame = now => {
+        raf = 0;
+        if (!seen) { resume = go; last = 0; return; }
+        // when drawing is slow, take several steps per picture: the graph settles as soon as on a fast device
+        for (let k = last ? Math.max(1, Math.min(6, Math.round((now - last) / 16.7))) : 1; k > 0; k--) tick();
+        last = now;
+        paint();
+        if (S.a > 0.001 || S.t) raf = requestAnimationFrame(frame); else last = 0;
+      };
       const go = () => {
         if (!still()) { if (!raf) raf = requestAnimationFrame(frame); return; }
         const cap = Math.max(10, Math.min(300, Math.floor(4e6 / (N.length * N.length)))); // keep big graphs from freezing the page

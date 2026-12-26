@@ -1,0 +1,6 @@
+/* target lines (data-spark-goals) and notes (data-spark-notes): over the marks, never in the pointer's way */
+.spark-chart__over { pointer-events: none; }
+.spark-chart__over text { fill: var(--sh-text, #0f172a); font-weight: 600; paint-order: stroke; stroke: var(--sh-surface, #fff); stroke-width: 4px; stroke-linejoin: round; }
+.spark-chart__goal { stroke: var(--spark-chart-goal, var(--sh-text, #0f172a)); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.spark-chart__lead { stroke: var(--spark-chart-text); stroke-width: 1; }
+.spark-chart__tip em { color: var(--sh-text-muted, #64748b); }

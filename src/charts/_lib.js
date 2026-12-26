@@ -31,6 +31,8 @@ export const COMMON = {
   format: '',        // name of a registered formatter: Spark.add('format', 'gbp', v => '£' + v.toFixed(2))
   csv: '',           // CSV text or URL: header row = names, first column = labels (or inline <script type="text/csv">)
   live: '',          // name of a source registered with Spark.chartSource(name, (push, el) => …)
+  goals: '',         // target lines on the value axis: "500:Goal|300"
+  notes: '',         // notes pinned to a label: "Wed:New advert|Sun:Sale"
   title: '',         // accessible name (falls back to aria-label / first heading)
 };
 
@@ -216,7 +218,8 @@ const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 export { esc };
 
 /** Y axis gridlines + labels and X labels. Returns nothing; draws into g. */
-export function axes(g, { w, h, pad, y, ticks, labels, x, fmt, grid = true, rotate = false }) {
+export function axes(g, ax0) {
+  const { w, h, pad, y, ticks, labels, x, fmt, grid = true, rotate = false } = g.ax = ax0;
   const ax = s('g', { class: 'spark-chart__axis', 'aria-hidden': 'true' }, g);
   for (const t of ticks) {
     const yy = y(t);
@@ -234,6 +237,10 @@ export function axes(g, { w, h, pad, y, ticks, labels, x, fmt, grid = true, rota
   }
 }
 
+/** "500:Goal|300" -> [{ v, t }]. */
+export const goalList = o => (o.background || !o.goals ? [] : String(o.goals).split('|').map(g => { const [v, ...t] = g.split(':'); return { v: num(v), t: t.join(':').trim() }; }).filter(g => g.v != null));
+/** [min, max] widened to hold the chart's target lines, so they are always in view. */
+export const withGoals = (o, lo, hi) => { const v = goalList(o).map(g => g.v); return [mn(v, lo), mx(v, hi)]; };
 /** Label placement: free(x, y, text) is true (and the spot is taken) unless a label placed earlier is in the way. x = middle of the text. */
 export const labelSpots = (ch = 6.8, lh = 13) => {
   const taken = [];
@@ -407,6 +414,7 @@ export function chart(el, o, draw) {
   let data = parseData(el, o);
   const hidden = new Set();
   let view = null, drag = null, swallow = false, endTween = () => {};
+  let head = 0, tail = 0; // px above and right of the plot, for notes and target lines
   let marks = [], active = -1, w = 0, h = 0, played = !o.animate || !motionOK();
   const fmt = formatter(o);
 
@@ -419,11 +427,13 @@ export function chart(el, o, draw) {
 
   function render(again) {
     endTween();
+    if (again !== 2) head = tail = 0;
     w = Math.max(16, el.clientWidth);
     h = deco ? Math.max(20, el.clientHeight) : (draw.height && draw.height(w, data)) || o.height || el.clientHeight || 260;
-    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.setAttribute('viewBox', `0 ${-head} ${w} ${h}`);
     svg.setAttribute('width', w);
     svg.setAttribute('height', h);
+    w -= tail; h -= head;
     [...svg.childNodes].forEach(n => n !== title && n.remove());
     title.textContent = name();
     // Series legends hide series; label legends (pie, funnel) pass `hidden` so draw() can skip labels.
@@ -431,10 +441,13 @@ export function chart(el, o, draw) {
     const colors = palette(el, o, data.series.length).map((c, i) => data.series[i] && data.series[i].color || c);
     const g = s('g', { class: 'spark-chart__plot' + (played ? ' is-in' : '') }, svg);
     marks = draw({ el, svg, g, w, h, o, data, visible, hidden, colors, fmt, deco, again, view }) || [];
+    const over = g.ax && (o.goals || o.notes) && get('chart-part', 'over'); // chart-notes: target lines and notes
+    const [up, side, goals] = over ? over({ g, o, marks, full: w + tail, view }) : [0, 0, ''];
+    if (again !== 2 && (up > 0 || side > 0)) { head = Math.max(0, up); tail = Math.max(0, side); return render(2); } // draw again with room for them
     if (marks.length > 1000) g.classList.add('is-in'); // too many shapes to animate in smoothly
     reset.hidden = !view;
     if (!deco) {
-      sr.innerHTML = marks.slice(0, 200).map(m => `<li>${esc(m.label)}${m.series ? ' (' + esc(m.series) + ')' : ''}: ${esc(m.valueText ?? fmt(m.value))}</li>`).join('') + (marks.length > 200 ? `<li>${esc(phrase('{0} more values not listed', marks.length - 200))}</li>` : '');
+      sr.innerHTML = marks.slice(0, 200).map(m => `<li>${esc(m.label)}${m.series ? ' (' + esc(m.series) + ')' : ''}: ${esc(m.valueText ?? fmt(m.value))}${m.note ? '. ' + esc(m.note) : ''}</li>`).join('') + goals + (marks.length > 200 ? `<li>${esc(phrase('{0} more values not listed', marks.length - 200))}</li>` : '');
       svg.setAttribute('tabindex', marks.length ? '0' : '-1');
     }
   }
@@ -476,9 +489,10 @@ export function chart(el, o, draw) {
     if (draw.onShow) draw.onShow(m);
     if (!o.tooltip) return;
     tip.innerHTML = m.html || `<strong>${esc(m.label)}</strong>${m.series ? `<span>${esc(m.series)}</span>` : ''}<b>${esc(m.valueText ?? fmt(m.value))}</b>`;
+    if (m.note) tip.innerHTML += `<em>${esc(m.note)}</em>`;
     tip.hidden = false;
     const r = el.getBoundingClientRect(), sv = svg.getBoundingClientRect();
-    const x = sv.left - r.left + m.x * (sv.width / w), y = sv.top - r.top + m.y * (sv.height / h);
+    const x = sv.left - r.left + m.x * (sv.width / (w + tail)), y = sv.top - r.top + (m.y + head) * (sv.height / (h + head));
     tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, x - tip.offsetWidth / 2)) + 'px';
     // Above the point when the viewport has room (may overflow the element, e.g. inline sparks), else below.
     const above = r.top + y - tip.offsetHeight - 10 > 0;
@@ -501,7 +515,7 @@ export function chart(el, o, draw) {
     });
     return bd === -1 || bd < (draw.radius || 48) ? best : -1;
   };
-  const pos = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * (w / r.width), (e.clientY - r.top) * (h / r.height)]; };
+  const pos = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * ((w + tail) / r.width), (e.clientY - r.top) * ((h + head) / r.height) - head]; };
   const offs = [];
   if (!deco) {
     const move = rafThrottle(e => { if (drag && drag.rect) return; const i = nearest(...pos(e)); if (i < 0) hide(); else if (i !== active) show(i); });
@@ -580,6 +594,8 @@ export function chart(el, o, draw) {
     el.dispatchEvent(new CustomEvent('spark:select', { bubbles: true, detail: { index: m.index ?? i, label: m.label, value: m.value, series: m.series } }));
   }
 
+  offs.push(on(el, 'spark:redraw', () => render(true)));
+
   /* data updates: el.dispatchEvent(new CustomEvent('spark:data', { detail: { labels, series } })) */
   offs.push(on(el, 'spark:data', e => {
     const d = e.detail || {};
@@ -592,7 +608,7 @@ export function chart(el, o, draw) {
     if (prev) endTween = tweenFrom(svg.querySelector('.spark-chart__plot'), prev);
   }));
 
-  const onResize = rafThrottle(() => { if (Math.abs(el.clientWidth - w) > 1 || deco && Math.abs(el.clientHeight - h) > 1) render(true); });
+  const onResize = rafThrottle(() => { if (Math.abs(el.clientWidth - w - tail) > 1 || deco && Math.abs(el.clientHeight - h) > 1) render(true); });
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
   if (ro) ro.observe(el);
 

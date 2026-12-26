@@ -79,7 +79,9 @@ async function run(name, reducedMotion = 'no-preference') {
   // Wait for finite Web Animations (e.g. an outgoing title sliding away) to finish before counting nodes.
   const settle = () => p.waitForFunction(() => !document.getAnimations || document.getAnimations()
     .filter(a => a.playState === 'running' && (a.effect && a.effect.getComputedTiming().endTime !== Infinity)).length === 0, null, { timeout: 3000 }).catch(() => {});
-  const count = async () => { await settle(); return p.evaluate(() => [...document.querySelectorAll('section.box')].map(s => s.id + ':' + s.querySelectorAll('*').length)); };
+  // Lazy features that came into view together start over several frames.
+  const started = () => p.waitForFunction(() => !document.querySelector('[data-spark-lazy]'), null, { timeout: 3000 }).catch(() => {});
+  const count = async () => { await started(); await settle(); return p.evaluate(() => [...document.querySelectorAll('section.box')].map(s => s.id + ':' + s.querySelectorAll('*').length)); };
   const before = await count();
   await p.evaluate(() => { Spark.refresh(document); Spark.refresh(document); });
   await visitAll(p);

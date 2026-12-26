@@ -83,6 +83,7 @@
 .spark-viz__link { stroke: var(--spark-chart-text, #64748b); stroke-opacity: .4; transition: stroke-opacity .2s; }
 .spark-viz__link.is-dim { stroke-opacity: .07; }
 .spark-viz__label { fill: var(--sh-text, #0f172a); font-size: 11px; pointer-events: none; paint-order: stroke; stroke: var(--sh-surface, #fff); stroke-width: 3px; stroke-linejoin: round; }
+.spark-viz__zoom.is-big * { transition: none; }
 .spark-viz-network .spark-chart__plot .spark-chart__mark.is-dim { opacity: .3; }
 
 /* viz-pack — labels, dimmed circles outside the zoom focus. */

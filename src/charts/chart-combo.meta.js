@@ -26,6 +26,8 @@ with <code>data-spark-types="bar|line"</code> and <code>data-spark-axes="left|ri
     ['data-spark-legend / tooltip / animate / grid', 'true', 'Turn parts off.'],
     ['data-spark-background', 'false', 'Decorative: fills the element behind its content.'],
     ['data-spark-title', '', 'Accessible name.'],
+    ['data-spark-goals / notes', '', 'Target lines "500:Goal|300" and notes "Wed:New advert"; see "Target lines and notes".'],
+    ['data-spark-download', '', 'Button that saves the chart as an image; see "Download as image".'],
   ],
   vars: [['--spark-chart-1 … 7', 'Shine tones', 'Palette.']],
   events: [
