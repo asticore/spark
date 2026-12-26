@@ -1,6 +1,6 @@
 # Changelog
 
-## Next
+## v0.8.0
 
 ### New
 - **Target lines and notes on charts:** `data-spark-goals="500:Goal"` and `data-spark-notes="Wed:New advert"` on bar, line, combo, scatter, candlestick, box, waterfall and histogram charts. The axis always includes the goals, and labels never cover the data.
