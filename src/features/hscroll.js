@@ -2,6 +2,7 @@
    <section class="spark-hscroll"><div class="spark-hscroll__track"><div>panel</div><div>panel</div></div></section>
    Small screens / reduced motion: plain horizontal overflow scroll with snap, no pinning. */
 import { onScroll, motionOK, on } from '../core.js';
+import { setAttr, onResize } from './_dom.js';
 
 export default {
   name: 'hscroll',
@@ -36,7 +37,11 @@ export default {
       return () => { el.style.height = h; };
     };
     const setup = () => {
-      if (!pinned()) { el.classList.add('spark-hscroll-native'); return; }
+      if (!pinned()) {
+        el.classList.add('spark-hscroll-native');
+        off.push(setAttr(track, 'tabindex', track.getAttribute('tabindex') || 0)); // keyboard users can scroll it
+        return;
+      }
       pin = document.createElement('div');
       pin.className = 'spark-hscroll__pin';
       pin.style.top = o.offset + 'px';
@@ -47,11 +52,7 @@ export default {
       track.style.willChange = 'transform';
       saveH = el.style.height;
       measure()();
-      if (typeof ResizeObserver !== 'undefined') {
-        const ro = new ResizeObserver(() => measure()());
-        ro.observe(track);
-        off.push(() => ro.disconnect());
-      }
+      off.push(onResize(() => measure()(), track));
       stop = onScroll((y, vh) => {
         const wm = innerWidth !== W || vh - o.offset !== H ? measure() : null;
         const top = el.getBoundingClientRect().top;

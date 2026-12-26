@@ -19,7 +19,7 @@ Labels: <code>data-spark-labels="Mon|Tue|Wed"</code> or <code>{"labels":[…],"s
     ['data-spark-stacked', 'false', 'Stacked area (implies area).'],
     ['data-spark-stream', 'false', 'Streamgraph: stacked areas around a centred wiggle baseline (no y axis), smooth. Tooltip still shows real values.'],
     ['data-spark-smooth', 'true', 'Monotone curve; false = straight segments.'],
-    ['data-spark-dots', 'true', 'Always-visible dots; false shows them only under the crosshair.'],
+    ['data-spark-dots', 'true', 'Always-visible dots; false shows them only under the crosshair, as does a chart with points less than 8px apart.'],
     ['data-spark-grid', 'true', 'Horizontal gridlines.'],
     ['data-spark-min', '(auto)', 'Y axis minimum; empty = automatic.'],
     ['data-spark-height', '260', 'Chart height in px (0 = element CSS height).'],

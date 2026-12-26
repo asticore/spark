@@ -4,6 +4,7 @@
    Also: spark-border-wipe (draws on hover/focus), spark-border-pulse (expanding ring).
    loading: click -> animates while .is-loading; stop with el.dispatchEvent(new Event('spark:done')). */
 import { onVisible, motionOK, on } from '../core.js';
+import { relative } from './_dom.js';
 
 export default {
   name: 'border',
@@ -14,8 +15,7 @@ export default {
     if (o.colors.length) st.setProperty('--spark-border-colors', o.colors.join(','));
     if (o.speed > 0) st.setProperty('--spark-border-speed', o.speed + 's');
     if (o.width > 0) st.setProperty('--spark-border-width', o.width + 'px');
-    let restorePos = false;
-    if (getComputedStyle(el).position === 'static') { st.position = 'relative'; restorePos = true; }
+    const unpin = relative(el);
     const ok = motionOK();
     if (!ok) cl.add('is-static');
     const gated = o.loading === 'click';
@@ -46,7 +46,7 @@ export default {
     return () => {
       offs.forEach(f => f()); clearTimeout(t);
       if (busy) restoreAria();
-      if (restorePos) st.position = '';
+      unpin();
       cl.remove('is-paused', 'is-static', 'is-loading'); el.removeAttribute('aria-busy');
       ['--spark-border-colors', '--spark-border-speed', '--spark-border-width'].forEach(p => st.removeProperty(p));
     };

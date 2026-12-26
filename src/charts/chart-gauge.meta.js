@@ -17,7 +17,7 @@ Live update: dispatch <code>spark:data</code> with <code>detail: { value: 64 }</
     ['data-spark-target', '', 'Draw a target tick at this value.'],
     ['data-spark-label', '', 'Caption under the value.'],
     ['data-spark-data / labels', '', 'For radial: "80,60,35" and "Move|Exercise|Stand".'],
-    ['data-spark-height', '320', 'Chart height in px (0 = element CSS height).'],
+    ['data-spark-height', '260', 'Chart height in px (0 = element CSS height).'],
     ['data-spark-colors', 'Shine tones', 'Colors "#f43f5e|#8b5cf6" (per stage / slice / series).'],
     ['data-spark-prefix / suffix', '', 'Value formatting, e.g. "$" or "%".'],
     ['data-spark-compact', 'false', '12.3k style numbers.'],

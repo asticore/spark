@@ -30,7 +30,7 @@ Live update: <code>spark:data</code> with detail <code>{geo, data, points, route
     ['data-spark-steps', '6', 'Colour steps in the ramp.'],
     ['data-spark-zoom', 'false', 'Ctrl/Cmd+wheel or pinch to zoom, drag to pan, double-click to reset.'],
     ['data-spark-colors', 'Shine tones', 'First colour = choropleth ramp, second = bubbles and routes.'],
-    ['data-spark-prefix / suffix / compact / decimals / format', '', 'Value formatting.'],
+    ['data-spark-prefix / suffix / compact / decimals / format', 'false / -1 /', 'Value formatting.'],
     ['data-spark-height', 'auto', 'px; default follows the map aspect ratio.'],
     ['data-spark-legend / tooltip / animate', 'true', 'Turn parts off.'],
     ['data-spark-background', 'false', 'Decorative: fills the element behind its content.'],

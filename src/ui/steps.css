@@ -15,5 +15,5 @@
 .spark-steps__status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .spark-steps__nav { display: flex; justify-content: space-between; gap: .5rem; margin-top: 1.25rem; }
 .spark-step[hidden] { display: none; }
-@media (max-width: 520px) { .spark-steps__title { display: none; } .spark-steps__item.is-active .spark-steps__title { display: block; } }
+@media (max-width: 520px) { .spark-steps__title { display: none; } .spark-steps__item.is-active .spark-steps__title { display: block; } .spark-steps__item:not(.is-active) { flex: none; } }
 @media (prefers-reduced-motion: reduce) { .spark-steps__bar::after, .spark-steps__num { transition: none; } }

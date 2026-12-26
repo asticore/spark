@@ -17,7 +17,7 @@ or <code>{"labels":[…],"series":[{"values":[…]}]}</code> (first series only)
     ['data-spark-radius', '3', 'Bar corner radius.'],
     ['data-spark-colors', 'success / danger / primary', 'Override as "total|up|down".'],
     ['data-spark-prefix / suffix', '', 'Value formatting, e.g. "$" or "k".'],
-    ['data-spark-compact / decimals / format', '', 'Number formatting (format = registered formatter).'],
+    ['data-spark-compact / decimals / format', 'false / -1 /', 'Number formatting (format = registered formatter).'],
     ['data-spark-height', '260', 'Chart height in px.'],
     ['data-spark-tooltip / animate / grid', 'true', 'Turn parts off.'],
     ['data-spark-background', 'false', 'Decorative: fills the element behind its content.'],
@@ -39,7 +39,7 @@ or <code>{"labels":[…],"series":[{"values":[…]}]}</code> (first series only)
 </div>` },
     { html: `<div class="grid md:grid-cols-2 gap-4">
   <div class="card p-6"><div class="spark-chart-waterfall" data-spark-height="180" data-spark-totals="0" data-spark-values="false" data-spark-data="50,8,-12,20,-5" data-spark-labels="Q1|Jan|Feb|Mar|Apr"></div></div>
-  <a class="badge tone-success spark-chart-waterfall" href="#" style="display:block;min-height:90px" data-spark-background data-spark-totals="0" data-spark-data="40,10,-6,14,-3,9">Net +24</a>
+  <a class="badge tone-success spark-chart-waterfall" href="#" style="display:block;align-self:start;min-height:90px" data-spark-background data-spark-totals="0" data-spark-data="40,10,-6,14,-3,9">Net +24</a>
 </div>`, label: 'Compact bridge, and a chart behind a badge' },
   ],
 };

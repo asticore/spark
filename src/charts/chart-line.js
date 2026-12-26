@@ -64,10 +64,22 @@ export default {
       if (!sk) rows.forEach(r => s('path', { d: linePath(P(r.hi), o.smooth), pathLength: 1, fill: 'none', stroke: r.c, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'spark-chart__draw' }, g));
       if (deco) return [];
       const step = Math.min(1, 16 / n);
-      return data.labels.map((label, i) => {
+      const point = (i, dots) => {
         const node = s('g', { class: 'spark-chart__mark spark-chart-line__pt' }, g);
         s('line', { x1: x(i), x2: x(i), y1: pad.t, y2: h - pad.b, class: 'spark-chart-line__x' }, node);
-        rows.forEach(r => r.sr.values[i] != null && s('circle', { cx: x(i), cy: y(sk ? (r.lo[i] + r.hi[i]) / 2 : r.hi[i]), r: 4, fill: r.c, class: 'spark-chart-line__dot ' + (o.dots ? 'spark-chart__fade' : 'spark-chart-line__hid'), style: `--i:${i * step}` }, node));
+        rows.forEach(r => r.sr.values[i] != null && s('circle', { cx: x(i), cy: y(sk ? (r.lo[i] + r.hi[i]) / 2 : r.hi[i]), r: 4, fill: r.c, class: 'spark-chart-line__dot ' + (dots ? 'spark-chart__fade' : 'spark-chart-line__hid'), style: `--i:${i * step}` }, node));
+        return node;
+      };
+      // Dots closer than their own size would hide the line (and thousands of nodes are slow): then only the hovered point is drawn.
+      const crowded = n > 1 && x(1) - x(0) < 8;
+      let live = null;
+      draw.onShow = crowded ? m => {
+        if (live) live.remove();
+        live = m && point(m.index - za, false);
+        if (live) live.classList.add('is-active');
+      } : null;
+      return data.labels.map((label, i) => {
+        const node = crowded ? null : point(i, o.dots);
         const multi = rows.length > 1, has = rows.filter(r => r.sr.values[i] != null);
         return {
           x: x(i), y: Math.min(...has.map(r => y(r.hi[i]))), skip: !has.length, label, node, index: i + za, xOnly: true, group: i,

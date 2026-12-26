@@ -45,10 +45,19 @@ export default {
       const top = deco ? pad.t : pad.t + 6, bot = h - pad.b - 6;
       const Y = sc.max === sc.min ? () => (top + bot) / 2 : linear(flip ? [sc.min, sc.max] : [sc.min, sc.max], flip ? [bot, top] : [top, bot]);
       const mc = Math.max(4, Math.floor(lw / 6.4) - 2);
+      // too long: shorten the name, never the figure
+      const label = (k, e) => {
+        if (!slope || txt[k][e].length <= mc) return cut(txt[k][e], mc);
+        const v = fmt(items[k].values[ps[e]]), nm = cut(items[k].name, Math.max(3, mc - v.length - 1));
+        return e ? v + ' ' + nm : nm + ' ' + v;
+      };
       if (!deco) {
         const ax = s('g', { class: 'spark-chart__axis', 'aria-hidden': 'true' }, g);
+        // bump: skip period names that would run into each other, counting back from the last one
+        const every = slope || n < 2 ? 1 : Math.max(1, Math.ceil((Math.max(...ps.map(p => String(P[p]).length)) * 7 + 8) / (X(1) - X(0))));
         ps.forEach((p, j) => {
           s('line', { x1: X(j), x2: X(j), y1: pad.t - 6, y2: h - pad.b, class: 'spark-chart__grid' }, ax);
+          if ((n - 1 - j) % every) return;
           s('text', { x: X(j), y: 12, 'text-anchor': slope ? (j ? 'end' : 'start') : 'middle', style: 'font-weight:600' }, ax).textContent = P[p];
         });
       }
@@ -63,7 +72,7 @@ export default {
         pts.forEach(p => s('circle', { cx: p[0], cy: p[1], r: deco ? 3 : 4.5, fill: colors[it.index], style: 'stroke:var(--sh-surface,#fff);stroke-width:2' }, fd));
         if (!deco) [0, n - 1].forEach((j, e) => {
           if ((n < 2 && e) || !has(j)) return;
-          s('text', { x: X(j) + (e ? 10 : -10), y: ly ? ly[e][k] : Y(val(k, j)), 'text-anchor': e ? 'start' : 'end', 'dominant-baseline': 'middle', class: 'spark-chart__value' }, fd).textContent = cut(txt[k][e], mc);
+          s('text', { x: X(j) + (e ? 10 : -10), y: ly ? ly[e][k] : Y(val(k, j)), 'text-anchor': e ? 'start' : 'end', 'dominant-baseline': 'middle', class: 'spark-chart__value' }, fd).textContent = label(k, e);
         });
         const last = pts[pts.length - 1], dl = slope && has(0) && has(1) ? it.values[ps[1]] - it.values[ps[0]] : 0;
         return {

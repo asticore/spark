@@ -4,6 +4,7 @@
    Plays scenes in order, one visible at a time; entering a scene re-runs Spark features inside it.
    Controls, clickable progress segments, ←/→/Space, pauses offscreen. Emits spark:scene {index}. */
 import Spark, { onVisible, motionOK, on, cssVar, phrase } from '../core.js';
+import { relative } from './_dom.js';
 
 const snap = (n, attrs) => { const o = attrs.map(a => [a, n.getAttribute(a)]); return () => o.forEach(([a, v]) => v == null ? n.removeAttribute(a) : n.setAttribute(a, v)); };
 const TYPES = ['fade', 'slide', 'wipe', 'zoom', 'cut'], TCLS = ['is-enter', 'is-leave', ...TYPES.map(t => 't-' + t)];
@@ -19,8 +20,7 @@ export default {
     if (!n) return;
     const calm = !motionOK();
     const undo = [snap(el, ['role', 'aria-roledescription', 'aria-label', 'tabindex'])];
-    let restorePos = false;
-    if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restorePos = true; }
+    const unpin = relative(el);
     el.classList.add('is-reel');
     if (calm) el.classList.add('is-manual');
     el.setAttribute('role', 'group');
@@ -125,7 +125,7 @@ export default {
       undo.reverse().forEach(f => f());
       el.classList.remove('is-reel', 'is-manual', 'is-paused', 'is-first');
       el.style.removeProperty('--spark-dir');
-      if (restorePos) el.style.position = '';
+      unpin();
     };
   },
 };

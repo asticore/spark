@@ -2,7 +2,7 @@
    <div class="spark-viz-network" data-spark-data='{"nodes":[{"id":"a","group":"x"},{"id":"b"}],"links":[{"source":"a","target":"b"}]}'></div>
    Drag nodes, Ctrl/Cmd+wheel (or pinch) to zoom, drag background to pan, hover highlights neighbours, arrows move between nodes. */
 import { COMMON, chart, palette, s, esc, groupLegend, cap, pinch } from './_lib.js';
-import { on, motionOK, phrase } from '../core.js';
+import { on, onVisible, motionOK, phrase } from '../core.js';
 
 const zoomHint = el => { // brief "Ctrl + scroll to zoom" overlay on plain wheel
   let h = null, t = 0;
@@ -42,7 +42,7 @@ export default {
     const hint = zoomHint(el);
     let applyHide = () => {};
     const gl = groupLegend(el, o, () => applyHide());
-    let S, raf = 0, offPinch = () => {}, view = { k: 1, x: 0, y: 0 }, bound = 0, cur;
+    let S, raf = 0, seen = true, resume = null, offPinch = () => {}, view = { k: 1, x: 0, y: 0 }, bound = 0, cur;
     const cancel = () => { cancelAnimationFrame(raf); raf = 0; };
 
     const tick = () => {
@@ -111,7 +111,7 @@ export default {
         L.forEach((l, i) => { const A = N[l.s], B = N[l.t]; lines[i].setAttribute('x1', A.x); lines[i].setAttribute('y1', A.y); lines[i].setAttribute('x2', B.x); lines[i].setAttribute('y2', B.y); });
       };
       const still = () => !motionOK() || !o.animate;
-      const frame = () => { raf = 0; tick(); paint(); if (S.a > 0.001 || S.t) raf = requestAnimationFrame(frame); };
+      const frame = () => { raf = 0; if (!seen) { resume = go; return; } tick(); paint(); if (S.a > 0.001 || S.t) raf = requestAnimationFrame(frame); };
       const go = () => {
         if (!still()) { if (!raf) raf = requestAnimationFrame(frame); return; }
         const cap = Math.max(10, Math.min(300, Math.floor(4e6 / (N.length * N.length)))); // keep big graphs from freezing the page
@@ -160,6 +160,7 @@ export default {
     };
     draw.radius = 1;
     const stop = chart(el, o, draw);
-    return () => { cancel(); offPinch(); offData(); stop(); hint.stop(); gl.destroy(); };
+    const offSeen = onVisible(el, v => { seen = v; if (v && resume) { resume(); resume = null; } }); // no work while off-screen
+    return () => { cancel(); offSeen(); offPinch(); offData(); stop(); hint.stop(); gl.destroy(); };
   },
 };

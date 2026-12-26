@@ -5,6 +5,7 @@ module.exports = {
   summary: "Dorling cartogram: one circle per region sized by value, placed near its centroid and relaxed so nothing overlaps. Labels appear where they fit.",
   classes: [["spark-viz-cartogram", "Renders the dorling cartogram from your data."]],
   options: [
+  ['data-spark-data', '', 'JSON (see data format).'],
   [
     'data-spark-label',
     'true',
@@ -17,7 +18,7 @@ module.exports = {
   ],
   [
     'data-spark-height',
-    '360',
+    '380',
     'Chart height in px.'
   ],
   [

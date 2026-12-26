@@ -33,7 +33,10 @@ export function options(el, defaults = {}) {
     const def = defaults[key];
     const raw = el.dataset[camelKey(key)];
     if (raw === undefined) { out[key] = Array.isArray(def) ? def.slice() : def; continue; }
-    if (typeof def === 'number') { const n = parseFloat(raw); out[key] = Number.isFinite(n) ? n : def; }
+    if (typeof def === 'number') {
+      const n = parseFloat(raw);
+      out[key] = !Number.isFinite(n) ? def : key === 'threshold' ? Math.min(1, Math.max(0, n > 1 ? n / 100 : n)) : n; // 0 to 1; 50 means 50%
+    }
     else if (typeof def === 'boolean') out[key] = raw === '' || raw === 'true' || raw === '1' || raw === 'on';
     else if (Array.isArray(def)) out[key] = raw.split(raw.includes('|') ? '|' : ',').map(s => s.trim()).filter(Boolean);
     else out[key] = raw;
@@ -70,11 +73,14 @@ export function rafThrottle(fn) {
 }
 
 /* ---------------------------------------------- shared visibility observers */
+// "300" -> "300px"; IntersectionObserver throws on anything but px and %
+const margins = m => m.trim().split(/\s+/).map(v => (parseFloat(v) || 0) + (v.endsWith('%') ? '%' : 'px')).join(' ');
 const visIOs = new Map(); // "rootMargin|threshold" -> { io, cbs: WeakMap(el -> Set) }
 /** Call `cb(isVisible, entry)` whenever `el` enters/leaves the viewport. Returns stop() (idempotent).
     One IntersectionObserver is shared by every element using the same rootMargin + threshold. */
 export function onVisible(el, cb, rootMargin = '0px', threshold = 0) {
   if (typeof IntersectionObserver === 'undefined') { cb(true, { intersectionRatio: 1, intersectionRect: { height: 1e9 } }); return () => {}; }
+  rootMargin = margins(rootMargin);
   const key = rootMargin + '|' + threshold;
   let v = visIOs.get(key);
   if (!v) {
@@ -128,7 +134,7 @@ export function onScroll(fn) {
 /* --------------------------------------------------------------- registry */
 const lazyQueue = new WeakMap(); // el -> Set(names)
 let lazyIO = null;
-const lazyMargin = () => (doc && doc.documentElement.dataset.sparkMargin) || '200px';
+const lazyMargin = () => margins(doc.documentElement.dataset.sparkMargin || '200px');
 
 function mount(el, def) {
   let m = mounted.get(el);

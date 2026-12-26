@@ -37,11 +37,13 @@ export default {
           const two = val && fit && bh >= 38 && mid >= val.length * 6.4 + 14;
           const t = (x, yy, cls, str, anchor) => { const e = s('text', { x, y: yy, 'text-anchor': anchor || 'middle', 'dominant-baseline': 'middle', class: cls + ' spark-chart__fade', style: `--i:${(inv ? n - 1 - k : k) * 2 + 2}` }, g); e.textContent = str; };
           if (fit) { t(cx, ym - (two ? 7 : 0), 'spark-pyr__t', label); if (two) t(cx, ym + 8, 'spark-pyr__t spark-pyr__t2', val); }
-          else t(cx + Math.max(a, b) + 8, ym, 'spark-pyr__o', label + (val ? ' · ' + val : ''), 'start');
+          const out = label + (val ? ' · ' + val : ''), ox = cx + Math.max(a, b) + 8, nx = pad + tw + 14;
+          const over = !fit && note && ox + out.length * 6.8 > nx - 6; // the name would run into the note: put it above the note
+          if (!fit) t(over ? nx : ox, ym - (over ? 14 : 0), 'spark-pyr__o', out, 'start');
           if (note) {
-            const nx = pad + tw + 14, ex = cx + Math.max(hw(ym), 0) + (fit ? 4 : 0);
+            const ex = cx + Math.max(hw(ym), 0) + (fit ? 4 : 0);
             if (fit) s('line', { x1: ex, x2: nx - 6, y1: ym, y2: ym, class: 'spark-chart__grid spark-chart__fade', style: `--i:${k}` }, g);
-            const lines = wrap(note, Math.max(8, Math.floor(nw / 6.4))), e = s('text', { x: nx, y: ym - ((lines.length - 1) * 7), class: 'spark-pyr__n spark-chart__fade', style: `--i:${k * 2 + 2}` }, g);
+            const lines = wrap(note, Math.max(8, Math.floor(nw / 6.4))), e = s('text', { x: nx, y: over ? ym + 2 : ym - ((lines.length - 1) * 7), class: 'spark-pyr__n spark-chart__fade', style: `--i:${k * 2 + 2}` }, g);
             lines.forEach((l, q) => { const sp = s('tspan', { x: nx, dy: q ? 14 : 0, 'dominant-baseline': 'middle' }, e); sp.textContent = l; });
           }
         }

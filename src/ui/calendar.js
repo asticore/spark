@@ -50,7 +50,8 @@ export default {
     el.classList.add(...(sh ? ['calendar'] : ['spark-calendar--own']));
     const jsonTag = el.querySelector(':scope > script[type="application/json"]');
     let dead = false, events = [], sel = [null, null], view, focus;
-    const loc = o.locale || undefined;
+    let loc = o.locale.replace(/_/g, '-') || undefined;
+    try { new Intl.DateTimeFormat(loc); } catch (e) { console.warn('[spark] calendar: unknown locale', o.locale); loc = undefined; }
     const mn = parse(o.min), mx = parse(o.max), fd = ((Math.round(o.firstDay) % 7) + 7) % 7;
     const [v0, v1] = String(o.value).split('/').map(parse);
     if (v0) sel = [v0, o.range ? v1 || null : null];

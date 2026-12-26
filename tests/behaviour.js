@@ -417,6 +417,99 @@ test('lottie: plays with the real player from the pinned CDN address', async ope
   eq(p.errors, []);
 });
 
+/* -------------------------------------------------- settings and restarts */
+const MOTION = { page: { reducedMotion: 'no-preference' } };
+test('reveal: every animation shows its content', async open => {
+  const kinds = ['fade-up', 'blur', 'flip', 'wipe-up', 'wipe-left', 'wipe-right', 'rise', 'scale-down'];
+  const p = await open(kinds.map(k => `<p class="spark-reveal" data-spark-reveal="${k}">${k}</p>`).join(''), MOTION);
+  await p.waitForFunction(() => [...document.querySelectorAll('.spark-reveal')].every(n => { const c = getComputedStyle(n); return c.opacity === '1' && !n.classList.contains('spark-reveal-pending'); }));
+  eq(p.errors, []);
+});
+test('margin and threshold: odd values still start and show everything', async open => {
+  for (const margin of ['200', 'abc', '10rem']) {
+    const p = await open(`<div class="spark-chart-bar" id="b" data-spark-data="1,2"></div><p class="spark-reveal" data-spark-threshold="50">a</p><p class="spark-reveal" data-spark-threshold="-1">b</p>
+      <img class="spark-lazyimg" id="i" data-spark-margin="300" alt=""><header class="spark-sticky" id="s" data-spark-offset="-3">c</header>`, { ...MOTION, html: `data-spark-margin="${margin}"` });
+    for (const s of ['#b', '#i', '#s']) await ready(p, s);
+    await p.waitForFunction(() => [...document.querySelectorAll('.spark-reveal')].every(n => n.classList.contains('is-in')));
+    eq(p.errors, [], margin);
+  }
+});
+test('refresh keeps the effect, mode and nudge animation the author set', async open => {
+  const p = await open(`<h2 id="a" class="spark-split" data-spark-effect="blur">Hi all</h2><span id="b" class="spark-typed" data-spark-mode="fade" data-spark-words="x|y"></span>
+    <button id="c" class="spark-reveal" data-spark-anim="ring">z</button><h2 id="d" class="spark-split">Hi all</h2>`, MOTION);
+  await ready(p, '#c');
+  const attrs = () => p.evaluate(() => [['a', 'effect'], ['b', 'mode'], ['c', 'anim'], ['d', 'effect']].map(([i, k]) => document.getElementById(i).getAttribute('data-spark-' + k)));
+  await p.evaluate(() => Spark.refresh());
+  eq(await attrs(), ['blur', 'fade', 'fade-up', 'fade-up']);
+  await p.evaluate(() => Spark.destroy());
+  eq(await attrs(), ['blur', 'fade', 'ring', null]);
+});
+test('calendar: locale with an underscore, and one that does not exist', async open => {
+  const p = await open('<div id="a" class="spark-calendar" data-spark-locale="de_DE" data-spark-month="2026-05"></div><div id="b" class="spark-calendar" data-spark-locale="??" data-spark-month="2026-05"></div>');
+  await ready(p, '#a'); await ready(p, '#b');
+  assert((await p.textContent('#a')).includes('Mai'));
+  eq(p.errors, []);
+});
+test('hscroll: the swipe row can be reached with the keyboard', async open => {
+  const p = await open('<section class="spark-hscroll" id="h"><div class="spark-hscroll__track"><div>a</div><div>b</div></div></section>');
+  await ready(p, '#h');
+  eq(await p.getAttribute('.spark-hscroll__track', 'tabindex'), '0');
+  await p.evaluate(() => Spark.destroy());
+  eq(await p.getAttribute('.spark-hscroll__track', 'tabindex'), null);
+});
+
+/* ------------------------------------------------------------- big data */
+test('line: thousands of points draw few nodes and still answer hover', async open => {
+  const p = await chart(open, 'chart-line', `data-spark-data="${Array.from({ length: 3000 }, (_, i) => i % 50)}"`);
+  assert(await p.$$eval('#c svg *', n => n.length) < 100);
+  const box = await p.locator('#c svg').boundingBox();
+  for (const x of [200, 500]) { await p.mouse.move(box.x + x, box.y + 100); await p.waitForFunction(() => document.querySelector('.spark-chart-line__pt.is-active')); }
+  eq(await p.$$eval('.spark-chart-line__pt', n => n.length), 1, 'one crosshair');
+  assert(!await p.$eval('.spark-chart__tip', n => n.hidden));
+  await p.mouse.move(0, 0);
+  await p.waitForFunction(() => !document.querySelector('.spark-chart-line__pt'));
+});
+test('line: only the hovered point keeps its crosshair', async open => {
+  const p = await chart(open, 'chart-line', 'data-spark-data="1,5,3,8,2"');
+  const box = await p.locator('#c svg').boundingBox();
+  for (const x of [100, 400, 800]) { await p.mouse.move(box.x + x, box.y + 100); await p.waitForTimeout(60); }
+  eq(await p.$$eval('.spark-chart-line__pt.is-active', n => n.length), 1);
+});
+test('bar: a thousand bars finish entering within three seconds', async open => {
+  const p = await open(`<div id="c" class="spark-chart-bar" data-spark-data="${Array.from({ length: 1000 }, (_, i) => 1 + i % 9)}"></div>`, MOTION);
+  await ready(p, '#c'); await p.waitForTimeout(3000);
+  eq(await p.evaluate(() => document.getAnimations().length), 0);
+});
+test('network: no simulation while off-screen, and it goes on when seen', async open => {
+  const p = await open(`<div id="c" class="spark-viz-network" data-spark-data='{"nodes":[{"id":"a"},{"id":"b"},{"id":"c"}],"links":[{"source":"a","target":"b"}]}'></div><div style="height:4000px"></div>`, MOTION);
+  await ready(p, '#c');
+  const pos = () => p.$eval('.spark-viz__node', n => n.getAttribute('cx') + n.getAttribute('cy'));
+  await p.evaluate(() => scrollTo(0, 3000)); await p.waitForTimeout(200);
+  const a = await pos(); await p.waitForTimeout(200);
+  eq(await pos(), a, 'paused');
+  await p.evaluate(() => scrollTo(0, 0));
+  await p.waitForFunction(v => { const n = document.querySelector('.spark-viz__node'); return n.getAttribute('cx') + n.getAttribute('cy') !== v; }, a);
+});
+
+/* --------------------------------------------------------------- layout */
+test('beam: lines stop at the edge of the boxes', async open => {
+  const p = await open('<div class="spark-beam" id="c" data-spark-curvature="0" data-spark-links="#a>#b" style="display:flex;gap:200px;width:400px"><div id="a" style="width:100px;height:40px">A</div><div id="b" style="width:100px;height:40px">B</div></div>');
+  await ready(p, '#c');
+  eq((await p.getAttribute('.spark-beam__path', 'd')).match(/-?[\d.]+/g).map(Math.round), [100, 20, 200, 20, 300, 20]);
+});
+test('flow: a diagram wider than the page scrolls, from its first node', async open => {
+  const p = await open(`<div id="box" class="spark-diagram-flow" data-spark-layout="auto" data-spark-direction="LR" data-spark-edges="a>b|b>c|c>d">${['a', 'b', 'c', 'd'].map(i => `<div id="${i}">Responsibilities</div>`).join('')}</div>`, { page: { viewport: { width: 340, height: 700 } } });
+  await ready(p, '#box');
+  const r = await p.evaluate(() => { const q = i => document.getElementById(i).getBoundingClientRect(), n = ['a', 'b', 'c', 'd'].map(q); return { left: n[0].left, over: n.slice(1).some((x, i) => x.left < n[i].right), page: document.documentElement.scrollWidth }; });
+  assert(r.left >= 0 && !r.over, JSON.stringify(r)); eq(r.page, 340);
+});
+test('table: the columns menu stays on a phone screen', async open => {
+  const p = await open('<table class="spark-table" id="c" data-spark-search data-spark-columns><thead><tr><th>A long column name</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>', { page: { viewport: { width: 340, height: 700 } } });
+  await ready(p, '#c');
+  await p.click('.spark-table__cols summary');
+  await p.waitForFunction(() => { const r = document.querySelector('.spark-table__colist').getBoundingClientRect(); return r.width && r.left >= 0 && r.right <= 340; });
+});
+
 /* -------------------------------------------------------------------- run */
 (async () => {
   const browsers = process.argv.slice(2).length ? process.argv.slice(2) : ['chromium'];

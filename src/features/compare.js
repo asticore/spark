@@ -2,6 +2,7 @@
    <div class="spark-compare"><img src="before.jpg" alt="Before"><img src="after.jpg" alt="After"></div>
    Drag anywhere; keyboard and screen readers use a hidden range input. */
 import { on, finePointer, phrase } from '../core.js';
+import { relative } from './_dom.js';
 
 export default {
   name: 'compare',
@@ -17,8 +18,7 @@ export default {
     Object.assign(input, { type: 'range', min: 0, max: 100, step: 1 });
     input.setAttribute('aria-label', phrase('Comparison position'));
     if (o.vertical) { el.classList.add('spark-compare-vertical'); input.setAttribute('aria-orientation', 'vertical'); }
-    const pos = el.style.position, setPos = getComputedStyle(el).position === 'static';
-    if (setPos) el.style.position = 'relative';
+    const unpin = relative(el);
     after.before(clip);
     clip.appendChild(after);
     el.append(input, handle);
@@ -51,7 +51,7 @@ export default {
       input.remove(); handle.remove();
       el.classList.remove('spark-compare-vertical', 'is-dragging');
       el.style.removeProperty('--spark-pos');
-      if (setPos) el.style.position = pos;
+      unpin();
     };
   },
 };

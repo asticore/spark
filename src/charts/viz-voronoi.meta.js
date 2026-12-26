@@ -5,6 +5,7 @@ module.exports = {
   summary: "Voronoi diagram of x/y points. Cells are coloured by group; hover a cell to highlight its site and tooltip (same group stays lit).",
   classes: [["spark-viz-voronoi", "Renders the voronoi from your data."]],
   options: [
+  ['data-spark-data', '', 'JSON (see data format).'],
   [
     'data-spark-radius',
     '3',

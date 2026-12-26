@@ -199,6 +199,7 @@ export default {
     }
     const layout = anim => { place(); apply(anim && play); };
     layout(false);
+    if (W > cw) root.scrollLeft = top.x + top.w / 2 - cw / 2; // wide tree: start with the root in view
 
     /* entrance: grow out of the root once in view */
     let stopVis = () => {};

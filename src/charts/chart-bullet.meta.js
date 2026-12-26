@@ -16,7 +16,7 @@ Each row has its own 0–max scale unless <code>data-spark-shared</code> is set 
     ['data-spark-bar-height', '18', 'Thickness of each bullet in px (try 10 for a compact list).'],
     ['data-spark-shared', 'false', 'One common scale and axis for all rows.'],
     ['data-spark-values', 'true', 'Print the value next to each row.'],
-    ['data-spark-height', '220', 'Height in px (vertical only; rows size themselves).'],
+    ['data-spark-height', '260', 'Height in px (vertical only; rows size themselves).'],
     ['data-spark-colors', 'Shine tones', 'Measure bar color.'],
     ['data-spark-prefix / suffix', '', 'Value formatting.'],
     ['data-spark-compact / decimals / format', 'false / -1', 'Number formatting (or a registered formatter name).'],

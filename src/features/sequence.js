@@ -4,6 +4,7 @@
    <video class="spark-sequence" muted playsinline preload="auto" src="clip.mp4"></video>
    The container becomes `height` vh tall; the canvas/video stays pinned while you scroll through it. */
 import { onScroll, motionOK } from '../core.js';
+import { onResize } from './_dom.js';
 
 export default {
   name: 'sequence',
@@ -14,7 +15,7 @@ export default {
     const anim = motionOK(), video = el.tagName === 'VIDEO';
     const host = document.createElement('div'); // tall scroll track
     host.className = 'spark-sequence__track';
-    let canvas, ctx, ro, parent, saved, pin, saveH = '', dead = false, pump = () => {}, stop;
+    let canvas, ctx, stopSize, parent, saved, pin, saveH = '', dead = false, pump = () => {}, stop;
     const loading = new Set();
     const prog = (r, vh) => Math.min(1, Math.max(0, -r.top / ((r.height - vh) || 1)));
     if (video) {
@@ -92,14 +93,14 @@ export default {
         canvas.width = Math.max(1, Math.round(r.width * d)); canvas.height = Math.max(1, Math.round(r.height * d));
         draw();
       };
-      if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(size); ro.observe(pin); } else size();
+      size(); stopSize = onResize(size, pin);
       const goto = p => { want = Math.min(n - 1, Math.max(0, Math.round(p * (n - 1)))); pump(); draw(); };
       if (anim) stop = onScroll((y, vh) => { const p = prog(el.getBoundingClientRect(), vh); return () => goto(p); });
       else goto(0);
     }
     return () => {
       dead = true;
-      stop && stop(); ro && ro.disconnect();
+      stop && stop(); stopSize && stopSize();
       loading.forEach(im => { im.onload = im.onerror = null; im.src = ''; }); loading.clear();
       if (video) { host.parentNode ? host.parentNode.insertBefore(el, host) : parent.appendChild(el); host.remove(); el.className = saved[0]; el.style.cssText = saved[1]; }
       else { pin && pin.remove(); el.style.height = saveH; el.classList.remove('spark-sequence-on'); }

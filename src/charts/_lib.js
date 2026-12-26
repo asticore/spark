@@ -234,6 +234,17 @@ export function axes(g, { w, h, pad, y, ticks, labels, x, fmt, grid = true, rota
   }
 }
 
+/** Label placement: free(x, y, text) is true (and the spot is taken) unless a label placed earlier is in the way. x = middle of the text. */
+export const labelSpots = (ch = 6.8, lh = 13) => {
+  const taken = [];
+  return (x, y, text) => {
+    const r = String(text).length * ch / 2 + 2;
+    if (taken.some(q => Math.abs(q[0] - x) < q[2] + r && Math.abs(q[1] - y) < lh)) return false;
+    taken.push([x, y, r]);
+    return true;
+  };
+};
+
 /* ---------------------------------------------------------- transitions */
 // On spark:data, old mark geometry is snapshotted by (tag, ordinal) and tweened to the new one.
 const GEO = { rect: ['x', 'y', 'width', 'height'], circle: ['cx', 'cy', 'r'], line: ['x1', 'y1', 'x2', 'y2'], path: ['d'] };
@@ -420,6 +431,7 @@ export function chart(el, o, draw) {
     const colors = palette(el, o, data.series.length).map((c, i) => data.series[i] && data.series[i].color || c);
     const g = s('g', { class: 'spark-chart__plot' + (played ? ' is-in' : '') }, svg);
     marks = draw({ el, svg, g, w, h, o, data, visible, hidden, colors, fmt, deco, again, view }) || [];
+    if (marks.length > 1000) g.classList.add('is-in'); // too many shapes to animate in smoothly
     reset.hidden = !view;
     if (!deco) {
       sr.innerHTML = marks.slice(0, 200).map(m => `<li>${esc(m.label)}${m.series ? ' (' + esc(m.series) + ')' : ''}: ${esc(m.valueText ?? fmt(m.value))}</li>`).join('') + (marks.length > 200 ? `<li>${esc(phrase('{0} more values not listed', marks.length - 200))}</li>` : '');
@@ -452,12 +464,14 @@ export function chart(el, o, draw) {
   /* tooltip + highlight */
   function show(i) {
     if (deco) return;
-    active = i;
-    const m = marks[i];
+    const m = marks[i], was = marks[active];
     if (!m) return hide();
+    active = i;
+    if (was && was.node) was.node.classList.remove('is-active');
     // Keep undimmed: the mark itself, marks in the same group, and marks it lists in `rel` (indexes).
     const rel = new Set(m.rel || []);
-    marks.forEach((k, j) => k.node && k.node.classList.toggle('is-dim', j !== i && !rel.has(j) && (m.group == null || k.group !== m.group)));
+    // dimming thousands of marks on every hover would stall the page
+    if (marks.length <= 1000) marks.forEach((k, j) => k.node && k.node.classList.toggle('is-dim', j !== i && !rel.has(j) && (m.group == null || k.group !== m.group)));
     if (m.node) m.node.classList.add('is-active');
     if (draw.onShow) draw.onShow(m);
     if (!o.tooltip) return;

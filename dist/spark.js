@@ -25,7 +25,7 @@
       }
       if (typeof def === "number") {
         const n = parseFloat(raw);
-        out[key] = Number.isFinite(n) ? n : def;
+        out[key] = !Number.isFinite(n) ? def : key === "threshold" ? Math.min(1, Math.max(0, n > 1 ? n / 100 : n)) : n;
       } else if (typeof def === "boolean") out[key] = raw === "" || raw === "true" || raw === "1" || raw === "on";
       else if (Array.isArray(def)) out[key] = raw.split(raw.includes("|") ? "|" : ",").map((s) => s.trim()).filter(Boolean);
       else out[key] = raw;
@@ -64,6 +64,7 @@
     };
     return t;
   }
+  var margins = (m) => m.trim().split(/\s+/).map((v) => (parseFloat(v) || 0) + (v.endsWith("%") ? "%" : "px")).join(" ");
   var visIOs = /* @__PURE__ */ new Map();
   function onVisible(el, cb, rootMargin = "0px", threshold = 0) {
     if (typeof IntersectionObserver === "undefined") {
@@ -71,6 +72,7 @@
       return () => {
       };
     }
+    rootMargin = margins(rootMargin);
     const key = rootMargin + "|" + threshold;
     let v = visIOs.get(key);
     if (!v) {
@@ -132,7 +134,7 @@
   }
   var lazyQueue = /* @__PURE__ */ new WeakMap();
   var lazyIO = null;
-  var lazyMargin = () => doc && doc.documentElement.dataset.sparkMargin || "200px";
+  var lazyMargin = () => margins(doc.documentElement.dataset.sparkMargin || "200px");
   function mount(el, def) {
     let m = mounted.get(el);
     if (m && m.has(def.name)) return;
@@ -415,6 +417,33 @@
   }
   var core_default = api;
 
+  // src/features/_dom.js
+  var setAttr = (el, k, v) => {
+    const old = el.getAttribute(k);
+    el.setAttribute(k, v);
+    return () => old === null ? el.removeAttribute(k) : el.setAttribute(k, old);
+  };
+  var relative = (el) => {
+    if (getComputedStyle(el).position !== "static") return () => {
+    };
+    el.style.position = "relative";
+    return () => {
+      el.style.position = "";
+    };
+  };
+  var onResize = (fn, ...els) => {
+    if (typeof ResizeObserver === "undefined") return () => {
+    };
+    const ro = new ResizeObserver(fn);
+    els.forEach((e) => ro.observe(e));
+    return () => ro.disconnect();
+  };
+  var setVar = (el, k, v) => {
+    const old = el.style.getPropertyValue(k);
+    if (v) el.style.setProperty(k, v);
+    return () => old ? el.style.setProperty(k, old) : el.style.removeProperty(k);
+  };
+
   // src/features/ambient.js
   var split = (s) => {
     const out = [];
@@ -682,11 +711,7 @@
     lazy: true,
     defaults: { mode: "stars", count: 0, color: "", speed: 1, opacity: 1, interact: true },
     init(el, o) {
-      let restorePos = false;
-      if (getComputedStyle(el).position === "static") {
-        el.style.position = "relative";
-        restorePos = true;
-      }
+      const unpin = relative(el);
       const cv2 = document.createElement("canvas");
       cv2.className = "spark-ambient__canvas";
       cv2.setAttribute("aria-hidden", "true");
@@ -774,38 +799,35 @@
           offs.push(on(window, "scroll", stale, { passive: true, capture: true }), on(window, "resize", stale, { passive: true }));
         }
       }
-      let ro;
-      if (typeof ResizeObserver !== "undefined") {
-        ro = new ResizeObserver(() => {
-          if (el.clientWidth !== w || el.clientHeight !== h) seed();
-        });
-        ro.observe(el);
-      }
+      offs.push(onResize(() => {
+        if (el.clientWidth !== w || el.clientHeight !== h) seed();
+      }, el));
       return () => {
         cancelAnimationFrame(raf2);
         raf2 = 0;
         vis = false;
         offs.forEach((f2) => f2());
-        ro && ro.disconnect();
         cv2.remove();
-        if (restorePos) el.style.position = "";
+        unpin();
       };
     }
   };
 
   // src/features/_easing.js
   var io = (t) => t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+  var i2 = (t) => t * t;
+  var o2 = (t) => 1 - (1 - t) * (1 - t);
   var oc = (t) => 1 - Math.pow(1 - t, 3);
   add("easing", {
     linear: (t) => t,
-    "ease-in": (t) => t * t,
-    "ease-out": (t) => 1 - (1 - t) * (1 - t),
+    "ease-in": i2,
+    "ease-out": o2,
     "ease-in-out": io,
     "ease-out-cubic": oc,
     "back-out": (t) => 1 + 2.70158 * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2),
     "elastic-out": (t) => t <= 0 || t >= 1 ? t : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * 2.0944) + 1,
-    in: (t) => t * t,
-    out: (t) => 1 - (1 - t) * (1 - t),
+    in: i2,
+    out: o2,
     inout: io
   });
   var ease = (name) => get("easing", name) || get("easing", "linear");
@@ -887,12 +909,13 @@
     init(el, o) {
       if (!motionOK()) return;
       const cl = el.classList, st = el.style, offs = [];
-      const prevDelay = st.getPropertyValue("--spark-delay"), prevIter = st.getPropertyValue("--spark-iter");
       let delay = o.delay;
       const group = staggerGroup(el);
       if (group && !cl.contains("spark-click")) delay += stagger(group, ".spark-load,.spark-scroll", el);
-      if (delay) st.setProperty("--spark-delay", delay + "ms");
-      if (o.repeat) st.setProperty("--spark-iter", o.repeat === "infinite" || o.repeat === "loop" ? "infinite" : parseFloat(o.repeat) || 1);
+      const undo = [
+        setVar(el, "--spark-delay", delay && delay + "ms"),
+        setVar(el, "--spark-iter", o.repeat && (o.repeat === "infinite" || o.repeat === "loop" ? "infinite" : parseFloat(o.repeat) || 1))
+      ];
       const play = () => {
         cl.remove("spark-anim-pending");
         cl.remove("is-playing");
@@ -927,10 +950,7 @@
         stop();
         offs.forEach((f2) => f2());
         cl.remove("spark-anim-pending", "is-playing");
-        if (prevDelay) st.setProperty("--spark-delay", prevDelay);
-        else st.removeProperty("--spark-delay");
-        if (prevIter) st.setProperty("--spark-iter", prevIter);
-        else st.removeProperty("--spark-iter");
+        undo.forEach((f2) => f2());
       };
     }
   };
@@ -1104,14 +1124,10 @@
           raf2 = 0;
         }
       }));
-      if (typeof ResizeObserver !== "undefined") {
-        const ro = new ResizeObserver(() => {
-          fit();
-          if (g && !raf2) paint(revealed ? null : -1);
-        });
-        ro.observe(parent);
-        offs.push(() => ro.disconnect());
-      }
+      offs.push(onResize(() => {
+        fit();
+        if (g && !raf2) paint(revealed ? null : -1);
+      }, parent));
       if (isImg) offs.push(on(el, "load", refresh2));
       if (isVid) ["loadeddata", "seeked", "play"].forEach((e) => offs.push(on(el, e, e === "play" ? kick : refresh2)));
       if (text && document.fonts) document.fonts.ready.then(() => {
@@ -1274,11 +1290,7 @@
       const m = o.for ? document.querySelector(o.for) : el.querySelector("audio,video");
       if (!m || el === m) return console.warn("[spark] audio: media not found", o.for);
       const fn = Spark.get("audio-viz", o.type) || Spark.get("audio-viz", "bars");
-      let restore = false;
-      if (getComputedStyle(el).position === "static") {
-        el.style.position = "relative";
-        restore = true;
-      }
+      const unpin = relative(el);
       const cv2 = document.createElement("canvas");
       cv2.className = "spark-audio__canvas";
       cv2.setAttribute("aria-hidden", "true");
@@ -1338,11 +1350,7 @@
         if (!raf2) rest();
       };
       size();
-      if (typeof ResizeObserver !== "undefined") {
-        const ro = new ResizeObserver(size);
-        ro.observe(el);
-        offs.push(() => ro.disconnect());
-      }
+      offs.push(onResize(size, el));
       if (!reduce) {
         const onPlay = () => {
           linked = [...document.querySelectorAll("[data-spark-level-for]")].filter((n) => document.querySelector(n.dataset.sparkLevelFor) === m);
@@ -1375,7 +1383,7 @@
         offs.forEach((f2) => f2());
         [el, ...linked].forEach((n) => n.style.removeProperty("--spark-level"));
         cv2.remove();
-        if (restore) el.style.position = "";
+        unpin();
       };
     }
   };
@@ -1403,11 +1411,7 @@
       };
       const L = o.links.split("|").map((s) => s.split(">").map((x) => x.trim())).filter((l) => l.length === 2 && l[0] && l[1]).map(([a, b]) => [q(a), q(b)]).filter((l) => l[0] && l[1]);
       if (!L.length) return;
-      let restore = false;
-      if (getComputedStyle(el).position === "static") {
-        el.style.position = "relative";
-        restore = true;
-      }
+      const unpin = relative(el);
       const motion = motionOK(), id = "spark-beam-" + ++uid;
       const svg = mk("svg", { class: "spark-beam__svg", "aria-hidden": "true" });
       svg.style.setProperty("--spark-beam-s", o.speed + "s");
@@ -1427,11 +1431,18 @@
         svg.setAttribute("viewBox", `0 0 ${r.width} ${r.height}`);
         L.forEach(([a, b], i) => {
           const pt = (n) => {
-            const t = n.getBoundingClientRect();
-            return [t.left - r.left + t.width / 2, t.top - r.top + t.height / 2];
+            const t = n.getBoundingClientRect(), w = t.width / 2, h = t.height / 2;
+            return [t.left - r.left + w, t.top - r.top + h, w, h, n];
           };
-          const [ax, ay] = pt(a), [bx, by] = pt(b), p = parts[i];
-          const d = `M${ax},${ay} Q${(ax + bx) / 2},${(ay + by) / 2 - o.curvature} ${bx},${by}`;
+          const A = pt(a), B = pt(b), p = parts[i], qx = (A[0] + B[0]) / 2, qy = (A[1] + B[1]) / 2 - o.curvature;
+          const edge = ([x, y, w, h, n]) => {
+            const dx = qx - x, dy = qy - y, u = Math.abs(dx / w), v = Math.abs(dy / h);
+            const round = Math.abs(w - h) < 1 && parseFloat(getComputedStyle(n).borderTopLeftRadius) >= Math.min(50, w);
+            const k = Math.max(1, round ? Math.hypot(u, v) : Math.max(u, v)) || 1;
+            return [x + dx / k, y + dy / k];
+          };
+          const [ax, ay] = edge(A), [bx, by] = edge(B);
+          const d = `M${ax},${ay} Q${qx},${qy} ${bx},${by}`;
           p.base.setAttribute("d", d);
           p.run && p.run.setAttribute("d", d);
           [["x1", ax], ["y1", ay], ["x2", bx], ["y2", by]].forEach(([k, v]) => p.g.setAttribute(k, v));
@@ -1439,19 +1450,12 @@
       };
       const lay = rafThrottle(layout);
       layout();
-      const offs = [on(window, "resize", lay), onVisible(el, (v) => svg.classList.toggle("is-paused", !v))];
-      let ro;
-      if (typeof ResizeObserver !== "undefined") {
-        ro = new ResizeObserver(lay);
-        ro.observe(el);
-        L.forEach((l) => l.forEach((n) => ro.observe(n)));
-      }
+      const offs = [on(window, "resize", lay), onResize(lay, el, ...L.flat()), onVisible(el, (v) => svg.classList.toggle("is-paused", !v))];
       return () => {
         lay.cancel();
-        ro && ro.disconnect();
         offs.forEach((f2) => f2());
         svg.remove();
-        if (restore) el.style.position = "";
+        unpin();
       };
     }
   };
@@ -1466,11 +1470,7 @@
       if (o.colors.length) st.setProperty("--spark-border-colors", o.colors.join(","));
       if (o.speed > 0) st.setProperty("--spark-border-speed", o.speed + "s");
       if (o.width > 0) st.setProperty("--spark-border-width", o.width + "px");
-      let restorePos = false;
-      if (getComputedStyle(el).position === "static") {
-        st.position = "relative";
-        restorePos = true;
-      }
+      const unpin = relative(el);
       const ok = motionOK();
       if (!ok) cl.add("is-static");
       const gated = o.loading === "click";
@@ -1514,7 +1514,7 @@
         offs.forEach((f2) => f2());
         clearTimeout(t);
         if (busy) restoreAria();
-        if (restorePos) st.position = "";
+        unpin();
         cl.remove("is-paused", "is-static", "is-loading");
         el.removeAttribute("aria-busy");
         ["--spark-border-colors", "--spark-border-speed", "--spark-border-width"].forEach((p) => st.removeProperty(p));
@@ -1743,10 +1743,10 @@
         label = n;
         text.append(n);
         if (old && motionOK()) {
-          const o2 = { duration: 400, easing: "cubic-bezier(.22,1,.36,1)", fill: "both" };
-          n.animate([{ transform: "translateY(100%)", opacity: 0 }, { transform: "none", opacity: 1 }], o2);
+          const o22 = { duration: 400, easing: "cubic-bezier(.22,1,.36,1)", fill: "both" };
+          n.animate([{ transform: "translateY(100%)", opacity: 0 }, { transform: "none", opacity: 1 }], o22);
           old.style.position = "absolute";
-          old.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-100%)", opacity: 0 }], o2).onfinish = () => old.remove();
+          old.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-100%)", opacity: 0 }], o22).onfinish = () => old.remove();
         } else if (old) old.remove();
       };
       const pick2 = () => set(secs.filter((s) => seen.has(s)).pop() || null);
@@ -1878,8 +1878,7 @@
         el.classList.add("spark-compare-vertical");
         input.setAttribute("aria-orientation", "vertical");
       }
-      const pos = el.style.position, setPos = getComputedStyle(el).position === "static";
-      if (setPos) el.style.position = "relative";
+      const unpin = relative(el);
       after.before(clip);
       clip.appendChild(after);
       el.append(input, handle);
@@ -1923,7 +1922,7 @@
         handle.remove();
         el.classList.remove("spark-compare-vertical", "is-dragging");
         el.style.removeProperty("--spark-pos");
-        if (setPos) el.style.position = pos;
+        unpin();
       };
     }
   };
@@ -2394,12 +2393,9 @@
       if (o.blur) s.setProperty("--spark-dim-blur", o.blur + "px");
       el.classList.add("spark-dim-on");
       const fine = finePointer();
-      let cur = null, pv = null, restorePos = false, ptr = 0, shown2 = "";
+      let cur = null, pv = null, unpin, ptr = 0, shown2 = "";
       if (o.preview && fine && motionOK()) {
-        if (getComputedStyle(el).position === "static") {
-          el.style.position = "relative";
-          restorePos = true;
-        }
+        unpin = relative(el);
         pv = document.createElement("div");
         pv.className = "spark-dim__preview";
         pv.setAttribute("aria-hidden", "true");
@@ -2495,7 +2491,7 @@
         saved[0] ? s.setProperty("--spark-dim-opacity", saved[0]) : s.removeProperty("--spark-dim-opacity");
         saved[1] ? s.setProperty("--spark-dim-blur", saved[1]) : s.removeProperty("--spark-dim-blur");
         pv && pv.remove();
-        if (restorePos) el.style.position = "";
+        unpin && unpin();
       };
     }
   };
@@ -2506,13 +2502,10 @@
     selector: ".spark-direction",
     defaults: { fill: "edge" },
     init(el, o) {
-      let restorePos = false;
+      let unpin;
       const fill = !/^(false|off|0|none)$/.test(o.fill), circle = o.fill === "circle";
       if (fill) {
-        if (getComputedStyle(el).position === "static") {
-          el.style.position = "relative";
-          restorePos = true;
-        }
+        unpin = relative(el);
         el.classList.add("spark-direction-fill");
       }
       const edge = (e) => {
@@ -2560,7 +2553,7 @@
         el.removeAttribute("data-spark-from");
         el.style.removeProperty("--spark-x");
         el.style.removeProperty("--spark-y");
-        if (restorePos) el.style.position = "";
+        unpin && unpin();
       };
     }
   };
@@ -3400,19 +3393,13 @@
     selector: ".spark-glitch",
     defaults: { trigger: "always", text: "" },
     init(el, o) {
-      const hadText = el.hasAttribute("data-spark-text"), prev = el.getAttribute("data-spark-text");
-      el.setAttribute("data-spark-text", o.text || (el.textContent || "").replace(/\s+/g, " ").trim());
-      let restorePos = false;
-      if (getComputedStyle(el).position === "static") {
-        el.style.position = "relative";
-        restorePos = true;
-      }
+      const undo = setAttr(el, "data-spark-text", o.text || (el.textContent || "").replace(/\s+/g, " ").trim());
+      const unpin = relative(el);
       if (motionOK()) el.classList.add("spark-glitch-on");
       return () => {
         el.classList.remove("spark-glitch-on");
-        if (restorePos) el.style.position = "";
-        if (hadText) el.setAttribute("data-spark-text", prev);
-        else el.removeAttribute("data-spark-text");
+        unpin();
+        undo();
       };
     }
   };
@@ -3424,11 +3411,7 @@
     lazy: true,
     defaults: { dots: 1200, speed: 0.2, markers: [], color: "", tilt: 0.3, drag: true },
     init(el, o) {
-      let restore = 0;
-      if (getComputedStyle(el).position === "static") {
-        el.style.position = "relative";
-        restore = 1;
-      }
+      const unpin = relative(el);
       const cv2 = document.createElement("canvas"), c = cv2.getContext("2d"), col = o.color || themeColor(el);
       cv2.className = "spark-globe__canvas";
       cv2.setAttribute("aria-hidden", "true");
@@ -3529,22 +3512,17 @@
         };
         offs.push(on(cv2, "pointerup", up), on(cv2, "pointercancel", up));
       }
-      let ro;
-      if (typeof ResizeObserver !== "undefined") {
-        ro = new ResizeObserver(() => {
-          if (el.clientWidth !== w || el.clientHeight !== h) size();
-        });
-        ro.observe(el);
-      }
+      offs.push(onResize(() => {
+        if (el.clientWidth !== w || el.clientHeight !== h) size();
+      }, el));
       go();
       return () => {
         cancelAnimationFrame(raf2);
         raf2 = 0;
         vis = false;
         offs.forEach((f2) => f2());
-        ro && ro.disconnect();
         cv2.remove();
-        if (restore) el.style.position = "";
+        unpin();
       };
     }
   };
@@ -3598,6 +3576,7 @@
       const setup = () => {
         if (!pinned()) {
           el.classList.add("spark-hscroll-native");
+          off.push(setAttr(track, "tabindex", track.getAttribute("tabindex") || 0));
           return;
         }
         pin = document.createElement("div");
@@ -3610,11 +3589,7 @@
         track.style.willChange = "transform";
         saveH = el.style.height;
         measure()();
-        if (typeof ResizeObserver !== "undefined") {
-          const ro = new ResizeObserver(() => measure()());
-          ro.observe(track);
-          off.push(() => ro.disconnect());
-        }
+        off.push(onResize(() => measure()(), track));
         stop = onScroll((y, vh) => {
           const wm = innerWidth !== W || vh - o.offset !== H ? measure() : null;
           const top = el.getBoundingClientRect().top;
@@ -3671,6 +3646,7 @@
       if (single) {
         frame = document.createElement("span");
         frame.className = "spark-kenburns__frame";
+        frame.style.borderRadius = getComputedStyle(el).borderRadius;
         el.parentNode.insertBefore(frame, el);
         frame.appendChild(el);
         host = frame;
@@ -4449,11 +4425,10 @@
         track.style.animationDuration = Math.max(1, w / Math.max(1, o.speed)) + "s";
       };
       build2();
-      const ro = typeof ResizeObserver !== "undefined" && new ResizeObserver(build2);
-      ro && (ro.observe(el), ro.observe(g));
+      const stopSize = onResize(build2, el, g);
       const stop = onVisible(el, (v) => el.classList.toggle("is-paused", !v));
       return () => {
-        ro && ro.disconnect();
+        stopSize();
         stop();
         kids.forEach((k) => el.insertBefore(k, track));
         track.remove();
@@ -4606,15 +4581,11 @@
             play();
             b.hidden = true;
           });
-          let restore = false;
-          if (getComputedStyle(el).position === "static") {
-            el.style.position = "relative";
-            restore = true;
-          }
+          const unpin = relative(el);
           el.appendChild(b);
           undo.push(() => {
             b.remove();
-            if (restore) el.style.position = "";
+            unpin();
           });
         }
       } else if (hover) {
@@ -4836,12 +4807,9 @@
     defaults: { every: 6e3, anim: "shake", times: 0, delay: 3e3, stop: "click", dot: false },
     init(el, o) {
       const offs = [];
-      let dot2, restorePos = null;
+      let dot2, unpin;
       if (o.dot) {
-        if (getComputedStyle(el).position === "static") {
-          el.style.position = "relative";
-          restorePos = true;
-        }
+        unpin = relative(el);
         dot2 = document.createElement("span");
         dot2.className = "spark-nudge__dot";
         dot2.setAttribute("aria-hidden", "true");
@@ -4849,7 +4817,7 @@
       }
       if (!motionOK()) return () => {
         if (dot2) dot2.remove();
-        if (restorePos) el.style.position = "";
+        unpin && unpin();
       };
       const kf = BUILTIN.includes(o.anim) ? "spark-nudge-" + o.anim : o.anim.startsWith("spark-") ? o.anim : "spark-" + o.anim;
       let timer = 0, count = 0, vis = false, stopped = false;
@@ -4909,7 +4877,7 @@
         offs.forEach((f2) => f2());
         clear();
         if (dot2) dot2.remove();
-        if (restorePos) el.style.position = "";
+        unpin && unpin();
       };
     }
   };
@@ -5129,11 +5097,7 @@
       shape: "circle"
     },
     init(el, o) {
-      let restorePos = false;
-      if (getComputedStyle(el).position === "static") {
-        el.style.position = "relative";
-        restorePos = true;
-      }
+      const unpin = relative(el);
       const cv2 = document.createElement("canvas");
       cv2.className = "spark-particles__canvas";
       cv2.setAttribute("aria-hidden", "true");
@@ -5260,21 +5224,16 @@
           }));
         }
       }
-      let ro;
-      if (typeof ResizeObserver !== "undefined") {
-        ro = new ResizeObserver(() => {
-          if (el.clientWidth !== w || el.clientHeight !== h) seed();
-        });
-        ro.observe(el);
-      }
+      offs.push(onResize(() => {
+        if (el.clientWidth !== w || el.clientHeight !== h) seed();
+      }, el));
       return () => {
         cancelAnimationFrame(raf2);
         raf2 = 0;
         vis = false;
         offs.forEach((f2) => f2());
-        ro && ro.disconnect();
         cv2.remove();
-        if (restorePos) el.style.position = "";
+        unpin();
       };
     }
   };
@@ -5428,8 +5387,7 @@
       const img = el.tagName === "IMG" ? el : el.querySelector("img");
       if (!img || !motionOK()) return;
       const host = img.parentElement;
-      const restorePos = getComputedStyle(host).position === "static";
-      if (restorePos) host.style.position = "relative";
+      const unpin = relative(host);
       const hover = o.trigger === "hover";
       const cv2 = document.createElement("canvas"), tiny = document.createElement("canvas");
       cv2.className = "spark-pixelate__canvas";
@@ -5515,19 +5473,18 @@
       };
       if (img.complete) img.naturalWidth ? start() : fail();
       else offs.push(on(img, "load", start, { once: true }), on(img, "error", fail, { once: true }));
-      const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => {
+      const stopSize = onResize(() => {
         shown2 = -1;
         ready && p > 1e-3 && draw2();
-      }) : null;
-      ro && ro.observe(img);
+      }, img);
       return () => {
         offs.forEach((f2) => f2());
         stop && stop();
-        ro && ro.disconnect();
+        stopSize();
         cancelAnimationFrame(raf2);
         cv2.remove();
         img.style.opacity = prevOpacity;
-        if (restorePos) host.style.position = "";
+        unpin();
       };
     }
   };
@@ -5538,14 +5495,7 @@
     selector: ".spark-popout",
     defaults: { depth: 20, tilt: 8, mode: "both" },
     init(el, o) {
-      let restorePos = false;
-      if (getComputedStyle(el).position === "static") {
-        el.style.position = "relative";
-        restorePos = true;
-      }
-      const undoPos = () => {
-        if (restorePos) el.style.position = "";
-      };
+      const undoPos = relative(el);
       const bg = el.querySelector(":scope > .spark-popout__bg");
       if (!bg || !motionOK()) return undoPos;
       const ptr = finePointer() && o.mode !== "scroll", scr = o.mode !== "pointer";
@@ -5742,16 +5692,16 @@
       live2.setAttribute("aria-live", "polite");
       live2.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
       el.append(live2);
-      const setAttr = (n, k, v) => {
+      const setAttr2 = (n, k, v) => {
         const had = n.getAttribute(k);
         n.setAttribute(k, v);
         if (!undo.some((u) => u.n === n && u.k === k)) undo.push({ n, k, had });
       };
       const group = btns.length && btns[0].parentElement;
-      if (group && !group.hasAttribute("role")) setAttr(group, "role", "radiogroup");
+      if (group && !group.hasAttribute("role")) setAttr2(group, "role", "radiogroup");
       btns.forEach((b) => {
-        if (!b.hasAttribute("role")) setAttr(b, "role", "radio");
-        if (!b.hasAttribute("type") && b.tagName === "BUTTON") setAttr(b, "type", "button");
+        if (!b.hasAttribute("role")) setAttr2(b, "role", "radio");
+        if (!b.hasAttribute("type") && b.tagName === "BUTTON") setAttr2(b, "type", "button");
       });
       const bIdx = (b) => {
         const v = b.dataset.sparkPeriod;
@@ -6034,11 +5984,7 @@
       if (!n) return;
       const calm = !motionOK();
       const undo = [snap(el, ["role", "aria-roledescription", "aria-label", "tabindex"])];
-      let restorePos = false;
-      if (getComputedStyle(el).position === "static") {
-        el.style.position = "relative";
-        restorePos = true;
-      }
+      const unpin = relative(el);
       el.classList.add("is-reel");
       if (calm) el.classList.add("is-manual");
       el.setAttribute("role", "group");
@@ -6207,7 +6153,7 @@
         undo.reverse().forEach((f2) => f2());
         el.classList.remove("is-reel", "is-manual", "is-paused", "is-first");
         el.style.removeProperty("--spark-dir");
-        if (restorePos) el.style.position = "";
+        unpin();
       };
     }
   };
@@ -6222,13 +6168,13 @@
       const group = staggerGroup(el);
       let delay = o.delay;
       if (group) delay += stagger(group, ".spark-reveal", el);
-      const prevDelay = el.style.getPropertyValue("--spark-delay");
-      if (delay) el.style.setProperty("--spark-delay", delay + "ms");
-      el.setAttribute("data-spark-anim", o.reveal);
+      const undoDelay = setVar(el, "--spark-delay", delay && delay + "ms");
+      const undo = setAttr(el, "data-spark-anim", o.reveal);
       el.classList.add("spark-reveal-pending");
-      const offEnd = on(el, "transitionend", (e) => {
+      const end = (e) => {
         if (e.target === el && el.classList.contains("is-in") && o.once) el.classList.remove("spark-reveal-pending");
-      });
+      };
+      const offs = ["transitionend", "animationend"].map((t) => on(el, t, end));
       let stop = () => {
       };
       stop = onVisible(el, (vis, e) => {
@@ -6240,11 +6186,10 @@
       }, "0px", [0, o.threshold, 0.5, 1]);
       return () => {
         stop();
-        offEnd();
+        offs.forEach((f2) => f2());
         el.classList.remove("spark-reveal-pending", "is-in");
-        el.removeAttribute("data-spark-anim");
-        if (prevDelay) el.style.setProperty("--spark-delay", prevDelay);
-        else el.style.removeProperty("--spark-delay");
+        undo();
+        undoDelay();
       };
     }
   };
@@ -6258,11 +6203,8 @@
       if (!motionOK()) return;
       if (o.color) el.style.setProperty("--spark-ripple-color", o.color);
       el.style.setProperty("--spark-ripple-dur", o.duration + "ms");
-      let restorePos = false, clip = null;
-      if (getComputedStyle(el).position === "static") {
-        el.style.position = "relative";
-        restorePos = true;
-      }
+      let clip = null;
+      const unpin = relative(el);
       const getClip = () => {
         if (!clip) {
           clip = document.createElement("span");
@@ -6299,7 +6241,7 @@
         offs.forEach((f2) => f2());
         clip && clip.remove();
         clip = null;
-        if (restorePos) el.style.position = "";
+        unpin();
         el.style.removeProperty("--spark-ripple-color");
         el.style.removeProperty("--spark-ripple-dur");
       };
@@ -6512,7 +6454,7 @@
         v ? seen.add(a) : seen.delete(a);
         const hit = items.find((i) => seen.has(i[0]));
         if (hit) set(hit[0]);
-      }, `-${o.offset}px 0px -55% 0px`));
+      }, `${-o.offset}px 0px -55% 0px`));
       const restore = (t) => {
         if (!tabbed.has(t)) return;
         const p = tabbed.get(t);
@@ -6607,7 +6549,7 @@
       const anim = motionOK(), video = el.tagName === "VIDEO";
       const host = document.createElement("div");
       host.className = "spark-sequence__track";
-      let canvas, ctx2, ro, parent, saved, pin, saveH = "", dead = false, pump = () => {
+      let canvas, ctx2, stopSize, parent, saved, pin, saveH = "", dead = false, pump = () => {
       }, stop;
       const loading = /* @__PURE__ */ new Set();
       const prog = (r, vh) => Math.min(1, Math.max(0, -r.top / (r.height - vh || 1)));
@@ -6719,10 +6661,8 @@
           canvas.height = Math.max(1, Math.round(r.height * d));
           draw2();
         };
-        if (typeof ResizeObserver !== "undefined") {
-          ro = new ResizeObserver(size);
-          ro.observe(pin);
-        } else size();
+        size();
+        stopSize = onResize(size, pin);
         const goto = (p) => {
           want = Math.min(n - 1, Math.max(0, Math.round(p * (n - 1))));
           pump();
@@ -6737,7 +6677,7 @@
       return () => {
         dead = true;
         stop && stop();
-        ro && ro.disconnect();
+        stopSize && stopSize();
         loading.forEach((im) => {
           im.onload = im.onerror = null;
           im.src = "";
@@ -7253,11 +7193,7 @@
     defaults: { count: 10, color: "", sizeMin: 8, sizeMax: 18, speed: 1, shape: "star" },
     init(el, o) {
       if (!motionOK()) return;
-      let restore = false;
-      if (getComputedStyle(el).position === "static") {
-        el.style.position = "relative";
-        restore = true;
-      }
+      const unpin = relative(el);
       const layer = document.createElement("span");
       layer.className = "spark-sparkles__layer";
       layer.setAttribute("aria-hidden", "true");
@@ -7283,7 +7219,7 @@
       return () => {
         offs.forEach((f2) => f2());
         layer.remove();
-        if (restore) el.style.position = "";
+        unpin();
       };
     }
   };
@@ -7362,7 +7298,7 @@
       pieces.append(frag);
       el.textContent = "";
       el.append(sr, pieces);
-      el.setAttribute("data-spark-effect", o.effect);
+      const undo = setAttr(el, "data-spark-effect", o.effect);
       st.setProperty("--spark-split-stagger", o.stagger + "ms");
       st.setProperty("--spark-split-dur", o.duration + "ms");
       el.classList.add(wave2 ? "spark-split-wave" : "spark-split-pending");
@@ -7374,7 +7310,7 @@
       return () => {
         stop();
         el.innerHTML = saved;
-        el.removeAttribute("data-spark-effect");
+        undo();
         el.classList.remove("spark-split-pending", "spark-split-wave", "is-in");
         st.removeProperty("--spark-split-stagger");
         st.removeProperty("--spark-split-dur");
@@ -7389,11 +7325,7 @@
     defaults: { size: 240, color: "", opacity: 0.18, border: false },
     init(el, o) {
       if (!finePointer()) return;
-      let restorePos = false;
-      if (getComputedStyle(el).position === "static") {
-        el.style.position = "relative";
-        restorePos = true;
-      }
+      const unpin = relative(el);
       el.classList.add("is-spot");
       el.style.setProperty("--spark-size", o.size + "px");
       el.style.setProperty("--spark-spot-o", o.opacity);
@@ -7414,7 +7346,7 @@
         move.cancel();
         ["--spark-x", "--spark-y", "--spark-size", "--spark-spot-o", "--spark-spot"].forEach((v) => el.style.removeProperty(v));
         el.classList.remove("is-lit", "is-spot", "spark-spotlight--border");
-        if (restorePos) el.style.position = "";
+        unpin();
       };
     }
   };
@@ -7468,15 +7400,14 @@
       const stopV = onVisible(el, (v, e) => {
         const r = e.boundingClientRect;
         el.classList.toggle("is-stuck", !!r && e.intersectionRatio < 1 && r.top <= o.offset + 1);
-      }, `-${o.offset + 1}px 0px 0px 0px`, 1);
+      }, `${-o.offset - 1}px 0px 0px 0px`, 1);
       const hide = o.hide && motionOK(), shrink = o.shrink;
       const anim = hide || shrink;
       if (anim) el.classList.add("spark-sticky-anim");
       let h = el.offsetHeight, last = scrollY;
-      const ro = hide && typeof ResizeObserver !== "undefined" && new ResizeObserver(() => {
+      const stopSize = hide && onResize(() => {
         h = el.offsetHeight;
-      });
-      ro && ro.observe(el);
+      }, el);
       const offF = hide && on(el, "focusin", () => el.classList.remove("is-hidden"));
       const stopS = anim && onScroll((y) => {
         const down = y > last, moved = y !== last, focused = el.contains(document.activeElement);
@@ -7489,7 +7420,7 @@
       return () => {
         stopV();
         stopS && stopS();
-        ro && ro.disconnect();
+        stopSize && stopSize();
         offF && offF();
         el.classList.remove("is-stuck", "is-hidden", "is-shrunk", "spark-sticky-anim");
         el.style.top = top;
@@ -7586,11 +7517,7 @@
     init(el, o) {
       const fine = finePointer(), gy = o.gyro && !fine && "DeviceOrientationEvent" in window;
       if (!(fine || gy) || !motionOK()) return;
-      let restorePos = false;
-      if (getComputedStyle(el).position === "static") {
-        el.style.position = "relative";
-        restorePos = true;
-      }
+      const unpin = relative(el);
       el.style.setProperty("--spark-persp", o.perspective + "px");
       el.style.setProperty("--spark-tscale", o.scale);
       let g = null;
@@ -7669,7 +7596,7 @@
         clearTimeout(settle);
         el.style.willChange = "";
         el.classList.remove("is-tilting", "is-tilt-active");
-        if (restorePos) el.style.position = "";
+        unpin();
         g && g.remove();
       };
     }
@@ -8144,7 +8071,7 @@
       if (o.cursor) vis.append(mk2("spark-typed__cursor"));
       el.textContent = "";
       el.append(sr, vis);
-      el.setAttribute("data-spark-mode", o.mode);
+      const undo = setAttr(el, "data-spark-mode", o.mode);
       let i = 0, n = 0, dir = 1, tm = 0, seen = true;
       const later = (ms2, fn) => {
         clearTimeout(tm);
@@ -8203,7 +8130,7 @@
       return () => {
         stop();
         clearTimeout(tm);
-        el.removeAttribute("data-spark-mode");
+        undo();
         el.innerHTML = saved;
       };
     }
@@ -8217,11 +8144,7 @@
     init(el, o) {
       const img = el.querySelector("img");
       if (!img || !finePointer()) return;
-      let restorePos = false;
-      if (getComputedStyle(el).position === "static") {
-        el.style.position = "relative";
-        restorePos = true;
-      }
+      const unpin = relative(el);
       const inner = o.shape === "inner";
       const lens = document.createElement("div");
       lens.className = "spark-zoom__lens";
@@ -8264,7 +8187,7 @@
         offs.forEach((f2) => f2());
         lens.remove();
         el.classList.remove("spark-zoom-on");
-        if (restorePos) el.style.position = "";
+        unpin();
       };
     }
   };

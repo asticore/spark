@@ -56,7 +56,7 @@ export default {
       return N.map((n, i) => {
         const fill = hasG ? pal[groups.indexOf(n.g)] : `color-mix(in srgb, ${colors[0]} ${Math.round(30 + 70 * n.v / vmax)}%, var(--sh-surface, #fff))`;
         const node = s('circle', { cx: n.px.toFixed(1), cy: n.py.toFixed(1), r: n.r.toFixed(1), fill, class: 'spark-chart__mark spark-chart__fade spark-viz__bubble', style: `--i:${i % 20}` }, cg);
-        if (lab && n.r * 2 > n.label.length * 6.2) { const t = s('text', { x: n.px, y: n.py, class: 'spark-viz__tag', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, cg); t.textContent = n.label; }
+        if (lab && n.r * 2 > n.label.length * 6.4 + 6) { const t = s('text', { x: n.px, y: n.py, class: 'spark-viz__tag', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, cg); t.textContent = n.label; }
         return { x: n.px, y: n.py, label: n.label, series: n.g != null ? String(n.g) : '', value: n.v, node, index: i, hit: (qx, qy) => Math.hypot(qx - n.px, qy - n.py) <= n.r };
       });
     };

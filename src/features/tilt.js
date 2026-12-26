@@ -1,6 +1,7 @@
 /* tilt — 3D tilt toward the pointer.
    <div class="card spark-tilt" data-spark-glare data-spark-max="12">…</div> */
 import { on, onVisible, rafThrottle, motionOK, finePointer } from '../core.js';
+import { relative } from './_dom.js';
 
 export default {
   name: 'tilt',
@@ -9,8 +10,7 @@ export default {
   init(el, o) {
     const fine = finePointer(), gy = o.gyro && !fine && 'DeviceOrientationEvent' in window;
     if (!(fine || gy) || !motionOK()) return;
-    let restorePos = false;
-    if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restorePos = true; }
+    const unpin = relative(el);
     el.style.setProperty('--spark-persp', o.perspective + 'px');
     el.style.setProperty('--spark-tscale', o.scale);
     let g = null;
@@ -73,7 +73,7 @@ export default {
       ['--spark-rx', '--spark-ry', '--spark-persp', '--spark-tscale'].forEach(v => el.style.removeProperty(v));
       clearTimeout(settle); el.style.willChange = '';
       el.classList.remove('is-tilting', 'is-tilt-active');
-      if (restorePos) el.style.position = '';
+      unpin();
       g && g.remove();
     };
   },

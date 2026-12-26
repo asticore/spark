@@ -1,6 +1,7 @@
 /* spotlight — soft glow that follows the pointer inside an element.
    <div class="card spark-spotlight" data-spark-border>…</div> */
 import { on, rafThrottle, finePointer } from '../core.js';
+import { relative } from './_dom.js';
 
 export default {
   name: 'spotlight',
@@ -8,8 +9,7 @@ export default {
   defaults: { size: 240, color: '', opacity: 0.18, border: false },
   init(el, o) {
     if (!finePointer()) return;
-    let restorePos = false;
-    if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restorePos = true; }
+    const unpin = relative(el);
     el.classList.add('is-spot');
     el.style.setProperty('--spark-size', o.size + 'px');
     el.style.setProperty('--spark-spot-o', o.opacity);
@@ -26,7 +26,7 @@ export default {
       offs.forEach(f => f()); move.cancel();
       ['--spark-x', '--spark-y', '--spark-size', '--spark-spot-o', '--spark-spot'].forEach(v => el.style.removeProperty(v));
       el.classList.remove('is-lit', 'is-spot', 'spark-spotlight--border');
-      if (restorePos) el.style.position = '';
+      unpin();
     };
   },
 };

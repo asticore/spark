@@ -2,6 +2,7 @@
    <div class="spark-beam" data-spark-links="#a>#hub|#b>#hub|#hub>#c">…nodes…</div>
    Selectors are scoped to the container. Options: curvature, speed (s), width, color, reverse. */
 import { onVisible, motionOK, on, rafThrottle } from '../core.js';
+import { relative, onResize } from './_dom.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const mk = (t, a, p) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); p && p.appendChild(n); return n; };
@@ -16,8 +17,7 @@ export default {
     const L = o.links.split('|').map(s => s.split('>').map(x => x.trim())).filter(l => l.length === 2 && l[0] && l[1])
       .map(([a, b]) => [q(a), q(b)]).filter(l => l[0] && l[1]);
     if (!L.length) return;
-    let restore = false;
-    if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restore = true; }
+    const unpin = relative(el);
     const motion = motionOK(), id = 'spark-beam-' + ++uid;
     const svg = mk('svg', { class: 'spark-beam__svg', 'aria-hidden': 'true' });
     svg.style.setProperty('--spark-beam-s', o.speed + 's');
@@ -37,18 +37,24 @@ export default {
       const r = el.getBoundingClientRect();
       svg.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
       L.forEach(([a, b], i) => {
-        const pt = n => { const t = n.getBoundingClientRect(); return [t.left - r.left + t.width / 2, t.top - r.top + t.height / 2]; };
-        const [ax, ay] = pt(a), [bx, by] = pt(b), p = parts[i];
-        const d = `M${ax},${ay} Q${(ax + bx) / 2},${(ay + by) / 2 - o.curvature} ${bx},${by}`;
+        const pt = n => { const t = n.getBoundingClientRect(), w = t.width / 2, h = t.height / 2; return [t.left - r.left + w, t.top - r.top + h, w, h, n]; };
+        const A = pt(a), B = pt(b), p = parts[i], qx = (A[0] + B[0]) / 2, qy = (A[1] + B[1]) / 2 - o.curvature;
+        // start and end at the node's edge, not under its label
+        const edge = ([x, y, w, h, n]) => {
+          const dx = qx - x, dy = qy - y, u = Math.abs(dx / w), v = Math.abs(dy / h);
+          const round = Math.abs(w - h) < 1 && parseFloat(getComputedStyle(n).borderTopLeftRadius) >= Math.min(50, w);
+          const k = Math.max(1, round ? Math.hypot(u, v) : Math.max(u, v)) || 1;
+          return [x + dx / k, y + dy / k];
+        };
+        const [ax, ay] = edge(A), [bx, by] = edge(B);
+        const d = `M${ax},${ay} Q${qx},${qy} ${bx},${by}`;
         p.base.setAttribute('d', d); p.run && p.run.setAttribute('d', d);
         [['x1', ax], ['y1', ay], ['x2', bx], ['y2', by]].forEach(([k, v]) => p.g.setAttribute(k, v));
       });
     };
     const lay = rafThrottle(layout);
     layout();
-    const offs = [on(window, 'resize', lay), onVisible(el, v => svg.classList.toggle('is-paused', !v))];
-    let ro;
-    if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(lay); ro.observe(el); L.forEach(l => l.forEach(n => ro.observe(n))); }
-    return () => { lay.cancel(); ro && ro.disconnect(); offs.forEach(f => f()); svg.remove(); if (restore) el.style.position = ''; };
+    const offs = [on(window, 'resize', lay), onResize(lay, el, ...L.flat()), onVisible(el, v => svg.classList.toggle('is-paused', !v))];
+    return () => { lay.cancel(); offs.forEach(f => f()); svg.remove(); unpin(); };
   },
 };

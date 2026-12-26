@@ -5,6 +5,7 @@ module.exports = {
   summary: "Density contours: kernel density estimate plus marching squares, drawn as stacked filled bands. Hover a band for its density range; optional point overlay.",
   classes: [["spark-viz-contour", "Renders the contour density from your data."]],
   options: [
+  ['data-spark-data', '', 'JSON (see data format).'],
   [
     'data-spark-thresholds',
     '6',

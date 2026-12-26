@@ -72,7 +72,13 @@
       el.classList.add(...sh ? ["calendar"] : ["spark-calendar--own"]);
       const jsonTag = el.querySelector(':scope > script[type="application/json"]');
       let dead = false, events = [], sel = [null, null], view, focus;
-      const loc = o.locale || void 0;
+      let loc = o.locale.replace(/_/g, "-") || void 0;
+      try {
+        new Intl.DateTimeFormat(loc);
+      } catch (e) {
+        console.warn("[spark] calendar: unknown locale", o.locale);
+        loc = void 0;
+      }
       const mn = parse(o.min), mx = parse(o.max), fd = (Math.round(o.firstDay) % 7 + 7) % 7;
       const [v0, v1] = String(o.value).split("/").map(parse);
       if (v0) sel = [v0, o.range ? v1 || null : null];
@@ -987,6 +993,11 @@
           });
           d.append(sm, list);
           bar.append(d);
+          offs.push(on(d, "toggle", () => {
+            list.style.left = "";
+            const r = list.getBoundingClientRect(), over = r.right - document.documentElement.clientWidth + 8;
+            if (d.open && over > 0) list.style.left = -Math.min(over, Math.max(0, r.left - 8)) + "px";
+          }));
         }
         if (o.csv) {
           const b = mk("button", "btn btn-sm btn-outline spark-table__csv", phrase("Download CSV"));

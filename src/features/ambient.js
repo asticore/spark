@@ -2,6 +2,7 @@
    <section class="spark-ambient" data-spark-mode="orbs" data-spark-color="#6366f1|#ec4899">…</section>
    mode: stars | warp | orbs | waves | snow | leaves | bubbles | grid | flicker | meteors | dots. color: one value or a '|' list (commas outside parentheses ok). */
 import { onVisible, motionOK, finePointer, themeColor, on, add, get } from '../core.js';
+import { relative, onResize } from './_dom.js';
 
 const split = s => {
   const out = []; let d = 0, cur = '';
@@ -133,8 +134,7 @@ export default {
   lazy: true,
   defaults: { mode: 'stars', count: 0, color: '', speed: 1, opacity: 1, interact: true },
   init(el, o) {
-    let restorePos = false;
-    if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restorePos = true; }
+    const unpin = relative(el);
     const cv = document.createElement('canvas');
     cv.className = 'spark-ambient__canvas';
     cv.setAttribute('aria-hidden', 'true');
@@ -187,14 +187,13 @@ export default {
         offs.push(on(window, 'scroll', stale, { passive: true, capture: true }), on(window, 'resize', stale, { passive: true }));
       }
     }
-    let ro;
-    if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(() => { if (el.clientWidth !== w || el.clientHeight !== h) seed(); }); ro.observe(el); }
+    offs.push(onResize(() => { if (el.clientWidth !== w || el.clientHeight !== h) seed(); }, el));
 
     return () => {
       cancelAnimationFrame(raf); raf = 0; vis = false;
-      offs.forEach(f => f()); ro && ro.disconnect();
+      offs.forEach(f => f());
       cv.remove();
-      if (restorePos) el.style.position = '';
+      unpin();
     };
   },
 };

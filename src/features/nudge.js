@@ -2,6 +2,7 @@
    <button class="btn spark-nudge" data-spark-anim="ring" data-spark-dot>🔔</button>
    anim: shake | wobble | ring (built in) or any animate.css name (e.g. pulse, tada, heartbeat). */
 import { onVisible, on, motionOK } from '../core.js';
+import { relative } from './_dom.js';
 
 const BUILTIN = ['shake', 'wobble', 'ring'];
 
@@ -11,14 +12,14 @@ export default {
   defaults: { every: 6000, anim: 'shake', times: 0, delay: 3000, stop: 'click', dot: false },
   init(el, o) {
     const offs = [];
-    let dot, restorePos = null;
+    let dot, unpin;
     if (o.dot) {
-      if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restorePos = true; }
+      unpin = relative(el);
       dot = document.createElement('span');
       dot.className = 'spark-nudge__dot'; dot.setAttribute('aria-hidden', 'true');
       el.append(dot);
     }
-    if (!motionOK()) return () => { if (dot) dot.remove(); if (restorePos) el.style.position = ''; };
+    if (!motionOK()) return () => { if (dot) dot.remove(); unpin && unpin(); };
 
     const kf = BUILTIN.includes(o.anim) ? 'spark-nudge-' + o.anim : o.anim.startsWith('spark-') ? o.anim : 'spark-' + o.anim;
     let timer = 0, count = 0, vis = false, stopped = false;
@@ -44,7 +45,7 @@ export default {
     return () => {
       clearTimeout(timer); offs.forEach(f => f()); clear();
       if (dot) dot.remove();
-      if (restorePos) el.style.position = '';
+      unpin && unpin();
     };
   },
 };

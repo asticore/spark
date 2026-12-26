@@ -83,7 +83,10 @@ export default {
       });
       if (!deco) {
         const up = focus.parent, T = [0, 1, 2].map(i => s('text', { x: cx, y: cy + (i - 1) * 16 - (i ? 0 : 2), 'text-anchor': 'middle', 'dominant-baseline': 'middle', class: i === 1 ? 'spark-chart__value' : 'spark-sb__s' }, g));
-        const set = (a, b, c) => { T[0].textContent = cut(a, rc * 2 - 6); T[1].textContent = cut(b, rc * 2 - 6); T[2].textContent = c; };
+        const small = rc < 34; // no room for three lines: the value alone, if it fits
+        const set = (a, b, c) => {
+          if (small) { T[1].textContent = String(c).length * 7 < rc * 2 - 8 ? c : ''; return; }
+          T[0].textContent = cut(a, rc * 2 - 6); T[1].textContent = cut(b, rc * 2 - 6); T[2].textContent = c; };
         const crumbs = []; for (let n = up; n; n = n.parent) crumbs.unshift(n.name || 'total');
         const reset = () => set(crumbs.join(' › '), focus.name || 'Total', fmt(focus.v));
         ct = { set: m => (m ? set('', m.label, fmt(m.value)) : reset()) };

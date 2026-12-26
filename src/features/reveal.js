@@ -4,6 +4,7 @@
    data-spark-from / -grid / -axis / -ease / -total shape the cascade (see _stagger.js). */
 import { onVisible, motionOK, on } from '../core.js';
 import { stagger, staggerGroup } from './_stagger.js';
+import { setAttr, setVar } from './_dom.js';
 
 export default {
   name: 'reveal',
@@ -14,16 +15,14 @@ export default {
     const group = staggerGroup(el);
     let delay = o.delay;
     if (group) delay += stagger(group, '.spark-reveal', el);
-    const prevDelay = el.style.getPropertyValue('--spark-delay');
-    if (delay) el.style.setProperty('--spark-delay', delay + 'ms');
-    el.setAttribute('data-spark-anim', o.reveal);
+    const undoDelay = setVar(el, '--spark-delay', delay && delay + 'ms');
+    const undo = setAttr(el, 'data-spark-anim', o.reveal);
     el.classList.add('spark-reveal-pending');
 
-    // Once the entrance transition ends, drop the pending class so the element's own
+    // Once the entrance ends, drop the pending class so the element's own
     // hover transforms/transitions (Shine .card, .btn) work normally again.
-    const offEnd = on(el, 'transitionend', e => {
-      if (e.target === el && el.classList.contains('is-in') && o.once) el.classList.remove('spark-reveal-pending');
-    });
+    const end = e => { if (e.target === el && el.classList.contains('is-in') && o.once) el.classList.remove('spark-reveal-pending'); };
+    const offs = ['transitionend', 'animationend'].map(t => on(el, t, end));
     // Ratio threshold, plus a fallback for elements taller than the viewport.
     let stop = () => {};
     stop = onVisible(el, (vis, e) => {
@@ -36,10 +35,10 @@ export default {
 
     return () => {
       stop();
-      offEnd();
+      offs.forEach(f => f());
       el.classList.remove('spark-reveal-pending', 'is-in');
-      el.removeAttribute('data-spark-anim');
-      if (prevDelay) el.style.setProperty('--spark-delay', prevDelay); else el.style.removeProperty('--spark-delay');
+      undo();
+      undoDelay();
     };
   },
 };

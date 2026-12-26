@@ -5,6 +5,7 @@ module.exports = {
   summary: "Hierarchical edge bundling: a radial layout with links drawn as B-splines through shared ancestors. Hover or arrow to a node: outgoing links one color, incoming another.",
   classes: [["spark-viz-bundle", "Renders the edge bundling from your data."]],
   options: [
+  ['data-spark-data', '', 'JSON (see data format).'],
   [
     'data-spark-beta',
     '0.85',
@@ -17,7 +18,7 @@ module.exports = {
   ],
   [
     'data-spark-height',
-    '360',
+    '520',
     'Chart height in px.'
   ],
   [

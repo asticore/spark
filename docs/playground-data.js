@@ -274,7 +274,7 @@ window.SPARK_PLAYGROUND = {
      "type": "bool"
     }
    ],
-   "example": "<div class=\"grid md:grid-cols-2 gap-4 p-4\">\n  <div><img class=\"spark-ascii\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27320%27%20height%3D%27200%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27g%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27white%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27black%27%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27320%27%20height%3D%27200%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%27160%27%20cy%3D%27100%27%20r%3D%2785%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%2785%27%20r%3D%2714%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%2785%27%20r%3D%2714%27%20fill%3D%27black%27%2F%3E%3Cpath%20d%3D%27M110%20125%20Q160%20175%20210%20125%27%20stroke%3D%27black%27%20stroke-width%3D%2710%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E\" alt=\"A smiling face\" data-spark-cols=\"60\" data-spark-color=\"source\" style=\"width:100%\"></div>\n  <div class=\"stack gap-3\"><div class=\"spark-ascii\" data-spark-text=\"SPARK\" data-spark-cols=\"46\" style=\"font-weight:800;font-family:sans-serif\"></div>\n  <img class=\"spark-ascii\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27320%27%20height%3D%27200%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27g%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27white%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27black%27%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27320%27%20height%3D%27200%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%27160%27%20cy%3D%27100%27%20r%3D%2785%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%2785%27%20r%3D%2714%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%2785%27%20r%3D%2714%27%20fill%3D%27black%27%2F%3E%3Cpath%20d%3D%27M110%20125%20Q160%20175%20210%20125%27%20stroke%3D%27black%27%20stroke-width%3D%2710%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E\" alt=\"A smiling face\" data-spark-cols=\"36\" data-spark-chars=\" .oO@\" data-spark-reveal=\"false\" style=\"width:100%\"></div>\n</div>"
+   "example": "<div class=\"grid md:grid-cols-2 gap-4 p-4\">\n  <div><img class=\"spark-ascii\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27320%27%20height%3D%27200%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27g%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27white%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27black%27%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27320%27%20height%3D%27200%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%27160%27%20cy%3D%27100%27%20r%3D%2785%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%2785%27%20r%3D%2714%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%2785%27%20r%3D%2714%27%20fill%3D%27black%27%2F%3E%3Cpath%20d%3D%27M110%20125%20Q160%20175%20210%20125%27%20stroke%3D%27black%27%20stroke-width%3D%2710%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E\" alt=\"A smiling face\" data-spark-cols=\"60\" data-spark-color=\"source\" style=\"width:100%\"></div>\n  <div class=\"stack gap-3\" style=\"min-width:0\"><div class=\"spark-ascii\" data-spark-text=\"SPARK\" data-spark-cols=\"46\" style=\"font-weight:800;font-family:sans-serif\"></div>\n  <img class=\"spark-ascii\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27320%27%20height%3D%27200%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27g%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27white%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27black%27%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27320%27%20height%3D%27200%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%27160%27%20cy%3D%27100%27%20r%3D%2785%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%2785%27%20r%3D%2714%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%2785%27%20r%3D%2714%27%20fill%3D%27black%27%2F%3E%3Cpath%20d%3D%27M110%20125%20Q160%20175%20210%20125%27%20stroke%3D%27black%27%20stroke-width%3D%2710%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E\" alt=\"A smiling face\" data-spark-cols=\"36\" data-spark-chars=\" .oO@\" data-spark-reveal=\"false\" style=\"width:100%\"></div>\n</div>"
   },
   {
    "name": "distort",
@@ -3608,7 +3608,7 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "example": "<div class=\"card p-6 stack\">\n  <p>Add the class to your page root, once per page:</p>\n  <pre><code>&lt;html class=\"spark-transition\" data-spark-style=\"curtain\"&gt;</code></pre>\n  <p class=\"muted\">Clicking same-site links then fades or wipes between pages. Links with <code>target=_blank</code>, modifier keys, #anchors, downloads or <code>data-spark-no-transition</code> are left alone.</p>\n  <a class=\"btn\" href=\"#demo\" data-spark-no-transition>Example link (not animated)</a>\n</div>"
+   "example": "<div class=\"card p-6 stack\">\n  <p>Add the class to your page root, once per page:</p>\n  <pre style=\"overflow-x:auto\"><code>&lt;html class=\"spark-transition\" data-spark-style=\"curtain\"&gt;</code></pre>\n  <p class=\"muted\">Clicking same-site links then fades or wipes between pages. Links with <code>target=_blank</code>, modifier keys, #anchors, downloads or <code>data-spark-no-transition</code> are left alone.</p>\n  <a class=\"btn\" href=\"#demo\" data-spark-no-transition>Example link (not animated)</a>\n</div>"
   },
   {
    "name": "countdown",
@@ -3750,6 +3750,18 @@ window.SPARK_PLAYGROUND = {
      "def": "4",
      "desc": "Bar corner radius.",
      "type": "number"
+    },
+    {
+     "attr": "data-spark-min",
+     "def": "0",
+     "desc": "Lowest value on the axis. Bars start at zero unless you change it.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-grid",
+     "def": "true",
+     "desc": "Gridlines.",
+     "type": "bool"
     },
     {
      "attr": "data-spark-height",
@@ -3987,7 +3999,7 @@ window.SPARK_PLAYGROUND = {
     },
     {
      "attr": "data-spark-height",
-     "def": "220",
+     "def": "260",
      "desc": "Height in px (vertical only; rows size themselves).",
      "type": "number"
     },
@@ -4107,19 +4119,19 @@ window.SPARK_PLAYGROUND = {
     },
     {
      "attr": "data-spark-compact",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "Number formatting.",
      "type": "text"
     },
     {
      "attr": "data-spark-decimals",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "Number formatting.",
      "type": "text"
     },
     {
      "attr": "data-spark-format",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "Number formatting.",
      "type": "text"
     },
@@ -4611,7 +4623,7 @@ window.SPARK_PLAYGROUND = {
     },
     {
      "attr": "data-spark-height",
-     "def": "320",
+     "def": "260",
      "desc": "Chart height in px (0 = element CSS height).",
      "type": "number"
     },
@@ -4984,7 +4996,7 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-dots",
      "def": "true",
-     "desc": "Always-visible dots; false shows them only under the crosshair.",
+     "desc": "Always-visible dots; false shows them only under the crosshair, as does a chart with points less than 8px apart.",
      "type": "bool"
     },
     {
@@ -5122,7 +5134,7 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-show",
      "def": "auto",
-     "desc": "Labels: auto outside with leader lines when there is room · percent inside slices · none.",
+     "desc": "Labels: auto outside with leader lines when there is room (percentages alone when the names don't fit and there is a legend) · percent inside slices · none.",
      "type": "text"
     },
     {
@@ -5145,7 +5157,7 @@ window.SPARK_PLAYGROUND = {
     },
     {
      "attr": "data-spark-height",
-     "def": "320",
+     "def": "300",
      "desc": "Chart height in px (0 = element CSS height).",
      "type": "number"
     },
@@ -6165,19 +6177,19 @@ window.SPARK_PLAYGROUND = {
     },
     {
      "attr": "data-spark-compact",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "Number formatting (format = registered formatter).",
      "type": "text"
     },
     {
      "attr": "data-spark-decimals",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "Number formatting (format = registered formatter).",
      "type": "text"
     },
     {
      "attr": "data-spark-format",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "Number formatting (format = registered formatter).",
      "type": "text"
     },
@@ -6230,6 +6242,12 @@ window.SPARK_PLAYGROUND = {
    ],
    "options": [
     {
+     "attr": "data-spark-data",
+     "def": "",
+     "desc": "Instead of labels: JSON [{\"label\":\"Plan\",\"desc\":\"Pick a bet\"}].",
+     "type": "json"
+    },
+    {
      "attr": "data-spark-labels",
      "def": "",
      "desc": "Step names in order: \"Plan|Build|Measure|Learn\".",
@@ -6244,7 +6262,7 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-center",
      "def": "",
-     "desc": "Label in the middle; \"|\" starts a new line.",
+     "desc": "Label in the middle; \"|\" starts a new line. Left out when the circle is too small for it.",
      "type": "text"
     },
     {
@@ -7083,7 +7101,7 @@ window.SPARK_PLAYGROUND = {
     },
     {
      "attr": "data-spark-height",
-     "def": "",
+     "def": "300, slope: 320",
      "desc": "Chart height in px.",
      "type": "text"
     },
@@ -7107,26 +7125,26 @@ window.SPARK_PLAYGROUND = {
     },
     {
      "attr": "data-spark-compact",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "12.3k style, fixed decimals, or a registered formatter name.",
      "type": "text"
     },
     {
      "attr": "data-spark-decimals",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "12.3k style, fixed decimals, or a registered formatter name.",
      "type": "text"
     },
     {
      "attr": "data-spark-format",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "12.3k style, fixed decimals, or a registered formatter name.",
      "type": "text"
     },
     {
      "attr": "data-spark-legend",
-     "def": "true",
-     "desc": "Turn parts off.",
+     "def": "false",
+     "desc": "Keys that show and hide items.",
      "type": "bool"
     },
     {
@@ -7328,6 +7346,12 @@ window.SPARK_PLAYGROUND = {
    ],
    "options": [
     {
+     "attr": "data-spark-data",
+     "def": "",
+     "desc": "JSON (see data format).",
+     "type": "json"
+    },
+    {
      "attr": "data-spark-thresholds",
      "def": "6",
      "desc": "Number of contour levels (1–12).",
@@ -7461,19 +7485,19 @@ window.SPARK_PLAYGROUND = {
     },
     {
      "attr": "data-spark-compact",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "12.3k style, fixed decimals, or a registered formatter name.",
      "type": "text"
     },
     {
      "attr": "data-spark-decimals",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "12.3k style, fixed decimals, or a registered formatter name.",
      "type": "text"
     },
     {
      "attr": "data-spark-format",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "12.3k style, fixed decimals, or a registered formatter name.",
      "type": "text"
     },
@@ -7520,6 +7544,12 @@ window.SPARK_PLAYGROUND = {
    ],
    "options": [
     {
+     "attr": "data-spark-data",
+     "def": "",
+     "desc": "JSON (see data format).",
+     "type": "json"
+    },
+    {
      "attr": "data-spark-label",
      "def": "true",
      "desc": "Print labels inside circles that fit them.",
@@ -7533,7 +7563,7 @@ window.SPARK_PLAYGROUND = {
     },
     {
      "attr": "data-spark-height",
-     "def": "360",
+     "def": "380",
      "desc": "Chart height in px.",
      "type": "number"
     },
@@ -7580,6 +7610,12 @@ window.SPARK_PLAYGROUND = {
    ],
    "options": [
     {
+     "attr": "data-spark-data",
+     "def": "",
+     "desc": "JSON (see data format).",
+     "type": "json"
+    },
+    {
      "attr": "data-spark-beta",
      "def": "0.85",
      "desc": "Bundling tension 0 (straight) – 1 (tight).",
@@ -7593,7 +7629,7 @@ window.SPARK_PLAYGROUND = {
     },
     {
      "attr": "data-spark-height",
-     "def": "360",
+     "def": "520",
      "desc": "Chart height in px.",
      "type": "number"
     },
@@ -7639,6 +7675,12 @@ window.SPARK_PLAYGROUND = {
     "spark-viz-hexbin"
    ],
    "options": [
+    {
+     "attr": "data-spark-data",
+     "def": "",
+     "desc": "JSON (see data format).",
+     "type": "json"
+    },
     {
      "attr": "data-spark-radius",
      "def": "16",
@@ -7749,31 +7791,31 @@ window.SPARK_PLAYGROUND = {
     },
     {
      "attr": "data-spark-prefix",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "Value formatting.",
      "type": "text"
     },
     {
      "attr": "data-spark-suffix",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "Value formatting.",
      "type": "text"
     },
     {
      "attr": "data-spark-compact",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "Value formatting.",
      "type": "text"
     },
     {
      "attr": "data-spark-decimals",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "Value formatting.",
      "type": "text"
     },
     {
      "attr": "data-spark-format",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "Value formatting.",
      "type": "text"
     },
@@ -7857,9 +7899,9 @@ window.SPARK_PLAYGROUND = {
     },
     {
      "attr": "data-spark-height",
-     "def": "",
+     "def": "320",
      "desc": "Chart height in px.",
-     "type": "text"
+     "type": "number"
     },
     {
      "attr": "data-spark-colors",
@@ -7881,19 +7923,19 @@ window.SPARK_PLAYGROUND = {
     },
     {
      "attr": "data-spark-compact",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "12.3k style, fixed decimals, or a registered formatter name.",
      "type": "text"
     },
     {
      "attr": "data-spark-decimals",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "12.3k style, fixed decimals, or a registered formatter name.",
      "type": "text"
     },
     {
      "attr": "data-spark-format",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "12.3k style, fixed decimals, or a registered formatter name.",
      "type": "text"
     },
@@ -8049,9 +8091,9 @@ window.SPARK_PLAYGROUND = {
     },
     {
      "attr": "data-spark-height",
-     "def": "",
+     "def": "340",
      "desc": "Chart height in px.",
-     "type": "text"
+     "type": "number"
     },
     {
      "attr": "data-spark-colors",
@@ -8073,19 +8115,19 @@ window.SPARK_PLAYGROUND = {
     },
     {
      "attr": "data-spark-compact",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "12.3k style, fixed decimals, or a registered formatter name.",
      "type": "text"
     },
     {
      "attr": "data-spark-decimals",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "12.3k style, fixed decimals, or a registered formatter name.",
      "type": "text"
     },
     {
      "attr": "data-spark-format",
-     "def": "",
+     "def": "false / -1 /",
      "desc": "12.3k style, fixed decimals, or a registered formatter name.",
      "type": "text"
     },
@@ -8131,6 +8173,12 @@ window.SPARK_PLAYGROUND = {
     "spark-viz-voronoi"
    ],
    "options": [
+    {
+     "attr": "data-spark-data",
+     "def": "",
+     "desc": "JSON (see data format).",
+     "type": "json"
+    },
     {
      "attr": "data-spark-radius",
      "def": "3",

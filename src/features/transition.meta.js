@@ -21,7 +21,7 @@ module.exports = {
   examples: [
     { html: `<div class="card p-6 stack">
   <p>Add the class to your page root, once per page:</p>
-  <pre><code>&lt;html class="spark-transition" data-spark-style="curtain"&gt;</code></pre>
+  <pre style="overflow-x:auto"><code>&lt;html class="spark-transition" data-spark-style="curtain"&gt;</code></pre>
   <p class="muted">Clicking same-site links then fades or wipes between pages. Links with <code>target=_blank</code>, modifier keys, #anchors, downloads or <code>data-spark-no-transition</code> are left alone.</p>
   <a class="btn" href="#demo" data-spark-no-transition>Example link (not animated)</a>
 </div>` },

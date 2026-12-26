@@ -1,5 +1,5 @@
 /* chart-treemap — entrance: tiles fade + scale in, staggered (only on first reveal). */
 .spark-chart__plot:not(.is-in) .spark-tm { opacity: 0; }
-.spark-chart__plot.is-in .spark-tm { animation: spark-tm .6s var(--spark-ease, cubic-bezier(.22,1,.36,1)) backwards calc(var(--i, 0) * 35ms); transform-box: fill-box; transform-origin: center; }
+.spark-chart__plot.is-in .spark-tm { animation: spark-tm .6s var(--spark-ease, cubic-bezier(.22,1,.36,1)) backwards min(var(--i, 0) * 35ms, 1.2s); transform-box: fill-box; transform-origin: center; }
 @keyframes spark-tm { from { opacity: 0; transform: scale(.88); } }
 @media (prefers-reduced-motion: reduce) { .spark-chart__plot .spark-tm { animation: none !important; } }

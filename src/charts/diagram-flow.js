@@ -69,7 +69,7 @@ export default {
 
     /* ---------- layout */
     const gridify = (c, cols) => {
-      set(c, 'display', 'grid'); set(c, 'gridTemplateColumns', `repeat(${cols},minmax(0,1fr))`);
+      set(c, 'display', 'grid'); set(c, 'gridTemplateColumns', `repeat(${cols},minmax(min-content,1fr))`);
       set(c, 'justifyItems', 'center'); set(c, 'alignItems', 'center');
     };
     const cell = (n, c, r, cs = 1, rs = 1) => { set(n, 'gridColumn', `${c} / span ${cs}`); set(n, 'gridRow', `${r} / span ${rs}`); };
@@ -183,6 +183,7 @@ export default {
     });
     const attrs = [];
     const setAttr = (n, k, v) => { if (!n.hasAttribute(k)) { n.setAttribute(k, v); attrs.push([n, k]); } };
+    nodes.forEach(n => n.hasAttribute('aria-label') && n.matches('div,span,p') && setAttr(n, 'role', 'group')); // a name needs a role
     setAttr(el, 'role', 'group');
     setAttr(el, 'aria-label', o.title || phrase('Diagram'));
 
@@ -210,7 +211,13 @@ export default {
     const clear = () => { if (hl) { hl = null; apply(); } };
 
     const draw = () => {
-      const r = el.getBoundingClientRect(), ox = r.left + el.clientLeft, oy = r.top + el.clientTop, W = el.clientWidth, H = el.clientHeight;
+      // too narrow for the nodes: scroll sideways instead of squashing them
+      svg.style.inlineSize = '';
+      el.classList.remove('spark-diagram--wide');
+      if (el.scrollWidth > el.clientWidth + 1) el.classList.add('spark-diagram--wide');
+      const wide = el.classList.contains('spark-diagram--wide');
+      const r = el.getBoundingClientRect(), ox = r.left + el.clientLeft - el.scrollLeft, oy = r.top + el.clientTop, W = wide ? el.scrollWidth : el.clientWidth, H = el.clientHeight;
+      if (wide) svg.style.inlineSize = W + 'px';
       const rc = new Map();
       byId.forEach((n, id) => { const q = n.getBoundingClientRect(); rc.set(id, { l: q.left - ox, t: q.top - oy, r: q.right - ox, b: q.bottom - oy, cx: (q.left + q.right) / 2 - ox, cy: (q.top + q.bottom) / 2 - oy }); });
       const cs = getComputedStyle(el);
@@ -225,8 +232,23 @@ export default {
         const sa = h ? (b.cx >= a.cx ? 'r' : 'l') : (b.cy >= a.cy ? 'b' : 't');
         return [sa, OPP[sa]];
       });
+      const route = String(o.route).toLowerCase();
+      const port = (n, side, d) => side === 'r' ? [n.r, n.cy + d] : side === 'l' ? [n.l, n.cy + d] : side === 'b' ? [n.cx + d, n.b] : [n.cx + d, n.t];
+      const elbow = (p1, p2, hz) => { const m = hz ? (p1[0] + p2[0]) / 2 : (p1[1] + p2[1]) / 2; return Math.abs(hz ? p1[1] - p2[1] : p1[0] - p2[0]) < 1 ? [p1, p2] : hz ? [p1, [m, p1[1]], [m, p2[1]], p2] : [p1, [p1[0], m], [p2[0], m], p2]; };
+      /* Orthogonal edges that would run through another node detour around the outside of the nodes they cross
+         (right side for vertical flow, below for horizontal flow), keeping inside the diagram box where it fits. */
+      const blocked = (P, ia, ib) => {
+        const A = rc.get(ia), B = rc.get(ib), within = (q, c) => c.cx > q.l && c.cx < q.r && c.cy > q.t && c.cy < q.b;
+        for (let k = 1; k < P.length; k++) {
+          const x0 = Math.min(P[k - 1][0], P[k][0]), x1 = Math.max(P[k - 1][0], P[k][0]), y0 = Math.min(P[k - 1][1], P[k][1]), y1 = Math.max(P[k - 1][1], P[k][1]);
+          for (const [id, q] of rc) if (id !== ia && id !== ib && !within(q, A) && !within(q, B) && x1 > q.l + 2 && x0 < q.r - 2 && y1 > q.t + 2 && y0 < q.b - 2) return true;
+        }
+        return false;
+      };
+      // detoured edges leave from another side, so they take no room among the ports here
+      const away = edges.map((e, i) => route !== 'straight' && route !== 'curve' && blocked(elbow(port(rc.get(e.a), sides[i][0], 0), port(rc.get(e.b), sides[i][1], 0), /[rl]/.test(sides[i][0])), e.a, e.b));
       const ports = new Map();
-      edges.forEach((e, i) => [[e.a, 0, e.b], [e.b, 1, e.a]].forEach(([id, end, other]) => {
+      edges.forEach((e, i) => away[i] || [[e.a, 0, e.b], [e.b, 1, e.a]].forEach(([id, end, other]) => {
         const k = id + ':' + sides[i][end], o2 = rc.get(other), v = /[rl]/.test(sides[i][end]) ? o2.cy : o2.cx;
         (ports.get(k) || ports.set(k, []).get(k)).push([i, end, v]);
       }));
@@ -255,22 +277,10 @@ export default {
         s('line', { class: 'spark-diagram__lane-sep', x1: pl - 14, x2: pl - 14, y1: 0, y2: H }, g);
       }
       ed.length = 0;
-      const route = String(o.route).toLowerCase();
-      /* Orthogonal edges that would run through another node detour around the outside of the nodes they cross
-         (right side for vertical flow, below for horizontal flow), keeping inside the diagram box where it fits. */
-      const blocked = (P, ia, ib) => {
-        const A = rc.get(ia), B = rc.get(ib), within = (q, c) => c.cx > q.l && c.cx < q.r && c.cy > q.t && c.cy < q.b;
-        for (let k = 1; k < P.length; k++) {
-          const x0 = Math.min(P[k - 1][0], P[k][0]), x1 = Math.max(P[k - 1][0], P[k][0]), y0 = Math.min(P[k - 1][1], P[k][1]), y1 = Math.max(P[k - 1][1], P[k][1]);
-          for (const [id, q] of rc) if (id !== ia && id !== ib && !within(q, A) && !within(q, B) && x1 > q.l + 2 && x0 < q.r - 2 && y1 > q.t + 2 && y0 < q.b - 2) return true;
-        }
-        return false;
-      };
       let lanesUsed = 0;
       edges.forEach((e, i) => {
         const a = rc.get(e.a), b = rc.get(e.b);
         let [sa, sb] = sides[i];
-        const port = (n, side, d) => side === 'r' ? [n.r, n.cy + d] : side === 'l' ? [n.l, n.cy + d] : side === 'b' ? [n.cx + d, n.b] : [n.cx + d, n.t];
         let p1 = port(a, sa, off[i][0]), p2 = port(b, sb, off[i][1]), hz = /[rl]/.test(sa);
         let d;
         if (route === 'straight') d = 'M' + f(p1) + 'L' + f(p2);
@@ -278,9 +288,8 @@ export default {
           const k = Math.max(30, dist(p1, p2) / 2), n1 = NORM[sa], n2 = NORM[sb];
           d = `M${f(p1)}C${f([p1[0] + n1[0] * k, p1[1] + n1[1] * k])} ${f([p2[0] + n2[0] * k, p2[1] + n2[1] * k])} ${f(p2)}`;
         } else {
-          const m = hz ? (p1[0] + p2[0]) / 2 : (p1[1] + p2[1]) / 2;
-          let P = Math.abs(hz ? p1[1] - p2[1] : p1[0] - p2[0]) < 1 ? [p1, p2] : hz ? [p1, [m, p1[1]], [m, p2[1]], p2] : [p1, [p1[0], m], [p2[0], m], p2];
-          if (blocked(P, e.a, e.b)) {
+          let P = elbow(p1, p2, hz);
+          if (away[i] || blocked(P, e.a, e.b)) {
             // detour round the outside of every node the straight route would cross: right of them (vertical flow) or below (horizontal)
             const lo = hz ? Math.min(a.l, b.l) : Math.min(a.t, b.t), hi = hz ? Math.max(a.r, b.r) : Math.max(a.b, b.b);
             const span = [...rc.values()].filter(q => (hz ? q.r > lo && q.l < hi : q.b > lo && q.t < hi));
@@ -315,9 +324,10 @@ export default {
         try { len = line.getTotalLength(); } catch (x) { /* detached */ }
         if (e.label && !isER && len) {
           const m = line.getPointAtLength(len / 2), w = e.label.length * 6.4 + 14;
+          const lx = Math.max(m.x - w / 2 + 8, Math.min(W - w / 2, m.x)); // kept inside the diagram, but never off its line
           const lb = s('g', { class: 'spark-diagram__lbl' }, g);
-          s('rect', { x: m.x - w / 2, y: m.y - 9, width: w, height: 18, rx: 9 }, lb);
-          s('text', { x: m.x, y: m.y }, lb).textContent = e.label;
+          s('rect', { x: lx - w / 2, y: m.y - 9, width: w, height: 18, rx: 9 }, lb);
+          s('text', { x: lx, y: m.y }, lb).textContent = e.label;
         }
         if (o.flow && motionOK() && len) {
           const c = s('circle', { class: 'spark-diagram__dot', r: 3 }, g);
@@ -363,7 +373,7 @@ export default {
       undo.reverse().forEach(([n, k, v]) => (k === 'tabindex' ? n.removeAttribute('tabindex') : put(n, k, v)));
       added.forEach(([n, c]) => n.classList.remove(c));
       nodes.forEach(n => n.classList.remove('is-hl'));
-      el.classList.remove('is-focus');
+      el.classList.remove('is-focus', 'spark-diagram--wide');
       el.style.isolation = iso0;
       if (restore) el.style.position = '';
     };

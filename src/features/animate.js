@@ -4,6 +4,7 @@
    Wrap siblings in .spark-stagger (data-spark-stagger="80") to cascade delays of .spark-scroll/.spark-load items. */
 import { onVisible, motionOK, on } from '../core.js';
 import { stagger, staggerGroup } from './_stagger.js';
+import { setVar } from './_dom.js';
 
 const ENTER = /\bspark-(fade-in|bounce-(in|up|down)|slide-|pop-in|rotate-in|scale-|zoom-in|flip-)/;
 
@@ -14,12 +15,11 @@ export default {
   init(el, o) {
     if (!motionOK()) return;
     const cl = el.classList, st = el.style, offs = [];
-    const prevDelay = st.getPropertyValue('--spark-delay'), prevIter = st.getPropertyValue('--spark-iter');
     let delay = o.delay;
     const group = staggerGroup(el);
     if (group && !cl.contains('spark-click')) delay += stagger(group, '.spark-load,.spark-scroll', el);
-    if (delay) st.setProperty('--spark-delay', delay + 'ms');
-    if (o.repeat) st.setProperty('--spark-iter', o.repeat === 'infinite' || o.repeat === 'loop' ? 'infinite' : parseFloat(o.repeat) || 1);
+    const undo = [setVar(el, '--spark-delay', delay && delay + 'ms'),
+      setVar(el, '--spark-iter', o.repeat && (o.repeat === 'infinite' || o.repeat === 'loop' ? 'infinite' : parseFloat(o.repeat) || 1))];
     const play = () => { cl.remove('spark-anim-pending'); cl.remove('is-playing'); void el.offsetWidth; cl.add('is-playing'); };
     let stop = () => {};
     if (cl.contains('spark-click')) {
@@ -39,8 +39,7 @@ export default {
     return () => {
       stop(); offs.forEach(f => f());
       cl.remove('spark-anim-pending', 'is-playing');
-      if (prevDelay) st.setProperty('--spark-delay', prevDelay); else st.removeProperty('--spark-delay');
-      if (prevIter) st.setProperty('--spark-iter', prevIter); else st.removeProperty('--spark-iter');
+      undo.forEach(f => f());
     };
   },
 };
