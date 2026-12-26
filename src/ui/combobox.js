@@ -124,7 +124,7 @@ export default {
       const was = p.selected;
       p.selected = multi ? !was : true;
       typed = false; sync();
-      if (multi) { if (open) { const i = active, top = list.scrollTop; paint(); mark(Math.min(i, shown.length - 1)); list.scrollTop = top; onScrollNow(); } } else hide();
+      if (multi) { if (open) { const i = active, top = list.scrollTop; paint(); mark(Math.min(i, shown.length - 1)); list.scrollTop = top; onScrollNow(); } } else { hide(); if (document.activeElement === input) input.select(); }
       if (multi || !was) tell();
     };
     const onScrollNow = () => place()(); // tags may have changed the height of the box
@@ -137,6 +137,7 @@ export default {
         if (n) return pick(shown[+n.dataset.i]);
         if (list.contains(e.target) || x.contains(e.target)) return;
         input.focus();
+        if (!multi && !typed) input.select(); // so typing replaces the current choice (Safari drops the selection made on focus)
         if (open && e.target !== input) hide(); else show();
       }),
       on(x, 'click', () => { clear(); input.focus(); }),

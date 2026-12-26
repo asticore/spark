@@ -1837,18 +1837,18 @@
           s("text", { x, y, "text-anchor": anchor, "dominant-baseline": "central", class: cls + " spark-chart__fade", style: `--i:${k}` }, g).textContent = str;
         };
         if (sh !== "none") idx.forEach((i, k) => {
-          const a = G[0][k], len = a.u1 - a.u0, u = (a.u0 + a.u1) / 2, name = data.labels[i], v = V[0](i), first = V[0](idx[0]);
+          const a = G[0][k], len2 = a.u1 - a.u0, u = (a.u0 + a.u1) / 2, name = data.labels[i], v = V[0](i), first = V[0](idx[0]);
           const l2 = fmt(v) + (cmp ? " / " + fmt(V[1](i)) : "") + (conv ? " \xB7 " + pc(first ? v / first * 100 : 0) : "");
           const cw = 2 * Math.min(...G.map((gs) => (gs[k].ea + gs[k].eb) / 2)) * 0.9 - 8;
           const t1 = name.length * 6.8, t2 = l2.length * 6.2;
-          const fit2 = (tw2, th) => sh === "inside" && (hz ? len >= tw2 + 10 && cw >= th + 2 : cw >= tw2 && len >= th + 2);
+          const fit2 = (tw2, th) => sh === "inside" && (hz ? len2 >= tw2 + 10 && cw >= th + 2 : cw >= tw2 && len2 >= th + 2);
           const lines = fit2(Math.max(t1, t2), 30) ? 2 : fit2(t1, 14) ? 1 : 0;
           const [x, y] = P(u, 0), e = ext(k, u);
           if (lines) {
             txt(x, y - (lines > 1 ? 7 : 0), "spark-fn-t", name, k);
             if (lines > 1) txt(x, y + 8, "spark-fn-t spark-fn-2", l2, k);
           } else if (hz) {
-            const m = Math.max(4, Math.floor((len + gp) / 6.4)), by = cy + W / 2;
+            const m = Math.max(4, Math.floor((len2 + gp) / 6.4)), by = cy + W / 2;
             s("line", { x1: x, x2: x, y1: cy + e + 3, y2: by + 3, class: "spark-fn-l spark-chart__fade", style: `--i:${k}` }, g);
             txt(x, by + 12, "spark-chart__value", cut2(name, m), k);
             txt(x, by + 25, "spark-fn-s", cut2(l2, m), k);
@@ -1945,8 +1945,8 @@
         }
         if (deco || rad) return marks;
         if (gauge && o.needle) {
-          const len = R - ring - 4;
-          s("path", { d: `M${cx - 3.5},${cy}L${cx},${cy - len}L${cx + 3.5},${cy}Z`, class: "spark-gauge-needle", style: `transform-origin:${cx}px ${cy}px;--a:${a0 + sw * p(v)}rad` }, g);
+          const len2 = R - ring - 4;
+          s("path", { d: `M${cx - 3.5},${cy}L${cx},${cy - len2}L${cx + 3.5},${cy}Z`, class: "spark-gauge-needle", style: `transform-origin:${cx}px ${cy}px;--a:${a0 + sw * p(v)}rad` }, g);
           s("circle", { cx, cy, r: 6, class: "spark-gauge-hub" }, g);
         }
         if (text) {
@@ -2163,8 +2163,8 @@
     defaults: { ...COMMON, area: false, smooth: true, dots: true, stacked: false, stream: false, grid: true, min: "", zoom: false },
     init(el, o) {
       const draw = ({ g, w, h, data: d0, visible: v0, colors, fmt, deco, view }) => {
-        const [za, zb] = idxRange(view, d0.labels.length), cut4 = (a) => view ? a.slice(za, zb + 1) : a;
-        const data = view ? { ...d0, labels: cut4(d0.labels) } : d0, visible = view ? v0.map((sr) => ({ ...sr, values: cut4(sr.values) })) : v0;
+        const [za, zb] = idxRange(view, d0.labels.length), cut5 = (a) => view ? a.slice(za, zb + 1) : a;
+        const data = view ? { ...d0, labels: cut5(d0.labels) } : d0, visible = view ? v0.map((sr) => ({ ...sr, values: cut5(sr.values) })) : v0;
         const n = data.labels.length;
         if (!n || !visible.some((sr) => sr.values.some((v) => v != null))) return [];
         const pad = deco ? { t: 6, r: 0, b: 6, l: 0 } : { t: 12, r: 16, b: 28, l: o.stream ? 8 : 44 };
@@ -2258,17 +2258,22 @@
   };
 
   // src/charts/chart-notes.js
-  var CH = 6.8;
   var ROW = 16;
+  var pen = null;
+  var len = (t) => pen.measureText(t).width + 1;
+  var cut3 = (t, px) => {
+    if (len(t) <= px) return t;
+    while (t.length > 1 && len(t + "\u2026") > px) t = t.slice(0, -1).trimEnd();
+    return t + "\u2026";
+  };
   function place(notes, w) {
-    const fit2 = Math.max(4, Math.floor((w - 8) / CH));
     const all = [...notes].sort((p, q) => p.x - q.x);
     let best;
     for (const mode of [1, 0]) for (let j = Math.min(all.length, 40); j >= 0; j--) {
       const put = [];
       let miss = 0;
       [...all.slice(j), ...all.slice(0, j).reverse()].forEach((m, i) => {
-        const t = m.note.length > fit2 ? m.note.slice(0, fit2 - 1) + "\u2026" : m.note, tw = t.length * CH, lx = m.x;
+        const t = cut3(m.note, w - 8), tw = len(t), lx = m.x;
         const after = lx - 1, before = lx - tw + 1, xs = [i < all.length - j ? before : after, i < all.length - j ? after : before, Math.max(2, Math.min(lx, w - tw - 2))].filter((x2) => x2 >= 1 && x2 + tw <= w - 1).slice(0, 1 + mode * 2);
         const clash = (x2, k2) => put.some((q) => q.k === k2 ? x2 < q.x + q.tw + 8 && q.x < x2 + tw + 8 : q.k < k2 ? lx > q.x - 4 && lx < q.x + q.tw + 4 : q.lx > x2 - 4 && q.lx < x2 + tw + 4);
         let k = 0, x;
@@ -2289,7 +2294,8 @@
     const text = (x, y2, t) => {
       s("text", { x, y: y2 }, top).textContent = t;
     };
-    const cut4 = (t, px) => t.length * CH > px ? t.slice(0, Math.max(1, Math.floor(px / CH) - 1)) + "\u2026" : t;
+    pen = pen || document.createElement("canvas").getContext("2d");
+    pen.font = "600 12px " + getComputedStyle(g).fontFamily;
     const line = (x1, y1, x2, y2, c) => s("line", { x1, y1, x2, y2, class: "spark-chart__" + c }, top);
     const above = (items, base) => {
       const { put, rows: rows2 } = place(items, w);
@@ -2306,12 +2312,12 @@
     else {
       let last = -1e9;
       goals.sort((p, q) => p.at - q.at).forEach((q) => {
-        const ls = [q.t, ax.fmt(q.v)].filter(Boolean).map((t) => cut4(t, limit)), tall = ls.length * 14;
+        const ls = [q.t, ax.fmt(q.v)].filter(Boolean).map((t) => cut3(t, limit)), tall = ls.length * 14;
         line(pad.l, q.at, w - pad.r, q.at, "goal");
         const ty = Math.max(last, q.at - tall / 2);
         ls.forEach((t, i) => {
           text(w - pad.r + (pad.r > 30 ? pad.r : 8), ty + 11 + i * 14, t);
-          tail = Math.max(tail, t.length * CH + (pad.r > 30 ? pad.r : 8) - pad.r);
+          tail = Math.max(tail, len(t) + (pad.r > 30 ? pad.r : 8) - pad.r);
         });
         last = ty + tall + 2;
       });
@@ -2319,9 +2325,9 @@
     const notes = marks.filter((m) => m.note);
     if (ax.hz) notes.forEach((m) => {
       var _a;
-      const t = cut4(m.note, limit), x = ((_a = m.top) != null ? _a : m.x) + 8 + (o.values ? ax.fmt(m.value).length * CH + 10 : 0);
+      const t = cut3(m.note, limit), x = ((_a = m.top) != null ? _a : m.x) + 8 + (o.values ? len(ax.fmt(m.value)) + 10 : 0);
       text(x, m.y + 4, t);
-      tail = Math.max(tail, x + t.length * CH - w);
+      tail = Math.max(tail, x + len(t) - w);
     });
     else rows += above(notes.map((m) => {
       var _a;
@@ -3017,7 +3023,7 @@
     }
   };
   var hgt = (n) => n.kids.length ? 1 + Math.max(...n.kids.map(hgt)) : 0;
-  var cut3 = (t, px) => t.length * 6.2 > px ? t.slice(0, Math.max(1, Math.floor(px / 6.2) - 1)) + "\u2026" : t;
+  var cut4 = (t, px) => t.length * 6.2 > px ? t.slice(0, Math.max(1, Math.floor(px / 6.2) - 1)) + "\u2026" : t;
   var chart_sunburst_default = {
     name: "chart-sunburst",
     selector: ".spark-chart-sunburst",
@@ -3066,7 +3072,7 @@
             let tx = n.name, rot = deg + (deg > 90 && deg < 270 ? 180 : 0);
             if (arc - 8 < tx.length * 6.2 || t < 16) {
               rot = deg - 90 + (am > Math.PI ? 180 : 0);
-              tx = arc >= 13 && t >= 34 ? cut3(tx, t - 10) : "";
+              tx = arc >= 13 && t >= 34 ? cut4(tx, t - 10) : "";
               if (tx.length < 2) tx = "";
             }
             if (tx) s("text", { x, y, "text-anchor": "middle", "dominant-baseline": "middle", transform: `rotate(${rot} ${x} ${y})`, class: "spark-chart__value spark-sb__t" + (anim ? " spark-sbf" : ""), style: `${st};fill:${pct < 75 ? "var(--sh-text,#0f172a)" : "#fff"}` }, g).textContent = tx;
@@ -3099,8 +3105,8 @@
               T[1].textContent = String(c).length * 7 < rc * 2 - 8 ? c : "";
               return;
             }
-            T[0].textContent = cut3(a, rc * 2 - 6);
-            T[1].textContent = cut3(b, rc * 2 - 6);
+            T[0].textContent = cut4(a, rc * 2 - 6);
+            T[1].textContent = cut4(b, rc * 2 - 6);
             T[2].textContent = c;
           };
           const crumbs = [];
@@ -3195,11 +3201,11 @@
         if (!items.length) return [];
         const dates = items.some((x2) => typeof x2.d.start === "string" && !/^-?[\d.]+$/.test(x2.d.start.trim()));
         const pal = palette(el, o, 7);
-        const len = Math.max(...items.map((x2) => {
+        const len2 = Math.max(...items.map((x2) => {
           var _a;
           return String((_a = x2.d.label) != null ? _a : "").length;
         }), ...lanes.map((l) => l.length));
-        const pad = deco ? { t: 4, r: 0, b: 4, l: 0 } : { t: 16, r: 16, b: 28, l: Math.min(Math.max(48, len * 6.5 + 16), w * 0.35) };
+        const pad = deco ? { t: 4, r: 0, b: 4, l: 0 } : { t: 16, r: 16, b: 28, l: Math.min(Math.max(48, len2 * 6.5 + 16), w * 0.35) };
         let lo = Math.min(...items.map((x2) => x2.a)), hi = Math.max(...items.map((x2) => x2.b));
         const pd = (hi - lo) * 0.02 || (dates ? DAY2 : 1);
         lo -= pd;
