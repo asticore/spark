@@ -236,7 +236,7 @@ init();
 | Data | Calendar & date picker | `spark-calendar` `is-selected / is-start / is-end` `has-events` `calendar / calendar-head / calendar-grid / calendar-dow / calendar-day / calendar-dots` | 4.0 KB |
 | Data | Data table | `spark-table` `spark-table__bar` `spark-table__pager` `spark-table__sort` `spark-table__filters` `spark-table__empty` `is-selected` `dt / dt-toolbar / dt-search / dt-pagebar / dt-info / dt-empty / table-wrap / table-sticky-head` | 4.8 KB |
 | Data | File upload box | `spark-upload` `spark-upload__zone` `spark-upload__list` | 3.3 KB |
-| Data | Searchable dropdown | `spark-combobox` `spark-combobox__box / __list` | 4.0 KB |
+| Data | Searchable dropdown | `spark-combobox` `spark-combobox__box / __list` | 4.1 KB |
 | Data | Star rating | `spark-rating` `spark-rating__star` `is-readonly` `rating / rating-input / rating-half` | 1.8 KB |
 | Data | Stepper (multi-step) | `spark-steps` `spark-step` `spark-steps__list / __item / __btn / __num / __title` `spark-steps__bar` `spark-steps__nav / __back / __next` | 2.6 KB |
 | Media | Lottie player | `spark-lottie` `is-ready / is-error` | 1.2 KB |

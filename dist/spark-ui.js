@@ -504,14 +504,16 @@
       offs.push(
         on(box, "mousedown", (e) => {
           if (e.target !== input) e.preventDefault();
+          else if (!multi && document.activeElement !== input) {
+            e.preventDefault();
+            input.focus();
+          }
         }),
-        // keep the focus in the text field
         on(box, "click", (e) => {
           const n = e.target.closest(".spark-combobox__option");
           if (n) return pick(shown[+n.dataset.i]);
           if (list.contains(e.target) || x.contains(e.target)) return;
           input.focus();
-          if (!multi && !typed) input.select();
           if (open && e.target !== input) hide();
           else show();
         }),

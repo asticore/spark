@@ -131,13 +131,15 @@ export default {
     const clear = () => { opts().forEach(p => { p.selected = !multi && isBlank(p); }); typed = false; sync(); if (open) paint(); tell(); };
 
     offs.push(
-      on(box, 'mousedown', e => { if (e.target !== input) e.preventDefault(); }), // keep the focus in the text field
+      on(box, 'mousedown', e => {
+        if (e.target !== input) e.preventDefault(); // keep the focus in the text field
+        else if (!multi && document.activeElement !== input) { e.preventDefault(); input.focus(); } // focus selects the text, so typing replaces it (Safari would drop that selection on release)
+      }),
       on(box, 'click', e => {
         const n = e.target.closest('.spark-combobox__option');
         if (n) return pick(shown[+n.dataset.i]);
         if (list.contains(e.target) || x.contains(e.target)) return;
         input.focus();
-        if (!multi && !typed) input.select(); // so typing replaces the current choice (Safari drops the selection made on focus)
         if (open && e.target !== input) hide(); else show();
       }),
       on(x, 'click', () => { clear(); input.focus(); }),
