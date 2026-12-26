@@ -23,6 +23,7 @@ module.exports = {
     ['--spark-border-color', 'var(--sh-tone, --sh-primary)', 'Single color for trace and glow.'],
     ['--spark-border-width', '2px', 'Ring thickness.'],
     ['--spark-border-speed', '3s', 'Cycle duration.'],
+    ['--spark-border-reach', '14px', 'How far the pulse ring spreads.'],
     ['--spark-border-radius', 'inherit', 'Ring radius (inherits Shine button/card radius).'],
   ],
   examples: [

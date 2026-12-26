@@ -5,6 +5,7 @@ module.exports = {
   summary: "Hexagonal binning of x/y points. Colour is one Shine color mixed toward the surface; the tooltip shows the count. Arrow keys step between bins.",
   classes: [["spark-viz-hexbin", "Renders the hexbin from your data."]],
   options: [
+  ['data-spark-data', '', 'JSON (see data format).'],
   [
     'data-spark-radius',
     '16',

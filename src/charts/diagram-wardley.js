@@ -7,6 +7,10 @@ import { s } from './_lib.js';
 import { motionOK, rafThrottle, phrase } from '../core.js';
 
 const EDGE4 = [0, .17, .4, .7, 1];
+const fitText = (t, w, ch) => { // "Product (+ rental)" -> "Product" -> "Prod…"
+  const max = Math.floor(w / ch), a = t.length > max ? t.replace(/\s*\(.*$/, '') : t;
+  return a.length > max ? a.slice(0, Math.max(1, max - 1)) + '…' : a;
+};
 const c01 = v => { const n = parseFloat(v); return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0; };
 
 export default {
@@ -44,11 +48,13 @@ export default {
       const defs = s('defs', {}, svg);
       const mk = s('marker', { id: uid, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
       s('path', { d: 'M0,1 L10,5 L0,9 z', fill: 'currentColor' }, mk);
+      const mv = mk.cloneNode(true);
+      mv.id = uid + 'm'; mv.setAttribute('class', 'spark-wardley__tip'); defs.appendChild(mv);
       const ax = s('g', { class: 'spark-wardley__axis', 'aria-hidden': 'true' }, svg);
       s('path', { d: `M${pl},${pt}V${pt + ih}H${pl + iw}`, class: 'spark-wardley__line', fill: 'none', 'marker-start': `url(#${uid})`, 'marker-end': `url(#${uid})` }, ax);
       stages.forEach((name, i) => {
         if (i) s('line', { x1: X(bounds[i]), x2: X(bounds[i]), y1: pt, y2: pt + ih, class: 'spark-wardley__stage' }, ax);
-        s('text', { x: X((bounds[i] + bounds[i + 1]) / 2), y: pt + ih + 16, 'text-anchor': 'middle' }, ax).textContent = name;
+        s('text', { x: X((bounds[i] + bounds[i + 1]) / 2), y: pt + ih + 16, 'text-anchor': 'middle', style: W < 420 ? 'font-size:10px' : null }, ax).textContent = fitText(name, (bounds[i + 1] - bounds[i]) * iw, W < 420 ? 5.2 : 6.2);
       });
       s('text', { x: pl + iw, y: H - 4, 'text-anchor': 'end', class: 'spark-wardley__title' }, ax).textContent = phrase(o.xLabel) + ' →';
       const yt = s('text', { x: 12, y: pt + ih / 2, 'text-anchor': 'middle', transform: `rotate(-90 12 ${pt + ih / 2})`, class: 'spark-wardley__title' }, ax);
@@ -63,7 +69,7 @@ export default {
         const dir = Math.sign(c.to - c.e), x1 = X(c.e) + 9 * dir, x2 = X(c.to);
         if (Math.abs(x2 - X(c.e)) < 14) return;
         s('circle', { cx: x2, cy: Y(c.v), r: 6, class: 'spark-wardley__ghost' }, lg);
-        s('line', { x1, y1: Y(c.v), x2: x2 - 8 * dir, y2: Y(c.v), class: 'spark-wardley__move', 'marker-end': `url(#${uid})` }, lg);
+        s('line', { x1, y1: Y(c.v), x2: x2 - 8 * dir, y2: Y(c.v), class: 'spark-wardley__move', 'marker-end': `url(#${uid}m)` }, lg);
       });
       const nodes = comps.map((c, i) => {
         const g = s('g', { class: 'spark-wardley__node', tabindex: 0, role: 'img', style: `--i:${i}`,
@@ -72,7 +78,9 @@ export default {
         const x = X(c.e), y = Y(c.v), right = c.e > .8;
         s('circle', { cx: x, cy: y, r: 6, class: 'spark-wardley__dot' }, g);
         if (c.inertia) s('rect', { x: x + 10, y: y - 9, width: 3, height: 18, class: 'spark-wardley__inertia' }, g);
-        const t = s('text', { x: right ? x - 11 : x + (c.inertia ? 18 : 11), y: y + 4, 'text-anchor': right ? 'end' : 'start' }, g);
+        const moves = c.to != null && c.to !== c.e; // the movement arrow runs beside the dot: put the name above it
+        const under = right && y + 22 < pt + ih; // links arrive from the left: keep the name out of their way
+        const t = s('text', under && !moves ? { x: x + 6, y: y + 20, 'text-anchor': 'end' } : moves ? { x, y: y - 13, 'text-anchor': right ? 'end' : 'middle' } : { x: right ? x - 11 : x + (c.inertia ? 18 : 11), y: y + 4, 'text-anchor': right ? 'end' : 'start' }, g);
         t.textContent = c.name;
         return g;
       });

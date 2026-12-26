@@ -5,6 +5,7 @@
    Types: bars · wave · circle · scope · dots, or any Spark.add('audio-viz', name, (ctx, {freq, time, level, count}, w, h, colors) => …).
    Media must be same-origin, blob:/data: or carry crossOrigin + CORS headers: otherwise the analyser is skipped (the page would go silent). */
 import { on, onVisible, motionOK, themeColor, cssVar, add } from '../core.js';
+import { relative, onResize } from './_dom.js';
 
 const split = s => {
   const out = []; let d = 0, cur = '';
@@ -103,8 +104,7 @@ export default {
     const m = o.for ? document.querySelector(o.for) : el.querySelector('audio,video');
     if (!m || el === m) return console.warn('[spark] audio: media not found', o.for);
     const fn = Spark.get('audio-viz', o.type) || Spark.get('audio-viz', 'bars');
-    let restore = false;
-    if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restore = true; }
+    const unpin = relative(el);
     const cv = document.createElement('canvas');
     cv.className = 'spark-audio__canvas';
     cv.setAttribute('aria-hidden', 'true');
@@ -145,7 +145,7 @@ export default {
       if (!raf) rest();
     };
     size();
-    if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(size); ro.observe(el); offs.push(() => ro.disconnect()); }
+    offs.push(onResize(size, el));
 
     if (!reduce) {
       const onPlay = () => {
@@ -166,7 +166,7 @@ export default {
       offs.forEach(f => f());
       [el, ...linked].forEach(n => n.style.removeProperty('--spark-level'));
       cv.remove();
-      if (restore) el.style.position = '';
+      unpin();
     };
   },
 };

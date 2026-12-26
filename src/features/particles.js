@@ -2,6 +2,7 @@
    <section class="spark-particles" data-spark-links data-spark-interact="connect">…</section>
    color accepts one color or a list separated by '|' (or commas outside parentheses, so rgb()/hsl() work); interact: none | repel | attract | connect. */
 import { onVisible, motionOK, finePointer, themeColor, on, add, get } from '../core.js';
+import { relative, onResize } from './_dom.js';
 
 /* shapes: fn(ctx, size, particle) builds a path centered on 0,0 (feature translates, fills). Extend: add('particle-shape', name, fn) */
 add('particle-shape', {
@@ -41,8 +42,7 @@ export default {
     linkDistance: 110, interact: 'repel', interactRadius: 120, shape: 'circle',
   },
   init(el, o) {
-    let restorePos = false;
-    if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restorePos = true; }
+    const unpin = relative(el);
     const cv = document.createElement('canvas');
     cv.className = 'spark-particles__canvas';
     cv.setAttribute('aria-hidden', 'true');
@@ -132,14 +132,13 @@ export default {
         offs.push(on(el, 'pointerleave', () => { ptr.x = ptr.y = -1e4; rect = null; }));
       }
     }
-    let ro;
-    if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(() => { if (el.clientWidth !== w || el.clientHeight !== h) seed(); }); ro.observe(el); }
+    offs.push(onResize(() => { if (el.clientWidth !== w || el.clientHeight !== h) seed(); }, el));
 
     return () => {
       cancelAnimationFrame(raf); raf = 0; vis = false;
-      offs.forEach(f => f()); ro && ro.disconnect();
+      offs.forEach(f => f());
       cv.remove();
-      if (restorePos) el.style.position = '';
+      unpin();
     };
   },
 };

@@ -19,6 +19,7 @@
     formatter: () => formatter,
     groupLegend: () => groupLegend,
     idxRange: () => idxRange,
+    labelSpots: () => labelSpots,
     linePath: () => linePath,
     linear: () => linear,
     mn: () => mn,
@@ -283,6 +284,15 @@
       });
     }
   }
+  var labelSpots = (ch = 6.8, lh = 13) => {
+    const taken = [];
+    return (x, y, text) => {
+      const r = String(text).length * ch / 2 + 2;
+      if (taken.some((q2) => Math.abs(q2[0] - x) < q2[2] + r && Math.abs(q2[1] - y) < lh)) return false;
+      taken.push([x, y, r]);
+      return true;
+    };
+  };
   var GEO = { rect: ["x", "y", "width", "height"], circle: ["cx", "cy", "r"], line: ["x1", "y1", "x2", "y2"], path: ["d"] };
   var SKIP = ".spark-chart__axis,defs,clipPath,.spark-chart__brush";
   var marksOf = (root) => [...root.querySelectorAll("rect,circle,line,path")].filter((n) => !n.closest(SKIP));
@@ -503,6 +513,7 @@
       const colors = palette(el, o, data.series.length).map((c, i) => data.series[i] && data.series[i].color || c);
       const g = s("g", { class: "spark-chart__plot" + (played ? " is-in" : "") }, svg);
       marks = draw({ el, svg, g, w, h, o, data, visible, hidden, colors, fmt, deco, again, view }) || [];
+      if (marks.length > 1e3) g.classList.add("is-in");
       reset.hidden = !view;
       if (!deco) {
         sr.innerHTML = marks.slice(0, 200).map((m) => {
@@ -536,11 +547,12 @@
     function show(i) {
       var _a;
       if (deco) return;
-      active = i;
-      const m = marks[i];
+      const m = marks[i], was = marks[active];
       if (!m) return hide();
+      active = i;
+      if (was && was.node) was.node.classList.remove("is-active");
       const rel = new Set(m.rel || []);
-      marks.forEach((k, j) => k.node && k.node.classList.toggle("is-dim", j !== i && !rel.has(j) && (m.group == null || k.group !== m.group)));
+      if (marks.length <= 1e3) marks.forEach((k, j) => k.node && k.node.classList.toggle("is-dim", j !== i && !rel.has(j) && (m.group == null || k.group !== m.group)));
       if (m.node) m.node.classList.add("is-active");
       if (draw.onShow) draw.onShow(m);
       if (!o.tooltip) return;
@@ -1087,7 +1099,7 @@
         return N.map((n, i) => {
           const fill = hasG ? pal[groups.indexOf(n.g)] : `color-mix(in srgb, ${colors[0]} ${Math.round(30 + 70 * n.v / vmax)}%, var(--sh-surface, #fff))`;
           const node = s("circle", { cx: n.px.toFixed(1), cy: n.py.toFixed(1), r: n.r.toFixed(1), fill, class: "spark-chart__mark spark-chart__fade spark-viz__bubble", style: `--i:${i % 20}` }, cg);
-          if (lab && n.r * 2 > n.label.length * 6.2) {
+          if (lab && n.r * 2 > n.label.length * 6.4 + 6) {
             const t = s("text", { x: n.px, y: n.py, class: "spark-viz__tag", "text-anchor": "middle", "dominant-baseline": "middle" }, cg);
             t.textContent = n.label;
           }
@@ -2011,7 +2023,7 @@
       let applyHide = () => {
       };
       const gl = groupLegend(el, o, () => applyHide());
-      let S, raf = 0, offPinch = () => {
+      let S, raf = 0, seen = true, resume = null, offPinch = () => {
       }, view = { k: 1, x: 0, y: 0 }, bound = 0, cur;
       const cancel = () => {
         cancelAnimationFrame(raf);
@@ -2154,6 +2166,10 @@
         const still = () => !motionOK() || !o.animate;
         const frame = () => {
           raf = 0;
+          if (!seen) {
+            resume = go;
+            return;
+          }
           tick();
           paint();
           if (S.a > 1e-3 || S.t) raf = requestAnimationFrame(frame);
@@ -2239,8 +2255,16 @@
       };
       draw.radius = 1;
       const stop = chart(el, o, draw);
+      const offSeen = onVisible(el, (v) => {
+        seen = v;
+        if (v && resume) {
+          resume();
+          resume = null;
+        }
+      });
       return () => {
         cancel();
+        offSeen();
         offPinch();
         offData();
         stop();
@@ -2762,10 +2786,17 @@
         const top = deco ? pad.t : pad.t + 6, bot = h - pad.b - 6;
         const Y = sc.max === sc.min ? () => (top + bot) / 2 : linear(flip ? [sc.min, sc.max] : [sc.min, sc.max], flip ? [bot, top] : [top, bot]);
         const mc = Math.max(4, Math.floor(lw / 6.4) - 2);
+        const label = (k, e) => {
+          if (!slope || txt[k][e].length <= mc) return cut(txt[k][e], mc);
+          const v = fmt(items[k].values[ps[e]]), nm = cut(items[k].name, Math.max(3, mc - v.length - 1));
+          return e ? v + " " + nm : nm + " " + v;
+        };
         if (!deco) {
           const ax = s("g", { class: "spark-chart__axis", "aria-hidden": "true" }, g);
+          const every = slope || n < 2 ? 1 : Math.max(1, Math.ceil((Math.max(...ps.map((p) => String(P[p]).length)) * 7 + 8) / (X(1) - X(0))));
           ps.forEach((p, j) => {
             s("line", { x1: X(j), x2: X(j), y1: pad.t - 6, y2: h - pad.b, class: "spark-chart__grid" }, ax);
+            if ((n - 1 - j) % every) return;
             s("text", { x: X(j), y: 12, "text-anchor": slope ? j ? "end" : "start" : "middle", style: "font-weight:600" }, ax).textContent = P[p];
           });
         }
@@ -2784,7 +2815,7 @@
           pts4.forEach((p) => s("circle", { cx: p[0], cy: p[1], r: deco ? 3 : 4.5, fill: colors[it.index], style: "stroke:var(--sh-surface,#fff);stroke-width:2" }, fd));
           if (!deco) [0, n - 1].forEach((j, e) => {
             if (n < 2 && e || !has(j)) return;
-            s("text", { x: X(j) + (e ? 10 : -10), y: ly ? ly[e][k] : Y(val(k, j)), "text-anchor": e ? "start" : "end", "dominant-baseline": "middle", class: "spark-chart__value" }, fd).textContent = cut(txt[k][e], mc);
+            s("text", { x: X(j) + (e ? 10 : -10), y: ly ? ly[e][k] : Y(val(k, j)), "text-anchor": e ? "start" : "end", "dominant-baseline": "middle", class: "spark-chart__value" }, fd).textContent = label(k, e);
           });
           const last = pts4[pts4.length - 1], dl = slope && has(0) && has(1) ? it.values[ps[1]] - it.values[ps[0]] : 0;
           return {

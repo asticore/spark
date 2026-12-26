@@ -2,6 +2,7 @@
    <ul class="spark-dim"><li data-spark-image="a.jpg">Project</li>…</ul>   data-spark-opacity=".35" data-spark-blur="2" data-spark-items=".row" data-spark-preview="false"
    The hovered child gets .is-hovered. Keyboard focus-within works; touch never dims. */
 import { on, finePointer, motionOK } from '../core.js';
+import { relative } from './_dom.js';
 
 const posRef = new WeakMap();
 export default {
@@ -15,9 +16,9 @@ export default {
     if (o.blur) s.setProperty('--spark-dim-blur', o.blur + 'px');
     el.classList.add('spark-dim-on');
     const fine = finePointer();
-    let cur = null, pv = null, restorePos = false, ptr = 0, shown = '';
+    let cur = null, pv = null, unpin, ptr = 0, shown = '';
     if (o.preview && fine && motionOK()) {
-      if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restorePos = true; }
+      unpin = relative(el);
       pv = document.createElement('div');
       pv.className = 'spark-dim__preview';
       pv.setAttribute('aria-hidden', 'true');
@@ -77,7 +78,7 @@ export default {
       saved[0] ? s.setProperty('--spark-dim-opacity', saved[0]) : s.removeProperty('--spark-dim-opacity');
       saved[1] ? s.setProperty('--spark-dim-blur', saved[1]) : s.removeProperty('--spark-dim-blur');
       pv && pv.remove();
-      if (restorePos) el.style.position = '';
+      unpin && unpin();
     };
   },
 };

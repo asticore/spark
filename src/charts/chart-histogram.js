@@ -38,7 +38,7 @@ export default {
           html: `<strong>${esc(label)}</strong><b>${c} value${c === 1 ? '' : 's'}</b>`,
           hit: (px, py) => px >= x0 && px <= x1 && py >= pad.t && py <= h - pad.b };
       });
-      if (curve) s('path', { d: linePath(Array.from({ length: 65 }, (_, i) => { const x = lo + (hi - lo) * i / 64; return [X(x), Y(pdf(x))]; }), false), fill: 'none', stroke: colors[1] || colors[0], 'stroke-width': 2, pathLength: 1, class: 'spark-chart__draw', style: 'pointer-events:none' }, g);
+      if (curve) s('path', { d: linePath(Array.from({ length: 65 }, (_, i) => { const x = lo + (hi - lo) * i / 64; return [X(x), Y(pdf(x))]; }), false), fill: 'none', stroke: o.colors[1] || 'var(--sh-text, #0f172a)', 'stroke-width': 2, pathLength: 1, class: 'spark-chart__draw', style: 'pointer-events:none' }, g);
       return marks;
     };
     draw.radius = 1;

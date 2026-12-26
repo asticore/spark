@@ -1,6 +1,7 @@
 /* marquee — infinite scrolling ticker.
    <div class="spark-marquee" data-spark-speed="60"><span>One</span><span>Two</span>…</div> */
 import { onVisible, motionOK } from '../core.js';
+import { onResize } from './_dom.js';
 
 export default {
   name: 'marquee',
@@ -42,11 +43,10 @@ export default {
       track.style.animationDuration = Math.max(1, w / Math.max(1, o.speed)) + 's';
     };
     build();
-    const ro = typeof ResizeObserver !== 'undefined' && new ResizeObserver(build);
-    ro && (ro.observe(el), ro.observe(g));
+    const stopSize = onResize(build, el, g);
     const stop = onVisible(el, v => el.classList.toggle('is-paused', !v));
     return () => {
-      ro && ro.disconnect(); stop();
+      stopSize(); stop();
       kids.forEach(k => el.insertBefore(k, track));
       track.remove();
       el.classList.remove('spark-marquee--on', 'spark-marquee--pause', 'is-paused');

@@ -1,16 +1,17 @@
 /* direction — direction-aware hover: sets data-spark-from="top|right|bottom|left" and .is-hover so a fill slides in from the entry edge and out toward the exit edge.
    <a class="btn spark-direction">Hover me</a>   data-spark-fill="false" = only set the attributes for your own CSS; "circle" = fill floods as a circle from the pointer entry point (sets --spark-x/--spark-y). Keyboard focus fills from the left. */
 import { on } from '../core.js';
+import { relative } from './_dom.js';
 
 export default {
   name: 'direction',
   selector: '.spark-direction',
   defaults: { fill: 'edge' },
   init(el, o) {
-    let restorePos = false;
+    let unpin;
     const fill = !/^(false|off|0|none)$/.test(o.fill), circle = o.fill === 'circle';
     if (fill) {
-      if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restorePos = true; }
+      unpin = relative(el);
       el.classList.add('spark-direction-fill');
     }
     const edge = e => {
@@ -43,7 +44,7 @@ export default {
       el.classList.remove('is-hover', 'spark-direction-fill', 'spark-direction-snap');
       el.removeAttribute('data-spark-from');
       el.style.removeProperty('--spark-x'); el.style.removeProperty('--spark-y');
-      if (restorePos) el.style.position = '';
+      unpin && unpin();
     };
   },
 };

@@ -6,7 +6,7 @@
 .spark-pie-l { fill: none; stroke: var(--spark-chart-text); stroke-opacity: .45; }
 .spark-chart__plot .spark-pie-arc { transition: transform .2s var(--spark-ease, ease-out), opacity .2s, filter .2s; }
 .spark-chart__plot:not(.is-in) .spark-pie-arc { opacity: 0; transform: scale(.6); }
-.spark-chart__plot.is-in .spark-pie-arc { animation: spark-pie-in .8s var(--spark-ease, cubic-bezier(.22,1,.36,1)) calc(var(--i, 0) * 70ms) backwards; }
+.spark-chart__plot.is-in .spark-pie-arc { animation: spark-pie-in .8s var(--spark-ease, cubic-bezier(.22,1,.36,1)) min(var(--i, 0) * 70ms, 1.2s) backwards; }
 .spark-chart__plot.is-in .spark-pie-arc.is-active { transform: translate(var(--dx), var(--dy)); }
 @keyframes spark-pie-in { from { opacity: 0; transform: scale(.6) rotate(-25deg); } }
 @media (prefers-reduced-motion: reduce) { .spark-pie-arc { animation: none !important; } }

@@ -27,7 +27,7 @@ export default {
       v ? seen.add(a) : seen.delete(a);
       const hit = items.find(i => seen.has(i[0]));
       if (hit) set(hit[0]);
-    }, `-${o.offset}px 0px -55% 0px`));
+    }, `${-o.offset}px 0px -55% 0px`));
     const restore = t => { if (!tabbed.has(t)) return; const p = tabbed.get(t); tabbed.delete(t); p === null ? t.removeAttribute('tabindex') : t.setAttribute('tabindex', p); };
     const off = o.smooth && on(el, 'click', e => {
       const a = e.target.closest && e.target.closest('a[href^="#"]');

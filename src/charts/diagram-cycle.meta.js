@@ -7,9 +7,10 @@ Values are not used; an inline <code>&lt;script type="application/json"&gt;</cod
   summary: 'Numbered steps on a circle joined by curved, flowing arrows, with an optional centre label. Hover or arrow-key through steps for the description; click a step to fire <code>spark:select</code>. The arrow flow stops for reduced motion.',
   classes: [['spark-diagram-cycle', 'Renders a loop diagram from data-spark-labels.']],
   options: [
+    ['data-spark-data', '', 'Instead of labels: JSON [{"label":"Plan","desc":"Pick a bet"}].'],
     ['data-spark-labels', '', 'Step names in order: "Plan|Build|Measure|Learn".'],
     ['data-spark-descriptions', '', 'Tooltip text per step, "a|b|c".'],
-    ['data-spark-center', '', 'Label in the middle; "|" starts a new line.'],
+    ['data-spark-center', '', 'Label in the middle; "|" starts a new line. Left out when the circle is too small for it.'],
     ['data-spark-numbers', 'true', 'Number the steps.'],
     ['data-spark-flow', 'true', 'Animate dashes flowing along the arrows.'],
     ['data-spark-start', '0', 'Angle of step 1 in degrees (0 = top, clockwise).'],

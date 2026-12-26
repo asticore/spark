@@ -2,6 +2,7 @@
    <h2 class="spark-split" data-spark-by="letter" data-spark-effect="fade-up">Hello world</h2>
    Effects: fade · fade-up · blur · slide · wave (looping). Inline markup inside is flattened to text. */
 import { onVisible, motionOK } from '../core.js';
+import { setAttr } from './_dom.js';
 
 export default {
   name: 'split',
@@ -40,7 +41,7 @@ export default {
     pieces.append(frag);
     el.textContent = '';
     el.append(sr, pieces);
-    el.setAttribute('data-spark-effect', o.effect);
+    const undo = setAttr(el, 'data-spark-effect', o.effect);
     st.setProperty('--spark-split-stagger', o.stagger + 'ms');
     st.setProperty('--spark-split-dur', o.duration + 'ms');
     el.classList.add(wave ? 'spark-split-wave' : 'spark-split-pending');
@@ -51,7 +52,7 @@ export default {
     return () => {
       stop();
       el.innerHTML = saved;
-      el.removeAttribute('data-spark-effect');
+      undo();
       el.classList.remove('spark-split-pending', 'spark-split-wave', 'is-in');
       st.removeProperty('--spark-split-stagger'); st.removeProperty('--spark-split-dur');
     };

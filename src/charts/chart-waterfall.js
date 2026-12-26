@@ -1,6 +1,6 @@
 /* chart-waterfall — running-total bars: values are deltas, data-spark-totals marks which bars are totals.
    <div class="spark-chart-waterfall" data-spark-data="100,30,-20,15,-10,0" data-spark-labels="Start|Sales|Refunds|Upsell|Costs|End" data-spark-totals="0|5"></div> */
-import { COMMON, chart, nice, linear, band, axes, s, esc } from './_lib.js';
+import { COMMON, chart, nice, linear, band, axes, s, esc, labelSpots } from './_lib.js';
 import { cssVar, phrase } from '../core.js';
 
 export default {
@@ -32,13 +32,14 @@ export default {
       const b = band(n, [pad.l, w - pad.r], 0.3);
       if (!deco) axes(g, { w, h, pad, y, ticks: sc.ticks, labels: data.labels, x: i => b.x(i) + b.bw / 2, fmt, grid: o.grid, rotate: b.step < 44 });
       if (o.connectors && !deco) bars.slice(1).forEach((k, i) => s('line', { x1: b.x(i) + b.bw, x2: b.x(i + 1), y1: y(bars[i].to), y2: y(bars[i].to), class: 'spark-chart__fade spark-wf__c', style: `--i:${i}` }, g));
+      const free = labelSpots();
       return bars.map((k, i) => {
         if (k.none) return { x: b.x(i) + b.bw / 2, y: y(k.to), label: data.labels[i], value: null, index: i, skip: true };
         const col = k.isT ? cT : k.v < 0 ? cD : cU, y0 = y(k.from), y1 = y(k.to), top = Math.min(y0, y1), bh = Math.max(1, Math.abs(y1 - y0));
         const node = s('rect', { x: b.x(i), y: top, width: b.bw, height: bh, rx: Math.min(o.radius, b.bw / 2, bh / 2), fill: col, class: 'spark-chart__mark spark-chart__grow', style: `--i:${i}` }, g);
         if (o.values && !deco && b.bw > 18) {
-          const up = k.isT || k.v >= 0;
-          s('text', { x: b.x(i) + b.bw / 2, y: up ? top - 6 : top + bh + 13, 'text-anchor': 'middle', class: 'spark-chart__value spark-chart__fade', style: `--i:${i}` }, g).textContent = k.isT ? fmt(k.d) : sg(k.v);
+          const up = k.isT || k.v >= 0, tx = k.isT ? fmt(k.d) : sg(k.v), ty = up ? top - 6 : top + bh + 13;
+          if (free(b.x(i) + b.bw / 2, ty, tx)) s('text', { x: b.x(i) + b.bw / 2, y: ty, 'text-anchor': 'middle', class: 'spark-chart__value spark-chart__fade', style: `--i:${i}` }, g).textContent = tx;
         }
         return {
           x: b.x(i) + b.bw / 2, y: top, label: data.labels[i], value: k.d, node, index: i,

@@ -2,6 +2,7 @@
    <span class="spark-typed" data-spark-words="fast|light|accessible">fast</span>
    modes: type (default) · fade · slide. Reduced motion: static first word. */
 import { onVisible, motionOK } from '../core.js';
+import { setAttr } from './_dom.js';
 
 export default {
   name: 'typed',
@@ -18,7 +19,7 @@ export default {
     if (o.cursor) vis.append(mk('spark-typed__cursor'));
     el.textContent = '';
     el.append(sr, vis);
-    el.setAttribute('data-spark-mode', o.mode);
+    const undo = setAttr(el, 'data-spark-mode', o.mode);
     let i = 0, n = 0, dir = 1, tm = 0, seen = true;
     const later = (ms, fn) => { clearTimeout(tm); tm = setTimeout(fn, ms); };
     const swap = () => {
@@ -46,6 +47,6 @@ export default {
     if (type) n = words[0].length;
     later(o.pause, () => { if (type) { dir = -1; } tick(); });
     const stop = onVisible(el, v => { const was = seen; seen = v; if (!v) clearTimeout(tm); else if (!was) later(o.pause, () => { if (type && dir > 0 && n >= words[i].length) dir = -1; tick(); }); });
-    return () => { stop(); clearTimeout(tm); el.removeAttribute('data-spark-mode'); el.innerHTML = saved; };
+    return () => { stop(); clearTimeout(tm); undo(); el.innerHTML = saved; };
   },
 };

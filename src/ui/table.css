@@ -15,6 +15,8 @@
 .spark-table__sort::after { content: "\2195"; opacity: .35; font-size: .85em; }
 [aria-sort="ascending"] > .spark-table__sort::after { content: "\2191"; opacity: 1; }
 [aria-sort="descending"] > .spark-table__sort::after { content: "\2193"; opacity: 1; }
+/* Shine draws its own arrow on th[aria-sort]; the button already has one */
+.spark-table th[aria-sort]:has(> .spark-table__sort)::after { content: none; }
 .spark-table__sel { width: 2.25rem; }
 .spark-table__filters th { font-weight: 400; padding-top: 0; }
 .spark-table__filters .input { width: 100%; min-width: 4rem; }

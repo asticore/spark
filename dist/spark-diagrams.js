@@ -19,6 +19,7 @@
     formatter: () => formatter,
     groupLegend: () => groupLegend,
     idxRange: () => idxRange,
+    labelSpots: () => labelSpots,
     linePath: () => linePath,
     linear: () => linear,
     mn: () => mn,
@@ -283,6 +284,15 @@
       });
     }
   }
+  var labelSpots = (ch = 6.8, lh = 13) => {
+    const taken = [];
+    return (x, y, text) => {
+      const r = String(text).length * ch / 2 + 2;
+      if (taken.some((q) => Math.abs(q[0] - x) < q[2] + r && Math.abs(q[1] - y) < lh)) return false;
+      taken.push([x, y, r]);
+      return true;
+    };
+  };
   var GEO = { rect: ["x", "y", "width", "height"], circle: ["cx", "cy", "r"], line: ["x1", "y1", "x2", "y2"], path: ["d"] };
   var SKIP = ".spark-chart__axis,defs,clipPath,.spark-chart__brush";
   var marksOf = (root) => [...root.querySelectorAll("rect,circle,line,path")].filter((n) => !n.closest(SKIP));
@@ -503,6 +513,7 @@
       const colors = palette(el, o, data.series.length).map((c, i) => data.series[i] && data.series[i].color || c);
       const g = s("g", { class: "spark-chart__plot" + (played ? " is-in" : "") }, svg);
       marks = draw({ el, svg, g, w, h, o, data, visible, hidden, colors, fmt, deco, again, view }) || [];
+      if (marks.length > 1e3) g.classList.add("is-in");
       reset.hidden = !view;
       if (!deco) {
         sr.innerHTML = marks.slice(0, 200).map((m) => {
@@ -536,11 +547,12 @@
     function show(i) {
       var _a;
       if (deco) return;
-      active = i;
-      const m = marks[i];
+      const m = marks[i], was = marks[active];
       if (!m) return hide();
+      active = i;
+      if (was && was.node) was.node.classList.remove("is-active");
       const rel = new Set(m.rel || []);
-      marks.forEach((k, j) => k.node && k.node.classList.toggle("is-dim", j !== i && !rel.has(j) && (m.group == null || k.group !== m.group)));
+      if (marks.length <= 1e3) marks.forEach((k, j) => k.node && k.node.classList.toggle("is-dim", j !== i && !rel.has(j) && (m.group == null || k.group !== m.group)));
       if (m.node) m.node.classList.add("is-active");
       if (draw.onShow) draw.onShow(m);
       if (!o.tooltip) return;
@@ -948,8 +960,8 @@
       const draw = ({ g, w, h, data, deco }) => {
         const L = data.labels, n = L.length;
         if (!n) return [];
-        const D = descs(raw), pal = palette(el, o, n), nr = deco ? 12 : 20;
-        const lw = deco ? 0 : Math.min(120, w * 0.24), top = deco ? 0 : 22;
+        const D = descs(raw), pal = palette(el, o, n), small = !deco && w < 360, nr = deco ? 12 : small ? 15 : 20;
+        const lw = deco ? 0 : Math.min(120, w * (small ? 0.2 : 0.24)), top = deco ? 0 : 22;
         const R = Math.max(24, Math.min(w / 2 - nr - lw - 6, h / 2 - nr - top));
         const cx = w / 2, cy = h / 2, a0 = o.start * Math.PI / 180, step = Math.PI * 2 / n;
         const ang = (i) => a0 + i * step;
@@ -957,9 +969,10 @@
         if (!deco) {
           s("circle", { cx, cy, r: R, fill: "none", class: "spark-chart__grid spark-chart__fade" }, g);
           if (o.center) {
-            const ls = String(o.center).split("|");
-            const t = s("text", { x: cx, y: cy - (ls.length - 1) * 9, "text-anchor": "middle", class: "spark-chart__value spark-cyc__c spark-chart__fade" }, g);
-            ls.forEach((l, q) => {
+            const ls = String(o.center).split("|").flatMap((l) => wrap(l.trim(), Math.max(6, Math.floor((R - nr - 6) * 2 / 8.2))));
+            const room = (R - nr - 4) * 2, fits = ls.length * 18 <= room && Math.max(...ls.map((l) => l.length)) * 7.6 <= room;
+            const t = fits && s("text", { x: cx, y: cy - (ls.length - 1) * 9, "text-anchor": "middle", class: "spark-chart__value spark-cyc__c spark-chart__fade" }, g);
+            if (fits) ls.forEach((l, q) => {
               const sp = s("tspan", { x: cx, dy: q ? 18 : 0, "dominant-baseline": "middle" }, t);
               sp.textContent = l.trim();
             });
@@ -1236,7 +1249,7 @@
       addCls(el, "spark-diagram");
       const gridify = (c, cols) => {
         set(c, "display", "grid");
-        set(c, "gridTemplateColumns", `repeat(${cols},minmax(0,1fr))`);
+        set(c, "gridTemplateColumns", `repeat(${cols},minmax(min-content,1fr))`);
         set(c, "justifyItems", "center");
         set(c, "alignItems", "center");
       };
@@ -1390,6 +1403,7 @@
           attrs.push([n, k]);
         }
       };
+      nodes.forEach((n) => n.hasAttribute("aria-label") && n.matches("div,span,p") && setAttr(n, "role", "group"));
       setAttr(el, "role", "group");
       setAttr(el, "aria-label", o.title || phrase("Diagram"));
       const svg = s("svg", { class: "spark-diagram__svg", "aria-hidden": "true" });
@@ -1425,7 +1439,12 @@
         }
       };
       const draw = () => {
-        const r = el.getBoundingClientRect(), ox = r.left + el.clientLeft, oy = r.top + el.clientTop, W = el.clientWidth, H = el.clientHeight;
+        svg.style.inlineSize = "";
+        el.classList.remove("spark-diagram--wide");
+        if (el.scrollWidth > el.clientWidth + 1) el.classList.add("spark-diagram--wide");
+        const wide = el.classList.contains("spark-diagram--wide");
+        const r = el.getBoundingClientRect(), ox = r.left + el.clientLeft - el.scrollLeft, oy = r.top + el.clientTop, W = wide ? el.scrollWidth : el.clientWidth, H = el.clientHeight;
+        if (wide) svg.style.inlineSize = W + "px";
         const rc = /* @__PURE__ */ new Map();
         byId.forEach((n, id) => {
           const q = n.getBoundingClientRect();
@@ -1441,8 +1460,23 @@
           const sa = h ? b.cx >= a.cx ? "r" : "l" : b.cy >= a.cy ? "b" : "t";
           return [sa, OPP[sa]];
         });
+        const route = String(o.route).toLowerCase();
+        const port = (n, side, d) => side === "r" ? [n.r, n.cy + d] : side === "l" ? [n.l, n.cy + d] : side === "b" ? [n.cx + d, n.b] : [n.cx + d, n.t];
+        const elbow = (p1, p2, hz) => {
+          const m = hz ? (p1[0] + p2[0]) / 2 : (p1[1] + p2[1]) / 2;
+          return Math.abs(hz ? p1[1] - p2[1] : p1[0] - p2[0]) < 1 ? [p1, p2] : hz ? [p1, [m, p1[1]], [m, p2[1]], p2] : [p1, [p1[0], m], [p2[0], m], p2];
+        };
+        const blocked = (P, ia, ib) => {
+          const A = rc.get(ia), B = rc.get(ib), within = (q, c) => c.cx > q.l && c.cx < q.r && c.cy > q.t && c.cy < q.b;
+          for (let k = 1; k < P.length; k++) {
+            const x0 = Math.min(P[k - 1][0], P[k][0]), x1 = Math.max(P[k - 1][0], P[k][0]), y0 = Math.min(P[k - 1][1], P[k][1]), y1 = Math.max(P[k - 1][1], P[k][1]);
+            for (const [id, q] of rc) if (id !== ia && id !== ib && !within(q, A) && !within(q, B) && x1 > q.l + 2 && x0 < q.r - 2 && y1 > q.t + 2 && y0 < q.b - 2) return true;
+          }
+          return false;
+        };
+        const away = edges.map((e, i) => route !== "straight" && route !== "curve" && blocked(elbow(port(rc.get(e.a), sides[i][0], 0), port(rc.get(e.b), sides[i][1], 0), /[rl]/.test(sides[i][0])), e.a, e.b));
         const ports = /* @__PURE__ */ new Map();
-        edges.forEach((e, i) => [[e.a, 0, e.b], [e.b, 1, e.a]].forEach(([id, end, other]) => {
+        edges.forEach((e, i) => away[i] || [[e.a, 0, e.b], [e.b, 1, e.a]].forEach(([id, end, other]) => {
           const k = id + ":" + sides[i][end], o2 = rc.get(other), v = /[rl]/.test(sides[i][end]) ? o2.cy : o2.cx;
           (ports.get(k) || ports.set(k, []).get(k)).push([i, end, v]);
         }));
@@ -1483,20 +1517,10 @@
           s("line", { class: "spark-diagram__lane-sep", x1: pl - 14, x2: pl - 14, y1: 0, y2: H }, g);
         }
         ed.length = 0;
-        const route = String(o.route).toLowerCase();
-        const blocked = (P, ia, ib) => {
-          const A = rc.get(ia), B = rc.get(ib), within = (q, c) => c.cx > q.l && c.cx < q.r && c.cy > q.t && c.cy < q.b;
-          for (let k = 1; k < P.length; k++) {
-            const x0 = Math.min(P[k - 1][0], P[k][0]), x1 = Math.max(P[k - 1][0], P[k][0]), y0 = Math.min(P[k - 1][1], P[k][1]), y1 = Math.max(P[k - 1][1], P[k][1]);
-            for (const [id, q] of rc) if (id !== ia && id !== ib && !within(q, A) && !within(q, B) && x1 > q.l + 2 && x0 < q.r - 2 && y1 > q.t + 2 && y0 < q.b - 2) return true;
-          }
-          return false;
-        };
         let lanesUsed = 0;
         edges.forEach((e, i) => {
           const a = rc.get(e.a), b = rc.get(e.b);
           let [sa, sb] = sides[i];
-          const port = (n, side, d2) => side === "r" ? [n.r, n.cy + d2] : side === "l" ? [n.l, n.cy + d2] : side === "b" ? [n.cx + d2, n.b] : [n.cx + d2, n.t];
           let p1 = port(a, sa, off[i][0]), p2 = port(b, sb, off[i][1]), hz = /[rl]/.test(sa);
           let d;
           if (route === "straight") d = "M" + f(p1) + "L" + f(p2);
@@ -1504,9 +1528,8 @@
             const k = Math.max(30, dist(p1, p2) / 2), n1 = NORM[sa], n2 = NORM[sb];
             d = `M${f(p1)}C${f([p1[0] + n1[0] * k, p1[1] + n1[1] * k])} ${f([p2[0] + n2[0] * k, p2[1] + n2[1] * k])} ${f(p2)}`;
           } else {
-            const m = hz ? (p1[0] + p2[0]) / 2 : (p1[1] + p2[1]) / 2;
-            let P = Math.abs(hz ? p1[1] - p2[1] : p1[0] - p2[0]) < 1 ? [p1, p2] : hz ? [p1, [m, p1[1]], [m, p2[1]], p2] : [p1, [p1[0], m], [p2[0], m], p2];
-            if (blocked(P, e.a, e.b)) {
+            let P = elbow(p1, p2, hz);
+            if (away[i] || blocked(P, e.a, e.b)) {
               const lo = hz ? Math.min(a.l, b.l) : Math.min(a.t, b.t), hi = hz ? Math.max(a.r, b.r) : Math.max(a.b, b.b);
               const span = [...rc.values()].filter((q) => hz ? q.r > lo && q.l < hi : q.b > lo && q.t < hi);
               const far = Math.max(...span.map((q) => hz ? q.b : q.r)), near = Math.min(...span.map((q) => hz ? q.t : q.l)), room = hz ? H : W, lane = 16 + 9 * lanesUsed++;
@@ -1549,9 +1572,10 @@
           }
           if (e.label && !isER && len) {
             const m = line.getPointAtLength(len / 2), w = e.label.length * 6.4 + 14;
+            const lx = Math.max(m.x - w / 2 + 8, Math.min(W - w / 2, m.x));
             const lb = s("g", { class: "spark-diagram__lbl" }, g);
-            s("rect", { x: m.x - w / 2, y: m.y - 9, width: w, height: 18, rx: 9 }, lb);
-            s("text", { x: m.x, y: m.y }, lb).textContent = e.label;
+            s("rect", { x: lx - w / 2, y: m.y - 9, width: w, height: 18, rx: 9 }, lb);
+            s("text", { x: lx, y: m.y }, lb).textContent = e.label;
           }
           if (o.flow && motionOK() && len) {
             const c = s("circle", { class: "spark-diagram__dot", r: 3 }, g);
@@ -1621,7 +1645,7 @@
         undo.reverse().forEach(([n, k, v]) => k === "tabindex" ? n.removeAttribute("tabindex") : put(n, k, v));
         added.forEach(([n, c]) => n.classList.remove(c));
         nodes.forEach((n) => n.classList.remove("is-hl"));
-        el.classList.remove("is-focus");
+        el.classList.remove("is-focus", "spark-diagram--wide");
         el.style.isolation = iso0;
         if (restore) el.style.position = "";
       };
@@ -2740,6 +2764,7 @@
         apply(anim && play);
       };
       layout(false);
+      if (W > cw) root.scrollLeft = top.x + top.w / 2 - cw / 2;
       let stopVis = () => {
       };
       if (play) {
@@ -2863,6 +2888,10 @@
 
   // src/charts/diagram-wardley.js
   var EDGE4 = [0, 0.17, 0.4, 0.7, 1];
+  var fitText = (t, w, ch) => {
+    const max = Math.floor(w / ch), a = t.length > max ? t.replace(/\s*\(.*$/, "") : t;
+    return a.length > max ? a.slice(0, Math.max(1, max - 1)) + "\u2026" : a;
+  };
   var c01 = (v) => {
     const n = parseFloat(v);
     return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0;
@@ -2911,11 +2940,15 @@
         const defs2 = s("defs", {}, svg);
         const mk = s("marker", { id: uid5, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs2);
         s("path", { d: "M0,1 L10,5 L0,9 z", fill: "currentColor" }, mk);
+        const mv = mk.cloneNode(true);
+        mv.id = uid5 + "m";
+        mv.setAttribute("class", "spark-wardley__tip");
+        defs2.appendChild(mv);
         const ax = s("g", { class: "spark-wardley__axis", "aria-hidden": "true" }, svg);
         s("path", { d: `M${pl},${pt2}V${pt2 + ih}H${pl + iw}`, class: "spark-wardley__line", fill: "none", "marker-start": `url(#${uid5})`, "marker-end": `url(#${uid5})` }, ax);
         stages.forEach((name, i) => {
           if (i) s("line", { x1: X(bounds[i]), x2: X(bounds[i]), y1: pt2, y2: pt2 + ih, class: "spark-wardley__stage" }, ax);
-          s("text", { x: X((bounds[i] + bounds[i + 1]) / 2), y: pt2 + ih + 16, "text-anchor": "middle" }, ax).textContent = name;
+          s("text", { x: X((bounds[i] + bounds[i + 1]) / 2), y: pt2 + ih + 16, "text-anchor": "middle", style: W < 420 ? "font-size:10px" : null }, ax).textContent = fitText(name, (bounds[i + 1] - bounds[i]) * iw, W < 420 ? 5.2 : 6.2);
         });
         s("text", { x: pl + iw, y: H - 4, "text-anchor": "end", class: "spark-wardley__title" }, ax).textContent = phrase(o.xLabel) + " \u2192";
         const yt = s("text", { x: 12, y: pt2 + ih / 2, "text-anchor": "middle", transform: `rotate(-90 12 ${pt2 + ih / 2})`, class: "spark-wardley__title" }, ax);
@@ -2929,7 +2962,7 @@
           const dir = Math.sign(c.to - c.e), x1 = X(c.e) + 9 * dir, x2 = X(c.to);
           if (Math.abs(x2 - X(c.e)) < 14) return;
           s("circle", { cx: x2, cy: Y(c.v), r: 6, class: "spark-wardley__ghost" }, lg);
-          s("line", { x1, y1: Y(c.v), x2: x2 - 8 * dir, y2: Y(c.v), class: "spark-wardley__move", "marker-end": `url(#${uid5})` }, lg);
+          s("line", { x1, y1: Y(c.v), x2: x2 - 8 * dir, y2: Y(c.v), class: "spark-wardley__move", "marker-end": `url(#${uid5}m)` }, lg);
         });
         const nodes = comps.map((c, i) => {
           const g = s("g", {
@@ -2943,7 +2976,9 @@
           const x = X(c.e), y = Y(c.v), right = c.e > 0.8;
           s("circle", { cx: x, cy: y, r: 6, class: "spark-wardley__dot" }, g);
           if (c.inertia) s("rect", { x: x + 10, y: y - 9, width: 3, height: 18, class: "spark-wardley__inertia" }, g);
-          const t = s("text", { x: right ? x - 11 : x + (c.inertia ? 18 : 11), y: y + 4, "text-anchor": right ? "end" : "start" }, g);
+          const moves = c.to != null && c.to !== c.e;
+          const under = right && y + 22 < pt2 + ih;
+          const t = s("text", under && !moves ? { x: x + 6, y: y + 20, "text-anchor": "end" } : moves ? { x, y: y - 13, "text-anchor": right ? "end" : "middle" } : { x: right ? x - 11 : x + (c.inertia ? 18 : 11), y: y + 4, "text-anchor": right ? "end" : "start" }, g);
           t.textContent = c.name;
           return g;
         });

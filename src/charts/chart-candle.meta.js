@@ -15,7 +15,7 @@ Rows where close &ge; open are drawn green, others red. <code>data-spark-volume<
     ['data-spark-volume', 'false', 'Volume bars in the bottom 20% of the plot.'],
     ['data-spark-colors', 'success / danger', 'Override as "up|down".'],
     ['data-spark-prefix / suffix', '', 'Value formatting, e.g. "$".'],
-    ['data-spark-compact / decimals / format', '', 'Number formatting.'],
+    ['data-spark-compact / decimals / format', 'false / -1 /', 'Number formatting.'],
     ['data-spark-height', '260', 'Chart height in px.'],
     ['data-spark-tooltip / animate / grid', 'true', 'Turn parts off.'],
     ['data-spark-background', 'false', 'Decorative: fills the element behind its content.'],

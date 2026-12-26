@@ -1,7 +1,7 @@
 /* chart-venn — area-proportional Venn diagram for 2 or 3 sets.
    <div class="spark-chart-venn" data-spark-data='[{"sets":["Design"],"size":12},{"sets":["Dev"],"size":10},{"sets":["Design","Dev"],"size":4}]'></div>
    A one-set entry is that set's total size; a multi-set entry is the size of the overlap. */
-import { COMMON, chart, palette, s, mx, mn } from './_lib.js';
+import { COMMON, chart, palette, s, mx, mn, labelSpots } from './_lib.js';
 import { on } from '../core.js';
 
 let uid = 0;
@@ -123,7 +123,8 @@ export default {
         r.node = s('circle', { cx: c[a].x, cy: c[a].y, r: c[a].r, 'clip-path': cp(0, b), class: 'spark-chart__mark spark-venn__x' }, host);
       });
       if (!deco) {
-        const txt = (x, y, cls, str, i, dy) => { const t = s('text', { x, y: y + (dy || 0), 'text-anchor': 'middle', 'dominant-baseline': 'middle', class: cls + ' spark-chart__fade', style: `--i:${i}` }, g); t.textContent = str; };
+        const free = labelSpots(7.2, 15);
+        const txt = (x, y, cls, str, i, dy) => { if (!free(x, y + (dy || 0), str)) return; const t = s('text', { x, y: y + (dy || 0), 'text-anchor': 'middle', 'dominant-baseline': 'middle', class: cls + ' spark-chart__fade', style: `--i:${i}` }, g); t.textContent = str; };
         c.forEach((q, i) => {
           const oth = c.filter((_, j) => j !== i), mx = oth.reduce((a, p) => a + p.x, 0) / (oth.length || 1), my = oth.reduce((a, p) => a + p.y, 0) / (oth.length || 1);
           const dx = q.x - mx, dy = q.y - my, l = oth.length ? Math.hypot(dx, dy) || 1 : 1, sh = oth.length ? q.r * (names.length > 2 ? 0.5 : 0.42) : 0;
@@ -144,7 +145,7 @@ export default {
             const third = names.length > 2 && sizeOf([0, 1, 2]) > 0 ? c[3 - a - b] : null;
             if (third) { const ex = px - third.x, ey = py - third.y, el2 = Math.hypot(ex, ey) || 1, wd = Math.max(0, Math.min(c[a].r + c[b].r - d, 2 * Math.min(c[a].r, c[b].r))); px += (ex / el2) * wd * 0.5; py += (ey / el2) * wd * 0.5; }
           }
-          txt(px, py, 'spark-chart__value spark-venn__i', fmt(r.size), names.length + 3 + m);
+          txt(px, py, 'spark-chart__value spark-venn__i', w < 380 ? String(r.size) : fmt(r.size), names.length + 3 + m);
         });
       }
       return regions.map((r, i) => ({

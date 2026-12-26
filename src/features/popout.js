@@ -5,15 +5,14 @@
    </div>
    Pointer (fine pointers) and/or scroll shift the layers at different depths. */
 import { on, onScroll, motionOK, finePointer } from '../core.js';
+import { relative } from './_dom.js';
 
 export default {
   name: 'popout',
   selector: '.spark-popout',
   defaults: { depth: 20, tilt: 8, mode: 'both' },
   init(el, o) {
-    let restorePos = false;
-    if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restorePos = true; }
-    const undoPos = () => { if (restorePos) el.style.position = ''; };
+    const undoPos = relative(el);
     const bg = el.querySelector(':scope > .spark-popout__bg');
     if (!bg || !motionOK()) return undoPos;
     const ptr = finePointer() && o.mode !== 'scroll', scr = o.mode !== 'pointer';

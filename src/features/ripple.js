@@ -1,6 +1,7 @@
 /* ripple — material-style click ripple.
    <button class="btn spark-ripple">Click</button>  (Enter/Space ripple from the centre) */
 import { on, motionOK } from '../core.js';
+import { relative } from './_dom.js';
 
 export default {
   name: 'ripple',
@@ -10,8 +11,8 @@ export default {
     if (!motionOK()) return;
     if (o.color) el.style.setProperty('--spark-ripple-color', o.color);
     el.style.setProperty('--spark-ripple-dur', o.duration + 'ms');
-    let restorePos = false, clip = null;
-    if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restorePos = true; }
+    let clip = null;
+    const unpin = relative(el);
     const getClip = () => {
       if (!clip) {
         clip = document.createElement('span');
@@ -44,7 +45,7 @@ export default {
     return () => {
       offs.forEach(f => f());
       clip && clip.remove(); clip = null;
-      if (restorePos) el.style.position = '';
+      unpin();
       el.style.removeProperty('--spark-ripple-color'); el.style.removeProperty('--spark-ripple-dur');
     };
   },

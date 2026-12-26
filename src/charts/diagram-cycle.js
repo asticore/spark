@@ -24,8 +24,8 @@ export default {
     const draw = ({ g, w, h, data, deco }) => {
       const L = data.labels, n = L.length;
       if (!n) return [];
-      const D = descs(raw), pal = palette(el, o, n), nr = deco ? 12 : 20;
-      const lw = deco ? 0 : Math.min(120, w * 0.24), top = deco ? 0 : 22;
+      const D = descs(raw), pal = palette(el, o, n), small = !deco && w < 360, nr = deco ? 12 : small ? 15 : 20;
+      const lw = deco ? 0 : Math.min(120, w * (small ? 0.2 : 0.24)), top = deco ? 0 : 22;
       const R = Math.max(24, Math.min(w / 2 - nr - lw - 6, h / 2 - nr - top));
       const cx = w / 2, cy = h / 2, a0 = (o.start * Math.PI) / 180, step = (Math.PI * 2) / n;
       const ang = i => a0 + i * step;
@@ -34,9 +34,10 @@ export default {
         // faint track
         s('circle', { cx, cy, r: R, fill: 'none', class: 'spark-chart__grid spark-chart__fade' }, g);
         if (o.center) {
-          const ls = String(o.center).split('|');
-          const t = s('text', { x: cx, y: cy - (ls.length - 1) * 9, 'text-anchor': 'middle', class: 'spark-chart__value spark-cyc__c spark-chart__fade' }, g);
-          ls.forEach((l, q) => { const sp = s('tspan', { x: cx, dy: q ? 18 : 0, 'dominant-baseline': 'middle' }, t); sp.textContent = l.trim(); });
+          const ls = String(o.center).split('|').flatMap(l => wrap(l.trim(), Math.max(6, Math.floor((R - nr - 6) * 2 / 8.2))));
+          const room = (R - nr - 4) * 2, fits = ls.length * 18 <= room && Math.max(...ls.map(l => l.length)) * 7.6 <= room; // else the nodes would cover it
+          const t = fits && s('text', { x: cx, y: cy - (ls.length - 1) * 9, 'text-anchor': 'middle', class: 'spark-chart__value spark-cyc__c spark-chart__fade' }, g);
+          if (fits) ls.forEach((l, q) => { const sp = s('tspan', { x: cx, dy: q ? 18 : 0, 'dominant-baseline': 'middle' }, t); sp.textContent = l.trim(); });
         }
       }
       // arrows: clockwise arcs between neighbouring nodes, an arrowhead at each end

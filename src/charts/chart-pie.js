@@ -22,6 +22,9 @@ export default {
       const auto = !deco && o.show === 'auto', inner = !deco && o.show === 'percent';
       const rv = half ? h - 22 : h / 2 - 20;
       let R = Math.min(rv, w / 2 - (auto ? 78 : 8)), lab = auto;
+      // names too long for the space: percentages only, the legend has the names
+      const need = Math.max(...idx.map(i => data.labels[i].length)) + 5, brief = auto && o.legend && (w / 2 - R - 30) / 6.2 < need;
+      if (brief) R = Math.min(rv, w / 2 - 58);
       if (R < 40) { R = Math.max(10, Math.min(rv, w / 2 - 8)); lab = false; }
       if (deco) R = Math.min(half ? h : h / 2, w / 2);
       const r0 = R * Math.min(0.95, Math.max(0, o.donut)), cx = w / 2, cy = half ? (deco ? h : h - 6) : h / 2;
@@ -52,7 +55,7 @@ export default {
           const t = s('text', { x: mx, y: my, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'spark-pie-t spark-chart__fade', style: `--i:${k}` }, g);
           t.textContent = pc(pct);
         }
-        if (lab) labs.push({ m, Ro, sd: Math.sin(m) >= 0 ? 1 : -1, t: `${data.labels[i]}  ${pc(pct)}`, k });
+        if (lab) labs.push({ m, Ro, sd: Math.sin(m) >= 0 ? 1 : -1, t: brief ? pc(pct) : `${data.labels[i]}  ${pc(pct)}`, k });
       });
       // outside labels with leader lines, nudged apart per side
       [-1, 1].forEach(sd => {

@@ -15,6 +15,7 @@ export default {
     if (single) {
       frame = document.createElement('span');
       frame.className = 'spark-kenburns__frame';
+      frame.style.borderRadius = getComputedStyle(el).borderRadius; // the frame clips, so it needs the image's own corners
       el.parentNode.insertBefore(frame, el);
       frame.appendChild(el);
       host = frame;

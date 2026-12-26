@@ -1,6 +1,7 @@
 /* globe — lightweight rotating dot globe (canvas, no deps).
    <div class="spark-globe" data-spark-markers="51.5,-0.12|40.7,-74" style="max-width:360px"></div> */
 import { onVisible, motionOK, themeColor, on } from '../core.js';
+import { relative, onResize } from './_dom.js';
 
 export default {
   name: 'globe',
@@ -8,8 +9,7 @@ export default {
   lazy: true,
   defaults: { dots: 1200, speed: 0.2, markers: [], color: '', tilt: 0.3, drag: true },
   init(el, o) {
-    let restore = 0;
-    if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restore = 1; }
+    const unpin = relative(el);
     const cv = document.createElement('canvas'), c = cv.getContext('2d'), col = o.color || themeColor(el);
     cv.className = 'spark-globe__canvas';
     cv.setAttribute('aria-hidden', 'true');
@@ -51,9 +51,8 @@ export default {
       const up = () => { dx = null; };
       offs.push(on(cv, 'pointerup', up), on(cv, 'pointercancel', up));
     }
-    let ro;
-    if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(() => { if (el.clientWidth !== w || el.clientHeight !== h) size(); }); ro.observe(el); }
+    offs.push(onResize(() => { if (el.clientWidth !== w || el.clientHeight !== h) size(); }, el));
     go();
-    return () => { cancelAnimationFrame(raf); raf = 0; vis = false; offs.forEach(f => f()); ro && ro.disconnect(); cv.remove(); if (restore) el.style.position = ''; };
+    return () => { cancelAnimationFrame(raf); raf = 0; vis = false; offs.forEach(f => f()); cv.remove(); unpin(); };
   },
 };

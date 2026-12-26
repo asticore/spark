@@ -19,7 +19,7 @@ Also an inline <code>&lt;script type="application/json"&gt;</code> or an <code>s
     ['data-spark-height', '', 'Chart height in px.'],
     ['data-spark-colors', 'Shine tones', 'Colors "#f43f5e|#8b5cf6".'],
     ['data-spark-prefix / suffix', '', 'Value formatting, e.g. "$" or "%".'],
-    ['data-spark-compact / decimals / format', '', '12.3k style, fixed decimals, or a registered formatter name.'],
+    ['data-spark-compact / decimals / format', 'false / -1 /', '12.3k style, fixed decimals, or a registered formatter name.'],
     ['data-spark-legend / tooltip / animate', 'true', 'Turn parts off.'],
     ['data-spark-background', 'false', 'Decorative: fills the element behind its content (no axes/tooltip).'],
     ['data-spark-title', '', 'Accessible name (else aria-label or first heading).'],

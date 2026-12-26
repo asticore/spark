@@ -183,6 +183,11 @@ export default {
           }));
         });
         d.append(sm, list); bar.append(d);
+        offs.push(on(d, 'toggle', () => { // keep the menu on screen
+          list.style.left = '';
+          const r = list.getBoundingClientRect(), over = r.right - document.documentElement.clientWidth + 8;
+          if (d.open && over > 0) list.style.left = -Math.min(over, Math.max(0, r.left - 8)) + 'px';
+        }));
       }
       if (o.csv) {
         const b = mk('button', 'btn btn-sm btn-outline spark-table__csv', phrase('Download CSV')); b.type = 'button';

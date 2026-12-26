@@ -3,6 +3,7 @@
    Or a container with videos: <div class="spark-media" data-spark-play="hover">…<video>…</div>
    play: view (default) | hover (also data-spark-hover) | none. Reduced motion: no autoplay, poster + play control. */
 import { on, onVisible, motionOK, finePointer, phrase } from '../core.js';
+import { relative } from './_dom.js';
 
 export default {
   name: 'media',
@@ -44,10 +45,9 @@ export default {
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'spark-media__play'; b.setAttribute('aria-label', phrase('Play video'));
         b.addEventListener('click', () => { play(); b.hidden = true; });
-        let restore = false;
-        if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restore = true; }
+        const unpin = relative(el);
         el.appendChild(b);
-        undo.push(() => { b.remove(); if (restore) el.style.position = ''; });
+        undo.push(() => { b.remove(); unpin(); });
       }
     } else if (hover) {
       vids.forEach(v => v.pause());

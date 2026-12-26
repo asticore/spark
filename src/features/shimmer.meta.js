@@ -18,6 +18,7 @@ module.exports = {
   vars: [
     ['--spark-shimmer-base', 'var(--sh-surface-2)', 'Skeleton base color.'],
     ['--spark-shimmer-hi', 'derived', 'Sweep highlight color.'],
+    ['--spark-shimmer-shine', 'rgba(255, 255, 255, .38)', 'Colour of the shine that crosses a button.'],
     ['--spark-shimmer-duration', '1.6s', 'Sweep time.'],
   ],
   examples: [

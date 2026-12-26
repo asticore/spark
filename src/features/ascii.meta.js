@@ -30,7 +30,7 @@ module.exports = {
   examples: [
     { html: `<div class="grid md:grid-cols-2 gap-4 p-4">
   <div><img class="spark-ascii" src="${uri}" alt="A smiling face" data-spark-cols="60" data-spark-color="source" style="width:100%"></div>
-  <div class="stack gap-3"><div class="spark-ascii" data-spark-text="SPARK" data-spark-cols="46" style="font-weight:800;font-family:sans-serif"></div>
+  <div class="stack gap-3" style="min-width:0"><div class="spark-ascii" data-spark-text="SPARK" data-spark-cols="46" style="font-weight:800;font-family:sans-serif"></div>
   <img class="spark-ascii" src="${uri}" alt="A smiling face" data-spark-cols="36" data-spark-chars=" .oO@" data-spark-reveal="false" style="width:100%"></div>
 </div>` },
   ],

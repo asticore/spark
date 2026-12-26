@@ -2,6 +2,7 @@
    <img class="spark-pixelate" src="…"> or <div class="spark-pixelate"><img …></div>
    trigger: view (sharpens when scrolled into view) | hover (pixelates on hover, sharp on leave). */
 import { on, onVisible, motionOK } from '../core.js';
+import { onResize, relative } from './_dom.js';
 
 export default {
   name: 'pixelate',
@@ -11,8 +12,7 @@ export default {
     const img = el.tagName === 'IMG' ? el : el.querySelector('img');
     if (!img || !motionOK()) return;
     const host = img.parentElement;
-    const restorePos = getComputedStyle(host).position === 'static';
-    if (restorePos) host.style.position = 'relative';
+    const unpin = relative(host);
     const hover = o.trigger === 'hover';
     const cv = document.createElement('canvas'), tiny = document.createElement('canvas');
     cv.className = 'spark-pixelate__canvas';
@@ -65,16 +65,15 @@ export default {
     const fail = () => { img.style.opacity = prevOpacity; cv.style.display = 'none'; }; // broken image: never leave it hidden
     if (img.complete) img.naturalWidth ? start() : fail();
     else offs.push(on(img, 'load', start, { once: true }), on(img, 'error', fail, { once: true }));
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { shown = -1; ready && p > 0.001 && draw(); }) : null;
-    ro && ro.observe(img);
+    const stopSize = onResize(() => { shown = -1; ready && p > 0.001 && draw(); }, img);
     return () => {
       offs.forEach(f => f());
       stop && stop();
-      ro && ro.disconnect();
+      stopSize();
       cancelAnimationFrame(raf);
       cv.remove();
       img.style.opacity = prevOpacity;
-      if (restorePos) host.style.position = '';
+      unpin();
     };
   },
 };

@@ -2,6 +2,7 @@
    <div class="spark-zoom"><img src="a.jpg" data-spark-full="a-large.jpg" alt="…"></div>
    shape: circle | square | inner (the whole image zooms in place and follows the pointer). */
 import { on, finePointer } from '../core.js';
+import { relative } from './_dom.js';
 
 export default {
   name: 'zoom',
@@ -10,8 +11,7 @@ export default {
   init(el, o) {
     const img = el.querySelector('img');
     if (!img || !finePointer()) return;
-    let restorePos = false;
-    if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; restorePos = true; }
+    const unpin = relative(el);
     const inner = o.shape === 'inner';
     const lens = document.createElement('div');
     lens.className = 'spark-zoom__lens';
@@ -51,7 +51,7 @@ export default {
       offs.forEach(f => f());
       lens.remove();
       el.classList.remove('spark-zoom-on');
-      if (restorePos) el.style.position = '';
+      unpin();
     };
   },
 };

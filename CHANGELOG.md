@@ -1,5 +1,24 @@
 # Changelog
 
+## Next
+
+### Fixed
+- **`spark-reveal`:** `wipe-up`, `wipe-left` and `wipe-right` show their content. Before, it stayed invisible.
+- **Settings with odd values:** `<html data-spark-margin="200">` (no `px`) no longer stops Spark on the whole page. `data-spark-threshold` above 1 is read as a percentage, so `50` means `0.5`; before, the content stayed hidden. A negative `data-spark-offset` works on `spark-sticky` and `spark-scrollspy`, and `spark-calendar` accepts `en_US` and falls back when a locale does not exist.
+- **Restarts:** `Spark.refresh()` keeps `data-spark-effect` on `spark-split`, `data-spark-mode` on `spark-typed` and `data-spark-anim` next to `spark-reveal`. Before, they went back to the default.
+- **Charts:** the crosshair and highlight of the previous point are removed when the pointer moves on. `chart-histogram` draws its curve in the text colour, so it shows on top of the bars.
+- **Labels that ran into each other**, mostly on phones: `chart-pie` (percentages alone when the names don't fit), `chart-pyramid`, `chart-venn`, `chart-waterfall`, `chart-sunburst`, `viz-rank`, `viz-cartogram`, `diagram-cycle` and `diagram-wardley`.
+- **`diagram-flow`:** on narrow screens the diagram scrolls sideways instead of squashing nodes into each other. A connector that detours no longer pushes its neighbours off centre. **`diagram-tree`:** a tree wider than its box starts with the root in view.
+- **`spark-beam`** lines stop at the edge of the boxes, not under their labels. **`spark-kenburns`** keeps the image's rounded corners.
+- **`spark-table`:** one sort arrow per column with Shine, not two, and the columns menu stays on a phone screen. **`spark-steps`:** the current step's title is no longer cut off on phones. `diagram-storymap` row labels match the card.
+- **Keyboard and screen readers:** the swipe row of `spark-hscroll` can be focused, and `diagram-flow` nodes with an `aria-label` have a role.
+- **Docs:** corrected defaults for bullet, gauge, pie, rank, edge bundling and cartogram, and added options that were missing.
+
+### Faster
+- `chart-line` with thousands of points draws one shared crosshair instead of a node per point. Points less than 8px apart no longer show dots.
+- The staggered entrance of large charts is capped at 1.2 seconds. Before, 1,000 bars took 40 seconds. Charts with more than 1,000 marks appear at once and don't dim the rest on hover.
+- `viz-network` stops its simulation while it is off-screen.
+
 ## v0.7.0
 
 ### New
