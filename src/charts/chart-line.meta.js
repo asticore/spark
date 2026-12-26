@@ -30,6 +30,8 @@ Labels: <code>data-spark-labels="Mon|Tue|Wed"</code> or <code>{"labels":[…],"s
     ['data-spark-background', 'false', 'Decorative: fills the element behind its content (lines/areas only).'],
     ['data-spark-zoom', 'false', 'Drag horizontally to zoom into an x-range, Ctrl/Cmd+wheel zooms at the pointer, two fingers pinch and pan on touch screens; double-click, Esc or the Reset zoom button restores.'],
     ['data-spark-title', '', 'Accessible name (else aria-label or first heading).'],
+    ['data-spark-goals / notes', '', 'Target lines "500:Goal|300" and notes "Wed:New advert"; see "Target lines and notes".'],
+    ['data-spark-download', '', 'Button that saves the chart as an image; see "Download as image".'],
   ],
   vars: [
     ['--spark-chart-1 … 7', 'Shine tones', 'Palette.'],

@@ -1,7 +1,7 @@
 /* chart-combo — bars + lines on one plot, optional second (right) y-axis.
    <div class="spark-chart-combo" data-spark-data='[{"name":"Revenue","data":[4,6,5],"type":"bar"},{"name":"Margin %","data":[20,30,25],"type":"line","axis":"right"}]' data-spark-labels="Jan|Feb|Mar"></div>
    Or plain data + data-spark-types="bar|line" data-spark-axes="left|right". */
-import { COMMON, chart, nice, linear, band, linePath, runs, axes, formatter, s, esc } from './_lib.js';
+import { COMMON, chart, nice, linear, band, linePath, runs, axes, formatter, s, esc, withGoals } from './_lib.js';
 import { on } from '../core.js';
 
 const safeColor = c => { try { return typeof c === 'string' && CSS.supports('color', c) && !/[;{}"'<>]/.test(c) ? c : '#6366f1'; } catch (e) { return '#6366f1'; } };
@@ -42,6 +42,7 @@ export default {
           vals = rr.filter(r => r.k === 'line').flatMap(r => r.sr.values.filter(v => v != null)).concat(0, ...data.labels.flatMap((_, i) => [bs.reduce((t, r) => t + Math.max(0, r.sr.values[i] || 0), 0), bs.reduce((t, r) => t + Math.min(0, r.sr.values[i] || 0), 0)]));
         }
         if (!vals.length) vals = [0];
+        if (rr.some(r => !r.a) || !rows.some(r => !r.a)) vals = vals.concat(withGoals(o, vals[0] ?? Infinity, vals[0] ?? -Infinity).filter(Number.isFinite)); // targets belong to the left axis
         const nc = nice(Math.min(...vals), Math.max(...vals), cnt);
         return { ...nc, f: linear([nc.min, nc.max], [h - pad.b, pad.t]) };
       });

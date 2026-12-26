@@ -510,6 +510,160 @@ test('table: the columns menu stays on a phone screen', async open => {
   await p.waitForFunction(() => { const r = document.querySelector('.spark-table__colist').getBoundingClientRect(); return r.width && r.left >= 0 && r.right <= 340; });
 });
 
+/* ------------------------------------------- target lines, notes, download */
+const GOALS = `data-spark-labels="Mon|Tue|10:30" data-spark-data="4,6,5"`;
+test('goals: the axis reaches the target, which is drawn and read out', async open => {
+  for (const type of ['chart-line', 'chart-bar', 'chart-waterfall']) {
+    const p = await chart(open, type, `${GOALS} data-spark-goals="20:Goal|3"`);
+    eq(await p.$$eval('.spark-chart__goal', n => n.length), 2, type);
+    assert((await texts(p, '.spark-chart__sr li')).slice(-2).join() === 'Goal: 20,Target: 3', type);
+    const r = await p.evaluate(() => { const y = [...document.querySelectorAll('.spark-chart__goal')].map(n => +n.getAttribute('y1')); return { y, h: document.querySelector('svg').viewBox.baseVal.height }; });
+    assert(r.y.every(v => v >= 0 && v <= r.h) && r.y[0] < r.y[1], `${type} ${JSON.stringify(r)}`);
+    eq(p.errors, []);
+  }
+});
+test('notes: found by label (also one with a colon), in the tooltip and the list', async open => {
+  const p = await chart(open, 'chart-line', `${GOALS} data-spark-notes="Tue:New advert|10:30:Sale: half price"`);
+  const li = await texts(p, '.spark-chart__sr li');
+  assert(li[1].endsWith('. New advert') && li[2].endsWith('. Sale: half price'), li.join());
+  await p.focus('#c svg'); await p.keyboard.press('End');
+  assert((await p.textContent('.spark-chart__tip')).includes('Sale: half price'));
+  const box = await p.locator('#c svg').boundingBox(), dot = await p.locator('.spark-chart-line__dot').nth(1).boundingBox();
+  await p.mouse.move(dot.x + 4, box.y + box.height / 2);
+  await p.waitForFunction(() => document.querySelector('.spark-chart__tip').textContent.includes('New advert')); // hover still lines up with the moved plot
+});
+test('notes: texts and leader lines never cross another note', async open => {
+  const p = await chart(open, 'chart-line', `data-spark-data="4,3,5,6,4,4,3,5,7,8,6,5" data-spark-notes="1:First note|2:Second note|3:Third note|4:Fourth|11:Eleventh note|12:The last one"`, '');
+  const bad = await p.evaluate(() => {
+    const T = [...document.querySelectorAll('.spark-chart__over text')].map(n => n.getBoundingClientRect()), L = [...document.querySelectorAll('.spark-chart__lead')].map(n => n.getBoundingClientRect());
+    const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 3 && b.top < a.bottom - 3;
+    return T.some((a, i) => T.some((b, j) => i < j && hit(a, b)) || L.some(l => l.left > a.left + 2 && l.left < a.right - 2 && l.top < a.bottom - 3 && a.top < l.bottom - 3));
+  });
+  assert(!bad);
+});
+test('notes: work when their file arrives after the chart', async open => {
+  const p = await open(`<div id="c" class="spark-chart-line" ${GOALS} data-spark-goals="20:Goal"></div>`, { script: AUTO });
+  await p.waitForSelector('.spark-chart__goal', { state: 'attached' });
+});
+const saved = async (p, click) => { const [d] = await Promise.all([p.waitForEvent('download'), click()]); return { name: d.suggestedFilename(), data: fs.readFileSync(await d.path()) }; };
+test('download: PNG at twice the size, SVG without page styles', async open => {
+  const p = await open(`<div id="c" class="spark-chart-bar" data-spark-data="[[4,6],[3,2]]" data-spark-names="A|B" data-spark-title="Sales / week" data-spark-download></div>
+    <button id="b">Save</button><div id="d" class="spark-chart-bar" data-spark-data="4,6" data-spark-download="#b" data-spark-download-type="svg" data-spark-colors="oklch(0.7 0.2 30)"></div>`);
+  await ready(p, '#c svg.x, #c'); await p.waitForSelector('#d svg rect');
+  const a = await saved(p, () => p.click('.spark-chart-download__btn'));
+  eq(a.name, 'Sales-week.png'); eq(a.data.toString('latin1', 1, 4), 'PNG');
+  assert(a.data.readUInt32BE(16) > 1500, 'width ' + a.data.readUInt32BE(16));
+  const s = await saved(p, () => p.click('#b')), svg = s.data.toString();
+  eq(s.name, 'chart.svg'); assert(!/var\(|class=|oklch/.test(svg), svg.slice(0, 300)); assert(svg.includes('<rect'));
+  eq(await p.$$eval('.spark-chart-download__btn', n => n.length), 1);
+  await p.evaluate(() => Spark.destroy()); eq(await p.$$eval('.spark-chart-download__btn', n => n.length), 0);
+});
+test('download: the page can take the image itself', async open => {
+  const p = await open('<ul id="c" class="spark-diagram-tree" aria-label="Team" data-spark-download><li>One<ul><li>Two</li></ul></li></ul>');
+  await ready(p, '#c');
+  const r = await p.evaluate(() => new Promise(ok => { document.addEventListener('spark:download', e => { e.preventDefault(); ok([e.detail.name, e.detail.blob.type, e.detail.blob.size > 1000]); }); document.querySelector('.spark-chart-download__btn').click(); }));
+  eq(r, ['Team.png', 'image/png', true]);
+});
+
+/* ------------------------------------------------------ combobox, upload, tour */
+const SELECT = '<form id="f"><label for="s">Country</label><select id="s" name="c" class="spark-combobox" required><option value="">Choose…</option><optgroup label="Americas"><option value="br">Brasília</option><option value="ca">Canada</option></optgroup><option value="fr" disabled>France</option><option value="de">Germany</option></select></form>';
+const formData = p => p.evaluate(() => new URLSearchParams(new FormData(document.querySelector('form'))).toString());
+test('combobox: type, pick with the keyboard, form value and change event', async open => {
+  const p = await open(SELECT);
+  await ready(p, '#s');
+  await p.evaluate(() => { window.n = 0; document.addEventListener('change', e => { if (e.target.id === 's') window.n++; }); });
+  await p.getByLabel('Country').and(p.locator('input')).focus();
+  await p.keyboard.type('brasi'); // accents don't matter
+  eq(await texts(p, '.spark-combobox__option'), ['Brasília']);
+  await p.keyboard.press('Enter');
+  eq(await formData(p), 'c=br'); eq(await p.evaluate(() => window.n), 1);
+  eq(await p.inputValue('.spark-combobox__input'), 'Brasília'); eq(await p.getAttribute('.spark-combobox__input', 'aria-expanded'), 'false');
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
+  eq(await formData(p), 'c=de', 'the disabled option is skipped');
+  await p.keyboard.type('zzz'); await p.keyboard.press('Tab');
+  eq(await p.inputValue('.spark-combobox__input'), 'Germany', 'text that is no choice is dropped'); eq(await formData(p), 'c=de');
+  await p.evaluate(() => document.querySelector('form').reset()); await p.waitForFunction(() => document.querySelector('.spark-combobox__input').value === '');
+  await p.evaluate(() => { document.querySelector('form').requestSubmit(); });
+  assert(await p.evaluate(() => document.activeElement.className.includes('spark-combobox__input')), 'an empty required field gets the focus');
+  await p.evaluate(() => Spark.destroy()); eq(await p.$$eval('.spark-combobox__box', n => n.length), 0); eq(await p.getAttribute('#s', 'tabindex'), null);
+});
+test('combobox: several choices become tags; the list closes with Esc and stays on screen', async open => {
+  const p = await open('<div style="height:640px"></div><form><select multiple name="t" id="s" class="spark-combobox" aria-label="Tags"><option selected>a</option><option>b</option><option>c</option></select></form>');
+  await ready(p, '#s');
+  await p.click('.spark-combobox__input'); await p.click('.spark-combobox__option:nth-child(3)');
+  eq(await formData(p), 't=a&t=c');
+  const r = await p.locator('.spark-combobox__list').boundingBox(); assert(r.y >= 0 && r.y + r.height <= 800, JSON.stringify(r));
+  await p.click('.spark-combobox__x >> nth=0'); eq(await formData(p), 't=c');
+  await p.keyboard.press('Backspace'); eq(await formData(p), '');
+  await p.keyboard.press('Escape'); assert(!await p.isVisible('.spark-combobox__list'));
+  await p.evaluate(() => { const o = new Option('d', 'd', true, true); document.querySelector('#s').append(o); });
+  await p.waitForSelector('.spark-combobox__tag'); eq((await texts(p, '.spark-combobox__tag'))[0], 'd×');
+});
+test('combobox: thousands of options open quickly and are all found', async open => {
+  const p = await open(`<select id="s" class="spark-combobox" aria-label="x">${Array.from({ length: 5000 }, (_, i) => `<option>Item ${i}</option>`).join('')}</select>`);
+  await ready(p, '#s'); await p.click('.spark-combobox__input');
+  eq(await p.$$eval('.spark-combobox__option', n => n.length), 200);
+  await p.keyboard.type('4999'); await p.keyboard.press('Enter');
+  eq(await p.$eval('#s', n => n.value), 'Item 4999');
+});
+const file = (name, mimeType, size = 10) => ({ name, mimeType, buffer: Buffer.alloc(size) });
+test('upload: files add up, wrong ones are refused, and the field holds the rest', async open => {
+  const p = await open('<form><label for="u">Photos</label><input type="file" id="u" name="p" class="spark-upload" multiple accept="image/*,.pdf" data-spark-max-size="1KB" data-spark-max-files="3"></form>');
+  await ready(p, '#u');
+  await p.evaluate(() => { window.n = 0; window.bad = []; const u = document.getElementById('u'); u.addEventListener('change', () => window.n++); u.addEventListener('spark:reject', e => window.bad.push(...e.detail.files.map(f => f.file.name))); });
+  const names = () => p.$eval('#u', n => [...n.files].map(f => f.name));
+  await p.setInputFiles('#u', [file('a.png', 'image/png'), file('b.txt', 'text/plain'), file('big.png', 'image/png', 5000)]);
+  eq(await names(), ['a.png']); eq(await p.evaluate(() => window.bad), ['b.txt', 'big.png']);
+  await p.setInputFiles('#u', [file('c.PDF', 'application/pdf'), file('d.png', 'image/png'), file('e.png', 'image/png')]);
+  eq(await names(), ['a.png', 'c.PDF', 'd.png'], 'added to the earlier choice, three at most');
+  await p.setInputFiles('#u', [file('x.txt', 'text/plain')]);
+  eq(await names(), ['a.png', 'c.PDF', 'd.png']); eq(await p.evaluate(() => window.n), 2, 'no change event when nothing was added');
+  await p.click('[aria-label="Remove c.PDF"]');
+  eq(await names(), ['a.png', 'd.png']); eq(await texts(p, '.spark-upload__name'), ['a.png', 'd.png']);
+  await p.evaluate(() => document.querySelector('form').reset()); await p.waitForFunction(() => !document.querySelector('.spark-upload__file'));
+  await p.evaluate(() => Spark.destroy()); eq(await p.$eval('form', n => n.lastElementChild.id), 'u');
+});
+test('upload: files can be dropped', async open => {
+  const p = await open('<input type="file" id="u" class="spark-upload" aria-label="File">');
+  await ready(p, '#u');
+  const r = await p.evaluate(() => {
+    const dt = new DataTransfer(); dt.items.add(new File(['x'], 'one.txt')); dt.items.add(new File(['y'], 'two.txt'));
+    const z = document.querySelector('.spark-upload__zone'), fire = t => { const e = new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt }); z.dispatchEvent(e); return e.defaultPrevented; };
+    fire('dragenter'); const over = z.classList.contains('is-over'), ok = fire('dragover') && fire('drop');
+    return [over, ok, z.classList.contains('is-over'), [...document.getElementById('u').files].map(f => f.name)];
+  });
+  eq(r, [true, true, false, ['one.txt']]);
+});
+const TOUR = '<button id="go">Tour</button><div id="a" style="margin:50px;width:100px">A</div><div id="gone" style="display:none"></div><div id="b" style="margin-top:2000px;width:100px">B</div><ol id="t" class="spark-tour" data-spark-start="#go" ATTR><li data-spark-target="#a">One</li><li data-spark-target="#gone">Hidden</li><li data-spark-target="#b">Two</li><li>Three</li></ol>';
+test('tour: steps, skipped targets, scrolling, focus and events', async open => {
+  const p = await open(TOUR.replace('ATTR', ''));
+  await ready(p, '#t'); assert(!await p.isVisible('#t'));
+  await p.evaluate(() => { window.log = []; for (const k of ['spark:step', 'spark:end']) document.addEventListener(k, e => window.log.push(k === 'spark:end' ? e.detail.done : e.detail.index)); });
+  await p.click('#go');
+  eq(await p.textContent('.spark-tour__body'), 'One'); eq(await p.textContent('.spark-tour__count'), '1 of 3');
+  await p.keyboard.press('Enter');
+  eq(await p.textContent('.spark-tour__body'), 'Two');
+  await p.waitForFunction(() => { const s = document.querySelector('.spark-tour__spot').getBoundingClientRect(), b = document.getElementById('b').getBoundingClientRect(), c = document.querySelector('.spark-tour__card').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight && Math.abs(s.top + 8 - b.top) < 2 && c.top >= 0 && c.bottom <= innerHeight && (c.top >= s.bottom || c.bottom <= s.top); });
+  await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight');
+  eq(await p.textContent('.spark-tour__body'), 'Three', 'an arrow does not end the tour');
+  await p.keyboard.press('Enter');
+  eq(await p.$$eval('.spark-tour__dialog', n => n.length), 0); eq(await p.evaluate(() => document.activeElement.id), 'go');
+  await p.click('#go'); await p.keyboard.press('Escape');
+  eq(await p.evaluate(() => window.log), [0, 1, 2, true, 0, false]);
+  eq(await p.evaluate(() => document.documentElement.getAttribute('style') || ''), '');
+});
+test('tour: starts by itself once', async open => {
+  const p = await open(TOUR.replace('ATTR', 'data-spark-auto data-spark-once="w1"'));
+  await p.click('.spark-tour__x');
+  await p.reload(); await ready(p, '#t'); await p.waitForTimeout(700);
+  eq(await p.$$eval('.spark-tour__dialog', n => n.length), 0);
+});
+test('many charts at once all start, a few per frame', async open => {
+  const p = await open('<span class="spark-chart-spark" data-spark-data="3,5,2"></span> '.repeat(300));
+  await p.waitForFunction(() => document.querySelectorAll('.spark-chart-spark[data-spark-ready] svg').length === 300);
+  eq(await p.$$eval('[data-spark-lazy]', n => n.length), 0);
+});
+
 /* -------------------------------------------------------------------- run */
 (async () => {
   const browsers = process.argv.slice(2).length ? process.argv.slice(2) : ['chromium'];

@@ -22,6 +22,8 @@ or <code>{"labels":[…],"series":[{"values":[…]}]}</code> (first series only)
     ['data-spark-tooltip / animate / grid', 'true', 'Turn parts off.'],
     ['data-spark-background', 'false', 'Decorative: fills the element behind its content.'],
     ['data-spark-title', '', 'Accessible name.'],
+    ['data-spark-goals / notes', '', 'Target lines "500:Goal|300" and notes "Wed:New advert"; see "Target lines and notes".'],
+    ['data-spark-download', '', 'Button that saves the chart as an image; see "Download as image".'],
   ],
   vars: [
     ['--sh-success / --sh-danger / --sh-primary', 'Shine tones', 'Up, down and total colors.'],

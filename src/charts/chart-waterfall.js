@@ -1,6 +1,6 @@
 /* chart-waterfall — running-total bars: values are deltas, data-spark-totals marks which bars are totals.
    <div class="spark-chart-waterfall" data-spark-data="100,30,-20,15,-10,0" data-spark-labels="Start|Sales|Refunds|Upsell|Costs|End" data-spark-totals="0|5"></div> */
-import { COMMON, chart, nice, linear, band, axes, s, esc, labelSpots } from './_lib.js';
+import { COMMON, chart, nice, linear, band, axes, s, esc, labelSpots, withGoals } from './_lib.js';
 import { cssVar, phrase } from '../core.js';
 
 export default {
@@ -27,7 +27,7 @@ export default {
       });
       const all = bars.flatMap(b => [b.from, b.to]).concat(0);
       const pad = deco ? { t: 4, r: 0, b: 4, l: 0 } : { t: 18, r: 8, b: 28, l: 44 };
-      const sc = nice(Math.min(...all), Math.max(...all), Math.max(2, Math.floor(h / 50)));
+      const sc = nice(...withGoals(o, Math.min(...all), Math.max(...all)), Math.max(2, Math.floor(h / 50)));
       const y = linear([sc.min, sc.max], [h - pad.b, pad.t]);
       const b = band(n, [pad.l, w - pad.r], 0.3);
       if (!deco) axes(g, { w, h, pad, y, ticks: sc.ticks, labels: data.labels, x: i => b.x(i) + b.bw / 2, fmt, grid: o.grid, rotate: b.step < 44 });

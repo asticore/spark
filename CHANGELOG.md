@@ -2,6 +2,13 @@
 
 ## Next
 
+### New
+- **Target lines and notes on charts:** `data-spark-goals="500:Goal"` and `data-spark-notes="Wed:New advert"` on bar, line, combo, scatter, candlestick, box, waterfall and histogram charts. The axis always includes the goals, and labels never cover the data.
+- **Download as image:** `data-spark-download` adds a button that saves any chart, diagram or visualisation as a PNG or SVG, with its legend and colors.
+- **`spark-combobox`:** a searchable dropdown made from a real `<select>`, with groups, tags for several choices and full keyboard use.
+- **`spark-upload`:** a file field as a drop box, with previews, remove buttons and checks on type, size and number of files.
+- **`spark-tour`:** a guided tour that points at parts of the page, one step at a time.
+
 ### Fixed
 - **`spark-reveal`:** `wipe-up`, `wipe-left` and `wipe-right` show their content. Before, it stayed invisible.
 - **Settings with odd values:** `<html data-spark-margin="200">` (no `px`) no longer stops Spark on the whole page. `data-spark-threshold` above 1 is read as a percentage, so `50` means `0.5`; before, the content stayed hidden. A negative `data-spark-offset` works on `spark-sticky` and `spark-scrollspy`, and `spark-calendar` accepts `en_US` and falls back when a locale does not exist.
@@ -17,7 +24,8 @@
 ### Faster
 - `chart-line` with thousands of points draws one shared crosshair instead of a node per point. Points less than 8px apart no longer show dots.
 - The staggered entrance of large charts is capped at 1.2 seconds. Before, 1,000 bars took 40 seconds. Charts with more than 1,000 marks appear at once and don't dim the rest on hover.
-- `viz-network` stops its simulation while it is off-screen.
+- `viz-network` stops its simulation while it is off-screen, and settles about four times sooner on slow devices (500 nodes: 5 seconds instead of 22).
+- Hundreds of charts that come into view at once start over several frames, so the page keeps responding (200 sparklines on a slow phone: no pause over 60 ms, before 1.3 seconds).
 
 ## v0.7.0
 

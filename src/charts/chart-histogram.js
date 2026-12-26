@@ -1,6 +1,6 @@
 /* chart-histogram — auto-binned distribution of raw values (Sturges, fixed bin count or step).
    <div class="spark-chart-histogram" data-spark-data="1.2,3.4,2.2,5.1,3.3,4.8,2.9" data-spark-curve></div> */
-import { COMMON, chart, nice, linear, linePath, tickStep, axes, s, esc } from './_lib.js';
+import { COMMON, chart, nice, linear, linePath, tickStep, axes, s, esc, withGoals } from './_lib.js';
 
 export default {
   name: 'chart-histogram',
@@ -13,6 +13,7 @@ export default {
       if (!n) return [];
       let lo = Infinity, hi = -Infinity, st = o.step;
       for (const x of xs) { if (x < lo) lo = x; if (x > hi) hi = x; } // loop: Math.min(...xs) overflows the stack on big samples
+      [lo, hi] = withGoals(o, lo, hi);
       if (lo === hi) { lo -= .5; hi += .5; }
       if (st > 0) { lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st; }
       else {
@@ -31,6 +32,7 @@ export default {
       const sc = nice(0, Math.max(...cnt, curve ? pdf(mean) : 0), Math.max(2, Math.floor(h / 50)));
       const X = linear([lo, hi], [pad.l, w - pad.r]), Y = linear([sc.min, sc.max], [h - pad.b, pad.t]);
       if (!deco) axes(g, { w, h, pad, y: Y, ticks: sc.ticks, labels: edges.map(fmt), x: i => X(edges[i]), fmt: String, grid: o.grid });
+      if (g.ax) g.ax = { ...g.ax, v: X, fmt }; // targets are on the value axis, which is the horizontal one here
       const marks = cnt.map((c, i) => {
         const x0 = X(edges[i]), x1 = X(edges[i + 1]), y = Y(c), label = `[${fmt(edges[i])}, ${fmt(edges[i + 1])}${i === nb - 1 ? ']' : ')'}`;
         const node = s('rect', { x: x0, y, width: x1 - x0, height: Y(0) - y, fill: colors[0], stroke: 'var(--sh-surface, #fff)', 'stroke-width': deco ? 0 : 1, class: 'spark-chart__mark spark-chart__grow', style: `--i:${Math.min(i, 12)}` }, g);

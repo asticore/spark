@@ -152,17 +152,28 @@ function mount(el, def) {
   el.setAttribute('data-spark-ready', [...m.keys()].join(' '));
 }
 
+// Hundreds of charts can come into view at once: start them for 25ms per frame, so the page keeps responding.
+const due = [];
+const startDue = () => {
+  const end = performance.now() + 25;
+  while (due.length && performance.now() < end) {
+    const el = due.shift(), names = lazyQueue.get(el);
+    lazyQueue.delete(el);
+    if (!names) continue; // destroyed while it waited
+    el.removeAttribute('data-spark-lazy');
+    names.forEach(n => registry.has(n) && mount(el, registry.get(n)));
+  }
+  if (due.length) requestAnimationFrame(startDue);
+};
+
 function queueLazy(el, def) {
   if (typeof IntersectionObserver === 'undefined') return mount(el, def);
   if (!lazyIO) {
-    lazyIO = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return;
-      const names = lazyQueue.get(e.target);
-      lazyIO.unobserve(e.target);
-      lazyQueue.delete(e.target);
-      e.target.removeAttribute('data-spark-lazy');
-      if (names) names.forEach(n => registry.has(n) && mount(e.target, registry.get(n)));
-    }), { rootMargin: lazyMargin() });
+    lazyIO = new IntersectionObserver(es => {
+      const idle = !due.length;
+      es.forEach(e => { if (e.isIntersecting) { lazyIO.unobserve(e.target); due.push(e.target); } });
+      if (idle) startDue();
+    }, { rootMargin: lazyMargin() });
   }
   let s = lazyQueue.get(el);
   if (!s) { s = new Set(); lazyQueue.set(el, s); lazyIO.observe(el); el.setAttribute('data-spark-lazy', ''); }

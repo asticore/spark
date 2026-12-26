@@ -1,7 +1,7 @@
 /* chart-line — multi-series line chart with optional gradient area / stacked area.
    <div class="spark-chart-line" data-spark-data="3,5,4,8|2,4,6,5" data-spark-labels="Mon|Tue|Wed|Thu" data-spark-area></div>
    data-spark-stream = streamgraph (stacked, wiggle baseline centred on zero, smooth). */
-import { COMMON, chart, nice, linear, linePath, runs, axes, s, esc, mx, mn, idxRange } from './_lib.js';
+import { COMMON, chart, nice, linear, linePath, runs, axes, s, esc, mx, mn, idxRange, withGoals } from './_lib.js';
 
 const safeColor = c => { try { return typeof c === 'string' && CSS.supports('color', c) && !/[;{}"'<>]/.test(c) ? c : '#6366f1'; } catch (e) { return '#6366f1'; } };
 
@@ -42,7 +42,7 @@ export default {
       });
       const vals = rows.flatMap(r => r.hi).concat(sk ? rows[0].lo : area ? 0 : []);
       const lo0 = o.min === '' || o.min == null ? NaN : +o.min;
-      const sc = sk ? { min: mn(vals), max: mx(vals), ticks: [] } : nice(Number.isFinite(lo0) ? lo0 : mn(vals), mx(vals), Math.max(2, Math.floor(h / 50)));
+      const sc = sk ? { min: mn(vals), max: mx(vals), ticks: [] } : nice(...withGoals(o, Number.isFinite(lo0) ? lo0 : mn(vals), mx(vals)), Math.max(2, Math.floor(h / 50)));
       const y = linear([sc.min, sc.max], [h - pad.b, pad.t]);
       const x = i => n > 1 ? pad.l + i * (w - pad.l - pad.r) / (n - 1) : (pad.l + w - pad.r) / 2;
       draw.plot = { l: pad.l, r: w - pad.r, t: pad.t, b: h - pad.b };

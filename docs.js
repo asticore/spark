@@ -118,7 +118,7 @@ const installBundle = `<link rel="stylesheet" href="${SHINE}/dist/shine.min.css"
 <link rel="stylesheet" href="${CDN}/dist/spark-viz.min.css">
 <script src="${CDN}/dist/spark-viz.min.js" defer></script>
 
-<!-- optional: UI widgets add-on (table, rating, calendar, steps, timeline, lottie) -->
+<!-- optional: UI widgets add-on (table, rating, combobox, upload, calendar, steps, timeline, tour, lottie) -->
 <link rel="stylesheet" href="${CDN}/dist/spark-ui.min.css">
 <script src="${CDN}/dist/spark-ui.min.js" defer></script>`;
 const installPick = `<script src="${CDN}/dist/spark.core.min.js" defer></script>

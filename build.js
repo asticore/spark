@@ -20,9 +20,9 @@ const ROOT = __dirname;
 const SRC = path.join(ROOT, 'src');
 const pkg = require('./package.json');
 const BUDGET = { // gzip bytes
-  'spark.min.js': 60 * 1024, 'spark.min.css': 14 * 1024,
+  'spark.min.js': 61 * 1024, 'spark.min.css': 14 * 1024,
   'spark-ui.min.js': 24 * 1024, 'spark-ui.min.css': 8 * 1024,
-  'spark-charts.min.js': 38 * 1024, 'spark-charts.min.css': 5 * 1024,
+  'spark-charts.min.js': 43 * 1024, 'spark-charts.min.css': 5 * 1024,
   'spark-diagrams.min.js': 34 * 1024, 'spark-diagrams.min.css': 7 * 1024,
   'spark-viz.min.js': 32 * 1024, 'spark-viz.min.css': 4 * 1024,
 };
@@ -41,7 +41,7 @@ const scanDir = dir => fs.readdirSync(path.join(SRC, dir))
   .filter(f => /^[a-z][\w-]*\.js$/.test(f) && !f.endsWith('.meta.js'))
   .map(f => ({ name: f.slice(0, -3), dir })).sort((a, b) => a.name.localeCompare(b.name));
 const EFFECTS = scanDir('features');
-// ui/* = data widgets (table, rating, calendar, steps, timeline, lottie) in their own add-on
+// ui/* = data widgets (table, rating, combobox, upload, calendar, steps, timeline, tour, lottie) in their own add-on
 const UI = scanDir('ui');
 const CHART_DIR = scanDir('charts');
 // diagram-* ship as their own add-on so chart-only pages don't download them
@@ -120,6 +120,7 @@ const phrases = () => {
   return Object.fromEntries([...out].sort().map(s => [s, s]));
 };
 const FILE_BUDGET = 8 * 1024; // gzip bytes per individual feature file (what pages actually download)
+const fileLimit = f => (f.includes('_chartkit') ? 8.5 * 1024 : FILE_BUDGET); // the toolkit is one shared file, fetched once for all charts
 
 const bundle = (contents, { format = 'iife', minify = true, plugins = [] } = {}) => esbuild.build({
   stdin: { contents, resolveDir: SRC, sourcefile: 'spark-entry.js', loader: 'js' },
@@ -201,7 +202,7 @@ if (!custom) {
       write('spark-viz.css', cssV);
       write('spark-viz.min.css', bV + minCss(cssV));
     }
-    // ui add-on (table, rating, calendar, steps, timeline, lottie)
+    // ui add-on (table, rating, combobox, upload, calendar, steps, timeline, tour, lottie)
     const bU = banner(' UI', UI);
     write('spark-ui.js', bU + await bundle(addonEntry(UI, false), { minify: false, plugins: [useHostCore] }));
     write('spark-ui.min.js', bU + await bundle(addonEntry(UI, false), { plugins: [useHostCore] }));
@@ -268,7 +269,7 @@ if (!custom) {
   console.log(`Spark v${pkg.version}  ${feats.length} feature(s)  -> ${path.relative(ROOT, OUT) || '.'}`);
   let over = false;
   for (const [f, s] of Object.entries(written)) {
-    if (f.startsWith('features/') && f.endsWith('.js') && gz(s) > FILE_BUDGET) { console.error(`  ${f} ${kb(gz(s))} gzip is over the per-file budget of ${kb(FILE_BUDGET)}`); over = true; }
+    if (f.startsWith('features/') && f.endsWith('.js') && gz(s) > fileLimit(f)) { console.error(`  ${f} ${kb(gz(s))} gzip is over the per-file budget of ${kb(fileLimit(f))}`); over = true; }
     if (!f.includes('.min.') || f.startsWith('features/')) continue;
     const z = gz(s);
     const limit = !custom && BUDGET[f];

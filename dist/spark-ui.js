@@ -300,6 +300,299 @@
     }
   };
 
+  // src/features/_dom.js
+  var setAttr = (el, k, v) => {
+    const old = el.getAttribute(k);
+    el.setAttribute(k, v);
+    return () => old === null ? el.removeAttribute(k) : el.setAttribute(k, old);
+  };
+
+  // src/ui/combobox.js
+  var uid = 0;
+  var plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  var make = (tag, cls, attrs) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = "spark-combobox__" + cls;
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  };
+  var combobox_default = {
+    name: "combobox",
+    selector: "select.spark-combobox",
+    defaults: { placeholder: "", empty: "No matches", limit: 200, clear: true },
+    init(el, o) {
+      const id = "spark-cb" + ++uid, multi = el.multiple, undo = [], offs = [];
+      const box = make("div", "box"), input = make("input", "input", { type: "text", role: "combobox", autocomplete: "off", autocapitalize: "none", spellcheck: "false", "aria-autocomplete": "list", "aria-expanded": "false", "aria-controls": id });
+      const list = make("div", "list", { id, role: "listbox", tabindex: "-1" }), live = make("div", "live", { role: "status" }), x = make("button", "clear", { type: "button", tabindex: "-1", "aria-label": phrase("Clear") });
+      x.textContent = "\xD7";
+      if (multi) list.setAttribute("aria-multiselectable", "true");
+      const canPop = "popover" in list;
+      if (canPop) list.setAttribute("popover", "manual");
+      else list.hidden = true;
+      box.append(input, x, live, list);
+      const labels = [...el.labels || []], around = labels.find((l) => l.contains(el));
+      if (around) {
+        const c = around.cloneNode(true);
+        c.querySelectorAll("select").forEach((n) => n.remove());
+        [input, list].forEach((n) => n.setAttribute("aria-label", c.textContent.trim().replace(/\s+/g, " ")));
+      } else {
+        const ids = labels.map((l, i) => {
+          if (!l.id) {
+            l.id = `${id}-l${i}`;
+            undo.push(() => l.removeAttribute("id"));
+          }
+          return l.id;
+        }).join(" ") || el.getAttribute("aria-labelledby") || "";
+        [input, list].forEach((n) => ids ? n.setAttribute("aria-labelledby", ids) : n.setAttribute("aria-label", el.getAttribute("aria-label") || phrase("Choose")));
+      }
+      if (el.getAttribute("aria-describedby")) input.setAttribute("aria-describedby", el.getAttribute("aria-describedby"));
+      undo.push(setAttr(el, "tabindex", "-1"), setAttr(el, "aria-hidden", "true"));
+      el.classList.add("spark-combobox--on");
+      el.after(box);
+      const opts = () => [...el.options].filter((p) => !p.hidden);
+      const isBlank = (p) => p.value === "";
+      const text = (p) => (p.label || p.text).trim();
+      const picked = () => opts().filter((p) => p.selected && !isBlank(p));
+      let open = false, shown = [], active = -1, typed = false, stopPlace = null;
+      const sync = () => {
+        const now = picked(), blank = opts().find(isBlank), hint = o.placeholder || blank && text(blank) || (multi ? phrase("Search\u2026") : "");
+        box.querySelectorAll(".spark-combobox__tag").forEach((n) => n.remove());
+        if (multi) now.forEach((p) => {
+          const t = make("span", "tag"), b = make("button", "x", { type: "button", tabindex: "-1", "aria-label": phrase("Remove {0}", text(p)) });
+          t.append(text(p));
+          b.textContent = "\xD7";
+          b.disabled = el.disabled;
+          b.addEventListener("click", (e) => {
+            e.stopPropagation();
+            pick(p);
+            input.focus();
+          });
+          t.append(b);
+          input.before(t);
+        });
+        if (!typed) input.value = multi ? "" : now[0] ? text(now[0]) : "";
+        input.placeholder = multi && now.length ? "" : hint;
+        input.disabled = el.disabled;
+        if (el.required) input.setAttribute("aria-required", "true");
+        const bad = el.getAttribute("aria-invalid");
+        if (bad) input.setAttribute("aria-invalid", bad);
+        else input.removeAttribute("aria-invalid");
+        box.classList.toggle("is-disabled", el.disabled);
+        box.classList.toggle("is-invalid", el.classList.contains("is-invalid") || bad === "true");
+        box.classList.toggle("has-clear", !(x.hidden = !o.clear || el.disabled || !now.length || !multi && !blank));
+      };
+      const paint = () => {
+        const q = typed ? plain(input.value.trim()) : "", hits = opts().filter((p) => !isBlank(p) && (!q || plain(text(p)).includes(q)));
+        list.textContent = "";
+        shown = hits.slice(0, o.limit);
+        let group = null, into = list;
+        shown.forEach((p, i) => {
+          const g = p.parentElement.tagName === "OPTGROUP" ? p.parentElement : null;
+          if (g !== group) {
+            group = g;
+            into = list;
+            if (g) {
+              into = make("div", "group", { role: "group", "aria-label": g.label });
+              const h = make("div", "heading", { "aria-hidden": "true" });
+              h.textContent = g.label;
+              into.append(h);
+              list.append(into);
+            }
+          }
+          const n = make("div", "option", { role: "option", id: `${id}-${i}`, "aria-selected": String(p.selected) }), t = text(p);
+          if (p.disabled || g && g.disabled) n.setAttribute("aria-disabled", "true");
+          const at = q ? plain(t).indexOf(q) : -1;
+          if (at >= 0 && plain(t).length === t.length) {
+            const m = document.createElement("mark");
+            m.textContent = t.slice(at, at + q.length);
+            n.append(t.slice(0, at), m, t.slice(at + q.length));
+          } else n.textContent = t;
+          n.dataset.i = i;
+          into.append(n);
+        });
+        if (!hits.length || hits.length > shown.length) {
+          const n = make("div", "none");
+          n.textContent = hits.length ? phrase("{0} more, keep typing to find them", hits.length - shown.length) : phrase(o.empty);
+          list.append(n);
+        }
+        if (typed) live.textContent = hits.length ? phrase(hits.length === 1 ? "{0} match" : "{0} matches", hits.length) : phrase(o.empty);
+        mark(typed ? shown.findIndex(ok) : shown.findIndex((p) => p.selected));
+      };
+      const ok = (p) => p && !p.disabled && !(p.parentElement.tagName === "OPTGROUP" && p.parentElement.disabled);
+      const mark = (i) => {
+        const was = list.querySelector(".is-active");
+        if (was) was.classList.remove("is-active");
+        active = i;
+        const n = i >= 0 && list.querySelector(`[data-i="${i}"]`);
+        if (!n) {
+          input.removeAttribute("aria-activedescendant");
+          return;
+        }
+        n.classList.add("is-active");
+        input.setAttribute("aria-activedescendant", n.id);
+        if (n.offsetTop < list.scrollTop + 30) list.scrollTop = n.offsetTop - 30;
+        else if (n.offsetTop + n.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = n.offsetTop + n.offsetHeight - list.clientHeight + 4;
+      };
+      const move = (d) => {
+        let i = active;
+        for (let k = 0; k < shown.length; k++) {
+          i = (i + d + shown.length) % shown.length;
+          if (ok(shown[i])) return mark(i);
+        }
+      };
+      const place = () => {
+        const r = box.getBoundingClientRect(), vh = innerHeight, under = vh - r.bottom - 12, over = r.top - 12, up = under < Math.min(240, list.scrollHeight) && over > under;
+        return () => {
+          Object.assign(list.style, { left: Math.max(4, Math.min(r.left, document.documentElement.clientWidth - r.width - 4)) + "px", width: r.width + "px", maxHeight: Math.max(96, Math.min(320, up ? over : under)) + "px", top: up ? "auto" : r.bottom + 4 + "px", bottom: up ? vh - r.top + 4 + "px" : "auto" });
+        };
+      };
+      const show = () => {
+        if (open || el.disabled) return;
+        open = true;
+        box.classList.add("is-open");
+        input.setAttribute("aria-expanded", "true");
+        if (canPop) list.showPopover();
+        else list.hidden = false;
+        paint();
+        stopPlace = onScroll(place);
+      };
+      const hide = () => {
+        if (!open) return;
+        open = false;
+        box.classList.remove("is-open");
+        input.setAttribute("aria-expanded", "false");
+        input.removeAttribute("aria-activedescendant");
+        if (canPop) list.hidePopover();
+        else list.hidden = true;
+        stopPlace();
+        live.textContent = "";
+      };
+      const tell = () => {
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      const pick = (p) => {
+        if (!ok(p)) return;
+        const was = p.selected;
+        p.selected = multi ? !was : true;
+        typed = false;
+        sync();
+        if (multi) {
+          if (open) {
+            const i = active, top = list.scrollTop;
+            paint();
+            mark(Math.min(i, shown.length - 1));
+            list.scrollTop = top;
+            onScrollNow();
+          }
+        } else hide();
+        if (multi || !was) tell();
+      };
+      const onScrollNow = () => place()();
+      const clear = () => {
+        opts().forEach((p) => {
+          p.selected = !multi && isBlank(p);
+        });
+        typed = false;
+        sync();
+        if (open) paint();
+        tell();
+      };
+      offs.push(
+        on(box, "mousedown", (e) => {
+          if (e.target !== input) e.preventDefault();
+        }),
+        // keep the focus in the text field
+        on(box, "click", (e) => {
+          const n = e.target.closest(".spark-combobox__option");
+          if (n) return pick(shown[+n.dataset.i]);
+          if (list.contains(e.target) || x.contains(e.target)) return;
+          input.focus();
+          if (open && e.target !== input) hide();
+          else show();
+        }),
+        on(x, "click", () => {
+          clear();
+          input.focus();
+        }),
+        on(list, "pointermove", (e) => {
+          const n = e.target.closest(".spark-combobox__option");
+          if (n && +n.dataset.i !== active && ok(shown[+n.dataset.i])) {
+            const top = list.scrollTop;
+            mark(+n.dataset.i);
+            list.scrollTop = top;
+          }
+        }),
+        on(input, "input", () => {
+          typed = true;
+          if (open) paint();
+          else show();
+        }),
+        on(input, "focus", () => {
+          sync();
+          if (!multi) input.select();
+        }),
+        on(input, "blur", () => {
+          typed = false;
+          hide();
+          sync();
+        }),
+        // text that is not a choice is dropped
+        on(input, "keydown", (e) => {
+          const k = e.key;
+          if (e.isComposing) return;
+          if (k === "ArrowDown" || k === "ArrowUp") {
+            if (!open) show();
+            else move(k === "ArrowDown" ? 1 : -1);
+            if (open && active < 0) move(1);
+          } else if ((k === "PageDown" || k === "PageUp") && open) for (let i = 0; i < 8; i++) {
+            if (k === "PageDown" ? active >= shown.length - 1 : active <= 0) break;
+            move(k === "PageDown" ? 1 : -1);
+          }
+          else if (k === "Enter" && open) {
+            if (active >= 0) pick(shown[active]);
+          } else if (k === "Escape" && (open || typed)) {
+            typed = false;
+            hide();
+            sync();
+            e.stopPropagation();
+          } else if (k === "Backspace" && multi && !input.value) {
+            const p = picked().pop();
+            if (p) pick(p);
+            return;
+          } else return;
+          e.preventDefault();
+        }),
+        on(el, "focus", () => input.focus()),
+        // from its label, or from the browser when a required field is empty
+        on(el, "change", () => {
+          if (!typed) sync();
+        }),
+        on(el, "invalid", () => box.classList.add("is-invalid")),
+        on(document, "reset", (e) => {
+          if (e.target === el.form) setTimeout(() => {
+            typed = false;
+            sync();
+          });
+        })
+      );
+      const mo = new MutationObserver(() => {
+        sync();
+        if (open) paint();
+      });
+      mo.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["disabled", "required", "label", "aria-invalid", "hidden"] });
+      sync();
+      return () => {
+        hide();
+        mo.disconnect();
+        offs.forEach((f) => f());
+        undo.forEach((f) => f());
+        box.remove();
+        el.classList.remove("spark-combobox--on");
+      };
+    }
+  };
+
   // src/ui/lottie.js
   var LIB = "https://cdn.jsdelivr.net/npm/@lottiefiles/dotlottie-web@0.84.0/+esm";
   var libP = null;
@@ -415,7 +708,7 @@
   };
 
   // src/ui/rating.js
-  var uid = 0;
+  var uid2 = 0;
   var rating_default = {
     name: "rating",
     selector: ".spark-rating",
@@ -437,7 +730,7 @@
           el.setAttribute("role", "img");
           el.setAttribute("aria-label", `${label}: ${text(value)}`);
         } else {
-          const id = "spark-rt" + ++uid, nm = o.name || id;
+          const id = "spark-rt" + ++uid2, nm = o.name || id;
           el.classList.add("rating-input");
           if (o.half) el.classList.add("rating-half");
           el.setAttribute("role", "radiogroup");
@@ -549,7 +842,7 @@
   };
 
   // src/ui/steps.js
-  var uid2 = 0;
+  var uid3 = 0;
   var steps_default = {
     name: "steps",
     selector: ".spark-steps",
@@ -557,7 +850,7 @@
     init(el, o) {
       const panels = [...el.children].filter((c) => c.classList.contains("spark-step"));
       if (!panels.length) return;
-      const n = panels.length, key2 = el.id || "spark-steps-" + ++uid2, offs = [], sh = shineWidgets();
+      const n = panels.length, key2 = el.id || "spark-steps-" + ++uid3, offs = [], sh = shineWidgets();
       const saved = panels.map((p) => [p.hidden, p.getAttribute("aria-labelledby"), p.getAttribute("role"), p.id]);
       const bits = [];
       const mk2 = (tag, cls, txt) => {
@@ -836,9 +1129,9 @@
       function render(announce) {
         view = rows.filter(pass);
         if (sortCol >= 0) view = view.map((r, i) => [r, i]).sort((a, b) => cmp(a[0], b[0]) || a[1] - b[1]).map((x) => x[0]);
-        const size2 = o.pageSize > 0 ? Math.max(1, Math.floor(o.pageSize)) : view.length || 1, pages = Math.max(1, Math.ceil(view.length / size2));
+        const size3 = o.pageSize > 0 ? Math.max(1, Math.floor(o.pageSize)) : view.length || 1, pages = Math.max(1, Math.ceil(view.length / size3));
         page = Math.min(page, pages - 1);
-        const shown = view.slice(page * size2, page * size2 + size2);
+        const shown = view.slice(page * size3, page * size3 + size3);
         const tb = tbody();
         tb.replaceChildren(...shown.map((r) => r.tr));
         if (empty) {
@@ -864,7 +1157,7 @@
         }
         if (o.pageSize > 0) {
           pager.hidden = pages < 2;
-          pager.querySelector(".dt-info, .spark-table__info").textContent = view.length ? phrase("{0}\u2013{1} of {2}", page * size2 + 1, page * size2 + shown.length, view.length) : phrase("{0} of {1}", 0, 0);
+          pager.querySelector(".dt-info, .spark-table__info").textContent = view.length ? phrase("{0}\u2013{1} of {2}", page * size3 + 1, page * size3 + shown.length, view.length) : phrase("{0} of {1}", 0, 0);
           pager.querySelector('[data-p="prev"]').disabled = page <= 0;
           pager.querySelector('[data-p="next"]').disabled = page >= pages - 1;
         }
@@ -1087,7 +1380,7 @@
       };
       table.classList.add("spark-table--on");
       if (o.stack) table.classList.add("spark-table--stack");
-      const size = /^\d+$/.test(o.height) ? o.height + "px" : o.height;
+      const size2 = /^\d+$/.test(o.height) ? o.height + "px" : o.height;
       let unit = table, tw = null, dt = null, unitStyle = null;
       if (sh) {
         if (parent.classList.contains("table-wrap")) unit = parent;
@@ -1098,7 +1391,7 @@
           unit = tw;
         }
         unitStyle = unit.getAttribute("style");
-        if (o.height) unit.style.maxHeight = size;
+        if (o.height) unit.style.maxHeight = size2;
         if (o.sticky || o.height) table.classList.add("table-sticky-head");
         dt = mk("div", "dt");
         unit.before(dt);
@@ -1107,7 +1400,7 @@
       } else {
         if (o.height) {
           wrap = mk("div", "spark-table__wrap");
-          wrap.style.maxHeight = size;
+          wrap.style.maxHeight = size2;
           parent.insertBefore(wrap, table);
           wrap.append(table);
           unit = wrap;
@@ -1219,8 +1512,385 @@
     }
   };
 
+  // src/ui/tour.js
+  var uid4 = 0;
+  var running = null;
+  var make2 = (tag, cls, attrs, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  var find = (q) => {
+    try {
+      return q ? document.querySelector(q) : null;
+    } catch (e) {
+      return null;
+    }
+  };
+  var visible = (n) => !!n && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== "hidden";
+  var store = { get: (k) => {
+    try {
+      return localStorage.getItem(k);
+    } catch (e) {
+      return null;
+    }
+  }, set: (k) => {
+    try {
+      localStorage.setItem(k, "1");
+    } catch (e) {
+    }
+  } };
+  var tour_default = {
+    name: "tour",
+    selector: ".spark-tour",
+    defaults: { start: "", auto: false, once: "", title: "", padding: 8, next: "Next", back: "Back", done: "Done" },
+    init(el, o) {
+      const id = "spark-tour" + ++uid4, was = el.hidden, offs = [], key2 = "spark-tour:" + o.once;
+      el.hidden = true;
+      let end = null, timer = 0;
+      const start = () => {
+        if (running) running(false);
+        const steps = [...el.children].filter((li) => {
+          const q = li.getAttribute("data-spark-target");
+          return !q || visible(find(q));
+        });
+        if (!steps.length) {
+          console.warn("[spark] tour: no step has a visible target");
+          return;
+        }
+        const d = make2("dialog", "spark-tour__dialog", { "aria-label": o.title || el.getAttribute("aria-label") || phrase("Guided tour") });
+        const spot = make2("div", "spark-tour__spot", { "aria-hidden": "true" }), card = make2("div", "spark-tour__card"), body = make2("div", "spark-tour__body", { id, "aria-live": "polite" }), foot = make2("div", "spark-tour__foot");
+        const count = make2("span", "spark-tour__count"), back = make2("button", "btn btn-sm btn-ghost spark-tour__btn", { type: "button" }, phrase(o.back)), next = make2("button", "btn btn-sm spark-tour__btn spark-tour__btn--next", { type: "button", "aria-describedby": id }), skip = make2("button", "spark-tour__x", { type: "button", "aria-label": phrase("End the tour") }, "\xD7");
+        foot.append(count, back, next);
+        card.append(skip, body, foot);
+        d.append(spot, card);
+        document.body.append(d);
+        const opener = document.activeElement;
+        let i = 0, target = null, stop = null, closed = false;
+        const place = () => {
+          const vw = document.documentElement.clientWidth, vh = innerHeight, cw = card.offsetWidth, ch = card.offsetHeight, p = o.padding, m = 12;
+          const r = target && target.getBoundingClientRect(), cs = target && getComputedStyle(target);
+          return () => {
+            if (!r) {
+              Object.assign(spot.style, { left: vw / 2 + "px", top: vh / 2 + "px", width: 0, height: 0, borderRadius: 0 });
+              Object.assign(card.style, { left: (vw - cw) / 2 + "px", top: Math.max(m, (vh - ch) / 2) + "px" });
+              return;
+            }
+            const L = Math.max(4, r.left - p), T = Math.max(4, r.top - p), R = Math.min(vw - 4, r.right + p), B = Math.min(vh - 4, r.bottom + p);
+            Object.assign(spot.style, { left: L + "px", top: T + "px", width: Math.max(0, R - L) + "px", height: Math.max(0, B - T) + "px", borderRadius: (parseFloat(cs.borderTopLeftRadius) || 4) + p / 2 + "px" });
+            const mid = (a, b, size2, full) => Math.max(m, Math.min(full - size2 - m, (a + b - size2) / 2));
+            const spots = [
+              [vh - B - m >= ch + m, mid(L, R, cw, vw), B + m],
+              [T - m >= ch + m, mid(L, R, cw, vw), T - m - ch],
+              [vw - R - m >= cw + m, R + m, mid(T, B, ch, vh)],
+              [L - m >= cw + m, L - m - cw, mid(T, B, ch, vh)]
+            ];
+            const [, x, y] = spots.find((q) => q[0]) || [0, mid(L, R, cw, vw), vh - ch - m];
+            card.style.left = x + "px";
+            card.style.top = y + "px";
+          };
+        };
+        const go = (k, first) => {
+          i = k;
+          const li = steps[i];
+          target = find(li.getAttribute("data-spark-target"));
+          body.replaceChildren(...[...li.childNodes].map((n) => n.cloneNode(true)));
+          body.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+          count.textContent = phrase("{0} of {1}", i + 1, steps.length);
+          back.hidden = !i;
+          next.textContent = phrase(i === steps.length - 1 ? o.done : o.next);
+          if (target) {
+            const r = target.getBoundingClientRect(), room = 40;
+            if (r.top < room || r.bottom > innerHeight - card.offsetHeight - room) target.scrollIntoView({ block: r.height > innerHeight * 0.6 ? "start" : "center", inline: "nearest", behavior: motionOK() && !first ? "smooth" : "instant" });
+          }
+          place()();
+          el.dispatchEvent(new CustomEvent("spark:step", { bubbles: true, detail: { index: i, target } }));
+        };
+        const finish = (done) => {
+          if (closed) return;
+          closed = true;
+          running = end = null;
+          stop();
+          ro.disconnect();
+          offD.forEach((f) => f());
+          if (d.open) d.close();
+          d.remove();
+          [root.overflow, root.scrollbarGutter] = kept;
+          if (opener && opener.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
+          if (o.once) store.set(key2);
+          el.dispatchEvent(new CustomEvent("spark:end", { bubbles: true, detail: { done, index: i } }));
+        };
+        const step = (k) => {
+          if (k < 0) return;
+          if (k >= steps.length) finish(true);
+          else go(k);
+        };
+        const offD = [
+          on(next, "click", () => step(i + 1)),
+          on(back, "click", () => {
+            step(i - 1);
+            if (!i) next.focus();
+          }),
+          // the Back button is gone on the first step
+          on(skip, "click", () => finish(false)),
+          on(d, "cancel", (e) => {
+            e.preventDefault();
+            finish(false);
+          }),
+          // Esc
+          on(d, "close", () => finish(false)),
+          on(d, "keydown", (e) => {
+            const rtl = getComputedStyle(d).direction === "rtl", k = e.key === (rtl ? "ArrowLeft" : "ArrowRight") ? 1 : e.key === (rtl ? "ArrowRight" : "ArrowLeft") ? -1 : 0;
+            if (!k || k > 0 && i === steps.length - 1) return;
+            e.preventDefault();
+            step(i + k);
+            if (!i) next.focus();
+          })
+        ];
+        const ro = new ResizeObserver(() => place()());
+        const root = document.documentElement.style, kept = [root.overflow, root.scrollbarGutter];
+        root.overflow = "visible";
+        root.scrollbarGutter = "auto";
+        running = end = finish;
+        d.showModal();
+        go(0, true);
+        next.focus({ preventScroll: true });
+        stop = onScroll(place);
+        ro.observe(card);
+        ro.observe(document.body);
+      };
+      if (o.start) offs.push(on(document, "click", (e) => {
+        let b = null;
+        try {
+          b = e.target.closest(o.start);
+        } catch (err) {
+        }
+        if (b) {
+          e.preventDefault();
+          start();
+        }
+      }));
+      offs.push(on(el, "spark:start", start));
+      if (o.auto && !(o.once && store.get(key2))) timer = setTimeout(start, 400);
+      return () => {
+        clearTimeout(timer);
+        if (end) end(false);
+        offs.forEach((f) => f());
+        el.hidden = was;
+      };
+    }
+  };
+
+  // src/ui/upload.js
+  var UNITS = { b: 1, kb: 1024, mb: 1048576, gb: 1073741824 };
+  var bytes = (s) => {
+    const m = /^\s*([\d.]+)\s*([kmg]?b)?/i.exec(s);
+    return m ? parseFloat(m[1]) * UNITS[(m[2] || "b").toLowerCase()] : 0;
+  };
+  var size = (n) => {
+    const u = ["B", "KB", "MB", "GB"];
+    let i = 0;
+    while (n >= 1024 && i < 3) {
+      n /= 1024;
+      i++;
+    }
+    return `${n < 10 && i ? +n.toFixed(1) : Math.round(n)} ${u[i]}`;
+  };
+  var accepts = (f, rule) => !rule.trim() || rule.split(",").some((r) => {
+    r = r.trim().toLowerCase();
+    const t = (f.type || "").toLowerCase();
+    return r[0] === "." ? f.name.toLowerCase().endsWith(r) : r.endsWith("/*") ? t.startsWith(r.slice(0, -1)) : t === r;
+  });
+  var make3 = (tag, cls, attrs) => {
+    const n = document.createElement(tag);
+    n.className = "spark-upload__" + cls;
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  };
+  var uid5 = 0;
+  var upload_default = {
+    name: "upload",
+    selector: 'input[type="file"].spark-upload',
+    defaults: { label: "Drop files here or click to choose", hint: "", maxSize: "", maxFiles: 0, previews: true },
+    init(el, o) {
+      const id = "spark-up" + ++uid5, max = bytes(o.maxSize), most = el.multiple ? Math.max(0, Math.floor(o.maxFiles)) : 1;
+      const wrap = make3("div", "wrap"), zone = make3("div", "zone"), text = make3("span", "label"), hint = make3("span", "hint", { id }), list = make3("ul", "list"), errs = make3("div", "errors", { role: "alert" }), live = make3("div", "live", { role: "status" });
+      zone.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>';
+      text.textContent = phrase(o.label);
+      hint.textContent = o.hint || [max ? phrase("Up to {0} each", size(max)) : "", most > 1 ? phrase("{0} files at most", most) : ""].filter(Boolean).join(" \xB7 ");
+      zone.append(text, hint);
+      const next = el.nextSibling, parent = el.parentNode, desc = el.getAttribute("aria-describedby"), named = el.labels && el.labels.length || el.getAttribute("aria-label") || el.getAttribute("aria-labelledby");
+      if (hint.textContent) el.setAttribute("aria-describedby", [desc, id].filter(Boolean).join(" "));
+      const around = [...el.labels || []].find((l) => l.contains(el)), said = el.getAttribute("aria-label");
+      if (around || !named) el.setAttribute("aria-label", said || (around ? around.textContent.trim().replace(/\s+/g, " ") : text.textContent));
+      parent.insertBefore(wrap, el);
+      zone.prepend(el);
+      wrap.append(zone, errs, list, live);
+      el.classList.add("spark-upload--on");
+      let files = [], urls = [];
+      const free = () => {
+        urls.forEach((u) => URL.revokeObjectURL(u));
+        urls = [];
+      };
+      const store2 = () => {
+        const dt = new DataTransfer();
+        files.forEach((f) => dt.items.add(f));
+        el.files = dt.files;
+      };
+      const draw = () => {
+        free();
+        list.textContent = "";
+        files.forEach((f, i) => {
+          const li = make3("li", "file"), pic = make3("span", "pic", { "aria-hidden": "true" }), name = make3("span", "name"), sz = make3("span", "size"), x = make3("button", "x", { type: "button", "aria-label": phrase("Remove {0}", f.name) });
+          const ext = (/\.([^.]{1,5})$/.exec(f.name) || [])[1] || "";
+          pic.textContent = ext.toUpperCase();
+          if (o.previews && /^image\//.test(f.type)) {
+            const u = URL.createObjectURL(f), img = new Image();
+            urls.push(u);
+            img.alt = "";
+            img.src = u;
+            img.onload = () => pic.replaceChildren(img);
+          }
+          name.textContent = f.name;
+          name.title = f.name;
+          sz.textContent = size(f.size);
+          x.textContent = "\xD7";
+          x.disabled = el.disabled;
+          x.addEventListener("click", () => {
+            files.splice(i, 1);
+            store2();
+            errs.textContent = "";
+            draw();
+            live.textContent = phrase("{0} removed", f.name);
+            const b = list.querySelectorAll("button");
+            (b[Math.min(i, b.length - 1)] || el).focus();
+            tell();
+          });
+          li.append(pic, name, sz, x);
+          list.append(li);
+        });
+        zone.classList.toggle("is-disabled", el.disabled);
+      };
+      let own = false;
+      const tell = () => {
+        own = true;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+        own = false;
+      };
+      const take = (more, quiet) => {
+        const bad = [], same = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+        let good = more.filter((f) => {
+          const why = !accepts(f, el.accept) ? phrase("{0} is not an accepted type of file.", f.name) : max && f.size > max ? phrase("{0} is too big ({1}). The limit is {2}.", f.name, size(f.size), size(max)) : "";
+          if (why) bad.push({ file: f, reason: why });
+          return !why;
+        });
+        if (el.multiple) {
+          good = good.filter((f, i) => !files.some((g) => same(f, g)) && good.findIndex((g) => same(f, g)) === i);
+          if (most && files.length + good.length > most) good.splice(most - files.length).forEach((f) => bad.push({ file: f, reason: phrase("{0} was left out: {1} files at most.", f.name, most) }));
+          files = files.concat(good);
+        } else {
+          good.splice(1).forEach((f) => bad.push({ file: f, reason: phrase("{0} was left out: only one file.", f.name) }));
+          if (good.length) files = good;
+        }
+        store2();
+        draw();
+        errs.replaceChildren(...bad.map((b) => {
+          const p = document.createElement("p");
+          p.textContent = b.reason;
+          return p;
+        }));
+        if (good.length) live.textContent = phrase(good.length === 1 ? "{0} file added" : "{0} files added", good.length);
+        if (bad.length) el.dispatchEvent(new CustomEvent("spark:reject", { bubbles: true, detail: { files: bad } }));
+        if (good.length && !quiet) tell();
+      };
+      const over = (v) => zone.classList.toggle("is-over", v);
+      const hasFiles = (e) => e.dataTransfer && [...e.dataTransfer.types].includes("Files");
+      const offs = [
+        on(wrap, "click", (e) => {
+          if (around && e.target !== el) e.preventDefault();
+        }),
+        // or the label would open the file dialog
+        // picked in the file dialog: add to what is there already. Capture: page listeners see the final list.
+        on(el, "change", (e) => {
+          if (own) return;
+          const got = [...el.files];
+          if (!got.length) {
+            store2();
+            e.stopImmediatePropagation();
+            return;
+          }
+          const n = files.length, was = files;
+          take(got, true);
+          if (files === was || files.length === n && el.multiple) e.stopImmediatePropagation();
+        }, true),
+        on(zone, "dragenter", (e) => {
+          if (hasFiles(e) && !el.disabled) {
+            e.preventDefault();
+            over(true);
+          }
+        }),
+        on(zone, "dragover", (e) => {
+          if (hasFiles(e)) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = el.disabled ? "none" : "copy";
+          }
+        }),
+        on(zone, "dragleave", (e) => {
+          if (!zone.contains(e.relatedTarget)) over(false);
+        }),
+        on(zone, "drop", (e) => {
+          if (!hasFiles(e)) return;
+          e.preventDefault();
+          over(false);
+          if (el.disabled) return;
+          const its = [...e.dataTransfer.items || []], got = [...e.dataTransfer.files];
+          const dirs = its.filter((i) => i.kind === "file").map((i) => {
+            const q = i.webkitGetAsEntry && i.webkitGetAsEntry();
+            return !!q && q.isDirectory;
+          });
+          take(got.filter((_, i) => !dirs[i]));
+        }),
+        on(el, "paste", (e) => {
+          const got = [...e.clipboardData ? e.clipboardData.files : []];
+          if (got.length && !el.disabled) {
+            e.preventDefault();
+            take(got);
+          }
+        }),
+        on(document, "reset", (e) => {
+          if (e.target === el.form) setTimeout(() => {
+            files = [];
+            errs.textContent = "";
+            draw();
+          });
+        })
+      ];
+      const mo = new MutationObserver(draw);
+      mo.observe(el, { attributes: true, attributeFilter: ["disabled"] });
+      if (el.files.length) {
+        files = [...el.files];
+      }
+      draw();
+      return () => {
+        offs.forEach((f) => f());
+        mo.disconnect();
+        free();
+        if (next && next.parentNode === parent) parent.insertBefore(el, next);
+        else parent.insertBefore(el, wrap);
+        wrap.remove();
+        el.classList.remove("spark-upload--on");
+        if (desc === null) el.removeAttribute("aria-describedby");
+        else el.setAttribute("aria-describedby", desc);
+        if (said === null) el.removeAttribute("aria-label");
+      };
+    }
+  };
+
   // src/spark-entry.js
-  var defs = [calendar_default, lottie_default, rating_default, steps_default, table_default, timeline_default];
+  var defs = [calendar_default, combobox_default, lottie_default, rating_default, steps_default, table_default, timeline_default, tour_default, upload_default];
   if (window.Spark) window.Spark.define(defs);
   else (window.SparkPending = window.SparkPending || []).push(...defs);
 })();

@@ -2,7 +2,7 @@
    <div class="spark-chart-scatter" data-spark-data='[{"x":1,"y":4},{"x":3,"y":7,"r":5,"label":"A"}]' data-spark-bubble></div>
    data-spark-connected joins points in data order with an arrow at the end (paths, trajectories).
    Series: [[{x,y}…],[…]] or [{"name":"A","points":[…]}] */
-import { COMMON, chart, palette, nice, linear, axes, s, esc, toNum } from './_lib.js';
+import { COMMON, chart, palette, nice, linear, axes, s, esc, toNum, withGoals } from './_lib.js';
 import { on, phrase } from '../core.js';
 
 const isObj = d => d && typeof d === 'object';
@@ -55,7 +55,7 @@ export default {
       }
       const inView = p => !xs || xs(p), P = v => (sets[v.index] ? sets[v.index].p : []).filter(inView);
       const inAll = xs ? all.filter(xs) : all;
-      const Y = inAll.length ? nice(...ext('y', inAll), Math.max(2, Math.floor(h / 50))) : nice(0, 1, 2);
+      const Y = inAll.length ? nice(...withGoals(o, ...ext('y', inAll)), Math.max(2, Math.floor(h / 50))) : nice(0, 1, 2);
       draw.plot = { l: pad.l, r: w - pad.r, t: pad.t, b: h - pad.b };
       const x = linear([X.min, X.max], [pad.l, w - pad.r]), y = linear([Y.min, Y.max], [h - pad.b, pad.t]);
       if (!deco) {

@@ -153,17 +153,31 @@
     }
     el.setAttribute("data-spark-ready", [...m.keys()].join(" "));
   }
+  var due = [];
+  var startDue = () => {
+    const end = performance.now() + 25;
+    while (due.length && performance.now() < end) {
+      const el = due.shift(), names2 = lazyQueue.get(el);
+      lazyQueue.delete(el);
+      if (!names2) continue;
+      el.removeAttribute("data-spark-lazy");
+      names2.forEach((n) => registry.has(n) && mount(el, registry.get(n)));
+    }
+    if (due.length) requestAnimationFrame(startDue);
+  };
   function queueLazy(el, def) {
     if (typeof IntersectionObserver === "undefined") return mount(el, def);
     if (!lazyIO) {
-      lazyIO = new IntersectionObserver((es) => es.forEach((e) => {
-        if (!e.isIntersecting) return;
-        const names2 = lazyQueue.get(e.target);
-        lazyIO.unobserve(e.target);
-        lazyQueue.delete(e.target);
-        e.target.removeAttribute("data-spark-lazy");
-        if (names2) names2.forEach((n) => registry.has(n) && mount(e.target, registry.get(n)));
-      }), { rootMargin: lazyMargin() });
+      lazyIO = new IntersectionObserver((es) => {
+        const idle = !due.length;
+        es.forEach((e) => {
+          if (e.isIntersecting) {
+            lazyIO.unobserve(e.target);
+            due.push(e.target);
+          }
+        });
+        if (idle) startDue();
+      }, { rootMargin: lazyMargin() });
     }
     let s = lazyQueue.get(el);
     if (!s) {

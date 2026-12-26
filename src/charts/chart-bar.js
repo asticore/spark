@@ -2,7 +2,7 @@
    <div class="spark-chart-bar" data-spark-data="12,19,7,24" data-spark-labels="Q1|Q2|Q3|Q4"></div>
    <div class="spark-chart-bar" data-spark-data="[[3,5,2],[4,1,6]]" data-spark-names="2025|2026" data-spark-stacked></div>
    Variants: data-spark-style="lollipop", data-spark-radial, data-spark-normalize (100%), data-spark-diverging (negatives, centred zero). */
-import { COMMON, chart, nice, linear, band, axes, arcPath, polar, s, mx, mn } from './_lib.js';
+import { COMMON, chart, nice, linear, band, axes, arcPath, polar, s, mx, mn, withGoals } from './_lib.js';
 import { cssVar } from '../core.js';
 
 export default {
@@ -22,12 +22,13 @@ export default {
       const F = o.normalize ? t => t + '%' : fmt;
       const vals = o.normalize ? [100] : st ? totals : visible.flatMap(sr => sr.values);
       const ext = o.diverging ? mx(vals.map(Math.abs), 1) : 0;
-      const sc = o.diverging ? nice(-ext, ext, 4) : nice(mn(vals, o.min), mx(vals, 0), hz ? Math.max(2, Math.floor(w / 90)) : Math.max(2, Math.floor(h / 50)));
+      const sc = o.diverging ? nice(-ext, ext, 4) : nice(...withGoals(o, mn(vals, o.min), mx(vals, 0)), hz ? Math.max(2, Math.floor(w / 90)) : Math.max(2, Math.floor(h / 50)));
       if (o.radial) return radial({ g, w, h, data, visible, colors, fmt: F, deco, V, sc, st });
       const v = linear([sc.min, sc.max], hz ? [pad.l, w - pad.r] : [h - pad.b, pad.t]);
       const b = band(n, hz ? [pad.t, h - pad.b] : [pad.l, w - pad.r], 0.28);
       if (!deco) {
         if (hz) {
+          g.ax = { v, pad, w, h, fmt: F, hz };
           const ax = s('g', { class: 'spark-chart__axis', 'aria-hidden': 'true' }, g);
           sc.ticks.forEach(t => {
             s('line', { x1: v(t), x2: v(t), y1: pad.t, y2: h - pad.b, class: 'spark-chart__grid' }, ax);
@@ -70,7 +71,7 @@ export default {
             t.textContent = fmt(raw);
           }
           const cx = attrs.x + attrs.width / 2, cy = attrs.y + (hz ? attrs.height / 2 : 0);
-          marks.push({ x: cx, y: cy, label, value: raw, valueText: o.normalize ? `${+val.toFixed(1)}% (${fmt(raw)})` : undefined, series, node, index: i,
+          marks.push({ x: cx, y: cy, top: hz ? Math.max(p0, p1) : undefined, label, value: raw, valueText: o.normalize ? `${+val.toFixed(1)}% (${fmt(raw)})` : undefined, series, node, index: i,
             hit: (px, py) => px >= attrs.x && px <= attrs.x + attrs.width && py >= attrs.y - 4 && py <= attrs.y + attrs.height });
         });
       });

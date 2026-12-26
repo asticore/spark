@@ -2737,6 +2737,66 @@ window.SPARK_PLAYGROUND = {
    "example": "<div class=\"spark-drag\" style=\"display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.5rem\">\n  <div class=\"card p-6 rounded-lg\" style=\"flex:0 0 220px;scroll-snap-align:start\"><h4>One</h4><p>Drag me sideways.</p></div>\n  <div class=\"card p-6 rounded-lg\" style=\"flex:0 0 220px;scroll-snap-align:start\"><h4>Two</h4><a href=\"#\">Link (no click after drag)</a></div>\n  <div class=\"card p-6 rounded-lg\" style=\"flex:0 0 220px;scroll-snap-align:start\"><h4>Three</h4></div>\n  <div class=\"card p-6 rounded-lg\" style=\"flex:0 0 220px;scroll-snap-align:start\"><h4>Four</h4></div>\n  <div class=\"card p-6 rounded-lg\" style=\"flex:0 0 220px;scroll-snap-align:start\"><h4>Five</h4></div>\n</div>"
   },
   {
+   "name": "tour",
+   "title": "Guided tour",
+   "group": "Components",
+   "kind": "effect",
+   "classes": [
+    "spark-tour"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-start",
+     "def": "",
+     "desc": "CSS selector of the button(s) that start the tour.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-auto",
+     "def": "false",
+     "desc": "Start by itself after the page loads.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-once",
+     "def": "",
+     "desc": "A name, such as \"welcome-1\". The browser remembers it, so with data-spark-auto the tour starts by itself only the first time. A new name shows it again.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-title",
+     "def": "Guided tour",
+     "desc": "Name of the tour for screen readers.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-next",
+     "def": "Next / Back / Done",
+     "desc": "Button texts.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-back",
+     "def": "Next / Back / Done",
+     "desc": "Button texts.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-done",
+     "def": "Next / Back / Done",
+     "desc": "Button texts.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-padding",
+     "def": "8",
+     "desc": "Space in px between the target and the edge of the light.",
+     "type": "number"
+    }
+   ],
+   "example": "<div class=\"card p-6 stack gap-3\">\n  <div class=\"flex items-center gap-3 flex-wrap\"><input class=\"input\" id=\"tour-search\" style=\"max-width:14rem\" placeholder=\"Search…\" aria-label=\"Search\"><button type=\"button\" class=\"btn btn-outline\" id=\"tour-new\">New project</button><span class=\"avatar\" id=\"tour-me\">AB</span></div>\n  <div><button type=\"button\" class=\"btn\" id=\"tour-start\">Show me around</button></div>\n  <ol class=\"spark-tour\" data-spark-start=\"#tour-start\" data-spark-title=\"Getting started\">\n    <li data-spark-target=\"#tour-search\"><strong>Search</strong><p>Find any project, file or person from here.</p></li>\n    <li data-spark-target=\"#tour-new\"><strong>New project</strong><p>Start with an empty project or pick a template.</p></li>\n    <li data-spark-target=\"#tour-me\"><strong>Your account</strong><p>Change your settings and sign out here.</p></li>\n  </ol>\n</div>"
+  },
+  {
    "name": "zoom",
    "title": "Image zoom lens",
    "group": "Components",
@@ -3406,6 +3466,84 @@ window.SPARK_PLAYGROUND = {
    "example": "<table class=\"table table-hover spark-table\" data-spark-search data-spark-filters data-spark-page-size=\"3\" data-spark-select data-spark-columns data-spark-csv data-spark-filename=\"plans\">\n  <thead><tr><th>Plan</th><th>Seats</th><th>Price</th></tr></thead>\n  <tbody>\n    <tr><td>Starter</td><td>3</td><td>$9</td></tr>\n    <tr><td>Team</td><td>10</td><td>$49</td></tr>\n    <tr><td>Business</td><td>50</td><td>$199</td></tr>\n    <tr><td>Enterprise</td><td>500</td><td>$999</td></tr>\n    <tr><td>Hobby</td><td>1</td><td>$0</td></tr>\n  </tbody>\n</table>"
   },
   {
+   "name": "upload",
+   "title": "File upload box",
+   "group": "Data",
+   "kind": "effect",
+   "classes": [
+    "spark-upload"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-max-size",
+     "def": "",
+     "desc": "Biggest size per file: 500KB, 5MB, 1GB.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-max-files",
+     "def": "0",
+     "desc": "Most files (with multiple). 0 = no limit.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-previews",
+     "def": "true",
+     "desc": "Show small pictures of images.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-label",
+     "def": "Drop files here or click to choose",
+     "desc": "Text in the box.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-hint",
+     "def": "(from the limits)",
+     "desc": "Smaller text under it.",
+     "type": "text"
+    }
+   ],
+   "example": "<form class=\"stack gap-3\" onsubmit=\"return false\">\n<label class=\"label\" for=\"up-photos\">Photos</label>\n<input type=\"file\" id=\"up-photos\" class=\"file spark-upload\" name=\"photos\" accept=\"image/*\" multiple data-spark-max-size=\"5MB\" data-spark-max-files=\"6\" data-spark-label=\"Drop photos here or click to choose\">\n</form>"
+  },
+  {
+   "name": "combobox",
+   "title": "Searchable dropdown",
+   "group": "Data",
+   "kind": "effect",
+   "classes": [
+    "spark-combobox"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-placeholder",
+     "def": "",
+     "desc": "Text in the empty field. Otherwise the text of the option with an empty value.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-empty",
+     "def": "No matches",
+     "desc": "Text when nothing matches.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-clear",
+     "def": "true",
+     "desc": "Show the × that empties the field (on a single select this needs an option with an empty value).",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-limit",
+     "def": "200",
+     "desc": "Options shown at once. The rest is found by typing, so lists with thousands of options stay fast.",
+     "type": "number"
+    }
+   ],
+   "example": "<div class=\"grid md:grid-cols-2 gap-4\">\n<label class=\"field\"><span class=\"label\">Country</span>\n<select class=\"select spark-combobox\" name=\"country\"><option value=\"\">Choose a country…</option><optgroup label=\"Americas\"><option>Brazil</option><option>Canada</option><option>Mexico</option><option>United States</option></optgroup><optgroup label=\"Europe\"><option>Austria</option><option>France</option><option>Germany</option><option>Portugal</option><option>Sweden</option></optgroup></select></label>\n<label class=\"field\"><span class=\"label\">Skills</span>\n<select class=\"select spark-combobox\" name=\"skills\" multiple data-spark-placeholder=\"Add skills…\"><option selected>Design</option><option selected>Writing</option><option>Research</option><option>Photography</option><option>Video</option><option>Translation</option></select></label>\n</div>"
+  },
+  {
    "name": "rating",
    "title": "Star rating",
    "group": "Data",
@@ -3828,6 +3966,24 @@ window.SPARK_PLAYGROUND = {
      "def": "",
      "desc": "Accessible name (else aria-label or first heading).",
      "type": "text"
+    },
+    {
+     "attr": "data-spark-goals",
+     "def": "",
+     "desc": "Target lines \"500:Goal|300\" and notes \"Wed:New advert\"; see \"Target lines and notes\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-notes",
+     "def": "",
+     "desc": "Target lines \"500:Goal|300\" and notes \"Wed:New advert\"; see \"Target lines and notes\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-download",
+     "def": "",
+     "desc": "Button that saves the chart as an image; see \"Download as image\".",
+     "type": "text"
     }
    ],
    "example": "<div class=\"card p-6\">\n  <h3 class=\"m-0 mb-3\">Revenue</h3>\n  <div class=\"spark-chart-bar\" data-spark-data=\"[[42,58,51,77],[30,45,62,70]]\" data-spark-names=\"2025|2026\" data-spark-labels=\"Q1|Q2|Q3|Q4\" data-spark-prefix=\"$\" data-spark-suffix=\"k\"></div>\n</div>"
@@ -3935,6 +4091,24 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-title",
      "def": "",
      "desc": "Accessible name (else aria-label or first heading).",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-goals",
+     "def": "",
+     "desc": "Target lines \"500:Goal|300\" and notes \"Wed:New advert\"; see \"Target lines and notes\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-notes",
+     "def": "",
+     "desc": "Target lines \"500:Goal|300\" and notes \"Wed:New advert\"; see \"Target lines and notes\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-download",
+     "def": "",
+     "desc": "Button that saves the chart as an image; see \"Download as image\".",
      "type": "text"
     }
    ],
@@ -4176,6 +4350,24 @@ window.SPARK_PLAYGROUND = {
      "def": "",
      "desc": "Accessible name.",
      "type": "text"
+    },
+    {
+     "attr": "data-spark-goals",
+     "def": "",
+     "desc": "Target lines \"500:Goal|300\" and notes \"Wed:New advert\"; see \"Target lines and notes\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-notes",
+     "def": "",
+     "desc": "Target lines \"500:Goal|300\" and notes \"Wed:New advert\"; see \"Target lines and notes\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-download",
+     "def": "",
+     "desc": "Button that saves the chart as an image; see \"Download as image\".",
+     "type": "text"
     }
    ],
    "example": "<div class=\"card p-6\">\n  <h3 class=\"m-0 mb-3\">ACME share price</h3>\n  <div class=\"spark-chart-candle\" data-spark-prefix=\"$\" data-spark-volume data-spark-compact data-spark-data='[\n    {\"label\":\"Mon\",\"o\":102,\"h\":108,\"l\":100,\"c\":107,\"v\":12000},{\"label\":\"Tue\",\"o\":107,\"h\":111,\"l\":104,\"c\":105,\"v\":9800},\n    {\"label\":\"Wed\",\"o\":105,\"h\":106,\"l\":98,\"c\":99,\"v\":15400},{\"label\":\"Thu\",\"o\":99,\"h\":104,\"l\":97,\"c\":103,\"v\":11200},\n    {\"label\":\"Fri\",\"o\":103,\"h\":110,\"l\":102,\"c\":109,\"v\":13900},{\"label\":\"Mon\",\"o\":109,\"h\":113,\"l\":107,\"c\":112,\"v\":10800},\n    {\"label\":\"Tue\",\"o\":112,\"h\":114,\"l\":106,\"c\":108,\"v\":14100},{\"label\":\"Wed\",\"o\":108,\"h\":109,\"l\":103,\"c\":104,\"v\":9200}]'></div>\n</div>"
@@ -4319,6 +4511,24 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-title",
      "def": "",
      "desc": "Accessible name.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-goals",
+     "def": "",
+     "desc": "Target lines \"500:Goal|300\" and notes \"Wed:New advert\"; see \"Target lines and notes\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-notes",
+     "def": "",
+     "desc": "Target lines \"500:Goal|300\" and notes \"Wed:New advert\"; see \"Target lines and notes\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-download",
+     "def": "",
+     "desc": "Button that saves the chart as an image; see \"Download as image\".",
      "type": "text"
     }
    ],
@@ -4920,6 +5130,24 @@ window.SPARK_PLAYGROUND = {
      "def": "",
      "desc": "Accessible name (else aria-label or first heading).",
      "type": "text"
+    },
+    {
+     "attr": "data-spark-goals",
+     "def": "",
+     "desc": "Target lines \"500:Goal|300\" and notes \"Wed:New advert\"; see \"Target lines and notes\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-notes",
+     "def": "",
+     "desc": "Target lines \"500:Goal|300\" and notes \"Wed:New advert\"; see \"Target lines and notes\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-download",
+     "def": "",
+     "desc": "Button that saves the chart as an image; see \"Download as image\".",
+     "type": "text"
     }
    ],
    "example": "<div class=\"card p-6\">\n  <h3 class=\"m-0 mb-3\">Page load time (s)</h3>\n  <div class=\"spark-chart-histogram\" data-spark-curve data-spark-suffix=\"s\" data-spark-data=\"1.2,1.4,1.5,1.5,1.7,1.8,1.8,1.9,2.0,2.1,2.1,2.2,2.2,2.3,2.4,2.4,2.5,2.6,2.7,2.8,2.9,3.1,3.2,3.4,3.7,4.1,4.8\"></div>\n</div>"
@@ -5081,6 +5309,24 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-title",
      "def": "",
      "desc": "Accessible name (else aria-label or first heading).",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-goals",
+     "def": "",
+     "desc": "Target lines \"500:Goal|300\" and notes \"Wed:New advert\"; see \"Target lines and notes\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-notes",
+     "def": "",
+     "desc": "Target lines \"500:Goal|300\" and notes \"Wed:New advert\"; see \"Target lines and notes\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-download",
+     "def": "",
+     "desc": "Button that saves the chart as an image; see \"Download as image\".",
      "type": "text"
     }
    ],
@@ -5688,6 +5934,24 @@ window.SPARK_PLAYGROUND = {
      "def": "",
      "desc": "Accessible name (else aria-label or first heading).",
      "type": "text"
+    },
+    {
+     "attr": "data-spark-goals",
+     "def": "",
+     "desc": "Target lines \"500:Goal|300\" and notes \"Wed:New advert\"; see \"Target lines and notes\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-notes",
+     "def": "",
+     "desc": "Target lines \"500:Goal|300\" and notes \"Wed:New advert\"; see \"Target lines and notes\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-download",
+     "def": "",
+     "desc": "Button that saves the chart as an image; see \"Download as image\".",
+     "type": "text"
     }
    ],
    "example": "<div class=\"card p-6\">\n  <h3 class=\"m-0 mb-3\">Price vs rating</h3>\n  <div class=\"spark-chart-scatter\" data-spark-x-label=\"Price ($)\" data-spark-y-label=\"Rating\" data-spark-names=\"Apps|Games\" data-spark-data='[[{\"x\":5,\"y\":3.8},{\"x\":12,\"y\":4.1},{\"x\":20,\"y\":4.5},{\"x\":28,\"y\":4.2},{\"x\":35,\"y\":4.8},{\"x\":8,\"y\":3.5}],[{\"x\":3,\"y\":4.4},{\"x\":9,\"y\":4.0},{\"x\":15,\"y\":3.6},{\"x\":22,\"y\":3.9},{\"x\":30,\"y\":3.2}]]'></div>\n</div>"
@@ -6227,6 +6491,24 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-title",
      "def": "",
      "desc": "Accessible name.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-goals",
+     "def": "",
+     "desc": "Target lines \"500:Goal|300\" and notes \"Wed:New advert\"; see \"Target lines and notes\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-notes",
+     "def": "",
+     "desc": "Target lines \"500:Goal|300\" and notes \"Wed:New advert\"; see \"Target lines and notes\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-download",
+     "def": "",
+     "desc": "Button that saves the chart as an image; see \"Download as image\".",
      "type": "text"
     }
    ],
