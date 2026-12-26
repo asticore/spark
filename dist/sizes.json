@@ -11,12 +11,12 @@
     "spark-diagrams.min.css": 5284,
     "spark-viz.min.js": 31835,
     "spark-viz.min.css": 2003,
-    "spark-ui.min.js": 17437,
+    "spark-ui.min.js": 17445,
     "spark-ui.min.css": 4801,
     "spark.core.min.js": 3286,
     "spark.core.min.css": 252,
     "spark.auto.min.js": 5967,
-    "spark.all.min.js": 167149,
+    "spark.all.min.js": 167154,
     "spark.all.min.css": 22942
   },
   "features": {
@@ -401,7 +401,7 @@
       "kind": "effect"
     },
     "combobox": {
-      "js": 2725,
+      "js": 2730,
       "css": 1421,
       "kind": "effect"
     },
