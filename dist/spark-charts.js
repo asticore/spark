@@ -1,4 +1,4 @@
-/*! Spark Charts v0.7.0 | MIT | https://github.com/asticore/spark */
+/*! Spark Charts v0.8.0 | MIT | https://github.com/asticore/spark */
 (() => {
   var __defProp = Object.defineProperty;
   var __export = (target, all) => {

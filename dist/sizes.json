@@ -1,5 +1,5 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "core": 3237,
   "chartLib": 8270,
   "bundles": {
@@ -9,9 +9,9 @@
     "spark-charts.min.css": 2917,
     "spark-diagrams.min.js": 31625,
     "spark-diagrams.min.css": 5284,
-    "spark-viz.min.js": 31835,
+    "spark-viz.min.js": 31837,
     "spark-viz.min.css": 2003,
-    "spark-ui.min.js": 17445,
+    "spark-ui.min.js": 17444,
     "spark-ui.min.css": 4801,
     "spark.core.min.js": 3286,
     "spark.core.min.css": 252,
@@ -21,7 +21,7 @@
   },
   "features": {
     "ambient": {
-      "js": 2666,
+      "js": 2665,
       "css": 144,
       "kind": "effect"
     },
@@ -41,7 +41,7 @@
       "kind": "effect"
     },
     "beam": {
-      "js": 1202,
+      "js": 1201,
       "css": 254,
       "kind": "effect"
     },
@@ -51,7 +51,7 @@
       "kind": "effect"
     },
     "carousel": {
-      "js": 1272,
+      "js": 1271,
       "css": 638,
       "kind": "effect"
     },
@@ -71,7 +71,7 @@
       "kind": "effect"
     },
     "confetti": {
-      "js": 1322,
+      "js": 1321,
       "css": 0,
       "kind": "effect"
     },
@@ -106,7 +106,7 @@
       "kind": "effect"
     },
     "distort": {
-      "js": 741,
+      "js": 742,
       "css": 99,
       "kind": "effect"
     },
@@ -151,7 +151,7 @@
       "kind": "effect"
     },
     "hscroll": {
-      "js": 878,
+      "js": 879,
       "css": 219,
       "kind": "effect"
     },
@@ -231,7 +231,7 @@
       "kind": "effect"
     },
     "particles": {
-      "js": 1716,
+      "js": 1717,
       "css": 145,
       "kind": "effect"
     },
@@ -296,12 +296,12 @@
       "kind": "effect"
     },
     "scrollspy": {
-      "js": 652,
+      "js": 651,
       "css": 151,
       "kind": "effect"
     },
     "scrub": {
-      "js": 861,
+      "js": 860,
       "css": 0,
       "kind": "effect"
     },
@@ -341,7 +341,7 @@
       "kind": "effect"
     },
     "spotlight": {
-      "js": 331,
+      "js": 329,
       "css": 424,
       "kind": "effect"
     },
@@ -356,12 +356,12 @@
       "kind": "effect"
     },
     "textfill": {
-      "js": 748,
+      "js": 747,
       "css": 226,
       "kind": "effect"
     },
     "tilt": {
-      "js": 866,
+      "js": 867,
       "css": 310,
       "kind": "effect"
     },
@@ -426,7 +426,7 @@
       "kind": "effect"
     },
     "timeline": {
-      "js": 813,
+      "js": 812,
       "css": 1024,
       "kind": "effect"
     },

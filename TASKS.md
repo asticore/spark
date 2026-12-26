@@ -60,6 +60,6 @@ Done (see CHANGELOG): missing chart values, calendar / table / stepper form bugs
 
 - [x] Built-in labels are English only ("No data", "Reset zoom", "Previous", "Next", "Search…", screen-reader announcements). Add a way to translate them.
 - [x] Chart zoom has no pinch gesture on touch screens.
-- [x] **Full audit after v0.7.0** (every option, default, restart, phone layout and speed): see the "Next" section of the changelog.
+- [x] **Full audit after v0.7.0** (every option, default, restart, phone layout and speed): see v0.8.0 in the changelog.
 - [x] `viz-network` with 500 or more nodes takes several seconds to settle on a slow phone. Most of the time went into drawing, so it now takes several simulation steps per picture.
 - [x] 200 or more sparklines on screen at once start in one long task on a slow phone; start them in batches.
