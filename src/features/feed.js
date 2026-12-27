@@ -1,7 +1,7 @@
 /* feed — animated list: children appear one by one (notifications / activity).
    <div class="spark-feed stack" data-spark-max="4" data-spark-interval="1500">…items…</div>
    order newest = new item enters at the top and pushes the rest down; append = enters at the bottom. */
-import { onVisible, motionOK, on } from '../core.js';
+import { onLoop, motionOK, on } from '../core.js';
 
 const TR = ['height', 'opacity', 'margin', 'padding', 'border-width'].map(p => p + ' .45s ease').join(',');
 
@@ -51,9 +51,13 @@ export default {
     const run = () => { if (vis && !hid && !timer) timer = setTimeout(tick, Math.max(500, o.interval)); };
     const halt = () => { clearTimeout(timer); timer = 0; };
     const offs = [
-      onVisible(el, v => { vis = v; v ? run() : halt(); }),
+      onLoop(el, v => { vis = v; v ? run() : halt(); }),
       on(document, 'visibilitychange', () => { hid = document.hidden; hid ? halt() : run(); }),
     ];
+    offs.push(
+      on(document, 'spark:print', () => { halt(); timers.forEach(clearTimeout); timers.clear(); restore(); }), // paper shows every item
+      on(window, 'afterprint', () => { items.forEach(it => it.remove()); el.append(...shown); if (vis && !hid) run(); }),
+    );
     run();
     return () => { halt(); timers.forEach(clearTimeout); offs.forEach(f => f()); restore(); };
   },

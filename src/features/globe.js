@@ -1,6 +1,6 @@
 /* globe — lightweight rotating dot globe (canvas, no deps).
    <div class="spark-globe" data-spark-markers="51.5,-0.12|40.7,-74" style="max-width:360px"></div> */
-import { onVisible, motionOK, themeColor, on } from '../core.js';
+import { onLoop, motionOK, themeColor, on } from '../core.js';
 import { relative, onResize } from './_dom.js';
 
 export default {
@@ -39,7 +39,7 @@ export default {
     const size = () => { const d = Math.min(devicePixelRatio || 1, 2); w = el.clientWidth; h = el.clientHeight; R = Math.min(w, h) * .45; cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); draw(performance.now()); };
     size();
     const offs = [];
-    if (motion) offs.push(onVisible(el, v => { vis = v; if (v) go(); else { cancelAnimationFrame(raf); raf = 0; } }));
+    if (motion) offs.push(onLoop(el, v => { vis = v; if (v) go(); else { cancelAnimationFrame(raf); raf = 0; } }));
     if (o.drag) {
       cv.style.cursor = 'grab'; cv.style.touchAction = 'pan-y'; cv.style.pointerEvents = 'auto';
       offs.push(on(cv, 'pointerdown', e => { dx = e.clientX; dy = e.clientY; cv.setPointerCapture(e.pointerId); }));

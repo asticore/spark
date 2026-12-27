@@ -37,3 +37,4 @@
 .spark-timeline--alternate.spark-timeline--reveal .spark-timeline__pending { transform: translateX(calc(var(--spark-distance, 24px) * -1)); }
 .spark-timeline--alternate.spark-timeline--reveal .spark-timeline__item:nth-child(even).spark-timeline__pending { transform: translateX(var(--spark-distance, 24px)); }
 @media (prefers-reduced-motion: reduce) { .spark-timeline--reveal .spark-timeline__item { transition: none; } .spark-timeline__pending { opacity: 1 !important; transform: none !important; } }
+@media print { .spark-timeline--reveal .spark-timeline__item { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; animation: none !important; } }

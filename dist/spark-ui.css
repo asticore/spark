@@ -175,6 +175,7 @@
 .spark-timeline--alternate.spark-timeline--reveal .spark-timeline__pending { transform: translateX(calc(var(--spark-distance, 24px) * -1)); }
 .spark-timeline--alternate.spark-timeline--reveal .spark-timeline__item:nth-child(even).spark-timeline__pending { transform: translateX(var(--spark-distance, 24px)); }
 @media (prefers-reduced-motion: reduce) { .spark-timeline--reveal .spark-timeline__item { transition: none; } .spark-timeline__pending { opacity: 1 !important; transform: none !important; } }
+@media print { .spark-timeline--reveal .spark-timeline__item { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; animation: none !important; } }
 
 /* tour */
 .spark-tour__dialog { position: fixed; inset: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--sh-text, #0f172a); }

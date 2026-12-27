@@ -39,6 +39,12 @@
 .spark-chart__reset[hidden] { display: none; }
 .spark-chart__reset:focus-visible { outline: 2px solid var(--sh-primary, #6366f1); }
 @media (prefers-reduced-motion: reduce) { .spark-chart__plot * { transition: none !important; } .spark-chart__tip { transition: none; } }
+@media print { .spark-chart__plot * { transition: none !important; animation: none !important; } .spark-chart__tip, .spark-chart__reset { display: none; } }
+/* high contrast mode replaces colors: keep the ones that tell the series apart */
+@media (forced-colors: active) {
+  .spark-chart__key::before, .spark-chart__tip i { forced-color-adjust: none; }
+  .spark-chart__axis text, .spark-chart__value { fill: CanvasText; }
+}
 
 /* diagram-blueprint — grid of lanes × steps, lines of visibility, connectors. */
 .spark-blueprint-on { display: grid; grid-template-columns: minmax(6.5rem, max-content) repeat(var(--spark-bp-cols, 1), minmax(9rem, 1fr)); gap: 1.5rem 1.5rem; overflow-x: auto;
@@ -202,6 +208,7 @@
 .is-play .spark-seq__plot.is-in .spark-seq__msg { clip-path: inset(-20px -20px -20px -20px); }
 .has-hot .spark-seq__msg, .has-hot .spark-seq__note, .has-hot .spark-seq__frame { transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) { .spark-seq__svg * { transition: none !important; } }
+@media print { .is-play .spark-seq__step { transition: none !important; animation: none !important; } }
 
 /* diagram-storymap — activity / task headers, release lanes, story cards. */
 .spark-storymap__grid { display: grid; gap: .5rem; overflow-x: auto; padding-block-end: .5rem; font-size: .875rem; color: var(--sh-text, #0f172a); }
@@ -239,6 +246,7 @@
 .spark-tree--right .spark-tree__node, .spark-tree--mind .spark-tree__node { text-align: start; }
 .spark-tree--pending .spark-tree__node, .spark-tree--pending .spark-tree__link { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .spark-tree-on * { transition: none !important; } }
+@media print { .spark-tree-on * { transition: none !important; } }
 
 /* diagram-wardley — axes, components, links, movement. */
 .spark-wardley-on { color: var(--sh-text, #0f172a); }
@@ -263,4 +271,5 @@
 .spark-wardley-on.is-anim .spark-wardley__node { animation: spark-wardley-in .45s both; animation-delay: min(var(--i, 0) * 40ms, 1.2s); }
 .spark-wardley-on.is-anim .spark-wardley__link { animation: spark-wardley-in .6s both; }
 @media (prefers-reduced-motion: reduce) { .spark-wardley-on * { transition: none !important; animation: none !important; } }
+@media print { .spark-wardley-on * { animation: none !important; } }
 }

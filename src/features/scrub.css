@@ -1,0 +1,2 @@
+/* scrub: on paper there is no scroll position, so show the element as written */
+@media print { .spark-scrub { translate: none !important; rotate: none !important; scale: none !important; opacity: 1 !important; filter: none !important; } }

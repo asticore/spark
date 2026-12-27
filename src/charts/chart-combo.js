@@ -1,7 +1,7 @@
 /* chart-combo — bars + lines on one plot, optional second (right) y-axis.
    <div class="spark-chart-combo" data-spark-data='[{"name":"Revenue","data":[4,6,5],"type":"bar"},{"name":"Margin %","data":[20,30,25],"type":"line","axis":"right"}]' data-spark-labels="Jan|Feb|Mar"></div>
    Or plain data + data-spark-types="bar|line" data-spark-axes="left|right". */
-import { COMMON, chart, nice, linear, band, linePath, runs, axes, formatter, s, esc, withGoals } from './_lib.js';
+import { COMMON, chart, valueAxis, clipTo, band, linePath, runs, axes, formatter, s, esc, withGoals } from './_lib.js';
 import { on } from '../core.js';
 
 const safeColor = c => { try { return typeof c === 'string' && CSS.supports('color', c) && !/[;{}"'<>]/.test(c) ? c : '#6366f1'; } catch (e) { return '#6366f1'; } };
@@ -12,7 +12,7 @@ export default {
   name: 'chart-combo',
   selector: '.spark-chart-combo',
   lazy: true,
-  defaults: { ...COMMON, types: [], axes: [], smooth: true, dots: true, area: false, stacked: false, grid: true, radius: 4, prefix2: '', suffix2: '' },
+  defaults: { ...COMMON, types: [], axes: [], smooth: true, dots: true, area: false, stacked: false, grid: true, radius: 4, prefix2: '', suffix2: '', max: '', max2: '' },
   init(el, o) {
     // per-series type/axis live in the raw JSON (parseData drops them); keep them in step with spark:data
     let meta = [];
@@ -43,8 +43,8 @@ export default {
         }
         if (!vals.length) vals = [0];
         if (rr.some(r => !r.a) || !rows.some(r => !r.a)) vals = vals.concat(withGoals(o, vals[0] ?? Infinity, vals[0] ?? -Infinity).filter(Number.isFinite)); // targets belong to the left axis
-        const nc = nice(Math.min(...vals), Math.max(...vals), cnt);
-        return { ...nc, f: linear([nc.min, nc.max], [h - pad.b, pad.t]) };
+        const nc = valueAxis({ max: a ? o.max2 : o.max }, Math.min(...vals), Math.max(...vals), cnt), f = nc.f(h - pad.b, pad.t);
+        return { ...nc, f, bar: v => f(nc.cut ? Math.min(nc.max, v) : v) };
       });
       const L = sc[0] || sc[1], Y = r => sc[r.a].f;
       const b = band(n, [pad.l, w - pad.r], 0.3);
@@ -60,25 +60,25 @@ export default {
       const bars = rows.filter(r => r.k === 'bar'), st = o.stacked, bw = st ? b.bw : b.bw / Math.max(1, bars.length);
       const acc = [0, 1].map(() => data.labels.map(() => [0, 0])); // running [positive, negative] totals per axis
       bars.forEach((r, k) => {
-        const f = Y(r), z = f(0);
+        const f = sc[r.a].bar, z = f(0);
         r.sr.values.forEach((v, i) => {
           if (i >= n || v == null) return;
           const y1 = f(v), thick = Math.max(1, bw - (!st && bars.length > 1 ? 2 : 0));
           let y = Math.min(z, y1), hh = Math.abs(y1 - z);
-          if (st) { const t = acc[r.a][i], j = v < 0 ? 1 : 0; y = j ? f(t[1]) : f(t[0] + v); t[j] += v; }
+          if (st) { const t = acc[r.a][i], j = v < 0 ? 1 : 0; const p = f(t[j]), q = f(t[j] + v); y = Math.min(p, q); hh = Math.abs(p - q); t[j] += v; }
           s('rect', { x: b.x(i) + (st ? 0 : k * bw), y, width: thick, height: hh, rx: st ? 0 : Math.min(o.radius, thick / 2), fill: r.c, class: 'spark-chart__grow', style: `--i:${i}` }, g);
         });
       });
-      const base = h - pad.b;
+      const base = h - pad.b, clips = [0, 1].map(a => sc[a] && (deco ? g : clipTo(g, sc[a], pad.l - 2, pad.t - 2, w - pad.r + 2, base + 2)));
       rows.filter(r => r.k === 'line').forEach((r, k) => {
         const pts = r.sr.values.slice(0, n).map((v, i) => [cx(i), v == null ? null : Y(r)(v)]);
         if (o.area && pts.length > 1) {
           const id = 'spark-cg' + ++uid, defs = s('defs', {}, g), lg = s('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
           s('stop', { offset: 0, 'stop-color': r.c, 'stop-opacity': .3 }, lg);
           s('stop', { offset: 1, 'stop-color': r.c, 'stop-opacity': 0 }, lg);
-          s('path', { d: runs(pts).map(q => linePath(q, o.smooth) + `L${q[q.length - 1][0]},${base}L${q[0][0]},${base}Z`).join(''), fill: `url(#${id})`, class: 'spark-chart__fade', style: `--i:${k}` }, g);
+          s('path', { d: runs(pts).map(q => linePath(q, o.smooth) + `L${q[q.length - 1][0]},${base}L${q[0][0]},${base}Z`).join(''), fill: `url(#${id})`, class: 'spark-chart__fade', style: `--i:${k}` }, clips[r.a]);
         }
-        s('path', { d: linePath(pts, o.smooth), pathLength: 1, fill: 'none', stroke: r.c, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'spark-chart__draw' }, g);
+        s('path', { d: linePath(pts, o.smooth), pathLength: 1, fill: 'none', stroke: r.c, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'spark-chart__draw' }, clips[r.a]);
       });
       if (deco) return [];
       const step = Math.min(1, 16 / n);
@@ -86,10 +86,10 @@ export default {
         const node = s('g', { class: 'spark-chart__mark spark-combo__pt' }, g);
         s('rect', { x: b.x(i) - (b.step - b.bw) / 2, y: pad.t, width: b.step, height: base - pad.t, class: 'spark-combo__band' }, node);
         const has = rows.filter(r => r.sr.values[i] != null);
-        has.filter(r => r.k === 'line').forEach(r => s('circle', { cx: cx(i), cy: Y(r)(r.sr.values[i]), r: 4, fill: r.c, class: 'spark-combo__dot ' + (o.dots ? 'spark-chart__fade' : 'spark-combo__hid'), style: `--i:${i * step}` }, node));
+        has.filter(r => r.k === 'line' && r.sr.values[i] <= sc[r.a].max).forEach(r => s('circle', { cx: cx(i), cy: Y(r)(r.sr.values[i]), r: 4, fill: r.c, class: 'spark-combo__dot ' + (o.dots ? 'spark-chart__fade' : 'spark-combo__hid'), style: `--i:${i * step}` }, node));
         const F = r => (r.a ? fmt2 : fmt);
         return {
-          x: cx(i), y: Math.min(...has.map(r => Y(r)(r.sr.values[i]))), skip: !has.length, label, node, index: i, xOnly: true, group: i,
+          x: cx(i), y: Math.max(pad.t, Math.min(...has.map(r => Y(r)(r.sr.values[i])))), skip: !has.length, label, node, index: i, xOnly: true, group: i,
           value: rows[0].sr.values[i] ?? null, series: rows.length > 1 ? '' : rows[0].sr.name,
           valueText: rows.length > 1 ? rows.map(r => `${r.sr.name} ${F(r)(r.sr.values[i])}`).join(', ') : undefined,
           html: `<strong>${esc(label)}</strong>` + rows.map(r => `<span><i style="color:${esc(safeColor(r.c))}">●</i> ${esc(r.sr.name)} <b>${esc(F(r)(r.sr.values[i]))}</b></span>`).join(''),

@@ -664,6 +664,94 @@ test('many charts at once all start, a few per frame', async open => {
   eq(await p.$$eval('[data-spark-lazy]', n => n.length), 0);
 });
 
+/* ------------------------------------------------- print, pause, rtl, axes */
+const MOVE = { page: { reducedMotion: 'no-preference' } }, FAR = '<div style="height:3000px"></div>';
+test('print: content further down the page is on the paper', async open => {
+  const p = await open(`${FAR}<div id="r" class="spark-reveal">Text</div><h2 class="spark-split">Two words</h2><b id="k" class="spark-counter">1200</b>
+    <ol class="spark-timeline"><li id="t" class="spark-timeline__item">One</li></ol><div id="f" class="spark-feed"><p>1</p><p>2</p><p>3</p></div>
+    <div id="c" class="spark-chart-bar" data-spark-data="3,5"></div><div id="amb" class="spark-ambient"></div>`, MOVE);
+  await ready(p, '#r');
+  eq(await p.$$eval('#c svg', n => n.length), 0);
+  await p.evaluate(() => dispatchEvent(new Event('beforeprint'))); await p.emulateMedia({ media: 'print' });
+  eq(await p.$$eval('#r, #t, .spark-split__p', n => n.map(e => getComputedStyle(e).opacity)), ['1', '1', '1', '1']);
+  eq(await p.textContent('#k'), '1,200');
+  eq(await texts(p, '#f p'), ['1', '2', '3']);
+  eq(await p.$$eval('#c rect.spark-chart__mark', n => n.map(e => getComputedStyle(e).transform)), ['none', 'none']);
+  eq(await p.getAttribute('#amb', 'data-spark-lazy'), '', 'a background far down does not start');
+  await p.evaluate(() => dispatchEvent(new Event('afterprint')));
+  eq(await texts(p, '#f p'), ['1']);
+});
+test('pause: the button holds repeating movement, remembers it and resumes', async open => {
+  const p = await open(`<button id="b" class="spark-pause"></button><button id="own" class="spark-pause">Stop</button><div id="m" class="spark-marquee"><b>One</b></div>
+    <div id="f" class="spark-feed" data-spark-interval="500"><p>1</p><p>2</p><p>3</p></div>${FAR}<div id="r" class="spark-reveal">x</div>`, MOVE);
+  const state = () => p.$eval('.spark-marquee__track', n => getComputedStyle(n).animationPlayState);
+  await p.waitForFunction(() => !document.querySelector('#m.is-paused'));
+  await p.click('#b');
+  eq(await state(), 'paused'); eq(await p.textContent('#b'), 'Play animations'); eq(await p.getAttribute('#own', 'aria-pressed'), 'true');
+  const shown = await texts(p, '#f p'); await p.waitForTimeout(1200); eq(await texts(p, '#f p'), shown);
+  await p.evaluate(() => document.getElementById('r').scrollIntoView()); await p.waitForSelector('#r.is-in'); // entrances still play
+  await p.evaluate(() => scrollTo(0, 0));
+  await p.reload(); await ready(p, '#b');
+  await p.waitForSelector('#m.is-paused', { state: 'attached' });
+  await p.click('#b'); eq(await state(), 'running'); eq(await p.textContent('#b'), 'Pause animations');
+  await p.waitForFunction(() => document.querySelectorAll('#f p').length > 1);
+  eq(await p.evaluate(() => { Spark.destroy(); return document.getElementById('b').innerHTML; }), '');
+});
+test('pause: hidden with reduced motion', async open => {
+  const p = await open('<button id="b" class="spark-pause"></button>'); await ready(p, '#b'); assert(!await p.isVisible('#b'));
+});
+test('marquee: no empty space on right-to-left pages', async open => {
+  const p = await open('<div id="m" class="spark-marquee" data-spark-speed="900"><span style="display:inline-block;width:700px">One</span></div>', { ...MOVE, html: 'dir="rtl"' });
+  await ready(p, '#m');
+  const gap = await p.evaluate(async () => {
+    let worst = 0;
+    for (let i = 0; i < 60; i++) {
+      await new Promise(requestAnimationFrame);
+      const m = document.getElementById('m').getBoundingClientRect(), g = [...document.querySelectorAll('.spark-marquee__group')].map(x => x.getBoundingClientRect());
+      worst = Math.max(worst, m.right - Math.max(...g.map(x => x.right)), Math.min(...g.map(x => x.left)) - m.left);
+    }
+    return worst;
+  });
+  assert(gap <= 1, `${gap}px empty`);
+});
+const dotX = p => p.$$eval('.spark-chart-line__dot', n => n.map(e => +e.getAttribute('cx')));
+test('line: dates are spaced by time, other labels evenly', async open => {
+  const L = 'data-spark-data="1,2,3" data-spark-labels="2026-01-01|2026-01-11|2026-04-11"';
+  const [a, b, c] = await dotX(await chart(open, 'chart-line', L));
+  assert(Math.abs((b - a) / (c - a) - 0.1) < 0.001);
+  for (const other of [L + ' data-spark-dates="false"', 'data-spark-data="1,2,3" data-spark-labels="2026-01-01|2026-04-11|2026-01-11"', 'data-spark-data="1,2,3" data-spark-labels="1|2|9"']) {
+    const [d, e, f] = await dotX(await chart(open, 'chart-line', other));
+    assert(Math.abs((e - d) / (f - d) - 0.5) < 0.001, other);
+  }
+});
+test('line: zoom works on dates', async open => {
+  const p = await chart(open, 'chart-line', 'data-spark-zoom data-spark-data="1,2,3,4,5" data-spark-labels="2026-01-01|2026-01-02|2026-01-03|2026-06-01|2026-12-31"');
+  const b = await (await p.$('#c svg')).boundingBox();
+  await p.mouse.move(b.x + b.width * 0.7, b.y + 100); await p.mouse.down(); await p.mouse.move(b.x + b.width * 0.8, b.y + 100, { steps: 4 }); await p.mouse.up();
+  eq(await texts(p, '.spark-chart__sr li'), ['2026-06-01 (Series 1): 4', '2026-12-31 (Series 1): 5']);
+});
+test('axis maximum: longer bars stop at it and keep their value', async open => {
+  const p = await chart(open, 'chart-bar', 'data-spark-max="100" data-spark-data="50,100,9000"');
+  const h = await p.$$eval('rect.spark-chart__mark', n => n.map(e => Math.round(e.getAttribute('height'))));
+  eq(h[1], h[2]); eq(h[0] * 2, h[1]);
+  eq(await texts(p, '.spark-chart__sr li'), ['1: 50', '2: 100', '3: 9,000']);
+});
+test('axis maximum: a line is cut off, without a dot outside', async open => {
+  const p = await chart(open, 'chart-line', 'data-spark-max="10" data-spark-data="5,500,6"');
+  eq(await p.$$eval('.spark-chart-line__dot', n => n.length), 2);
+  eq(await p.$$eval('[clip-path] .spark-chart__draw', n => n.length), 1);
+});
+test('log axis: equal steps, zero left out, negative values fall back', async open => {
+  const p = await chart(open, 'chart-line', 'data-spark-log data-spark-data="1,10,100,0"');
+  const y = await p.$$eval('.spark-chart-line__dot', n => n.map(e => +e.getAttribute('cy')));
+  eq(y.length, 3); assert(Math.abs((y[0] - y[1]) - (y[1] - y[2])) < 0.01);
+  const q = await chart(open, 'chart-bar', 'data-spark-log data-spark-data="10,1000,100000"');
+  const h = await q.$$eval('rect.spark-chart__mark', n => n.map(e => +e.getAttribute('height')));
+  assert(h[0] > 5 && Math.abs((h[2] - h[1]) - (h[1] - h[0])) < 0.01);
+  const r = await chart(open, 'chart-line', 'data-spark-log data-spark-data="-5,10"');
+  eq(r.warnings.length, 1); eq(await r.$$eval('.spark-chart-line__dot', n => n.length), 2);
+});
+
 /* -------------------------------------------------------------------- run */
 (async () => {
   const browsers = process.argv.slice(2).length ? process.argv.slice(2) : ['chromium'];

@@ -5,7 +5,7 @@
    Reduced motion: shows one still frame, never plays. Any content inside the element stays as the fallback until it is ready.
    Player: window.DotLottie, else Spark.add('lottie-lib', 'default', () => import('…')), else the pinned jsDelivr build.
    Override the library URL from JS only (never markup): Spark.add('config', 'lottie-url', url) or window.SparkConfig.lottieUrl. */
-import { on, onVisible, onScroll, motionOK, get } from '../core.js';
+import { on, onLoop, onScroll, motionOK, get } from '../core.js';
 
 const LIB = 'https://cdn.jsdelivr.net/npm/@lottiefiles/dotlottie-web@0.84.0/+esm';
 let libP = null;
@@ -47,7 +47,7 @@ export default {
       if (reduced) { player.setFrame(Math.round(still * (total() - 1))); return; }
       if (trig === 'auto') { if (o.autoplay) player.play(); else player.setFrame(Math.round(still * (total() - 1))); }
       else if (trig === 'visible') {
-        offs.push(onVisible(el, v => { inView = v; if (v) player.play(); else player.pause(); }, '0px', 0.25));
+        offs.push(onLoop(el, v => { inView = v; if (v) player.play(); else player.pause(); }, '0px', 0.25));
       } else if (trig === 'hover') {
         player.setFrame(Math.round(still * (total() - 1)));
         offs.push(on(el, 'pointerenter', () => player.play()), on(el, 'pointerleave', () => player.pause()));

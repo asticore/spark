@@ -21,6 +21,7 @@ with <code>data-spark-types="bar|line"</code> and <code>data-spark-axes="left|ri
     ['data-spark-radius', '4', 'Bar corner radius.'],
     ['data-spark-prefix / suffix', '', 'Left axis and tooltip value formatting, e.g. "$" / "k".'],
     ['data-spark-prefix2 / suffix2', '', 'Right axis formatting, e.g. "%".'],
+    ['data-spark-max / max2', '(auto)', 'Highest value on the left and right axis. What lies beyond is cut off.'],
     ['data-spark-height', '260', 'Chart height in px.'],
     ['data-spark-colors', 'Shine tones', 'Series colors "#f43f5e|#8b5cf6".'],
     ['data-spark-legend / tooltip / animate / grid', 'true', 'Turn parts off.'],

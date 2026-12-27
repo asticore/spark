@@ -21,7 +21,9 @@ Labels: <code>data-spark-labels="Mon|Tue|Wed"</code> or <code>{"labels":[…],"s
     ['data-spark-smooth', 'true', 'Monotone curve; false = straight segments.'],
     ['data-spark-dots', 'true', 'Always-visible dots; false shows them only under the crosshair, as does a chart with points less than 8px apart.'],
     ['data-spark-grid', 'true', 'Horizontal gridlines.'],
-    ['data-spark-min', '(auto)', 'Y axis minimum; empty = automatic.'],
+    ['data-spark-min / max', '(auto)', 'Lowest and highest value on the axis. Points beyond the maximum are cut off; the tooltip and screen-reader list still have them.'],
+    ['data-spark-log', 'false', 'Log axis: 1, 10, 100, 1,000… are the same distance apart, so small and very large values can both be read. Needs values above 0 (a 0 is left out). Not for stacked charts.'],
+    ['data-spark-dates', 'true', 'When every label is a date in order ("2026-01-31", "2026-01" or "2026-01-31 14:30"), points are as far apart as their dates. false = evenly spaced.'],
     ['data-spark-height', '260', 'Chart height in px (0 = element CSS height).'],
     ['data-spark-colors', 'Shine tones', 'Series colors "#f43f5e|#8b5cf6".'],
     ['data-spark-prefix / suffix', '', 'Value formatting, e.g. "$" or "%".'],
@@ -54,5 +56,9 @@ Labels: <code>data-spark-labels="Mon|Tue|Wed"</code> or <code>{"labels":[…],"s
   <h3 class="m-0 mb-3">Listening by genre</h3>
   <div class="spark-chart-line" data-spark-stream data-spark-height="220" data-spark-dots="false" data-spark-data="[[3,5,9,12,8,5,3,2],[2,4,6,9,11,9,6,4],[5,5,4,4,6,8,9,10],[1,2,2,4,5,6,5,4]]" data-spark-names="Rock|Jazz|Pop|Folk" data-spark-labels="2018|2019|2020|2021|2022|2023|2024|2025"></div>
 </div>`, label: 'Streamgraph' },
+    { html: `<div class="grid md:grid-cols-2 gap-4">
+  <div class="card p-6"><h4 class="m-0 mb-2">Spaced by date</h4><div class="spark-chart-line" data-spark-height="200" data-spark-data="12,14,13,30,34" data-spark-labels="2026-01-01|2026-01-20|2026-02-02|2026-06-15|2026-12-01"></div></div>
+  <div class="card p-6"><h4 class="m-0 mb-2">Log axis</h4><div class="spark-chart-line" data-spark-log data-spark-height="200" data-spark-data="3,40,900,12000,250000" data-spark-labels="2022|2023|2024|2025|2026"></div></div>
+</div>`, label: 'Dates with uneven gaps, and a log axis' },
   ],
 };

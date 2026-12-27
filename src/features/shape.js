@@ -3,7 +3,7 @@
    <svg class="spark-shape" data-spark-shapes="#s1|#s2|#s3">…<defs><path id="s1" d="…"/>…</defs></svg>   existing geometry
    <path class="spark-shape" d="M…" data-spark-to="M…"/>     or data-spark-d="d1|d2"
    Triggers: loop (cycle, duration + pause) · hover (first -> second on hover/focus) · scroll (progress). */
-import { add, get, on, onScroll, onVisible, motionOK } from '../core.js';
+import { add, get, on, onScroll, onVisible, onLoop, motionOK } from '../core.js';
 import { ease } from './_easing.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -129,7 +129,7 @@ export default {
           draw(Math.floor(acc / cyc) % m, e(clamp((acc % cyc - pause) / dur)));
           raf = requestAnimationFrame(frame);
         };
-        offs.push(onVisible(el, v => { cancelAnimationFrame(raf); if (v) { t0 = performance.now(); raf = requestAnimationFrame(frame); } }));
+        offs.push(onLoop(el, v => { cancelAnimationFrame(raf); if (v) { t0 = performance.now(); raf = requestAnimationFrame(frame); } }));
       }
       offs.push(() => cancelAnimationFrame(raf));
     }

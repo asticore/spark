@@ -2,7 +2,7 @@
    <h2 class="spark-scramble" data-spark-trigger="view">Decode me</h2>
    <button class="btn spark-scramble" data-spark-trigger="hover">Hover</button>
    <span class="spark-scramble" data-spark-words="one|two|three"></span>   (rotating headline) */
-import { on, onVisible, motionOK } from '../core.js';
+import { on, onVisible, onLoop, motionOK } from '../core.js';
 
 export default {
   name: 'scramble',
@@ -47,7 +47,7 @@ export default {
     let stopVis = () => {}, seen = true;
     if (cycle) {
       const next = () => { i = (i + 1) % words.length; run(words[i], () => { tm = setTimeout(next, o.pause); }); };
-      stopVis = onVisible(el, v => { seen = v; clearTimeout(tm); if (!v && running) { running = false; set(tgt); } if (v && !running) tm = setTimeout(next, o.pause); });
+      stopVis = onLoop(el, v => { seen = v; clearTimeout(tm); if (!v && running) { running = false; set(tgt); } if (v && !running) tm = setTimeout(next, o.pause); });
     } else if (o.trigger === 'hover') offs.push(on(el, 'pointerenter', play), on(el, 'focus', play));
     else if (o.trigger === 'click') offs.push(on(el, 'click', play));
     else if (o.trigger === 'load') play();

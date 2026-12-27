@@ -39,6 +39,12 @@
 .spark-chart__reset[hidden] { display: none; }
 .spark-chart__reset:focus-visible { outline: 2px solid var(--sh-primary, #6366f1); }
 @media (prefers-reduced-motion: reduce) { .spark-chart__plot * { transition: none !important; } .spark-chart__tip { transition: none; } }
+@media print { .spark-chart__plot * { transition: none !important; animation: none !important; } .spark-chart__tip, .spark-chart__reset { display: none; } }
+/* high contrast mode replaces colors: keep the ones that tell the series apart */
+@media (forced-colors: active) {
+  .spark-chart__key::before, .spark-chart__tip i { forced-color-adjust: none; }
+  .spark-chart__axis text, .spark-chart__value { fill: CanvasText; }
+}
 
 /* chart-bullet — row labels use the axis text color. */
 .spark-chart__axis-t { fill: var(--spark-chart-text); pointer-events: none; }
@@ -110,6 +116,7 @@
 .spark-chart__goal { stroke: var(--spark-chart-goal, var(--sh-text, #0f172a)); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .spark-chart__lead { stroke: var(--spark-chart-text); stroke-width: 1; }
 .spark-chart__tip em { color: var(--sh-text-muted, #64748b); }
+@media (forced-colors: active) { .spark-chart__over text { fill: CanvasText; stroke: Canvas; } .spark-chart__goal, .spark-chart__lead { stroke: CanvasText; } }
 
 /* chart-pie */
 .spark-pie-t { fill: #fff; font-weight: 600; font-size: 11px; pointer-events: none; }

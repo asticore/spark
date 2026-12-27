@@ -204,7 +204,7 @@ export default {
     /* entrance: grow out of the root once in view */
     let stopVis = () => {};
     if (play) {
-      stopVis = onVisible(root, vis => {
+      const offPrint = on(document, 'spark:print', () => { stop(); offPrint(); root.classList.remove('spark-tree--pending'); }), stop = onVisible(root, vis => {
         if (!vis) return;
         stopVis();
         root.classList.remove('spark-tree--pending');
@@ -213,6 +213,7 @@ export default {
           if (n.link) n.link.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: n.depth * 90 + 120, fill: 'backwards' });
         });
       }, '0px', [0, 0.1]);
+      stopVis = () => { stop(); offPrint(); };
     }
 
     /* ------------------------------------------------------- behaviour */

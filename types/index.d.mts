@@ -59,6 +59,10 @@ export interface SparkApi {
   on(target: EventTarget, type: string, fn: (event: any) => void, options?: boolean | AddEventListenerOptions): Stop;
   rafThrottle<A extends unknown[]>(fn: (...args: A) => void): ((...args: A) => void) & { cancel(): void };
   onVisible(el: Element, cb: (visible: boolean, entry: IntersectionObserverEntry) => void, rootMargin?: string, threshold?: number | number[]): Stop;
+  /** onVisible for movement that repeats: also false while the page is paused. */
+  onLoop: SparkApi['onVisible'];
+  /** Hold all repeating movement on the page; pause(false) resumes it. */
+  pause(hold?: boolean): SparkApi;
   onScroll(fn: (scrollY: number, viewportHeight: number) => void | (() => void)): Stop;
   /** Chart toolkit, present once a chart add-on is loaded. */
   charts?: Record<string, any>;

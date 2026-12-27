@@ -102,6 +102,28 @@
       }
     };
   }
+  var loops = /* @__PURE__ */ new Set();
+  var paused = false;
+  function onLoop(el, cb, ...rest) {
+    const l = { v: false, cb };
+    loops.add(l);
+    const stop = onVisible(el, (v, e) => {
+      l.v = v;
+      cb(v && !paused, e);
+    }, ...rest);
+    return () => {
+      loops.delete(l);
+      stop();
+    };
+  }
+  function pause(hold2 = true) {
+    if (!doc || paused === hold2) return api;
+    paused = hold2;
+    doc.documentElement.toggleAttribute("data-spark-paused", hold2);
+    [...loops].forEach((l) => l.v && l.cb(!hold2));
+    doc.dispatchEvent(new CustomEvent("spark:pause", { detail: { paused } }));
+    return api;
+  }
   var scrollSubs = /* @__PURE__ */ new Set();
   var scrollBound = false;
   var runScroll = (subs5) => {
@@ -188,6 +210,21 @@
     }
     s.add(def.name);
   }
+  function printAll() {
+    doc.querySelectorAll("[data-spark-lazy]").forEach((el) => {
+      const names2 = lazyQueue.get(el);
+      if (names2) [...names2].filter((n) => /^(chart|diagram|viz)-/.test(n) && registry.has(n)).forEach((n) => {
+        names2.delete(n);
+        if (!names2.size) {
+          lazyQueue.delete(el);
+          lazyIO.unobserve(el);
+          el.removeAttribute("data-spark-lazy");
+        }
+        mount(el, registry.get(n));
+      });
+    });
+    doc.dispatchEvent(new CustomEvent("spark:print"));
+  }
   function scan(root, def) {
     var _a, _b;
     const els = [];
@@ -211,6 +248,7 @@
   var booted = false;
   function init(root = doc, only) {
     if (!root) return api;
+    if (!booted) window.addEventListener("beforeprint", printAll);
     booted = true;
     for (const def of registry.values()) if (!only || only.includes(def.name)) scan(root, def);
     return api;
@@ -402,7 +440,9 @@
     on,
     rafThrottle,
     onVisible,
-    onScroll
+    onScroll,
+    onLoop,
+    pause
   };
   var bootDone = false;
   function autoBoot() {
@@ -780,7 +820,7 @@
       const offs = [];
       seed();
       if (motion) {
-        offs.push(onVisible(el, (v) => {
+        offs.push(onLoop(el, (v) => {
           vis = v;
           if (v) go();
           else {
@@ -1130,7 +1170,7 @@
         g = null;
         kick();
       };
-      offs.push(onVisible(out, (v) => {
+      offs.push(onLoop(out, (v) => {
         vis = v;
         if (v) kick();
         else {
@@ -1464,7 +1504,7 @@
       };
       const lay = rafThrottle(layout);
       layout();
-      const offs = [on(window, "resize", lay), onResize(lay, el, ...L.flat()), onVisible(el, (v) => svg.classList.toggle("is-paused", !v))];
+      const offs = [on(window, "resize", lay), onResize(lay, el, ...L.flat()), onLoop(el, (v) => svg.classList.toggle("is-paused", !v))];
       return () => {
         lay.cancel();
         offs.forEach((f2) => f2());
@@ -1519,7 +1559,7 @@
           sync();
         }), on(el, "spark:done", stop));
       }
-      if (ok) offs.push(onVisible(el, (v) => {
+      if (ok) offs.push(onLoop(el, (v) => {
         vis = v;
         sync();
       }));
@@ -1547,7 +1587,7 @@
       const reduce = !motionOK();
       const auto = o.autoplay > 0 && !reduce;
       const act = /* @__PURE__ */ new Set(), offs = [];
-      let cur = 0, timer = 0, paused = false, hover = false, seen = true;
+      let cur = 0, timer = 0, paused2 = false, hover = false, seen = true;
       const btn = (cls, label, txt) => {
         const b = document.createElement("button");
         b.type = "button";
@@ -1569,10 +1609,10 @@
         nav.appendChild(dotBox);
       }
       if (o.arrows) nav.appendChild(next);
-      let pause;
+      let pause2;
       if (auto) {
-        pause = btn("btn btn-icon btn-ghost spark-carousel__pause", phrase("Pause autoplay"), "\u23F8");
-        nav.appendChild(pause);
+        pause2 = btn("btn btn-icon btn-ghost spark-carousel__pause", phrase("Pause autoplay"), "\u23F8");
+        nav.appendChild(pause2);
       }
       if (nav.children.length) el.after(nav);
       const tab = el.getAttribute("tabindex");
@@ -1616,7 +1656,7 @@
       };
       const sched = () => {
         clearTimeout(timer);
-        if (auto && !paused && !hover && seen) timer = setTimeout(() => {
+        if (auto && !paused2 && !hover && seen) timer = setTimeout(() => {
           goNext();
           sched();
         }, o.autoplay);
@@ -1654,13 +1694,13 @@
         for (const t of [el, nav]) {
           offs.push(on(t, "pointerenter", hov(true)), on(t, "pointerleave", hov(false)), on(t, "focusin", hov(true)), on(t, "focusout", hov(false)));
         }
-        offs.push(on(pause, "click", () => {
-          paused = !paused;
-          pause.textContent = paused ? "\u25B6" : "\u23F8";
-          pause.setAttribute("aria-label", phrase(paused ? "Play autoplay" : "Pause autoplay"));
+        offs.push(on(pause2, "click", () => {
+          paused2 = !paused2;
+          pause2.textContent = paused2 ? "\u25B6" : "\u23F8";
+          pause2.setAttribute("aria-label", phrase(paused2 ? "Play autoplay" : "Pause autoplay"));
           sched();
         }));
-        offs.push(onVisible(el, (v) => {
+        offs.push(onLoop(el, (v) => {
           seen = v;
           sched();
         }));
@@ -2295,8 +2335,13 @@
           el.textContent = fmt(o.from);
         }
       });
+      const offPrint = on(document, "spark:print", () => {
+        cancelAnimationFrame(raf2);
+        final();
+      });
       return () => {
         stop();
+        offPrint();
         cancelAnimationFrame(raf2);
         el.textContent = orig;
         sr.remove();
@@ -2847,7 +2892,7 @@
             }
           }
         }
-        offs.push(onVisible(el, (v) => {
+        offs.push(onLoop(el, (v) => {
           vis = v;
           apply();
         }));
@@ -3322,7 +3367,7 @@
         timer = 0;
       };
       const offs = [
-        onVisible(el, (v) => {
+        onLoop(el, (v) => {
           vis = v;
           v ? run() : halt();
         }),
@@ -3331,6 +3376,20 @@
           hid ? halt() : run();
         })
       ];
+      offs.push(
+        on(document, "spark:print", () => {
+          halt();
+          timers.forEach(clearTimeout);
+          timers.clear();
+          restore();
+        }),
+        // paper shows every item
+        on(window, "afterprint", () => {
+          items.forEach((it) => it.remove());
+          el.append(...shown2);
+          if (vis && !hid) run();
+        })
+      );
       run();
       return () => {
         halt();
@@ -3496,7 +3555,7 @@
       };
       size();
       const offs = [];
-      if (motion) offs.push(onVisible(el, (v) => {
+      if (motion) offs.push(onLoop(el, (v) => {
         vis = v;
         if (v) go();
         else {
@@ -3698,7 +3757,7 @@
           tick();
         }, o.duration);
       };
-      const stop = live2 ? onVisible(host, (v) => {
+      const stop = live2 ? onLoop(host, (v) => {
         host.classList.toggle("is-paused", !v);
         clearTimeout(timer);
         if (v && multi) tick();
@@ -3796,7 +3855,7 @@
         tab = !document.hidden;
         sync();
       })];
-      const off = onVisible(el, (v) => {
+      const off = onLoop(el, (v) => {
         vis = v;
         sync();
       });
@@ -4393,7 +4452,7 @@
   var marquee_default = {
     name: "marquee",
     selector: ".spark-marquee",
-    defaults: { speed: 60, direction: "left", pause: true, gap: 32 },
+    defaults: { speed: 60, direction: "", pause: true, gap: 32 },
     init(el, o) {
       const kids = [...el.childNodes];
       el.style.setProperty("--spark-gap", o.gap + "px");
@@ -4411,9 +4470,11 @@
       kids.forEach((k) => g.appendChild(k));
       track.appendChild(g);
       el.appendChild(track);
+      const rtl = getComputedStyle(el).direction === "rtl";
+      if (rtl) g.dir = "rtl";
       el.classList.add("spark-marquee--on");
       el.classList.toggle("spark-marquee--pause", o.pause);
-      if (o.direction === "right") track.style.animationDirection = "reverse";
+      if ((o.direction || (rtl ? "right" : "left")) === "right") track.style.animationDirection = "reverse";
       let n = 0;
       const build2 = () => {
         const w = g.offsetWidth;
@@ -4440,7 +4501,7 @@
       };
       build2();
       const stopSize = onResize(build2, el, g);
-      const stop = onVisible(el, (v) => el.classList.toggle("is-paused", !v));
+      const stop = onLoop(el, (v) => el.classList.toggle("is-paused", !v));
       return () => {
         stopSize();
         stop();
@@ -4613,7 +4674,7 @@
         }
         offs.push(on(el, "focusin", play), on(el, "focusout", stop));
       } else if (o.play === "view") {
-        offs.push(onVisible(el, (v) => v ? play() : stop(), "0px", o.threshold));
+        offs.push(onLoop(el, (v) => v ? play() : stop(), "0px", o.threshold));
       }
       return () => {
         offs.forEach((f2) => f2());
@@ -4700,7 +4761,7 @@
         };
         raf2 = requestAnimationFrame(tick);
       };
-      const stop = onVisible(el, (v) => {
+      const stop = onLoop(el, (v) => {
         if (v) {
           if (!timer && !raf2) timer = setTimeout(next, o.pause);
         } else {
@@ -4866,7 +4927,7 @@
       offs.push(on(el, "animationend", (e) => {
         if (e.target === el) clear();
       }));
-      offs.push(onVisible(el, (v) => {
+      offs.push(onLoop(el, (v) => {
         vis = v;
         if (v) {
           if (!timer) schedule(count ? o.every : o.delay);
@@ -4973,6 +5034,9 @@
           }
         } else if (!o.once && shown2) reset();
       });
+      const offPrint = on(document, "spark:print", () => {
+        if (!shown2) roll();
+      });
       const offData = on(el, "spark:data", (e) => {
         const v = e.detail && e.detail.value;
         if (!ok(v)) return;
@@ -4986,6 +5050,7 @@
       return () => {
         stop();
         offData();
+        offPrint();
         el.innerHTML = orig;
         el.style.removeProperty("--spark-odo-duration");
       };
@@ -5203,7 +5268,7 @@
       const offs = [];
       seed();
       if (motion) {
-        offs.push(onVisible(el, (v) => {
+        offs.push(onLoop(el, (v) => {
           vis = v;
           if (v) go();
           else {
@@ -5369,7 +5434,7 @@
           } else render(x % 1);
           raf2 = requestAnimationFrame(frame);
         };
-        offs.push(onVisible(el, (v) => {
+        offs.push((o.mode === "view" ? onVisible : onLoop)(el, (v) => {
           cancelAnimationFrame(raf2);
           if (v && !done) {
             t0 = performance.now();
@@ -5388,6 +5453,62 @@
         });
         el.style.cssText = savedEl;
         el.classList.remove("is-pathing");
+      };
+    }
+  };
+
+  // src/features/pause.js
+  var KEY = "spark-paused";
+  var store = (v) => {
+    try {
+      if (v === void 0) return sessionStorage.getItem(KEY);
+      v ? sessionStorage.setItem(KEY, "1") : sessionStorage.removeItem(KEY);
+    } catch (e) {
+    }
+  };
+  var pause_default = {
+    name: "pause",
+    selector: ".spark-pause",
+    defaults: { remember: true },
+    init(el, o) {
+      if (!motionOK()) {
+        const was = el.hidden;
+        el.hidden = true;
+        return () => {
+          el.hidden = was;
+        };
+      }
+      const isPaused = () => document.documentElement.hasAttribute("data-spark-paused");
+      const saved = el.innerHTML, own = !el.textContent.trim() && !el.firstElementChild, pressed = el.getAttribute("aria-pressed");
+      const icon = document.createElement("span"), label = document.createElement("span");
+      icon.className = "spark-pause__icon";
+      icon.setAttribute("aria-hidden", "true");
+      if (own) {
+        el.textContent = "";
+        el.append(icon, label);
+      }
+      const show3 = () => {
+        const p = isPaused();
+        el.classList.toggle("is-paused", p);
+        if (own) label.textContent = p ? phrase("Play animations") : phrase("Pause animations");
+        else el.setAttribute("aria-pressed", String(p));
+      };
+      const offs = [
+        on(document, "spark:pause", show3),
+        on(el, "click", () => {
+          const p = !isPaused();
+          pause(p);
+          if (o.remember) store(p);
+        })
+      ];
+      if (o.remember && store()) pause(true);
+      show3();
+      return () => {
+        offs.forEach((f2) => f2());
+        el.classList.remove("is-paused");
+        if (own) el.innerHTML = saved;
+        else if (pressed === null) el.removeAttribute("aria-pressed");
+        else el.setAttribute("aria-pressed", pressed);
       };
     }
   };
@@ -5487,6 +5608,12 @@
       };
       if (img.complete) img.naturalWidth ? start() : fail();
       else offs.push(on(img, "load", start, { once: true }), on(img, "error", fail, { once: true }));
+      offs.push(on(document, "spark:print", () => {
+        if (!hover && ready) {
+          p = target = 0;
+          render();
+        }
+      }));
       const stopSize = onResize(() => {
         shown2 = -1;
         ready && p > 1e-3 && draw2();
@@ -5587,7 +5714,7 @@
   // src/features/popup.js
   var shown = false;
   var bot = /bot|crawl|spider|lighthouse/i;
-  var store = (s, fn) => {
+  var store2 = (s, fn) => {
     try {
       return fn(window[s]);
     } catch (e) {
@@ -5601,17 +5728,17 @@
       const id = o.id || el.id, key = "spark-popup:" + id, offs = [];
       let timer = 0, opener = null;
       const canAuto = () => {
-        if (o.frequency === "session") return !store("sessionStorage", (s) => s.getItem(key));
-        if (o.frequency === "once") return !store("localStorage", (s) => s.getItem(key));
+        if (o.frequency === "session") return !store2("sessionStorage", (s) => s.getItem(key));
+        if (o.frequency === "once") return !store2("localStorage", (s) => s.getItem(key));
         if (o.frequency === "days") {
-          const t = +store("localStorage", (s) => s.getItem(key));
+          const t = +store2("localStorage", (s) => s.getItem(key));
           return !t || Date.now() - t > o.days * 864e5;
         }
         return true;
       };
       const mark = () => {
-        if (o.frequency === "session") store("sessionStorage", (s) => s.setItem(key, "1"));
-        else if (o.frequency === "once" || o.frequency === "days") store("localStorage", (s) => s.setItem(key, Date.now()));
+        if (o.frequency === "session") store2("sessionStorage", (s) => s.setItem(key, "1"));
+        else if (o.frequency === "once" || o.frequency === "days") store2("localStorage", (s) => s.setItem(key, Date.now()));
       };
       const open = (by) => {
         if (el.open || !el.showModal) return;
@@ -6151,7 +6278,7 @@
         })
       ];
       btn && (btn.onclick = toggle);
-      const stop = onVisible(el, (v) => {
+      const stop = onLoop(el, (v) => {
         vis = v;
         sync();
       });
@@ -6404,7 +6531,7 @@
             tm = setTimeout(next, o.pause);
           });
         };
-        stopVis = onVisible(el, (v) => {
+        stopVis = onLoop(el, (v) => {
           seen = v;
           clearTimeout(tm);
           if (!v && running) {
@@ -6793,7 +6920,7 @@
       const split3 = (s) => s.split("|").map((t) => t.trim()).filter(Boolean);
       const toks = o.shapes ? split3(o.shapes) : o.d ? split3(o.d) : o.to ? [own, ...split3(o.to)].filter(Boolean) : [];
       if (!toks.length) return;
-      const n = Math.min(400, Math.max(8, Math.round(o.points) || 64)), dur = Math.max(1, o.duration), pause = Math.max(0, o.pause);
+      const n = Math.min(400, Math.max(8, Math.round(o.points) || 64)), dur = Math.max(1, o.duration), pause2 = Math.max(0, o.pause);
       const shapes = toks.map((t) => sample(t, svg, n)).filter(Boolean);
       if (!shapes.length) return;
       const closed = shapes.every((s) => s.closed), m = shapes.length;
@@ -6852,14 +6979,14 @@
           offs.push(() => stop && stop());
         } else {
           let acc = 0, t0 = 0;
-          const cyc = pause + dur;
+          const cyc = pause2 + dur;
           const frame = (now) => {
             acc += Math.max(0, now - t0);
             t0 = now;
-            draw2(Math.floor(acc / cyc) % m, e(clamp3((acc % cyc - pause) / dur)));
+            draw2(Math.floor(acc / cyc) % m, e(clamp3((acc % cyc - pause2) / dur)));
             raf2 = requestAnimationFrame(frame);
           };
-          offs.push(onVisible(el, (v) => {
+          offs.push(onLoop(el, (v) => {
             cancelAnimationFrame(raf2);
             if (v) {
               t0 = performance.now();
@@ -7229,7 +7356,7 @@
         layer.appendChild(s);
       }
       el.appendChild(layer);
-      const offs = [on(layer, "animationiteration", (e) => place2(e.target)), onVisible(el, (v) => layer.classList.toggle("is-paused", !v))];
+      const offs = [on(layer, "animationiteration", (e) => place2(e.target)), onLoop(el, (v) => layer.classList.toggle("is-paused", !v))];
       return () => {
         offs.forEach((f2) => f2());
         layer.remove();
@@ -7654,22 +7781,22 @@
     x.setAttribute("aria-label", phrase("Close"));
     t.append(body, x);
     stack.append(t);
-    let left = o.duration, t0 = 0, timer = 0, paused = false, closed = false;
+    let left = o.duration, t0 = 0, timer = 0, paused2 = false, closed = false;
     const run = () => {
-      if (o.duration > 0 && !paused && !closed) {
+      if (o.duration > 0 && !paused2 && !closed) {
         t0 = Date.now();
         timer = setTimeout(close, Math.max(left, 300));
       }
     };
-    const pause = () => {
-      if (paused) return;
-      paused = true;
+    const pause2 = () => {
+      if (paused2) return;
+      paused2 = true;
       clearTimeout(timer);
       if (t0) left -= Date.now() - t0;
     };
     const resume = () => {
-      if (!paused) return;
-      paused = false;
+      if (!paused2) return;
+      paused2 = false;
       run();
     };
     function close() {
@@ -7688,9 +7815,9 @@
       setTimeout(done, 450);
     }
     x.addEventListener("click", close);
-    t.addEventListener("pointerenter", pause);
+    t.addEventListener("pointerenter", pause2);
     t.addEventListener("pointerleave", resume);
-    t.addEventListener("focusin", pause);
+    t.addEventListener("focusin", pause2);
     t.addEventListener("focusout", (e) => {
       if (!t.contains(e.relatedTarget)) resume();
     });
@@ -7944,7 +8071,7 @@
   };
 
   // src/features/transition.js
-  var KEY = "spark-tr";
+  var KEY2 = "spark-tr";
   var css = (s, d) => `@view-transition{navigation:auto}::view-transition-group(root){animation-duration:${d}ms}` + ({
     "slide-up": `::view-transition-new(root){animation:spark-tr-up ${d}ms cubic-bezier(.22,1,.36,1)}@keyframes spark-tr-up{from{transform:translateY(8%);opacity:0}}`,
     zoom: `::view-transition-new(root){animation:spark-tr-zoom ${d}ms cubic-bezier(.22,1,.36,1)}@keyframes spark-tr-zoom{from{transform:scale(.94);opacity:0}}`
@@ -7976,14 +8103,14 @@
       const ss = {
         get: () => {
           try {
-            return sessionStorage.getItem(KEY);
+            return sessionStorage.getItem(KEY2);
           } catch (e) {
             return null;
           }
         },
         set: (v) => {
           try {
-            v ? sessionStorage.setItem(KEY, 1) : sessionStorage.removeItem(KEY);
+            v ? sessionStorage.setItem(KEY2, 1) : sessionStorage.removeItem(KEY2);
           } catch (e) {
           }
         }
@@ -8132,7 +8259,7 @@
         }
         tick();
       });
-      const stop = onVisible(el, (v) => {
+      const stop = onLoop(el, (v) => {
         const was = seen;
         seen = v;
         if (!v) clearTimeout(tm);
@@ -8207,7 +8334,7 @@
   };
 
   // src/spark-entry.js
-  define(ambient_default, animate_default, ascii_default, audio_default, beam_default, border_default, carousel_default, chapter_default, collapse_default, compare_default, confetti_default, copy_default, countdown_default, counter_default, cursor_default, dim_default, direction_default, distort_default, divider_default, drag_default, draggable_default, draw_default, feed_default, flip_default, glitch_default, globe_default, hscroll_default, kenburns_default, kinetic_default, layout_default, lazyimg_default, lightbox_default, lyrics_default, magnetic_default, marquee_default, mask_default, media_default, morph_default, mouse_default, nudge_default, odometer_default, parallax_default, particles_default, path_default, pixelate_default, popout_default, popup_default, pricing_default, progress_default, proximity_default, reel_default, reveal_default, ripple_default, schedule_default, scramble_default, scrollspy_default, scrub_default, sequence_default, shape_default, shimmer_default, sortable_default, sparkles_default, spinner_default, split_default, spotlight_default, stack_default, sticky_default, textfill_default, tilt_default, toast_default, totop_default, trail_default, transition_default, typed_default, zoom_default);
+  define(ambient_default, animate_default, ascii_default, audio_default, beam_default, border_default, carousel_default, chapter_default, collapse_default, compare_default, confetti_default, copy_default, countdown_default, counter_default, cursor_default, dim_default, direction_default, distort_default, divider_default, drag_default, draggable_default, draw_default, feed_default, flip_default, glitch_default, globe_default, hscroll_default, kenburns_default, kinetic_default, layout_default, lazyimg_default, lightbox_default, lyrics_default, magnetic_default, marquee_default, mask_default, media_default, morph_default, mouse_default, nudge_default, odometer_default, parallax_default, particles_default, path_default, pause_default, pixelate_default, popout_default, popup_default, pricing_default, progress_default, proximity_default, reel_default, reveal_default, ripple_default, schedule_default, scramble_default, scrollspy_default, scrub_default, sequence_default, shape_default, shimmer_default, sortable_default, sparkles_default, spinner_default, split_default, spotlight_default, stack_default, sticky_default, textfill_default, tilt_default, toast_default, totop_default, trail_default, transition_default, typed_default, zoom_default);
   if (typeof window !== "undefined") window.Spark = core_default;
   autoBoot();
   var spark_entry_default = core_default;

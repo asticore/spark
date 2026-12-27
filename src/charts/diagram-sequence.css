@@ -41,3 +41,4 @@
 .is-play .spark-seq__plot.is-in .spark-seq__msg { clip-path: inset(-20px -20px -20px -20px); }
 .has-hot .spark-seq__msg, .has-hot .spark-seq__note, .has-hot .spark-seq__frame { transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) { .spark-seq__svg * { transition: none !important; } }
+@media print { .is-play .spark-seq__step { transition: none !important; animation: none !important; } }

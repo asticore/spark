@@ -1,12 +1,12 @@
 /* marquee — infinite scrolling ticker.
    <div class="spark-marquee" data-spark-speed="60"><span>One</span><span>Two</span>…</div> */
-import { onVisible, motionOK } from '../core.js';
+import { onLoop, motionOK } from '../core.js';
 import { onResize } from './_dom.js';
 
 export default {
   name: 'marquee',
   selector: '.spark-marquee',
-  defaults: { speed: 60, direction: 'left', pause: true, gap: 32 },
+  defaults: { speed: 60, direction: '', pause: true, gap: 32 },
   init(el, o) {
     const kids = [...el.childNodes];
     el.style.setProperty('--spark-gap', o.gap + 'px');
@@ -18,9 +18,11 @@ export default {
     kids.forEach(k => g.appendChild(k));
     track.appendChild(g);
     el.appendChild(track);
+    const rtl = getComputedStyle(el).direction === 'rtl';
+    if (rtl) g.dir = 'rtl'; // the track is laid out left to right (see the css), its content keeps its direction
     el.classList.add('spark-marquee--on');
     el.classList.toggle('spark-marquee--pause', o.pause);
-    if (o.direction === 'right') track.style.animationDirection = 'reverse';
+    if ((o.direction || (rtl ? 'right' : 'left')) === 'right') track.style.animationDirection = 'reverse';
     let n = 0;
     const build = () => {
       const w = g.offsetWidth;
@@ -44,7 +46,7 @@ export default {
     };
     build();
     const stopSize = onResize(build, el, g);
-    const stop = onVisible(el, v => el.classList.toggle('is-paused', !v));
+    const stop = onLoop(el, v => el.classList.toggle('is-paused', !v));
     return () => {
       stopSize(); stop();
       kids.forEach(k => el.insertBefore(k, track));

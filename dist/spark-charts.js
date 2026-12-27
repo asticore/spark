@@ -15,6 +15,8 @@
     band: () => band,
     cap: () => cap,
     chart: () => chart,
+    clipTo: () => clipTo,
+    dateSpots: () => dateSpots,
     esc: () => esc,
     formatter: () => formatter,
     goalList: () => goalList,
@@ -34,6 +36,7 @@
     s: () => s,
     tickStep: () => tickStep,
     toNum: () => toNum,
+    valueAxis: () => valueAxis,
     withGoals: () => withGoals
   });
 
@@ -170,8 +173,12 @@
     for (let i = 0; i < a.length; i++) if (a[i] != null && a[i] < m) m = a[i];
     return m;
   };
-  var idxRange = (view, n) => {
+  var idxRange = (view, n, at) => {
     if (!view || n < 3) return [0, Math.max(0, n - 1)];
+    if (at) {
+      const z = at.findIndex((p) => p >= view[1] - 1e-9), y = at.findIndex((p) => p > view[0] + 1e-9);
+      view = [Math.max(0, y - 1) / (n - 1), (z < 0 ? n - 1 : z) / (n - 1)];
+    }
     let a = Math.max(0, Math.floor(view[0] * (n - 1) + 1e-9)), b = Math.min(n - 1, Math.ceil(view[1] * (n - 1) - 1e-9));
     if (b - a < 1) {
       a = Math.min(a, n - 2);
@@ -205,6 +212,42 @@
     const f = (v) => r0 + (v - d0) * k;
     f.invert = (r) => d0 + (r - r0) / (k || 1);
     return f;
+  }
+  function valueAxis(o, lo, hi, count, vals = [], bars) {
+    const top = o.max === "" || o.max == null ? NaN : +o.max;
+    if (o.log) {
+      const v = vals.concat(goalList(o).map((g) => g.v)), a = o.min > 0 ? +o.min : mn(v.map((x) => x > 0 ? x : null)), b = top > 0 ? top : mx(v);
+      if (b > 0 && a < Infinity && !(mn(v) < 0)) {
+        let e0 = Math.floor(Math.log10(a) + 1e-9), e1 = Math.ceil(Math.log10(b) - 1e-9);
+        if (e1 <= e0) e1 = e0 + 1;
+        const pow = (e) => +Math.pow(10, e).toPrecision(12);
+        if (bars && !(o.min > 0) && a <= pow(e0) * 1.0001) e0--;
+        const min = o.min > 0 ? a : pow(e0), max2 = top > min ? top : [2, 5, 10].map((k) => +(k * pow(e1 - 1)).toPrecision(12)).find((t) => t >= b * (1 - 1e-9)) || pow(e1), every = Math.max(1, Math.ceil((e1 - e0) / Math.max(2, count))), ticks = [];
+        for (let e = e0; e <= e1; e += every) for (const k of e1 - e0 < 3 ? [1, 2, 5] : [1]) {
+          const t = +(k * pow(e)).toPrecision(12);
+          if (t >= min && t <= max2) ticks.push(t);
+        }
+        return { min, max: max2, ticks, log: true, cut: top > min || o.min > 0, f: (r0, r1) => {
+          const q = linear([Math.log10(min), Math.log10(max2)], [r0, r1]);
+          return (x) => x > 0 ? q(Math.log10(x)) : r0;
+        } };
+      }
+      console.warn("[spark] chart: a log axis needs values above 0");
+    }
+    const cap2 = top > lo, n = nice(lo, cap2 ? top : hi, count), max = cap2 ? top : n.max, cut5 = cap2 || mn(vals) < n.min;
+    return { min: n.min, max, ticks: n.ticks.filter((t) => t <= max), cut: cut5, f: (r0, r1) => linear([n.min, max], [r0, r1]) };
+  }
+  function clipTo(g, sc, x0, y0, x1, y1) {
+    if (!sc.cut) return g;
+    const id = "spark-clip" + ++uid, box = s("clipPath", { id }, s("defs", {}, g));
+    s("rect", { x: x0, y: y0, width: Math.max(0, x1 - x0), height: Math.max(0, y1 - y0) }, box);
+    return s("g", { "clip-path": `url(#${id})` }, g);
+  }
+  var ISO = /^\d{4}-\d\d(-\d\d([T ]\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)?)?)?$/;
+  function dateSpots(labels) {
+    if (labels.length < 3 || !labels.every((l) => ISO.test(l))) return null;
+    const t = labels.map((l) => Date.parse(l.replace(" ", "T"))), a = t[0], z = t[t.length - 1];
+    return t.every((v, i) => v === v && (!i || v > t[i - 1])) ? t.map((v) => (v - a) / (z - a)) : null;
   }
   function band(n, [r0, r1], padding = 0.25) {
     const step = (r1 - r0) / Math.max(1, n);
@@ -249,8 +292,9 @@
     return d;
   }
   function formatter(o) {
-    const f = numberFormat(o);
-    return (v) => v == null ? phrase("No data") : f(v);
+    const f = numberFormat(o), all = (v) => v == null ? phrase("No data") : f(v);
+    if (!o.format) all.short = numberFormat({ ...o, compact: true, decimals: -1 });
+    return all;
   }
   function numberFormat(o) {
     const custom = o.format && get("format", o.format);
@@ -276,14 +320,29 @@
   }
   var esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   function axes(g, ax0) {
-    const { w, h, pad, y, ticks, labels, x, fmt, grid = true, rotate = false } = g.ax = ax0;
+    const { w, h, pad, y, ticks, labels, x, fmt, grid = true, rotate = false, uneven } = g.ax = ax0;
     const ax = s("g", { class: "spark-chart__axis", "aria-hidden": "true" }, g);
+    const tf = fmt.short && ticks.some((t) => fmt(t).length > 8) ? fmt.short : fmt;
     for (const t of ticks) {
       const yy = y(t);
       if (grid) s("line", { x1: pad.l, x2: w - pad.r, y1: yy, y2: yy, class: "spark-chart__grid" }, ax);
-      s("text", { x: pad.l - 8, y: yy, "text-anchor": "end", "dominant-baseline": "middle" }, ax).textContent = fmt(t);
+      s("text", { x: pad.l - 8, y: yy, "text-anchor": "end", "dominant-baseline": "middle" }, ax).textContent = tf(t);
     }
-    if (labels && x) {
+    if (labels && x && uneven) {
+      const put = (l, i, half = l.length * 3.4) => {
+        s("text", { x: Math.max(half, Math.min(w - half, x(i))), y: h - pad.b + 18, "text-anchor": "middle" }, ax).textContent = l;
+      };
+      const n = labels.length - 1, wide = (l) => l.length * 6.8 + 12;
+      let end = x(0) + wide(labels[0]) / 2 + 12;
+      const stop = w - wide(labels[n]);
+      put(labels[0], 0);
+      if (n) put(labels[n], n);
+      labels.forEach((l, i) => {
+        if (!i || i === n || x(i) - wide(l) / 2 < end - 12 || x(i) + wide(l) / 2 > Math.min(stop, x(n) - wide(labels[n]) / 2)) return;
+        put(l, i);
+        end = x(i) + wide(l) / 2 + 12;
+      });
+    } else if (labels && x) {
       const every = Math.ceil(labels.length / Math.max(1, Math.floor((w - pad.l - pad.r) / 56)));
       labels.forEach((l, i) => {
         if (i % every) return;
@@ -783,11 +842,14 @@
     render(false);
     let stopVis = () => {
     };
-    if (!played) stopVis = onVisible(el, (vis, e) => {
-      if (!vis || e.intersectionRatio < 0.25 && e.intersectionRect.height < innerHeight * 0.25) return;
+    const play = () => {
       played = true;
       svg.querySelectorAll(".spark-chart__plot").forEach((p) => p.classList.add("is-in"));
       stopVis();
+    };
+    offs.push(on(document, "spark:print", play));
+    if (!played) stopVis = onVisible(el, (vis, e) => {
+      if (vis && (e.intersectionRatio >= 0.25 || e.intersectionRect.height >= innerHeight * 0.25)) play();
     }, "0px", [0, 0.01, 0.05, 0.1, 0.25]);
     return () => {
       gone = true;
@@ -812,7 +874,7 @@
     name: "chart-bar",
     selector: ".spark-chart-bar",
     lazy: true,
-    defaults: { ...COMMON, horizontal: false, stacked: false, normalize: false, diverging: false, radial: false, style: "bar", values: false, radius: 4, grid: true, min: 0 },
+    defaults: { ...COMMON, horizontal: false, stacked: false, normalize: false, diverging: false, radial: false, style: "bar", values: false, radius: 4, grid: true, min: 0, max: "", log: false },
     init(el, o) {
       return chart(el, o, ({ g, w, h, data, visible, colors, fmt, deco }) => {
         const n = data.labels.length;
@@ -828,20 +890,22 @@
         const F = o.normalize ? (t) => t + "%" : fmt;
         const vals = o.normalize ? [100] : st ? totals : visible.flatMap((sr) => sr.values);
         const ext = o.diverging ? mx(vals.map(Math.abs), 1) : 0;
-        const sc = o.diverging ? nice(-ext, ext, 4) : nice(...withGoals(o, mn(vals, o.min), mx(vals, 0)), hz ? Math.max(2, Math.floor(w / 90)) : Math.max(2, Math.floor(h / 50)));
+        const ax = o.diverging ? {} : st || o.radial ? { ...o, log: false } : o;
+        const sc = valueAxis(ax, ...o.diverging ? [-ext, ext] : withGoals(o, mn(vals, o.min), mx(vals, 0)), o.diverging ? 4 : hz ? Math.max(2, Math.floor(w / 90)) : Math.max(2, Math.floor(h / 50)), vals, true);
         if (o.radial) return radial({ g, w, h, data, visible, colors, fmt: F, deco, V, sc, st });
-        const v = linear([sc.min, sc.max], hz ? [pad.l, w - pad.r] : [h - pad.b, pad.t]);
+        const f = sc.f(...hz ? [pad.l, w - pad.r] : [h - pad.b, pad.t]), zero = sc.log ? sc.min : Math.max(sc.min, 0);
+        const v = sc.cut ? (x) => f(Math.max(sc.min, Math.min(sc.max, x))) : f;
         const b = band(n, hz ? [pad.t, h - pad.b] : [pad.l, w - pad.r], 0.28);
         if (!deco) {
           if (hz) {
             g.ax = { v, pad, w, h, fmt: F, hz };
-            const ax = s("g", { class: "spark-chart__axis", "aria-hidden": "true" }, g);
+            const ax2 = s("g", { class: "spark-chart__axis", "aria-hidden": "true" }, g);
             sc.ticks.forEach((t) => {
-              s("line", { x1: v(t), x2: v(t), y1: pad.t, y2: h - pad.b, class: "spark-chart__grid" }, ax);
-              s("text", { x: v(t), y: h - pad.b + 16, "text-anchor": "middle" }, ax).textContent = F(t);
+              s("line", { x1: v(t), x2: v(t), y1: pad.t, y2: h - pad.b, class: "spark-chart__grid" }, ax2);
+              s("text", { x: v(t), y: h - pad.b + 16, "text-anchor": "middle" }, ax2).textContent = F(t);
             });
             data.labels.forEach((l, i) => {
-              s("text", { x: pad.l - 8, y: b.x(i) + b.bw / 2, "text-anchor": "end", "dominant-baseline": "middle" }, ax).textContent = l;
+              s("text", { x: pad.l - 8, y: b.x(i) + b.bw / 2, "text-anchor": "end", "dominant-baseline": "middle" }, ax2).textContent = l;
             });
           } else axes(g, { w, h, pad, y: v, ticks: sc.ticks, labels: data.labels, x: (i) => b.x(i) + b.bw / 2, fmt: F, grid: o.grid });
           if (sc.min < 0) s("line", hz ? { x1: v(0), x2: v(0), y1: pad.t, y2: h - pad.b, style: "stroke:var(--spark-chart-text,#64748b);stroke-opacity:.7" } : { x1: pad.l, x2: w - pad.r, y1: v(0), y2: v(0), style: "stroke:var(--spark-chart-text,#64748b);stroke-opacity:.7" }, g);
@@ -856,13 +920,13 @@
             var _a;
             const raw = (_a = sr.values[i]) != null ? _a : null, val2 = V(sr, i), series = visible.length > 1 || data.series.length > 1 ? sr.name : "";
             if (raw == null) {
-              marks.push({ x: b.x(i), y: v(Math.max(sc.min, 0)), label, value: null, series, index: i, skip: true });
+              marks.push({ x: b.x(i), y: v(zero), label, value: null, series, index: i, skip: true });
               return;
             }
             const a = st ? acc : Math.min(0, Math.max(sc.min, 0));
             const z = st ? acc + val2 : val2;
             acc += Math.max(0, val2);
-            const p0 = v(st ? a : Math.max(sc.min, 0)), p1 = v(z);
+            const p0 = v(st ? a : zero), p1 = v(z);
             const off = b.x(i) + (st ? 0 : k * bw);
             const thick = Math.max(1, (st ? b.bw : bw) - (per > 1 ? 2 : 0));
             const r = Math.min(o.radius, thick / 2);
@@ -1259,7 +1323,7 @@
     name: "chart-combo",
     selector: ".spark-chart-combo",
     lazy: true,
-    defaults: { ...COMMON, types: [], axes: [], smooth: true, dots: true, area: false, stacked: false, grid: true, radius: 4, prefix2: "", suffix2: "" },
+    defaults: { ...COMMON, types: [], axes: [], smooth: true, dots: true, area: false, stacked: false, grid: true, radius: 4, prefix2: "", suffix2: "", max: "", max2: "" },
     init(el, o) {
       let meta = [];
       try {
@@ -1295,8 +1359,8 @@
           }
           if (!vals.length) vals = [0];
           if (rr.some((r) => !r.a) || !rows.some((r) => !r.a)) vals = vals.concat(withGoals(o, (_a = vals[0]) != null ? _a : Infinity, (_b = vals[0]) != null ? _b : -Infinity).filter(Number.isFinite));
-          const nc = nice(Math.min(...vals), Math.max(...vals), cnt);
-          return { ...nc, f: linear([nc.min, nc.max], [h - pad.b, pad.t]) };
+          const nc = valueAxis({ max: a ? o.max2 : o.max }, Math.min(...vals), Math.max(...vals), cnt), f = nc.f(h - pad.b, pad.t);
+          return { ...nc, f, bar: (v) => f(nc.cut ? Math.min(nc.max, v) : v) };
         });
         const L = sc[0] || sc[1], Y = (r) => sc[r.a].f;
         const b = band(n, [pad.l, w - pad.r], 0.3);
@@ -1314,29 +1378,31 @@
         const bars = rows.filter((r) => r.k === "bar"), st = o.stacked, bw = st ? b.bw : b.bw / Math.max(1, bars.length);
         const acc = [0, 1].map(() => data.labels.map(() => [0, 0]));
         bars.forEach((r, k) => {
-          const f = Y(r), z = f(0);
+          const f = sc[r.a].bar, z = f(0);
           r.sr.values.forEach((v, i) => {
             if (i >= n || v == null) return;
             const y1 = f(v), thick = Math.max(1, bw - (!st && bars.length > 1 ? 2 : 0));
             let y = Math.min(z, y1), hh = Math.abs(y1 - z);
             if (st) {
               const t = acc[r.a][i], j = v < 0 ? 1 : 0;
-              y = j ? f(t[1]) : f(t[0] + v);
+              const p = f(t[j]), q = f(t[j] + v);
+              y = Math.min(p, q);
+              hh = Math.abs(p - q);
               t[j] += v;
             }
             s("rect", { x: b.x(i) + (st ? 0 : k * bw), y, width: thick, height: hh, rx: st ? 0 : Math.min(o.radius, thick / 2), fill: r.c, class: "spark-chart__grow", style: `--i:${i}` }, g);
           });
         });
-        const base = h - pad.b;
+        const base = h - pad.b, clips = [0, 1].map((a) => sc[a] && (deco ? g : clipTo(g, sc[a], pad.l - 2, pad.t - 2, w - pad.r + 2, base + 2)));
         rows.filter((r) => r.k === "line").forEach((r, k) => {
           const pts = r.sr.values.slice(0, n).map((v, i) => [cx(i), v == null ? null : Y(r)(v)]);
           if (o.area && pts.length > 1) {
             const id = "spark-cg" + ++uid2, defs2 = s("defs", {}, g), lg = s("linearGradient", { id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs2);
             s("stop", { offset: 0, "stop-color": r.c, "stop-opacity": 0.3 }, lg);
             s("stop", { offset: 1, "stop-color": r.c, "stop-opacity": 0 }, lg);
-            s("path", { d: runs(pts).map((q) => linePath(q, o.smooth) + `L${q[q.length - 1][0]},${base}L${q[0][0]},${base}Z`).join(""), fill: `url(#${id})`, class: "spark-chart__fade", style: `--i:${k}` }, g);
+            s("path", { d: runs(pts).map((q) => linePath(q, o.smooth) + `L${q[q.length - 1][0]},${base}L${q[0][0]},${base}Z`).join(""), fill: `url(#${id})`, class: "spark-chart__fade", style: `--i:${k}` }, clips[r.a]);
           }
-          s("path", { d: linePath(pts, o.smooth), pathLength: 1, fill: "none", stroke: r.c, "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", class: "spark-chart__draw" }, g);
+          s("path", { d: linePath(pts, o.smooth), pathLength: 1, fill: "none", stroke: r.c, "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", class: "spark-chart__draw" }, clips[r.a]);
         });
         if (deco) return [];
         const step = Math.min(1, 16 / n);
@@ -1345,11 +1411,11 @@
           const node2 = s("g", { class: "spark-chart__mark spark-combo__pt" }, g);
           s("rect", { x: b.x(i) - (b.step - b.bw) / 2, y: pad.t, width: b.step, height: base - pad.t, class: "spark-combo__band" }, node2);
           const has = rows.filter((r) => r.sr.values[i] != null);
-          has.filter((r) => r.k === "line").forEach((r) => s("circle", { cx: cx(i), cy: Y(r)(r.sr.values[i]), r: 4, fill: r.c, class: "spark-combo__dot " + (o.dots ? "spark-chart__fade" : "spark-combo__hid"), style: `--i:${i * step}` }, node2));
+          has.filter((r) => r.k === "line" && r.sr.values[i] <= sc[r.a].max).forEach((r) => s("circle", { cx: cx(i), cy: Y(r)(r.sr.values[i]), r: 4, fill: r.c, class: "spark-combo__dot " + (o.dots ? "spark-chart__fade" : "spark-combo__hid"), style: `--i:${i * step}` }, node2));
           const F = (r) => r.a ? fmt2 : fmt;
           return {
             x: cx(i),
-            y: Math.min(...has.map((r) => Y(r)(r.sr.values[i]))),
+            y: Math.max(pad.t, Math.min(...has.map((r) => Y(r)(r.sr.values[i])))),
             skip: !has.length,
             label,
             node: node2,
@@ -2160,10 +2226,11 @@
     name: "chart-line",
     selector: ".spark-chart-line",
     lazy: true,
-    defaults: { ...COMMON, area: false, smooth: true, dots: true, stacked: false, stream: false, grid: true, min: "", zoom: false },
+    defaults: { ...COMMON, area: false, smooth: true, dots: true, stacked: false, stream: false, grid: true, min: "", max: "", log: false, dates: true, zoom: false },
     init(el, o) {
       const draw = ({ g, w, h, data: d0, visible: v0, colors, fmt, deco, view }) => {
-        const [za, zb] = idxRange(view, d0.labels.length), cut5 = (a) => view ? a.slice(za, zb + 1) : a;
+        const at = o.dates ? dateSpots(d0.labels) : null;
+        const [za, zb] = idxRange(view, d0.labels.length, at), cut5 = (a) => view ? a.slice(za, zb + 1) : a;
         const data = view ? { ...d0, labels: cut5(d0.labels) } : d0, visible = view ? v0.map((sr) => ({ ...sr, values: cut5(sr.values) })) : v0;
         const n = data.labels.length;
         if (!n || !visible.some((sr) => sr.values.some((v) => v != null))) return [];
@@ -2171,7 +2238,7 @@
         const sk = o.stream, stack = o.stacked || sk, area = o.area || stack;
         let acc = Array(n).fill(0);
         if (sk) {
-          let y0 = 0;
+          let y02 = 0;
           acc = acc.map((_, j) => {
             if (j) {
               let s1 = 0, s2 = 0, c = 0;
@@ -2181,9 +2248,9 @@
                 s2 += (v / 2 + c) * (v - (sr.values[j - 1] || 0));
                 c += v;
               });
-              if (s1) y0 -= s2 / s1;
+              if (s1) y02 -= s2 / s1;
             }
-            return y0;
+            return y02;
           });
           const tot = acc.map((a, j) => a + visible.reduce((q, sr) => q + (sr.values[j] || 0), 0)), mid = (mn(acc) + mx(tot)) / 2;
           acc = acc.map((a) => a - mid);
@@ -2197,13 +2264,17 @@
         });
         const vals = rows.flatMap((r) => r.hi).concat(sk ? rows[0].lo : area ? 0 : []);
         const lo0 = o.min === "" || o.min == null ? NaN : +o.min;
-        const sc = sk ? { min: mn(vals), max: mx(vals), ticks: [] } : nice(...withGoals(o, Number.isFinite(lo0) ? lo0 : mn(vals), mx(vals)), Math.max(2, Math.floor(h / 50)));
-        const y = linear([sc.min, sc.max], [h - pad.b, pad.t]);
-        const x = (i) => n > 1 ? pad.l + i * (w - pad.l - pad.r) / (n - 1) : (pad.l + w - pad.r) / 2;
+        const ax = stack ? { ...o, log: false } : o;
+        const sc = valueAxis(sk ? {} : ax, ...sk ? [mn(vals), mx(vals)] : withGoals(o, Number.isFinite(lo0) ? lo0 : mn(vals), mx(vals)), Math.max(2, Math.floor(h / 50)), vals);
+        if (sk) Object.assign(sc, { min: mn(vals), max: mx(vals), ticks: [], f: (a, b) => linear([sc.min, sc.max], [a, b]) });
+        const y0 = sc.f(h - pad.b, pad.t), y = (v) => sc.log && !(v > 0) ? null : y0(v), off = (v) => v == null || y(v) == null || sc.cut && (v > sc.max || v < sc.min);
+        const pos = (i) => at ? (at[za + i] - at[za]) / (at[zb] - at[za]) : i / (n - 1);
+        const x = (i) => n > 1 ? pad.l + pos(i) * (w - pad.l - pad.r) : (pad.l + w - pad.r) / 2;
         draw.plot = { l: pad.l, r: w - pad.r, t: pad.t, b: h - pad.b };
-        if (!deco) axes(g, { w, h, pad, y, ticks: sc.ticks, labels: data.labels, x, fmt, grid: o.grid });
+        if (!deco) axes(g, { w, h, pad, y, ticks: sc.ticks, labels: data.labels, x, fmt, grid: o.grid, uneven: !!at });
+        const pg = deco ? g : clipTo(g, sc, pad.l - 2, pad.t - 2, w - pad.r + 2, h - pad.b + 2);
         const P = (a) => a.map((v, i) => [x(i), v == null ? null : y(v)]);
-        const base = y(Math.max(sc.min, 0));
+        const base = y0(sc.log ? sc.min : Math.max(sc.min, 0));
         if (area) {
           const defs2 = s("defs", {}, g);
           rows.forEach((r, k) => {
@@ -2212,19 +2283,19 @@
             s("stop", { offset: 0, "stop-color": r.c, "stop-opacity": sk ? 0.85 : 0.35 }, lg);
             s("stop", { offset: 1, "stop-color": r.c, "stop-opacity": sk ? 0.85 : 0 }, lg);
             const d = stack ? linePath(P(r.hi), o.smooth) + "L" + linePath(P(r.lo).reverse(), o.smooth).slice(1) + "Z" : runs(P(r.hi)).map((q) => linePath(q, o.smooth) + `L${q[q.length - 1][0]},${base}L${q[0][0]},${base}Z`).join("");
-            s("path", { d, fill: `url(#${id})`, class: "spark-chart__fade", style: `--i:${k}` }, g);
+            s("path", { d, fill: `url(#${id})`, class: "spark-chart__fade", style: `--i:${k}` }, pg);
           });
         }
-        if (!sk) rows.forEach((r) => s("path", { d: linePath(P(r.hi), o.smooth), pathLength: 1, fill: "none", stroke: r.c, "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", class: "spark-chart__draw" }, g));
+        if (!sk) rows.forEach((r) => s("path", { d: linePath(P(r.hi), o.smooth), pathLength: 1, fill: "none", stroke: r.c, "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", class: "spark-chart__draw" }, pg));
         if (deco) return [];
         const step = Math.min(1, 16 / n);
         const point = (i, dots) => {
           const node2 = s("g", { class: "spark-chart__mark spark-chart-line__pt" }, g);
           s("line", { x1: x(i), x2: x(i), y1: pad.t, y2: h - pad.b, class: "spark-chart-line__x" }, node2);
-          rows.forEach((r) => r.sr.values[i] != null && s("circle", { cx: x(i), cy: y(sk ? (r.lo[i] + r.hi[i]) / 2 : r.hi[i]), r: 4, fill: r.c, class: "spark-chart-line__dot " + (dots ? "spark-chart__fade" : "spark-chart-line__hid"), style: `--i:${i * step}` }, node2));
+          rows.forEach((r) => r.sr.values[i] != null && !off(r.hi[i]) && s("circle", { cx: x(i), cy: y(sk ? (r.lo[i] + r.hi[i]) / 2 : r.hi[i]), r: 4, fill: r.c, class: "spark-chart-line__dot " + (dots ? "spark-chart__fade" : "spark-chart-line__hid"), style: `--i:${i * step}` }, node2));
           return node2;
         };
-        const crowded = n > 1 && x(1) - x(0) < 8;
+        const crowded = n > 1 && (w - pad.l - pad.r) / (n - 1) < 8;
         let live = null;
         draw.onShow = crowded ? (m) => {
           if (live) live.remove();
@@ -2237,7 +2308,10 @@
           const multi = rows.length > 1, has = rows.filter((r) => r.sr.values[i] != null);
           return {
             x: x(i),
-            y: Math.min(...has.map((r) => y(r.hi[i]))),
+            y: Math.max(sc.cut ? pad.t : -Infinity, Math.min(...has.map((r) => {
+              var _a2;
+              return (_a2 = y(r.hi[i])) != null ? _a2 : h - pad.b;
+            }))),
             skip: !has.length,
             label,
             node: node2,
@@ -2841,7 +2915,7 @@
     name: "chart-scatter",
     selector: ".spark-chart-scatter",
     lazy: true,
-    defaults: { ...COMMON, xLabel: "", yLabel: "", bubble: false, connected: false, zoom: false },
+    defaults: { ...COMMON, xLabel: "", yLabel: "", bubble: false, connected: false, min: "", max: "", log: false, zoom: false },
     init(el, o) {
       const read5 = (d) => {
         try {
@@ -2890,9 +2964,10 @@
         }
         const inView = (p) => !xs || xs(p), P = (v) => (sets[v.index] ? sets[v.index].p : []).filter(inView);
         const inAll = xs ? all.filter(xs) : all;
-        const Y = inAll.length ? nice(...withGoals(o, ...ext("y", inAll)), Math.max(2, Math.floor(h / 50))) : nice(0, 1, 2);
+        const Y = inAll.length ? valueAxis(o, ...(([lo, hi]) => [o.min === "" ? lo : +o.min || 0, hi])(withGoals(o, ...ext("y", inAll))), Math.max(2, Math.floor(h / 50)), inAll.map((p) => p.y)) : valueAxis({}, 0, 1, 2);
         draw.plot = { l: pad.l, r: w - pad.r, t: pad.t, b: h - pad.b };
-        const x = linear([X.min, X.max], [pad.l, w - pad.r]), y = linear([Y.min, Y.max], [h - pad.b, pad.t]);
+        const x = linear([X.min, X.max], [pad.l, w - pad.r]), y = Y.f(h - pad.b, pad.t);
+        const out = (p) => p.y > Y.max || p.y < Y.min;
         if (!deco) {
           axes(g, { w, h, pad, y, ticks: Y.ticks, fmt });
           const ax = s("g", { class: "spark-chart__axis", "aria-hidden": "true" }, g);
@@ -2904,9 +2979,9 @@
           if (o.yLabel) s("text", { x: 12, y: (pad.t + h - pad.b) / 2, "text-anchor": "middle", transform: `rotate(-90 12 ${(pad.t + h - pad.b) / 2})` }, ax).textContent = o.yLabel;
         }
         if (o.connected) visible.forEach((v, k) => {
-          const q = P(v).map((p) => [x(p.x), y(p.y)]);
+          const q = P(v).filter((p) => !out(p)).map((p) => [x(p.x), y(p.y)]);
           if (q.length < 2) return;
-          const c = colors[v.index], e = q[q.length - 1], f = q[q.length - 2], a = Math.atan2(e[1] - f[1], e[0] - f[0]), lp = P(v)[q.length - 1];
+          const c = colors[v.index], e = q[q.length - 1], f = q[q.length - 2], a = Math.atan2(e[1] - f[1], e[0] - f[0]), lp = P(v).filter((p) => !out(p))[q.length - 1];
           const back = (R(lp) + 2) * (Math.hypot(e[0] - f[0], e[1] - f[1]) > R(lp) + 12 ? 1 : 0);
           s("path", { d: "M" + q.map((p) => p.join(",")).join("L"), pathLength: 1, fill: "none", stroke: c, "stroke-width": 1.5, "stroke-opacity": 0.6, "stroke-linejoin": "round", class: "spark-chart__draw" }, g);
           s("path", { d: "M0,0L-9,-4.5L-9,4.5Z", transform: `translate(${e[0] - back * Math.cos(a)} ${e[1] - back * Math.sin(a)}) rotate(${a * 180 / Math.PI})`, fill: c, class: "spark-chart__fade", style: `--i:${k + 6}` }, g);
@@ -2915,6 +2990,7 @@
         visible.forEach((v) => P(v).forEach((p) => items.push({ p, v, cx: x(p.x), cy: y(p.y), r: R(p) })));
         const step = Math.min(1, 24 / items.length);
         [...items].sort((a, b) => b.r - a.r).forEach((t, k) => {
+          if (out(t.p)) return;
           t.node = s("circle", { cx: t.cx, cy: t.cy, r: t.r, fill: colors[t.v.index], "fill-opacity": o.bubble ? 0.55 : 0.85, stroke: o.bubble ? colors[t.v.index] : null, "stroke-width": 1.5, class: "spark-chart__mark spark-chart__fade", style: `--i:${k * step}` }, g);
         });
         return items.sort((a, b) => a.cx - b.cx).map((t, i) => ({
@@ -2923,6 +2999,7 @@
           value: t.p.y,
           series: multi ? t.v.name : "",
           node: t.node,
+          skip: out(t.p),
           index: i,
           label: t.p.label || `${nf2.format(t.p.x)}, ${nf2.format(t.p.y)}`,
           hit: (px, py) => Math.hypot(px - t.cx, py - t.cy) <= t.r + 3,

@@ -130,6 +130,9 @@ export default {
       };
       const go = () => {
         if (!still()) { if (!raf) raf = requestAnimationFrame(frame); return; }
+        settle();
+      };
+      const settle = () => {
         const cap = Math.max(10, Math.min(300, Math.floor(4e6 / (N.length * N.length)))); // keep big graphs from freezing the page
         for (let i = 0; i < cap && (S.a > 0.001 || (S.t && i < 20)); i++) tick();
         paint();
@@ -139,7 +142,7 @@ export default {
       if (deco) return marks;
 
       // pointer: drag a node (reheat) or pan the background; wheel zooms around the pointer
-      cur = { go, paint, zg };
+      cur = { go, settle, paint, zg };
       if (!bound++) {
         const P = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * (svg.viewBox.baseVal.width / r.width), (e.clientY - r.top) * (svg.viewBox.baseVal.height / r.height)]; };
         const apply = () => { cur.zg.setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.k})`); cur.paint(); };
@@ -176,7 +179,8 @@ export default {
     };
     draw.radius = 1;
     const stop = chart(el, o, draw);
+    const offPrint = on(document, 'spark:print', () => { if (cur && S.a > 0.001) cur.settle(); }); // finish the layout before it goes on paper
     const offSeen = onVisible(el, v => { seen = v; if (v && resume) { resume(); resume = null; } }); // no work while off-screen
-    return () => { cancel(); offSeen(); offPinch(); offData(); stop(); hint.stop(); gl.destroy(); };
+    return () => { cancel(); offPrint(); offSeen(); offPinch(); offData(); stop(); hint.stop(); gl.destroy(); };
   },
 };

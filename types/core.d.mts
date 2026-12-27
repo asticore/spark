@@ -26,6 +26,8 @@ export declare const on: SparkApi['on'];
 export declare const rafThrottle: SparkApi['rafThrottle'];
 export declare const onVisible: SparkApi['onVisible'];
 export declare const onScroll: SparkApi['onScroll'];
+export declare const onLoop: SparkApi['onLoop'];
+export declare const pause: SparkApi['pause'];
 /** Start Spark the way the bundles do (honours SparkConfig and data-spark-manual). */
 export declare function autoBoot(): void;
 export default api;

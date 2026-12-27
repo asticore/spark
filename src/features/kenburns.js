@@ -1,7 +1,7 @@
 /* kenburns — slow pan/zoom. On an <img>, or a wrapper with several <img> = crossfading slideshow.
    <div class="spark-kenburns"><img src="a.jpg" alt=""><img src="b.jpg" alt=""></div>
    Random origin/direction per image (CSS vars --spark-kb-*). Pauses off-screen; reduced motion = static first image. */
-import { onVisible, motionOK } from '../core.js';
+import { onLoop, motionOK } from '../core.js';
 
 const rnd = m => ((Math.random() * 2 - 1) * m).toFixed(2) + '%';
 export default {
@@ -38,7 +38,7 @@ export default {
     };
     show(0);
     const tick = () => { timer = setTimeout(() => { show((i + 1) % imgs.length); tick(); }, o.duration); };
-    const stop = live ? onVisible(host, v => {
+    const stop = live ? onLoop(host, v => {
       host.classList.toggle('is-paused', !v);
       clearTimeout(timer);
       if (v && multi) tick();

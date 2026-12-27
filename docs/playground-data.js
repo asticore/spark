@@ -648,7 +648,7 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-direction",
      "def": "left",
-     "desc": "left · right",
+     "desc": "left · right. On right-to-left pages the default is right.",
      "type": "text"
     },
     {
@@ -3749,6 +3749,24 @@ window.SPARK_PLAYGROUND = {
    "example": "<div class=\"card p-6 stack\">\n  <p>Add the class to your page root, once per page:</p>\n  <pre style=\"overflow-x:auto\"><code>&lt;html class=\"spark-transition\" data-spark-style=\"curtain\"&gt;</code></pre>\n  <p class=\"muted\">Clicking same-site links then fades or wipes between pages. Links with <code>target=_blank</code>, modifier keys, #anchors, downloads or <code>data-spark-no-transition</code> are left alone.</p>\n  <a class=\"btn\" href=\"#demo\" data-spark-no-transition>Example link (not animated)</a>\n</div>"
   },
   {
+   "name": "pause",
+   "title": "Pause button",
+   "group": "Page",
+   "kind": "effect",
+   "classes": [
+    "spark-pause"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-remember",
+     "def": "true",
+     "desc": "Keep the choice on other pages while the browser tab is open.",
+     "type": "bool"
+    }
+   ],
+   "example": "<div class=\"stack\">\n  <button class=\"btn btn-outline spark-pause\"></button>\n  <div class=\"spark-marquee\"><span>Design</span><span>Build</span><span>Launch</span><span>Repeat</span></div>\n  <p class=\"m-0\">We make <span class=\"spark-typed\" data-spark-words=\"websites|apps|brands\">websites</span></p>\n</div>"
+  },
+  {
    "name": "countdown",
    "title": "Countdown",
    "group": "Time",
@@ -3894,6 +3912,18 @@ window.SPARK_PLAYGROUND = {
      "def": "0",
      "desc": "Lowest value on the axis. Bars start at zero unless you change it.",
      "type": "number"
+    },
+    {
+     "attr": "data-spark-max",
+     "def": "(auto)",
+     "desc": "Highest value on the axis. Longer bars stop there; turn on data-spark-values to print the real numbers.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-log",
+     "def": "false",
+     "desc": "Log axis: 1, 10, 100, 1,000… are the same distance apart, so small and very large values can both be read. Needs values above 0. Not for stacked, diverging or radial bars.",
+     "type": "bool"
     },
     {
      "attr": "data-spark-grid",
@@ -4463,6 +4493,18 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-suffix2",
      "def": "",
      "desc": "Right axis formatting, e.g. \"%\".",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-max",
+     "def": "(auto)",
+     "desc": "Highest value on the left and right axis. What lies beyond is cut off.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-max2",
+     "def": "(auto)",
+     "desc": "Highest value on the left and right axis. What lies beyond is cut off.",
      "type": "text"
     },
     {
@@ -5236,8 +5278,26 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-min",
      "def": "(auto)",
-     "desc": "Y axis minimum; empty = automatic.",
+     "desc": "Lowest and highest value on the axis. Points beyond the maximum are cut off; the tooltip and screen-reader list still have them.",
      "type": "text"
+    },
+    {
+     "attr": "data-spark-max",
+     "def": "(auto)",
+     "desc": "Lowest and highest value on the axis. Points beyond the maximum are cut off; the tooltip and screen-reader list still have them.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-log",
+     "def": "false",
+     "desc": "Log axis: 1, 10, 100, 1,000… are the same distance apart, so small and very large values can both be read. Needs values above 0 (a 0 is left out). Not for stacked charts.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-dates",
+     "def": "true",
+     "desc": "When every label is a date in order (\"2026-01-31\", \"2026-01\" or \"2026-01-31 14:30\"), points are as far apart as their dates. false = evenly spaced.",
+     "type": "bool"
     },
     {
      "attr": "data-spark-height",
@@ -5861,6 +5921,24 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-bubble",
      "def": "false",
      "desc": "Size points by r (radius scales with the square root, up to 24px).",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-min",
+     "def": "(auto)",
+     "desc": "Lowest and highest y value. Points outside are not drawn; the screen-reader list still has them.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-max",
+     "def": "(auto)",
+     "desc": "Lowest and highest y value. Points outside are not drawn; the screen-reader list still has them.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-log",
+     "def": "false",
+     "desc": "Log y axis, for values from very small to very large. Needs values above 0.",
      "type": "bool"
     },
     {

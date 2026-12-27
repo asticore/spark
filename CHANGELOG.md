@@ -1,5 +1,22 @@
 # Changelog
 
+## Next
+
+### New
+- **`spark-pause`:** a button that stops and restarts everything that keeps moving on the page (marquees, typed text, feeds, backgrounds, carousels, videos that play by themselves), as WCAG 2.2.2 asks. From JS: `Spark.pause()` and `Spark.pause(false)`. In your own features, use `onLoop` instead of `onVisible` for movement that repeats.
+- **Axis maximum:** `data-spark-max` on bar, line, scatter and combo charts (`data-spark-max2` for the right axis of a combo chart), and `data-spark-min` on scatter charts.
+- **Log axis:** `data-spark-log` on bar, line and scatter charts.
+
+### Changed
+- **Line charts with dates as labels** (`2026-01-31`, `2026-01`, `2026-01-31 14:30`) space the points by date, not evenly. `data-spark-dates="false"` goes back to even spacing.
+- Marquees on right-to-left pages move to the right unless `data-spark-direction` says otherwise.
+- Axis values of a million and more are shortened (`1M`) when they don't fit beside the chart.
+
+### Fixed
+- **Printing:** content that was not scrolled to yet prints too: reveals, split text, timelines, counters, charts, diagrams, animated feeds and sideways-scrolling sections. Before, it was blank, or 0 for counters.
+- **`spark-marquee` on right-to-left pages** no longer runs empty.
+- **Windows high-contrast mode:** chart legends and tooltips keep the colors of the series, and axis texts, notes and target lines are readable.
+
 ## v0.8.0
 
 ### New

@@ -1,7 +1,7 @@
 /* carousel — buttons, dots, keyboard, autoplay and fade mode for Shine's .carousel (the scroll-snap track).
    <div class="carousel spark-carousel" data-spark-autoplay="5000" tabindex="0" aria-label="Gallery">
      <div>Slide 1</div><div>Slide 2</div></div> */
-import { on, onVisible, motionOK, phrase } from '../core.js';
+import { on, onLoop, motionOK, phrase } from '../core.js';
 
 export default {
   name: 'carousel',
@@ -82,7 +82,7 @@ export default {
         pause.setAttribute('aria-label', phrase(paused ? 'Play autoplay' : 'Pause autoplay'));
         sched();
       }));
-      offs.push(onVisible(el, v => { seen = v; sched(); }));
+      offs.push(onLoop(el, v => { seen = v; sched(); }));
     }
     let io;
     if (o.fade) { act.add(0); mark(); }
