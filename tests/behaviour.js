@@ -688,6 +688,7 @@ test('pause: the button holds repeating movement, remembers it and resumes', asy
   await p.waitForFunction(() => !document.querySelector('#m.is-paused'));
   await p.click('#b');
   eq(await state(), 'paused'); eq(await p.textContent('#b'), 'Play animations'); eq(await p.getAttribute('#own', 'aria-pressed'), 'true');
+  await p.waitForTimeout(600); // a row that is already leaving finishes first
   const shown = await texts(p, '#f p'); await p.waitForTimeout(1200); eq(await texts(p, '#f p'), shown);
   await p.evaluate(() => document.getElementById('r').scrollIntoView()); await p.waitForSelector('#r.is-in'); // entrances still play
   await p.evaluate(() => scrollTo(0, 0));
