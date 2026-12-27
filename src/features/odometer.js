@@ -52,6 +52,7 @@ export default {
       if (v) { if (!shown) { roll(); if (o.once) stop(); } }
       else if (!o.once && shown) reset();
     });
+    const offPrint = on(document, 'spark:print', () => { if (!shown) roll(); });
     const offData = on(el, 'spark:data', e => {
       const v = e.detail && e.detail.value;
       if (!ok(v)) return;
@@ -63,7 +64,7 @@ export default {
       if (shown) roll();
     });
     return () => {
-      stop(); offData();
+      stop(); offData(); offPrint();
       el.innerHTML = orig;
       el.style.removeProperty('--spark-odo-duration');
     };

@@ -39,6 +39,12 @@
 .spark-chart__reset[hidden] { display: none; }
 .spark-chart__reset:focus-visible { outline: 2px solid var(--sh-primary, #6366f1); }
 @media (prefers-reduced-motion: reduce) { .spark-chart__plot * { transition: none !important; } .spark-chart__tip { transition: none; } }
+@media print { .spark-chart__plot * { transition: none !important; animation: none !important; } .spark-chart__tip, .spark-chart__reset { display: none; } }
+/* high contrast mode replaces colors: keep the ones that tell the series apart */
+@media (forced-colors: active) {
+  .spark-chart__key::before, .spark-chart__tip i { forced-color-adjust: none; }
+  .spark-chart__axis text, .spark-chart__value { fill: CanvasText; }
+}
 
 /* viz-arc — hover states and label halo. */
 .spark-viz-arc:has(.is-active) .spark-viz__arc:not(.is-dim) { stroke-opacity: .85; }

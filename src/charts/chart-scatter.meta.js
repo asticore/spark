@@ -13,6 +13,8 @@ Also <code>{"series":[…]}</code> or an inline <code>&lt;script type="applicati
     ['data-spark-x-label / y-label', '', 'Axis titles (also used in the tooltip).'],
     ['data-spark-connected', 'false', 'Join each series\' points in data order with a line and an arrow at the end (trajectories, paths over time).'],
     ['data-spark-bubble', 'false', 'Size points by r (radius scales with the square root, up to 24px).'],
+    ['data-spark-min / max', '(auto)', 'Lowest and highest y value. Points outside are not drawn; the screen-reader list still has them.'],
+    ['data-spark-log', 'false', 'Log y axis, for values from very small to very large. Needs values above 0.'],
     ['data-spark-height', '260', 'Chart height in px (0 = element CSS height).'],
     ['data-spark-colors', 'Shine tones', 'Series colors "#f43f5e|#8b5cf6".'],
     ['data-spark-prefix / suffix / compact / decimals', '', 'Formatting for y values and y ticks.'],

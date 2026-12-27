@@ -1,6 +1,6 @@
 /* counter — count up to the number in the element's text when it scrolls into view.
    <span class="spark-counter" data-spark-suffix="+">12840</span> */
-import { onVisible, motionOK } from '../core.js';
+import { onVisible, motionOK, on } from '../core.js';
 import { ease } from './_easing.js';
 
 export default {
@@ -42,8 +42,9 @@ export default {
       if (v) { run(); if (o.once) stop(); }
       else if (!o.once) { cancelAnimationFrame(raf); el.textContent = fmt(o.from); }
     });
+    const offPrint = on(document, 'spark:print', () => { cancelAnimationFrame(raf); final(); });
     return () => {
-      stop(); cancelAnimationFrame(raf);
+      stop(); offPrint(); cancelAnimationFrame(raf);
       el.textContent = orig;
       sr.remove();
       hadHidden === null ? el.removeAttribute('aria-hidden') : el.setAttribute('aria-hidden', hadHidden);

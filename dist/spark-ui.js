@@ -9,6 +9,7 @@
   var on = (...a) => window.Spark.on(...a);
   var onVisible = (...a) => window.Spark.onVisible(...a);
   var onScroll = (...a) => window.Spark.onScroll(...a);
+  var onLoop = (...a) => window.Spark.onLoop(...a);
   var spark_core_default = window.Spark;
 
   // src/ui/_shine.js
@@ -657,7 +658,7 @@
           if (o.autoplay) player.play();
           else player.setFrame(Math.round(still * (total() - 1)));
         } else if (trig === "visible") {
-          offs.push(onVisible(el, (v) => {
+          offs.push(onLoop(el, (v) => {
             inView = v;
             if (v) player.play();
             else player.pause();

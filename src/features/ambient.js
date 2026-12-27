@@ -1,7 +1,7 @@
 /* ambient — animated canvas backgrounds behind an element's content.
    <section class="spark-ambient" data-spark-mode="orbs" data-spark-color="#6366f1|#ec4899">…</section>
    mode: stars | warp | orbs | waves | snow | leaves | bubbles | grid | flicker | meteors | dots. color: one value or a '|' list (commas outside parentheses ok). */
-import { onVisible, motionOK, finePointer, themeColor, on, add, get } from '../core.js';
+import { onLoop, motionOK, finePointer, themeColor, on, add, get } from '../core.js';
 import { relative, onResize } from './_dom.js';
 
 const split = s => {
@@ -174,7 +174,7 @@ export default {
     const offs = [];
     seed();
     if (motion) {
-      offs.push(onVisible(el, v => { vis = v; if (v) go(); else { cancelAnimationFrame(raf); raf = 0; } }));
+      offs.push(onLoop(el, v => { vis = v; if (v) go(); else { cancelAnimationFrame(raf); raf = 0; } }));
       offs.push(subVis(hd => { hidden = hd; if (hd) { cancelAnimationFrame(raf); raf = 0; } else go(); }));
       if (o.interact && finePointer() && M.ptr) {
         let rect = null;

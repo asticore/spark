@@ -10,3 +10,7 @@
 [data-spark-reduce] [class*="spark-"],
 [data-spark-reduce] [class*="spark-"]::before,
 [data-spark-reduce] [class*="spark-"]::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+/* Spark.pause(): the repeating animations that are pure CSS (the others stop from JS). Loading spinners go on. */
+[data-spark-paused] :is(.spark-spin, .spark-spin-reverse, .spark-loop, [data-spark-repeat="infinite"], [data-spark-repeat="loop"], .spark-glitch, [class*="spark-shimmer"], .spark-split-wave .spark-split__p, .spark-typed__cursor, .spark-cyc__flow, .spark-viz-map__route),
+[data-spark-paused] :is(.spark-glitch, [class*="spark-shimmer"])::before,
+[data-spark-paused] :is(.spark-glitch, [class*="spark-shimmer"])::after { animation-play-state: paused !important; }

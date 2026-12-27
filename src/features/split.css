@@ -14,3 +14,4 @@
 .spark-split-wave.is-in .spark-split__p { animation: spark-split-wave 1.4s ease-in-out infinite; animation-delay: calc(var(--i) * var(--spark-split-stagger, 40ms)); }
 @keyframes spark-split-wave { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-.35em); } }
 .spark-split__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media print { .spark-split-pending .spark-split__p { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; animation: none !important; } }

@@ -63,3 +63,5 @@ Done (see CHANGELOG): missing chart values, calendar / table / stepper form bugs
 - [x] **Full audit after v0.7.0** (every option, default, restart, phone layout and speed): see v0.8.0 in the changelog.
 - [x] `viz-network` with 500 or more nodes takes several seconds to settle on a slow phone. Most of the time went into drawing, so it now takes several simulation steps per picture.
 - [x] 200 or more sparklines on screen at once start in one long task on a slow phone; start them in batches.
+- [x] **Gap check after v0.8.0:** printing, right-to-left marquees, a pause button, high-contrast legends, date spacing, axis maximum and log axis.
+- [ ] Ideas to add when a site needs them: a "load more" helper, a Ctrl+K search menu.

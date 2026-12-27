@@ -1,5 +1,5 @@
 /* marquee — track holds N identical groups, animated by one group width */
-.spark-marquee--on { display: flex; overflow: hidden; }
+.spark-marquee--on { display: flex; direction: ltr; overflow: hidden; }
 .spark-marquee__track { display: flex; flex: none; width: max-content; animation: spark-marquee 20s linear infinite; will-change: transform; }
 .spark-marquee__group { display: flex; flex: none; align-items: center; gap: var(--spark-gap, 32px); padding-right: var(--spark-gap, 32px); }
 .spark-marquee--pause:hover .spark-marquee__track,

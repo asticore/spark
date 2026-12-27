@@ -44,6 +44,7 @@ import f_odometer from '../features/odometer.js';
 import f_parallax from '../features/parallax.js';
 import f_particles from '../features/particles.js';
 import f_path from '../features/path.js';
+import f_pause from '../features/pause.js';
 import f_pixelate from '../features/pixelate.js';
 import f_popout from '../features/popout.js';
 import f_popup from '../features/popup.js';
@@ -76,7 +77,7 @@ import f_transition from '../features/transition.js';
 import f_typed from '../features/typed.js';
 import f_zoom from '../features/zoom.js';
 
-define(f_ambient, f_animate, f_ascii, f_audio, f_beam, f_border, f_carousel, f_chapter, f_collapse, f_compare, f_confetti, f_copy, f_countdown, f_counter, f_cursor, f_dim, f_direction, f_distort, f_divider, f_drag, f_draggable, f_draw, f_feed, f_flip, f_glitch, f_globe, f_hscroll, f_kenburns, f_kinetic, f_layout, f_lazyimg, f_lightbox, f_lyrics, f_magnetic, f_marquee, f_mask, f_media, f_morph, f_mouse, f_nudge, f_odometer, f_parallax, f_particles, f_path, f_pixelate, f_popout, f_popup, f_pricing, f_progress, f_proximity, f_reel, f_reveal, f_ripple, f_schedule, f_scramble, f_scrollspy, f_scrub, f_sequence, f_shape, f_shimmer, f_sortable, f_sparkles, f_spinner, f_split, f_spotlight, f_stack, f_sticky, f_textfill, f_tilt, f_toast, f_totop, f_trail, f_transition, f_typed, f_zoom);
+define(f_ambient, f_animate, f_ascii, f_audio, f_beam, f_border, f_carousel, f_chapter, f_collapse, f_compare, f_confetti, f_copy, f_countdown, f_counter, f_cursor, f_dim, f_direction, f_distort, f_divider, f_drag, f_draggable, f_draw, f_feed, f_flip, f_glitch, f_globe, f_hscroll, f_kenburns, f_kinetic, f_layout, f_lazyimg, f_lightbox, f_lyrics, f_magnetic, f_marquee, f_mask, f_media, f_morph, f_mouse, f_nudge, f_odometer, f_parallax, f_particles, f_path, f_pause, f_pixelate, f_popout, f_popup, f_pricing, f_progress, f_proximity, f_reel, f_reveal, f_ripple, f_schedule, f_scramble, f_scrollspy, f_scrub, f_sequence, f_shape, f_shimmer, f_sortable, f_sparkles, f_spinner, f_split, f_spotlight, f_stack, f_sticky, f_textfill, f_tilt, f_toast, f_totop, f_trail, f_transition, f_typed, f_zoom);
 if (typeof window !== 'undefined') window.Spark = api;
 autoBoot();
 export default api;

@@ -21,3 +21,4 @@
 .spark-wardley-on.is-anim .spark-wardley__node { animation: spark-wardley-in .45s both; animation-delay: min(var(--i, 0) * 40ms, 1.2s); }
 .spark-wardley-on.is-anim .spark-wardley__link { animation: spark-wardley-in .6s both; }
 @media (prefers-reduced-motion: reduce) { .spark-wardley-on * { transition: none !important; animation: none !important; } }
+@media print { .spark-wardley-on * { animation: none !important; } }

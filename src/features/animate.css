@@ -48,3 +48,4 @@
 .spark-underline-left,.spark-underline-grow{background-position:0 100%}.spark-underline-right{background-position:100% 100%}.spark-underline-center{background-position:50% 100%}
 .spark-underline-grow:is(:hover,:focus-visible){background-position:0 100%}.spark-underline-grow{background-position:100% 100%}.spark-underline-left:is(:hover,:focus-visible),.spark-underline-right:is(:hover,:focus-visible),.spark-underline-center:is(:hover,:focus-visible),.spark-underline-grow:is(:hover,:focus-visible){background-size:100% var(--spark-thickness,2px)}
 @media (prefers-reduced-motion:reduce){[class*="spark-underline-"]{transition:none}}
+@media print { .spark-anim-pending { opacity: 1 !important; } .spark-scroll { animation: none !important; } }

@@ -15,6 +15,8 @@
     band: () => band,
     cap: () => cap,
     chart: () => chart,
+    clipTo: () => clipTo,
+    dateSpots: () => dateSpots,
     esc: () => esc,
     formatter: () => formatter,
     goalList: () => goalList,
@@ -34,6 +36,7 @@
     s: () => s,
     tickStep: () => tickStep,
     toNum: () => toNum,
+    valueAxis: () => valueAxis,
     withGoals: () => withGoals
   });
 
@@ -45,6 +48,7 @@
   var on = (...a) => window.Spark.on(...a);
   var rafThrottle = (...a) => window.Spark.rafThrottle(...a);
   var onVisible = (...a) => window.Spark.onVisible(...a);
+  var onLoop = (...a) => window.Spark.onLoop(...a);
   var spark_core_default = window.Spark;
 
   // src/charts/_lib.js
@@ -168,8 +172,12 @@
     for (let i = 0; i < a.length; i++) if (a[i] != null && a[i] < m) m = a[i];
     return m;
   };
-  var idxRange = (view, n) => {
+  var idxRange = (view, n, at) => {
     if (!view || n < 3) return [0, Math.max(0, n - 1)];
+    if (at) {
+      const z = at.findIndex((p) => p >= view[1] - 1e-9), y = at.findIndex((p) => p > view[0] + 1e-9);
+      view = [Math.max(0, y - 1) / (n - 1), (z < 0 ? n - 1 : z) / (n - 1)];
+    }
     let a = Math.max(0, Math.floor(view[0] * (n - 1) + 1e-9)), b = Math.min(n - 1, Math.ceil(view[1] * (n - 1) - 1e-9));
     if (b - a < 1) {
       a = Math.min(a, n - 2);
@@ -203,6 +211,42 @@
     const f2 = (v) => r0 + (v - d0) * k;
     f2.invert = (r) => d0 + (r - r0) / (k || 1);
     return f2;
+  }
+  function valueAxis(o, lo, hi, count, vals = [], bars) {
+    const top = o.max === "" || o.max == null ? NaN : +o.max;
+    if (o.log) {
+      const v = vals.concat(goalList(o).map((g) => g.v)), a = o.min > 0 ? +o.min : mn(v.map((x) => x > 0 ? x : null)), b = top > 0 ? top : mx(v);
+      if (b > 0 && a < Infinity && !(mn(v) < 0)) {
+        let e0 = Math.floor(Math.log10(a) + 1e-9), e1 = Math.ceil(Math.log10(b) - 1e-9);
+        if (e1 <= e0) e1 = e0 + 1;
+        const pow = (e) => +Math.pow(10, e).toPrecision(12);
+        if (bars && !(o.min > 0) && a <= pow(e0) * 1.0001) e0--;
+        const min = o.min > 0 ? a : pow(e0), max2 = top > min ? top : [2, 5, 10].map((k) => +(k * pow(e1 - 1)).toPrecision(12)).find((t) => t >= b * (1 - 1e-9)) || pow(e1), every = Math.max(1, Math.ceil((e1 - e0) / Math.max(2, count))), ticks = [];
+        for (let e = e0; e <= e1; e += every) for (const k of e1 - e0 < 3 ? [1, 2, 5] : [1]) {
+          const t = +(k * pow(e)).toPrecision(12);
+          if (t >= min && t <= max2) ticks.push(t);
+        }
+        return { min, max: max2, ticks, log: true, cut: top > min || o.min > 0, f: (r0, r1) => {
+          const q = linear([Math.log10(min), Math.log10(max2)], [r0, r1]);
+          return (x) => x > 0 ? q(Math.log10(x)) : r0;
+        } };
+      }
+      console.warn("[spark] chart: a log axis needs values above 0");
+    }
+    const cap2 = top > lo, n = nice(lo, cap2 ? top : hi, count), max = cap2 ? top : n.max, cut = cap2 || mn(vals) < n.min;
+    return { min: n.min, max, ticks: n.ticks.filter((t) => t <= max), cut, f: (r0, r1) => linear([n.min, max], [r0, r1]) };
+  }
+  function clipTo(g, sc, x0, y0, x1, y1) {
+    if (!sc.cut) return g;
+    const id = "spark-clip" + ++uid, box = s("clipPath", { id }, s("defs", {}, g));
+    s("rect", { x: x0, y: y0, width: Math.max(0, x1 - x0), height: Math.max(0, y1 - y0) }, box);
+    return s("g", { "clip-path": `url(#${id})` }, g);
+  }
+  var ISO = /^\d{4}-\d\d(-\d\d([T ]\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:?\d\d)?)?)?$/;
+  function dateSpots(labels) {
+    if (labels.length < 3 || !labels.every((l) => ISO.test(l))) return null;
+    const t = labels.map((l) => Date.parse(l.replace(" ", "T"))), a = t[0], z = t[t.length - 1];
+    return t.every((v, i) => v === v && (!i || v > t[i - 1])) ? t.map((v) => (v - a) / (z - a)) : null;
   }
   function band(n, [r0, r1], padding = 0.25) {
     const step = (r1 - r0) / Math.max(1, n);
@@ -247,8 +291,9 @@
     return d;
   }
   function formatter(o) {
-    const f2 = numberFormat(o);
-    return (v) => v == null ? phrase("No data") : f2(v);
+    const f2 = numberFormat(o), all = (v) => v == null ? phrase("No data") : f2(v);
+    if (!o.format) all.short = numberFormat({ ...o, compact: true, decimals: -1 });
+    return all;
   }
   function numberFormat(o) {
     const custom = o.format && get("format", o.format);
@@ -274,14 +319,29 @@
   }
   var esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   function axes(g, ax0) {
-    const { w, h, pad, y, ticks, labels, x, fmt, grid = true, rotate = false } = g.ax = ax0;
+    const { w, h, pad, y, ticks, labels, x, fmt, grid = true, rotate = false, uneven } = g.ax = ax0;
     const ax = s("g", { class: "spark-chart__axis", "aria-hidden": "true" }, g);
+    const tf = fmt.short && ticks.some((t) => fmt(t).length > 8) ? fmt.short : fmt;
     for (const t of ticks) {
       const yy = y(t);
       if (grid) s("line", { x1: pad.l, x2: w - pad.r, y1: yy, y2: yy, class: "spark-chart__grid" }, ax);
-      s("text", { x: pad.l - 8, y: yy, "text-anchor": "end", "dominant-baseline": "middle" }, ax).textContent = fmt(t);
+      s("text", { x: pad.l - 8, y: yy, "text-anchor": "end", "dominant-baseline": "middle" }, ax).textContent = tf(t);
     }
-    if (labels && x) {
+    if (labels && x && uneven) {
+      const put = (l, i, half = l.length * 3.4) => {
+        s("text", { x: Math.max(half, Math.min(w - half, x(i))), y: h - pad.b + 18, "text-anchor": "middle" }, ax).textContent = l;
+      };
+      const n = labels.length - 1, wide = (l) => l.length * 6.8 + 12;
+      let end = x(0) + wide(labels[0]) / 2 + 12;
+      const stop = w - wide(labels[n]);
+      put(labels[0], 0);
+      if (n) put(labels[n], n);
+      labels.forEach((l, i) => {
+        if (!i || i === n || x(i) - wide(l) / 2 < end - 12 || x(i) + wide(l) / 2 > Math.min(stop, x(n) - wide(labels[n]) / 2)) return;
+        put(l, i);
+        end = x(i) + wide(l) / 2 + 12;
+      });
+    } else if (labels && x) {
       const every = Math.ceil(labels.length / Math.max(1, Math.floor((w - pad.l - pad.r) / 56)));
       labels.forEach((l, i) => {
         if (i % every) return;
@@ -781,11 +841,14 @@
     render(false);
     let stopVis = () => {
     };
-    if (!played) stopVis = onVisible(el, (vis, e) => {
-      if (!vis || e.intersectionRatio < 0.25 && e.intersectionRect.height < innerHeight * 0.25) return;
+    const play = () => {
       played = true;
       svg.querySelectorAll(".spark-chart__plot").forEach((p) => p.classList.add("is-in"));
       stopVis();
+    };
+    offs.push(on(document, "spark:print", play));
+    if (!played) stopVis = onVisible(el, (vis, e) => {
+      if (vis && (e.intersectionRatio >= 0.25 || e.intersectionRect.height >= innerHeight * 0.25)) play();
     }, "0px", [0, 0.01, 0.05, 0.1, 0.25]);
     return () => {
       gone = true;
@@ -1651,7 +1714,7 @@
         }),
         on(window, "resize", lay)
       ];
-      offs.push(onVisible(el, (v) => {
+      offs.push(onLoop(el, (v) => {
         try {
           v ? svg.unpauseAnimations() : svg.pauseAnimations();
         } catch (_) {
@@ -2392,11 +2455,15 @@
       if (playing) {
         svg.classList.add("is-play");
         svg.style.setProperty("--spark-seq-step", o.step + "ms");
-        stopVis = onVisible(el, (vis, e) => {
-          if (!vis || e.intersectionRatio < 0.25 && e.intersectionRect.height < innerHeight * 0.25) return;
+        const play = () => {
           played = true;
           stopVis();
           svg.querySelectorAll(".spark-seq__plot").forEach((p) => p.classList.add("is-in"));
+        };
+        offs.push(on(document, "spark:print", play));
+        stopVis = onVisible(el, (vis, e) => {
+          if (!vis || e.intersectionRatio < 0.25 && e.intersectionRect.height < innerHeight * 0.25) return;
+          play();
         }, "0px", [0, 0.1, 0.25, 0.5]);
       }
       return () => {
@@ -2796,7 +2863,11 @@
       let stopVis = () => {
       };
       if (play) {
-        stopVis = onVisible(root, (vis) => {
+        const offPrint = on(document, "spark:print", () => {
+          stop();
+          offPrint();
+          root.classList.remove("spark-tree--pending");
+        }), stop = onVisible(root, (vis) => {
           if (!vis) return;
           stopVis();
           root.classList.remove("spark-tree--pending");
@@ -2805,6 +2876,10 @@
             if (n.link) n.link.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: n.depth * 90 + 120, fill: "backwards" });
           });
         }, "0px", [0, 0.1]);
+        stopVis = () => {
+          stop();
+          offPrint();
+        };
       }
       const hot = (n) => {
         nodes.forEach((k) => {

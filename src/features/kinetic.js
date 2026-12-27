@@ -1,7 +1,7 @@
 /* kinetic — kinetic typography bumper: one word or phrase per beat.
    <div class="spark-kinetic" data-spark-words="Ship|faster|with|Spark" data-spark-beat="600"></div>
    Screen readers get the whole sentence; the animated stage is aria-hidden. */
-import { onVisible, motionOK, on } from '../core.js';
+import { onLoop, motionOK, on } from '../core.js';
 
 const STYLES = ['punch', 'slide', 'spin', 'blur', 'split'];
 const TONES = ['var(--sh-primary,#6366f1)', 'var(--sh-success,#22c55e)', 'var(--sh-info,#0ea5e9)', 'var(--sh-warning,#f59e0b)', 'var(--sh-danger,#ef4444)', 'var(--sh-accent,#ec4899)'];
@@ -42,7 +42,7 @@ export default {
     };
     const sync = () => { stop(); if (vis && tab) { if (cur < 0) show(0); else later(); } };
     const offs = [on(document, 'visibilitychange', () => { tab = !document.hidden; sync(); })];
-    const off = onVisible(el, v => { vis = v; sync(); });
+    const off = onLoop(el, v => { vis = v; sync(); });
     return () => { off(); offs.forEach(f => f()); stop(); cleanup(); };
   },
 };

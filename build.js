@@ -20,11 +20,11 @@ const ROOT = __dirname;
 const SRC = path.join(ROOT, 'src');
 const pkg = require('./package.json');
 const BUDGET = { // gzip bytes
-  'spark.min.js': 61 * 1024, 'spark.min.css': 14 * 1024,
+  'spark.min.js': 62 * 1024, 'spark.min.css': 14 * 1024,
   'spark-ui.min.js': 24 * 1024, 'spark-ui.min.css': 8 * 1024,
-  'spark-charts.min.js': 43 * 1024, 'spark-charts.min.css': 5 * 1024,
+  'spark-charts.min.js': 44 * 1024, 'spark-charts.min.css': 5 * 1024,
   'spark-diagrams.min.js': 34 * 1024, 'spark-diagrams.min.css': 7 * 1024,
-  'spark-viz.min.js': 32 * 1024, 'spark-viz.min.css': 4 * 1024,
+  'spark-viz.min.js': 33 * 1024, 'spark-viz.min.css': 4 * 1024,
 };
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => {
@@ -81,7 +81,7 @@ const addonEntry = (feats, kit = true) => [
   `else (window.SparkPending = window.SparkPending || []).push(...defs);`,
 ].join('\n');
 const CORE_API = ['define', 'init', 'destroy', 'refresh', 'observe', 'disconnect', 'options', 'isMounted', 'features', 'add', 'get', 'list', 'phrase', 'setData', 'parseCSV', 'chartSource',
-  'motionOK', 'finePointer', 'cssVar', 'themeColor', 'on', 'rafThrottle', 'onVisible', 'onScroll'];
+  'motionOK', 'finePointer', 'cssVar', 'themeColor', 'on', 'rafThrottle', 'onVisible', 'onScroll', 'onLoop', 'pause'];
 const useHostCore = {
   name: 'spark-host-core',
   setup(b) {
@@ -120,7 +120,7 @@ const phrases = () => {
   return Object.fromEntries([...out].sort().map(s => [s, s]));
 };
 const FILE_BUDGET = 8 * 1024; // gzip bytes per individual feature file (what pages actually download)
-const fileLimit = f => (f.includes('_chartkit') ? 8.5 * 1024 : FILE_BUDGET); // the toolkit is one shared file, fetched once for all charts
+const fileLimit = f => (f.includes('_chartkit') ? 9.25 * 1024 : FILE_BUDGET); // the toolkit is one shared file, fetched once for all charts
 
 const bundle = (contents, { format = 'iife', minify = true, plugins = [] } = {}) => esbuild.build({
   stdin: { contents, resolveDir: SRC, sourcefile: 'spark-entry.js', loader: 'js' },

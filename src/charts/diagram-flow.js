@@ -5,7 +5,7 @@
    Edges: a>b solid, a~>b dashed, a=>b thick, a<>b both ways; ":label"; ER cardinality ":1..n" (1, n, 0n, 01).
    Place nodes with data-spark-cell="col,row[,colspan,rowspan]" (+ data-spark-cols), or data-spark-layout="auto"
    (direction TB|LR), or swimlanes data-spark-lanes="A|B" + data-spark-lane on nodes. data-spark-group="Name" boxes nodes. */
-import { on, onVisible, rafThrottle, motionOK, phrase } from '../core.js';
+import { on, onLoop, rafThrottle, motionOK, phrase } from '../core.js';
 import { s, esc, palette } from './_lib.js';
 
 const OPS = /^([^<~=>:\s][^<~=>:]*?)\s*(<>|~>|=>|>)\s*([^:]+?)\s*(?::(.*))?$/;
@@ -362,7 +362,7 @@ export default {
       on(window, 'resize', lay),
     ];
     // SMIL flow dots keep running off-screen: pause them while the diagram is out of view
-    offs.push(onVisible(el, v => { try { v ? svg.unpauseAnimations() : svg.pauseAnimations(); } catch (_) {} }));
+    offs.push(onLoop(el, v => { try { v ? svg.unpauseAnimations() : svg.pauseAnimations(); } catch (_) {} }));
     let ro;
     if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(lay); ro.observe(el); nodes.forEach(n => ro.observe(n)); }
 

@@ -1,7 +1,7 @@
 /* typed — typewriter / rotating words.
    <span class="spark-typed" data-spark-words="fast|light|accessible">fast</span>
    modes: type (default) · fade · slide. Reduced motion: static first word. */
-import { onVisible, motionOK } from '../core.js';
+import { onLoop, motionOK } from '../core.js';
 import { setAttr } from './_dom.js';
 
 export default {
@@ -46,7 +46,7 @@ export default {
     txt.textContent = words[0];
     if (type) n = words[0].length;
     later(o.pause, () => { if (type) { dir = -1; } tick(); });
-    const stop = onVisible(el, v => { const was = seen; seen = v; if (!v) clearTimeout(tm); else if (!was) later(o.pause, () => { if (type && dir > 0 && n >= words[i].length) dir = -1; tick(); }); });
+    const stop = onLoop(el, v => { const was = seen; seen = v; if (!v) clearTimeout(tm); else if (!was) later(o.pause, () => { if (type && dir > 0 && n >= words[i].length) dir = -1; tick(); }); });
     return () => { stop(); clearTimeout(tm); undo(); el.innerHTML = saved; };
   },
 };

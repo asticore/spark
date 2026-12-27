@@ -3,7 +3,7 @@
    <button class="btn spark-border-trace" data-spark-loading="click" data-spark-timeout="3000">Send</button>
    Also: spark-border-wipe (draws on hover/focus), spark-border-pulse (expanding ring).
    loading: click -> animates while .is-loading; stop with el.dispatchEvent(new Event('spark:done')). */
-import { onVisible, motionOK, on } from '../core.js';
+import { onLoop, motionOK, on } from '../core.js';
 import { relative } from './_dom.js';
 
 export default {
@@ -41,7 +41,7 @@ export default {
         sync();
       }), on(el, 'spark:done', stop));
     }
-    if (ok) offs.push(onVisible(el, v => { vis = v; sync(); }));
+    if (ok) offs.push(onLoop(el, v => { vis = v; sync(); }));
     sync();
     return () => {
       offs.forEach(f => f()); clearTimeout(t);

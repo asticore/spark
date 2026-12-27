@@ -65,6 +65,7 @@ export default {
     const fail = () => { img.style.opacity = prevOpacity; cv.style.display = 'none'; }; // broken image: never leave it hidden
     if (img.complete) img.naturalWidth ? start() : fail();
     else offs.push(on(img, 'load', start, { once: true }), on(img, 'error', fail, { once: true }));
+    offs.push(on(document, 'spark:print', () => { if (!hover && ready) { p = target = 0; render(); } }));
     const stopSize = onResize(() => { shown = -1; ready && p > 0.001 && draw(); }, img);
     return () => {
       offs.forEach(f => f());

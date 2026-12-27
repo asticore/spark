@@ -7,7 +7,7 @@
    Shapes: wave waves tilt curve triangle arrow zigzag clouds mountains drips steps spikes sawtooth chevron swoosh leaves hills
    book split pyramids curve-asym wave-brush round blob fan tilt-opacity curve-opacity.
    One-off shape without JS: data-spark-path="M0,60 C300,0 700,120 1200,40 L1200,120 L0,120 Z" (1200x120 viewBox, filled as given). */
-import { onVisible, onScroll, motionOK, finePointer, on, add, get } from '../core.js';
+import { onLoop, onScroll, motionOK, finePointer, on, add, get } from '../core.js';
 
 /* parent -> { count, prev }: several dividers may share one parent; the first forces position:relative,
    the last to leave restores the original inline value. */
@@ -187,7 +187,7 @@ export default {
           if (finePointer()) { offs.push(on(parent, 'pointerenter', () => { hov = true; apply(); }), on(parent, 'pointerleave', () => { hov = false; apply(); })); }
         }
       }
-      offs.push(onVisible(el, v => { vis = v; apply(); }));
+      offs.push(onLoop(el, v => { vis = v; apply(); }));
       if (mode === 'scroll') {
         svgs.forEach(s => { s.style.transform = 'scaleY(var(--spark-dv-p,1))'; });
         offs.push(onScroll((y, h) => {

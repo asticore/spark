@@ -101,6 +101,26 @@ export function onVisible(el, cb, rootMargin = '0px', threshold = 0) {
   };
 }
 
+/* ------------------------------------------------------------- pause */
+const loops = new Set(); // { v: in view, cb }
+let paused = false;
+/** onVisible for movement that repeats: cb(true) while `el` is in view and the page is not paused with pause(). */
+export function onLoop(el, cb, ...rest) {
+  const l = { v: false, cb };
+  loops.add(l);
+  const stop = onVisible(el, (v, e) => { l.v = v; cb(v && !paused, e); }, ...rest);
+  return () => { loops.delete(l); stop(); };
+}
+/** Hold (or with false, resume) all repeating movement on the page. Entrances, counters and hover effects still work. */
+export function pause(hold = true) {
+  if (!doc || paused === hold) return api;
+  paused = hold;
+  doc.documentElement.toggleAttribute('data-spark-paused', hold);
+  [...loops].forEach(l => l.v && l.cb(!hold));
+  doc.dispatchEvent(new CustomEvent('spark:pause', { detail: { paused } }));
+  return api;
+}
+
 /* ------------------------------------------------- shared scroll/resize loop */
 const scrollSubs = new Set();
 let scrollBound = false;
@@ -180,6 +200,19 @@ function queueLazy(el, def) {
   s.add(def.name);
 }
 
+// Printing shows the whole page: start the charts that were waiting to be scrolled to, then let features jump to their end state.
+function printAll() {
+  doc.querySelectorAll('[data-spark-lazy]').forEach(el => {
+    const names = lazyQueue.get(el);
+    if (names) [...names].filter(n => /^(chart|diagram|viz)-/.test(n) && registry.has(n)).forEach(n => {
+      names.delete(n);
+      if (!names.size) { lazyQueue.delete(el); lazyIO.unobserve(el); el.removeAttribute('data-spark-lazy'); }
+      mount(el, registry.get(n));
+    });
+  });
+  doc.dispatchEvent(new CustomEvent('spark:print'));
+}
+
 function scan(root, def) {
   const els = [];
   if (root.nodeType === 1 && root.matches(def.selector)) els.push(root);
@@ -205,6 +238,7 @@ let booted = false;
 /** Initialise every registered feature inside `root` (default: document). Safe to call repeatedly. */
 export function init(root = doc, only) {
   if (!root) return api;
+  if (!booted) window.addEventListener('beforeprint', printAll);
   booted = true;
   for (const def of registry.values()) if (!only || only.includes(def.name)) scan(root, def);
   return api;
@@ -353,7 +387,7 @@ export const features = () => [...registry.keys()];
 export const api = {
   version,
   define, init, destroy, refresh, observe, disconnect, options, isMounted, features, add, get, list, phrase, setData, parseCSV, chartSource,
-  motionOK, finePointer, cssVar, themeColor, on, rafThrottle, onVisible, onScroll,
+  motionOK, finePointer, cssVar, themeColor, on, rafThrottle, onVisible, onScroll, onLoop, pause,
 };
 
 let bootDone = false;

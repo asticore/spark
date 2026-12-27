@@ -3,7 +3,7 @@
      <section class="spark-reel__scene" data-spark-duration="3000" data-spark-transition="slide">…</section> …
    Plays scenes in order, one visible at a time; entering a scene re-runs Spark features inside it.
    Controls, clickable progress segments, ←/→/Space, pauses offscreen. Emits spark:scene {index}. */
-import Spark, { onVisible, motionOK, on, cssVar, phrase } from '../core.js';
+import Spark, { onLoop, motionOK, on, cssVar, phrase } from '../core.js';
 import { relative } from './_dom.js';
 
 const snap = (n, attrs) => { const o = attrs.map(a => [a, n.getAttribute(a)]); return () => o.forEach(([a, v]) => v == null ? n.removeAttribute(a) : n.setAttribute(a, v)); };
@@ -116,7 +116,7 @@ export default {
       on(document, 'visibilitychange', () => { tab = !document.hidden; sync(); }),
     ];
     btn && (btn.onclick = toggle);
-    const stop = onVisible(el, v => { vis = v; sync(); });
+    const stop = onLoop(el, v => { vis = v; sync(); });
     go(0);
     return () => {
       stop(); offs.forEach(f => f()); halt(); clearTimeout(leaveT);

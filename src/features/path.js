@@ -3,7 +3,7 @@
    <div class="spark-path" data-spark-d="M0,250 C300,0 600,300 1000,50" data-spark-viewbox="0 0 1000 300">…</div>   (path drawn for you)
    Modes: scroll (container progress through viewport) · loop (data-spark-duration ms) · view (plays once when seen).
    Several items are spaced along the path by data-spark-gap (fraction of the path). */
-import { onScroll, onVisible, on, motionOK } from '../core.js';
+import { onScroll, onVisible, onLoop, on, motionOK } from '../core.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const clamp = v => Math.min(1, Math.max(0, v));
@@ -107,7 +107,7 @@ export default {
         else render(x % 1);
         raf = requestAnimationFrame(frame);
       };
-      offs.push(onVisible(el, v => {
+      offs.push((o.mode === 'view' ? onVisible : onLoop)(el, v => {
         cancelAnimationFrame(raf);
         if (v && !done) { t0 = performance.now(); raf = requestAnimationFrame(frame); }
       }));

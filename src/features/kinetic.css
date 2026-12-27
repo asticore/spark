@@ -17,3 +17,4 @@
 @keyframes spark-kin-split{from{opacity:0;transform:translateY(var(--spark-from,90%))}}
 @media (prefers-reduced-motion:reduce){.spark-kinetic__word,.spark-kinetic__word>span{animation:none!important}}
 .spark-kinetic.is-static{font-size:clamp(1.75rem,6vw,3.5rem)}
+@media print{.spark-kinetic__stage{display:none}.spark-kinetic__sr{position:static;width:auto;height:auto;clip-path:none;white-space:normal}}

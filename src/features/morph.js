@@ -1,7 +1,7 @@
 /* morph — gooey text morphing between words.
    <h1>We <span class="spark-morph" data-spark-words="Design|Build|Ship"></span></h1>
    Visual text is aria-hidden; screen readers get the current word. */
-import { onVisible, motionOK } from '../core.js';
+import { onLoop, motionOK } from '../core.js';
 
 let defs = null, refs = 0;
 const needFilter = () => {
@@ -49,7 +49,7 @@ export default {
       };
       raf = requestAnimationFrame(tick);
     };
-    const stop = onVisible(el, v => {
+    const stop = onLoop(el, v => {
       if (v) { if (!timer && !raf) timer = setTimeout(next, o.pause); }
       else { clearTimeout(timer); cancelAnimationFrame(raf); timer = raf = 0; settle(); }
     });

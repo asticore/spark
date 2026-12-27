@@ -23,3 +23,4 @@
 .spark-reveal-pending[data-spark-anim="scale-down"] { transform: scale(1.12); }
 .spark-reveal-pending.is-in { opacity: 1; transform: none; filter: none; }
 /* reduced motion: JS never adds .spark-reveal-pending, so content just shows */
+@media print { .spark-reveal-pending { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; animation: none !important; } }

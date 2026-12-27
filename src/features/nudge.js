@@ -1,7 +1,7 @@
 /* nudge — periodic attention animation until the user interacts.
    <button class="btn spark-nudge" data-spark-anim="ring" data-spark-dot>🔔</button>
    anim: shake | wobble | ring (built in) or any animate.css name (e.g. pulse, tada, heartbeat). */
-import { onVisible, on, motionOK } from '../core.js';
+import { onLoop, on, motionOK } from '../core.js';
 import { relative } from './_dom.js';
 
 const BUILTIN = ['shake', 'wobble', 'ring'];
@@ -37,7 +37,7 @@ export default {
     const halt = () => { stopped = true; clearTimeout(timer); clear(); if (dot) dot.classList.add('is-seen'); };
 
     offs.push(on(el, 'animationend', e => { if (e.target === el) clear(); }));
-    offs.push(onVisible(el, v => { vis = v; if (v) { if (!timer) schedule(count ? o.every : o.delay); } else { clearTimeout(timer); timer = 0; clear(); } }));
+    offs.push(onLoop(el, v => { vis = v; if (v) { if (!timer) schedule(count ? o.every : o.delay); } else { clearTimeout(timer); timer = 0; clear(); } }));
     offs.push(on(document, 'visibilitychange', () => { if (document.hidden) { clearTimeout(timer); timer = 0; } else if (!timer) schedule(o.every); }));
     if (o.stop === 'click') offs.push(on(el, 'click', halt), on(el, 'keydown', e => { if (e.key === 'Enter' || e.key === ' ') halt(); }));
     else if (o.stop === 'hover') offs.push(on(el, 'pointerenter', halt), on(el, 'focus', halt));

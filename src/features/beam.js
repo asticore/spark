@@ -1,7 +1,7 @@
 /* beam — animated SVG connector beams between elements (integration diagrams).
    <div class="spark-beam" data-spark-links="#a>#hub|#b>#hub|#hub>#c">…nodes…</div>
    Selectors are scoped to the container. Options: curvature, speed (s), width, color, reverse. */
-import { onVisible, motionOK, on, rafThrottle } from '../core.js';
+import { onLoop, motionOK, on, rafThrottle } from '../core.js';
 import { relative, onResize } from './_dom.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -54,7 +54,7 @@ export default {
     };
     const lay = rafThrottle(layout);
     layout();
-    const offs = [on(window, 'resize', lay), onResize(lay, el, ...L.flat()), onVisible(el, v => svg.classList.toggle('is-paused', !v))];
+    const offs = [on(window, 'resize', lay), onResize(lay, el, ...L.flat()), onLoop(el, v => svg.classList.toggle('is-paused', !v))];
     return () => { lay.cancel(); offs.forEach(f => f()); svg.remove(); unpin(); };
   },
 };

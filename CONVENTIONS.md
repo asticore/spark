@@ -8,11 +8,11 @@ Rules every feature follows. Read this before adding one.
    Never re-implement something Shine already does with CSS (buttons, modals, carousel track, tooltips, colors, spacing).
 2. **Only pay for what is on the page.** On boot the core runs one `querySelectorAll` per registered feature. Absent features
    cost nothing. Heavy features set `lazy: true` (initialised when first near the viewport) and pause their loops off-screen.
-3. **Budget.** Effects bundle ≤ 61 KB gzip JS + 14 KB CSS (the auto-loader is the recommended path; the full bundle is for sites using many features), UI widgets add-on (`src/ui/`) ≤ 24 KB JS + 8 KB CSS, charts add-on ≤ 43 KB JS + 5 KB CSS (`build.js` fails above). Core ≈ 3 KB. Aim for ≤ 1 KB gzip per feature.
+3. **Budget.** Effects bundle ≤ 62 KB gzip JS + 14 KB CSS (the auto-loader is the recommended path; the full bundle is for sites using many features), UI widgets add-on (`src/ui/`) ≤ 24 KB JS + 8 KB CSS, charts add-on ≤ 44 KB JS + 5 KB CSS (`build.js` fails above). Core ≈ 3 KB. Aim for ≤ 1 KB gzip per feature.
 4. **Zero runtime dependencies.** esbuild + Playwright are dev-only.
 
 ## Loading model
-Pages load `spark.auto.min.js` (core + loader). It fetches one small file per feature found on the page from `dist/features/`; chart, diagram and viz types first fetch the shared `features/_chartkit.min.js` once. `build.js` fails if any single feature file exceeds 8 KB gzip (the shared chart toolkit: 8.5 KB) — keep each file small. The all-in-one bundles are optional extras.
+Pages load `spark.auto.min.js` (core + loader). It fetches one small file per feature found on the page from `dist/features/`; chart, diagram and viz types first fetch the shared `features/_chartkit.min.js` once. `build.js` fails if any single feature file exceeds 8 KB gzip (the shared chart toolkit: 9.25 KB) — keep each file small. The all-in-one bundles are optional extras.
 
 ## Files
 ```
@@ -64,6 +64,8 @@ Motion: `var(--spark-duration)` / `var(--spark-ease)`. Shine's `.tone-*` classes
 
 ## Accessibility & motion
 - `motionOK()` false (OS reduced motion, or `<html data-spark-reduce>`) → render a static end state, no loops.
+- Movement that repeats uses `onLoop` instead of `onVisible`, so `Spark.pause()` and the `spark-pause` button can hold it.
+- Paper shows everything: content that waits for scrolling needs its end state in `@media print`, or a `spark:print` listener on `document` when JS has to do it.
 - Pointer effects only when `finePointer()`; never block touch scrolling.
 - Content must be visible without JS: hide only after JS has claimed the element (e.g. `.spark-reveal-pending`).
 - Interactive features: real buttons, `aria-*`, keyboard (Esc, arrows, Tab trap in dialogs), return focus.

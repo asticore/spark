@@ -1,7 +1,7 @@
 /* particles — drifting canvas particles behind an element's content.
    <section class="spark-particles" data-spark-links data-spark-interact="connect">…</section>
    color accepts one color or a list separated by '|' (or commas outside parentheses, so rgb()/hsl() work); interact: none | repel | attract | connect. */
-import { onVisible, motionOK, finePointer, themeColor, on, add, get } from '../core.js';
+import { onLoop, motionOK, finePointer, themeColor, on, add, get } from '../core.js';
 import { relative, onResize } from './_dom.js';
 
 /* shapes: fn(ctx, size, particle) builds a path centered on 0,0 (feature translates, fills). Extend: add('particle-shape', name, fn) */
@@ -118,7 +118,7 @@ export default {
     const offs = [];
     seed();
     if (motion) {
-      offs.push(onVisible(el, v => { vis = v; if (v) go(); else { cancelAnimationFrame(raf); raf = 0; } }));
+      offs.push(onLoop(el, v => { vis = v; if (v) go(); else { cancelAnimationFrame(raf); raf = 0; } }));
       offs.push(subVis(h => { hidden = h; if (hidden) { cancelAnimationFrame(raf); raf = 0; } else go(); }));
       if (o.interact !== 'none' && finePointer()) {
         let rect = null;

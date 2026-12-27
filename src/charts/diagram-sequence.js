@@ -342,10 +342,11 @@ export default {
     if (playing) {
       svg.classList.add('is-play');
       svg.style.setProperty('--spark-seq-step', o.step + 'ms');
+      const play = () => { played = true; stopVis(); svg.querySelectorAll('.spark-seq__plot').forEach(p => p.classList.add('is-in')); };
+      offs.push(on(document, 'spark:print', play));
       stopVis = onVisible(el, (vis, e) => {
         if (!vis || (e.intersectionRatio < 0.25 && e.intersectionRect.height < innerHeight * 0.25)) return;
-        played = true; stopVis();
-        svg.querySelectorAll('.spark-seq__plot').forEach(p => p.classList.add('is-in'));
+        play();
       }, '0px', [0, 0.1, 0.25, 0.5]);
     }
 

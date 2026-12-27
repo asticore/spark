@@ -22,3 +22,4 @@
 .spark-tree--right .spark-tree__node, .spark-tree--mind .spark-tree__node { text-align: start; }
 .spark-tree--pending .spark-tree__node, .spark-tree--pending .spark-tree__link { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .spark-tree-on * { transition: none !important; } }
+@media print { .spark-tree-on * { transition: none !important; } }

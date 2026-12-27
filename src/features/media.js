@@ -2,7 +2,7 @@
    <video class="spark-media" muted playsinline loop data-spark-src="clip.mp4" poster="p.jpg"></video>
    Or a container with videos: <div class="spark-media" data-spark-play="hover">…<video>…</div>
    play: view (default) | hover (also data-spark-hover) | none. Reduced motion: no autoplay, poster + play control. */
-import { on, onVisible, motionOK, finePointer, phrase } from '../core.js';
+import { on, onVisible, onLoop, motionOK, finePointer, phrase } from '../core.js';
 import { relative } from './_dom.js';
 
 export default {
@@ -58,7 +58,7 @@ export default {
       }
       offs.push(on(el, 'focusin', play), on(el, 'focusout', stop));
     } else if (o.play === 'view') {
-      offs.push(onVisible(el, v => (v ? play() : stop()), '0px', o.threshold));
+      offs.push(onLoop(el, v => (v ? play() : stop()), '0px', o.threshold));
     }
     return () => {
       offs.forEach(f => f()); undo.forEach(f => f());

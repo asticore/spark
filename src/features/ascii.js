@@ -4,7 +4,7 @@
    <div class="spark-ascii" data-spark-text="SPARK" data-spark-cols="60"></div>
    Bright pixels map to the last character of data-spark-chars (data-spark-invert flips it). Sources must be same-origin or CORS-enabled
    (getImageData); on a tainted canvas the original is left in place with a console.warn. */
-import { on, onVisible, motionOK } from '../core.js';
+import { on, onLoop, motionOK } from '../core.js';
 import { onResize } from './_dom.js';
 
 const CH = .6; // monospace glyph width / line height
@@ -120,7 +120,7 @@ export default {
     const kick = () => { if (!raf && !dead && vis) raf = requestAnimationFrame(frame); };
     const refresh = () => { g = null; kick(); };
 
-    offs.push(onVisible(out, v => { vis = v; if (v) kick(); else { cancelAnimationFrame(raf); raf = 0; } }));
+    offs.push(onLoop(out, v => { vis = v; if (v) kick(); else { cancelAnimationFrame(raf); raf = 0; } }));
     offs.push(onResize(() => { fit(); if (g && !raf) paint(revealed ? null : -1); }, parent));
     if (isImg) offs.push(on(el, 'load', refresh));
     if (isVid) ['loadeddata', 'seeked', 'play'].forEach(e => offs.push(on(el, e, e === 'play' ? kick : refresh)));
