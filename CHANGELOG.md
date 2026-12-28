@@ -1,6 +1,6 @@
 # Changelog
 
-## Next
+## v0.9.0
 
 ### New
 - **`spark-pause`:** a button that stops and restarts everything that keeps moving on the page (marquees, typed text, feeds, backgrounds, carousels, videos that play by themselves), as WCAG 2.2.2 asks. From JS: `Spark.pause()` and `Spark.pause(false)`. In your own features, use `onLoop` instead of `onVisible` for movement that repeats.
