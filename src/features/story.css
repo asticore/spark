@@ -1,0 +1,21 @@
+/* story: stage on top on phones, beside the steps from 768px. Without JS the steps are plain text under the chart */
+.spark-story__stage { background: var(--spark-story-bg, var(--sh-bg, Canvas)); }
+.spark-story--on > .spark-story__stage { position: sticky; top: var(--spark-story-top, 0px); z-index: 1; padding-block: 1rem; }
+.spark-story--on > .spark-story__steps > * { min-block-size: var(--spark-story-step, 55vh); padding-block: 1.5rem; opacity: .65; transition: opacity .3s; }
+.spark-story--on > .spark-story__steps > .is-active { opacity: 1; }
+.spark-story__stage--many { display: grid; }
+.spark-story__stage--many > * { grid-area: 1 / 1; min-width: 0; opacity: 0; transition: opacity .5s; }
+.spark-story__stage--many > .is-active { opacity: 1; }
+@media (min-width: 768px) {
+  .spark-story--on { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2.5rem; align-items: start; }
+  .spark-story--on > .spark-story__stage { top: max(var(--spark-story-top, 0px), 18vh); }
+  .spark-story--on > .spark-story__steps { padding-block: 12vh 20vh; }
+}
+@media (prefers-reduced-motion: reduce) { .spark-story__steps > *, .spark-story__stage > * { transition: none !important; } }
+@media print {
+  .spark-story--on { display: block; }
+  .spark-story--on > .spark-story__stage { position: static; }
+  .spark-story--on > .spark-story__steps { padding: 0; }
+  .spark-story--on > .spark-story__steps > * { min-block-size: 0; opacity: 1; }
+  .spark-story__stage--many { display: block; } .spark-story__stage--many > * { opacity: 1; }
+}

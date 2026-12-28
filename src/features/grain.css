@@ -1,0 +1,8 @@
+/* grain: a small noise tile, blended so light and dark areas both keep their color */
+:where(.spark-grain) { position: relative; }
+.spark-grain::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: overlay; opacity: var(--spark-grain, .5);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / var(--spark-grain-size, 180px);
+}
+@media print { .spark-grain::after { display: none; } }
+@media (forced-colors: active) { .spark-grain::after { display: none; } }

@@ -11,3 +11,11 @@
   background: radial-gradient(circle at var(--spark-gx, 50%) var(--spark-gy, 50%), rgba(255,255,255,.35), transparent 60%);
 }
 .spark-tilt.is-tilting > .spark-tilt__glare { opacity: 1; }
+/* foil: colored bands between the card's background and its content, so text stays readable */
+.spark-tilt--foil { isolation: isolate; }
+.spark-tilt__foil {
+  position: absolute; inset: 0; z-index: -1; margin: 0; border-radius: inherit; pointer-events: none; opacity: var(--spark-foil, .38);
+  background: radial-gradient(circle at var(--spark-gx, 30%) var(--spark-gy, 30%), rgb(255 255 255 / .7), transparent 45%),
+    repeating-linear-gradient(115deg, #d946ef 0, #22d3ee 14%, #facc15 28%, #4ade80 42%, #d946ef 56%) var(--spark-gx, 30%) var(--spark-gy, 30%) / 260% 260%;
+}
+@media print { .spark-tilt__foil { display: none; } }

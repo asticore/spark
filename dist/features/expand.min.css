@@ -1,0 +1,2 @@
+/*! Spark expand v0.8.0 | MIT | https://github.com/asticore/spark */
+/*! Spark expand v0.8.0 | MIT | https://github.com/asticore/spark */@layer shine,spark;@layer spark{.spark-expand{overflow:hidden}.spark-expand>:is(img,video,picture){display:block;width:100%}@media print{.spark-expand{clip-path:none!important}.spark-expand>*{scale:none!important}}}

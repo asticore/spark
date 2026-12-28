@@ -3,6 +3,21 @@
 ## Next
 
 ### New
+- **`spark-mark`:** a hand-drawn highlighter, underline, circle or strike that draws itself onto a phrase and follows line breaks.
+- **`spark-story`:** a chart or picture stays in place while text steps scroll past, and changes with every step.
+- **`spark-linked`:** words and the matching part of a chart light each other up. Charts now listen for `spark:highlight` and fire `spark:hover`.
+- **`spark-glide`:** one highlight that slides between the items of a menu, tab bar or list.
+- **`spark-theme`:** a light/dark switch where the new theme spreads out from the button.
+- **`spark-flap`:** split-flap board letters.
+- **`spark-expand`:** a picture or video that grows to full width as you scroll to it.
+- **`spark-hold`:** a button that must be held until it fills, for actions that are hard to undo.
+- **`spark-deck`:** a pile of cards to flick through.
+- **`spark-scratch`:** a scratch card.
+- **`spark-ring`:** text set around a circle.
+- **`spark-grain`** and **`spark-edge`:** film grain, and a soft blurred edge.
+- **`spark-reveal`:** `blinds`, `dots`, `slant` and `iris` for pictures.
+- **`spark-marquee`:** `data-spark-boost` lets page scrolling push the strip.
+- **`spark-tilt`:** `data-spark-foil` adds a holographic foil.
 - **`spark-pause`:** a button that stops and restarts everything that keeps moving on the page (marquees, typed text, feeds, backgrounds, carousels, videos that play by themselves), as WCAG 2.2.2 asks. From JS: `Spark.pause()` and `Spark.pause(false)`. In your own features, use `onLoop` instead of `onVisible` for movement that repeats.
 - **Axis maximum:** `data-spark-max` on bar, line, scatter and combo charts (`data-spark-max2` for the right axis of a combo chart), and `data-spark-min` on scatter charts.
 - **Log axis:** `data-spark-log` on bar, line and scatter charts.

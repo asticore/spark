@@ -313,6 +313,17 @@ window.SPARK_PLAYGROUND = {
    "example": "<div class=\"grid md:grid-cols-3 gap-4\">\n  <div class=\"card p-3\"><img class=\"spark-distort rounded-lg\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20400%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2306b6d4%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2322c55e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url(%23g)%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.7%22%20stroke-width%3D%2210%22%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22200%22%20r%3D%2250%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22200%22%20r%3D%22100%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22200%22%20r%3D%22150%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2260%22%20y%3D%2260%22%20width%3D%2290%22%20height%3D%2290%22%20fill%3D%22%23fff%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E\" alt=\"Rings\" style=\"display:block;width:100%;height:200px;object-fit:cover\"><p class=\"mt-2\">hover</p></div>\n  <div class=\"card p-3\"><img class=\"spark-distort rounded-lg\" data-spark-trigger=\"always\" data-spark-scale=\"18\" data-spark-frequency=\"0.012\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20400%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ec4899%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%22130%22%20r%3D%2270%22%20fill%3D%22%23fde68a%22%2F%3E%3Cpath%20d%3D%22M0%20400V290l130-110%20110%2090%20120-150%20240%20170v110z%22%20fill%3D%22%230f172a%22%20opacity%3D%22.55%22%2F%3E%3C%2Fsvg%3E\" alt=\"Mountain\" style=\"display:block;width:100%;height:200px;object-fit:cover\"><p class=\"mt-2\">always</p></div>\n  <div class=\"card p-3\"><h3 class=\"spark-distort\" data-spark-scale=\"14\" data-spark-frequency=\"0.03\">Any element</h3><p>Text warps too.</p></div>\n</div>"
   },
   {
+   "name": "grain",
+   "title": "Film grain",
+   "group": "Images",
+   "kind": "effect",
+   "classes": [
+    "spark-grain"
+   ],
+   "options": [],
+   "example": "<div class=\"grid md:grid-cols-2 gap-4\"><div class=\"spark-grain rounded overflow-hidden\"><svg viewBox=\"0 0 600 340\" preserveAspectRatio=\"xMidYMid slice\" role=\"img\" aria-label=\"Hills at sunset\" style=\"display:block;width:100%;height:200px\"><rect width=\"600\" height=\"340\" fill=\"#a78bfa\"/><circle cx=\"410\" cy=\"150\" r=\"52\" fill=\"#fef3c7\"/><path fill=\"#8b5cf6\" d=\"M0 210q110-90 220-20t190-30 190 30v150H0z\"/><path fill=\"#6d28d9\" d=\"M0 260q150-80 300-10t300-30v120H0z\"/><path fill=\"#4c1d95\" d=\"M0 310q180-70 330-15t270-25v70H0z\"/></svg></div><div class=\"spark-grain rounded\" style=\"--spark-grain:.9;height:200px;background:linear-gradient(135deg,#f97316,#db2777)\"></div></div>"
+  },
+  {
    "name": "flip",
    "title": "Flip card",
    "group": "Images",
@@ -425,6 +436,42 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"p-6\" style=\"padding-top:5rem\"><div class=\"spark-popout rounded-xl\" style=\"max-width:360px;margin-inline:auto;aspect-ratio:4/3\" data-spark-depth=\"26\" data-spark-tilt=\"9\">\n  <div class=\"spark-popout__bg\" style=\"background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22420%22%20viewBox%3D%220%200%20600%20420%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231e1b4b%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%237c3aed%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f472b6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22420%22%20fill%3D%22url(%23s)%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2250%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22110%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22330%22%20cy%3D%2240%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22470%22%20cy%3D%2290%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%22540%22%20cy%3D%22200%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22220%22%20r%3D%221.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E')\"></div>\n  <img class=\"spark-popout__fg\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22500%22%20viewBox%3D%220%200%20420%20500%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22p%22%20cx%3D%22.35%22%20cy%3D%22.3%22%20r%3D%22.8%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fde68a%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b45309%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Cellipse%20cx%3D%22210%22%20cy%3D%22190%22%20rx%3D%22205%22%20ry%3D%2242%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2210%22%20opacity%3D%22.9%22%20transform%3D%22rotate(-14%20210%20190)%22%2F%3E%3Ccircle%20cx%3D%22210%22%20cy%3D%22190%22%20r%3D%22125%22%20fill%3D%22url(%23p)%22%2F%3E%3Cpath%20d%3D%22M95%20200a125%20125%200%200%200%20230%200z%22%20fill%3D%22%2392400e%22%20opacity%3D%22.25%22%2F%3E%3Cpath%20d%3D%22M5%20190c60-50%20330-90%20410%200%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2210%22%20transform%3D%22rotate(-14%20210%20190)%22%20opacity%3D%22.95%22%2F%3E%3Crect%20x%3D%22170%22%20y%3D%22310%22%20width%3D%2280%22%20height%3D%22170%22%20rx%3D%2240%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%22210%22%20cy%3D%22365%22%20r%3D%2220%22%20fill%3D%22%237c3aed%22%2F%3E%3C%2Fsvg%3E\" alt=\"A ringed planet bursting out of the frame\">\n</div></div>"
+  },
+  {
+   "name": "edge",
+   "title": "Soft blurred edge",
+   "group": "Images",
+   "kind": "effect",
+   "classes": [
+    "spark-edge"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-side",
+     "def": "end",
+     "desc": "end (bottom, or right) · start (top, or left) · both",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-axis",
+     "def": "y",
+     "desc": "y · x, for boxes that scroll sideways",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-size",
+     "def": "64",
+     "desc": "Depth of the blurred strip in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-blur",
+     "def": "8",
+     "desc": "Strength of the blur in px.",
+     "type": "number"
+    }
+   ],
+   "example": "<div class=\"grid md:grid-cols-2 gap-4\"><div class=\"spark-edge\" data-spark-side=\"both\"><div tabindex=\"0\" role=\"region\" aria-label=\"Scrolling example\" style=\"height:200px;overflow:auto\"><p>Scroll this box. The text fades into a soft blur at the top and bottom, and each edge clears when you get there.</p><p>That way people can see there is more to read, without a hard line through the middle of a sentence.</p><p>It works around lists, menus, chat windows and long tables.</p><p>This is the last line, and nothing covers it.</p></div></div><div class=\"spark-edge rounded overflow-hidden\" data-spark-size=\"90\"><svg viewBox=\"0 0 600 340\" preserveAspectRatio=\"xMidYMid slice\" role=\"img\" aria-label=\"Hills at sunset\" style=\"display:block;width:100%;height:200px\"><rect width=\"600\" height=\"340\" fill=\"#a78bfa\"/><circle cx=\"410\" cy=\"150\" r=\"52\" fill=\"#fef3c7\"/><path fill=\"#8b5cf6\" d=\"M0 210q110-90 220-20t190-30 190 30v150H0z\"/><path fill=\"#6d28d9\" d=\"M0 260q150-80 300-10t300-30v120H0z\"/><path fill=\"#4c1d95\" d=\"M0 310q180-70 330-15t270-25v70H0z\"/></svg></div></div>"
   },
   {
    "name": "mask",
@@ -607,6 +654,48 @@ window.SPARK_PLAYGROUND = {
    "example": "<div class=\"grid md:grid-cols-3 gap-4 text-center\">\n  <div class=\"card p-6\"><div class=\"spark-counter\" style=\"font-size:2.25rem;font-weight:700\" data-spark-suffix=\"+\">12840</div>Users</div>\n  <div class=\"card p-6\"><div class=\"spark-counter\" style=\"font-size:2.25rem;font-weight:700\" data-spark-prefix=\"$\">9.99</div>Price</div>\n  <div class=\"card p-6\"><div class=\"spark-counter\" style=\"font-size:2.25rem;font-weight:700\" data-spark-suffix=\"%\" data-spark-once=\"false\">99</div>Uptime</div>\n</div>"
   },
   {
+   "name": "expand",
+   "title": "Expand on scroll",
+   "group": "Scroll",
+   "kind": "effect",
+   "classes": [
+    "spark-expand"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-inset",
+     "def": "18",
+     "desc": "How far the frame starts from the sides, in % (up to 45).",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-radius",
+     "def": "28",
+     "desc": "Corner radius at the start, in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-zoom",
+     "def": "1.2",
+     "desc": "Zoom of the picture at the start.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-start",
+     "def": "0.95",
+     "desc": "Where the top of the element is when it starts to grow: 0 = top of the screen, 1 = bottom.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-end",
+     "def": "0.25",
+     "desc": "Where it reaches full size.",
+     "type": "number"
+    }
+   ],
+   "example": "<div class=\"spark-expand\"><svg viewBox=\"0 0 600 340\" preserveAspectRatio=\"xMidYMid slice\" role=\"img\" aria-label=\"Hills at sunset\" style=\"display:block;width:100%;height:360px\"><rect width=\"600\" height=\"340\" fill=\"#a78bfa\"/><circle cx=\"410\" cy=\"150\" r=\"52\" fill=\"#fef3c7\"/><path fill=\"#8b5cf6\" d=\"M0 210q110-90 220-20t190-30 190 30v150H0z\"/><path fill=\"#6d28d9\" d=\"M0 260q150-80 300-10t300-30v120H0z\"/><path fill=\"#4c1d95\" d=\"M0 310q180-70 330-15t270-25v70H0z\"/></svg></div>"
+  },
+  {
    "name": "hscroll",
    "title": "Horizontal scroll",
    "group": "Scroll",
@@ -661,6 +750,12 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-gap",
      "def": "32",
      "desc": "Space between items in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-boost",
+     "def": "0",
+     "desc": "Scrolling the page pushes the strip faster and leans it. 1 is a good start, 2 is strong.",
      "type": "number"
     }
    ],
@@ -817,7 +912,7 @@ window.SPARK_PLAYGROUND = {
     {
      "attr": "data-spark-reveal",
      "def": "fade-up",
-     "desc": "fade · fade-up · fade-down · slide-left · slide-right · zoom · blur · flip · wipe-up · wipe-left · wipe-right · rise · scale-down",
+     "desc": "fade · fade-up · fade-down · slide-left · slide-right · zoom · blur · flip · wipe-up · wipe-left · wipe-right · rise · scale-down · and for pictures: blinds · dots · slant · iris",
      "type": "text"
     },
     {
@@ -1046,6 +1141,42 @@ window.SPARK_PLAYGROUND = {
    "example": "<div class=\"spark-sequence rounded-lg\" data-spark-height=\"200\" data-spark-fit=\"cover\" data-spark-list=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(0%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(0)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(0%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(30%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(30)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(30%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(60%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(60)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(60%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(90%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(90)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(90%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(120%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(120)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(120%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(150%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(150)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(150%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(180%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(180)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(180%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(210%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(210)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(210%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(240%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(240)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(240%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(270%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(270)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(270%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(300%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(300)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(300%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(330%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(330)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(330%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\"></div>"
   },
   {
+   "name": "story",
+   "title": "Scroll story",
+   "group": "Scroll",
+   "kind": "effect",
+   "classes": [
+    "spark-story"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-at",
+     "def": "0.6",
+     "desc": "Where on the screen a step becomes current: 0 = top, 1 = bottom.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-data",
+     "def": "",
+     "desc": "On a step: the chart data for this step, in the same format as on the chart.",
+     "type": "json"
+    },
+    {
+     "attr": "data-spark-labels",
+     "def": "",
+     "desc": "On a step: new labels, if they change.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-focus",
+     "def": "",
+     "desc": "On a step: the chart label or series to light up.",
+     "type": "text"
+    }
+   ],
+   "example": "<div class=\"spark-story\">\n  <div class=\"spark-story__stage\"><div class=\"spark-chart-bar\" data-spark-labels=\"Jan|Feb|Mar|Apr|May\" data-spark-data=\"30,32,31,35,34\" data-spark-max=\"80\" data-spark-title=\"Orders per month\"></div></div>\n  <div class=\"spark-story__steps\">\n    <div data-spark-data=\"30,32,31,35,34\"><h3>A flat year</h3><p>Orders hardly moved from month to month.</p></div>\n    <div data-spark-data=\"30,32,62,35,34\" data-spark-focus=\"Mar\"><h3>The March sale</h3><p>It doubled orders, but only for a month.</p></div>\n    <div data-spark-data=\"30,32,62,71,80\" data-spark-focus=\"May\"><h3>People stayed</h3><p>With free returns, May became the best month yet.</p></div>\n  </div>\n</div>"
+  },
+  {
    "name": "scrollspy",
    "title": "Scrollspy",
    "group": "Scroll",
@@ -1202,6 +1333,48 @@ window.SPARK_PLAYGROUND = {
    "example": "<div class=\"grid md:grid-cols-2 gap-4 p-6 items-center\" style=\"min-height:300px\">\n  <svg class=\"spark-draw\" data-spark-mode=\"view\" data-spark-stagger=\"300\" data-spark-duration=\"1600\" viewBox=\"0 0 200 100\" width=\"100%\" height=\"140\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\">\n    <path d=\"M10 80 C 40 10, 70 10, 100 50 S 160 90, 190 20\"/>\n    <circle cx=\"100\" cy=\"50\" r=\"22\"/>\n    <rect x=\"20\" y=\"20\" width=\"40\" height=\"30\" rx=\"6\"/>\n  </svg>\n  <svg class=\"spark-draw tone-primary\" data-spark-fill data-spark-mode=\"view\" data-spark-duration=\"2000\" viewBox=\"0 0 100 100\" width=\"100%\" height=\"140\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\">\n    <polygon points=\"50,8 61,38 93,38 67,57 77,90 50,70 23,90 33,57 7,38 39,38\"/>\n  </svg>\n</div>"
   },
   {
+   "name": "ring",
+   "title": "Circle text",
+   "group": "Text",
+   "kind": "effect",
+   "classes": [
+    "spark-ring"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-text",
+     "def": "",
+     "desc": "The text. End it with a separator, such as \"Scroll to explore · \". Short texts repeat.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-size",
+     "def": "160",
+     "desc": "Diameter in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-speed",
+     "def": "24",
+     "desc": "Seconds per turn.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-reverse",
+     "def": "false",
+     "desc": "Turn the other way.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-pause",
+     "def": "true",
+     "desc": "Stop on hover and keyboard focus.",
+     "type": "bool"
+    }
+   ],
+   "example": "<div class=\"cluster gap-6\"><a class=\"spark-ring text-2xl\" href=\"#ring\" style=\"text-decoration:none\" data-spark-text=\"Scroll to explore · New work · \">↓</a>\n<div class=\"spark-ring text-3xl\" data-spark-text=\"Play the film · \" data-spark-size=\"130\" data-spark-reverse>▶</div></div>"
+  },
+  {
    "name": "glitch",
    "title": "Glitch text",
    "group": "Text",
@@ -1224,6 +1397,48 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"stack gap-4 p-6\">\n  <h2 class=\"spark-glitch text-4xl font-bold\">System failure</h2>\n  <h3 class=\"spark-glitch text-2xl font-bold\" data-spark-trigger=\"hover\">Hover me</h3>\n</div>"
+  },
+  {
+   "name": "mark",
+   "title": "Hand-drawn marks",
+   "group": "Text",
+   "kind": "effect",
+   "classes": [
+    "spark-mark"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-type",
+     "def": "highlight",
+     "desc": "highlight · underline · circle · strike",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-trigger",
+     "def": "view",
+     "desc": "view (once, when scrolled into view) · hover (also on keyboard focus of a link or button around it) · none (drawn from the start)",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-delay",
+     "def": "0",
+     "desc": "Wait before drawing, in ms. Use it to draw several marks one after another.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-duration",
+     "def": "700",
+     "desc": "Drawing time per line of text, in ms.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-width",
+     "def": "0",
+     "desc": "Thickness of the line in px. 0 = follows the text size.",
+     "type": "number"
+    }
+   ],
+   "example": "<p class=\"text-2xl\" style=\"line-height:1.8;max-width:26em\">Our plan is <span class=\"spark-mark\">simple to start</span>, used to cost <s class=\"spark-mark\" data-spark-type=\"strike\" data-spark-delay=\"600\">$40</s> and is now only <span class=\"spark-mark\" data-spark-type=\"circle\" data-spark-delay=\"1200\" style=\"margin-inline:.4em\">$25</span> a month, with <span class=\"spark-mark\" data-spark-type=\"underline\" data-spark-delay=\"1900\">no contract</span>.</p>"
   },
   {
    "name": "kinetic",
@@ -1446,6 +1661,54 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"stack gap-4 p-6\">\n  <h2 class=\"spark-split\" data-spark-by=\"letter\" data-spark-effect=\"fade-up\">Letters rise in</h2>\n  <h3 class=\"spark-split\" data-spark-effect=\"blur\">Words fade from blur into focus</h3>\n  <h3 class=\"spark-split\" data-spark-by=\"letter\" data-spark-effect=\"wave\" data-spark-stagger=\"60\">Looping wave</h3>\n</div>"
+  },
+  {
+   "name": "flap",
+   "title": "Split-flap board",
+   "group": "Text",
+   "kind": "effect",
+   "classes": [
+    "spark-flap"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-words",
+     "def": "the text inside",
+     "desc": "Phrases separated by |.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-pause",
+     "def": "3500",
+     "desc": "How long each phrase stays, in ms.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-speed",
+     "def": "90",
+     "desc": "Time per flip, in ms.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-flips",
+     "def": "12",
+     "desc": "Most flips a letter makes on the way.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-loop",
+     "def": "true",
+     "desc": "false = stop at the last phrase.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-upper",
+     "def": "true",
+     "desc": "false = keep small letters.",
+     "type": "bool"
+    }
+   ],
+   "example": "<p class=\"spark-flap m-0\" style=\"font-size:clamp(1.3rem,6vw,2.6rem)\" data-spark-words=\"Now open|Book today|Save 20\">Now open</p>"
   },
   {
    "name": "textfill",
@@ -1703,6 +1966,30 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"cluster gap-4 p-6\" style=\"min-height:200px;align-items:center;justify-content:center\">\n  <button class=\"btn spark-confetti\">Celebrate</button>\n  <button class=\"btn spark-confetti\" data-spark-count=\"150\" data-spark-spread=\"140\" data-spark-colors=\"#f43f5e|#facc15|#22c55e\">Big burst</button>\n</div>"
+  },
+  {
+   "name": "hold",
+   "title": "Hold to confirm",
+   "group": "Buttons & borders",
+   "kind": "effect",
+   "classes": [
+    "spark-hold"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-duration",
+     "def": "1200",
+     "desc": "How long to hold, in ms.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-done",
+     "def": "",
+     "desc": "Text to show for a moment afterwards.",
+     "type": "text"
+    }
+   ],
+   "example": "<div class=\"cluster gap-3\"><button class=\"btn btn-outline tone-danger spark-hold\" data-spark-done=\"Deleted\">Hold to delete</button><button class=\"btn tone-primary spark-hold\" data-spark-done=\"Paid\">Hold to pay $25</button></div>"
   },
   {
    "name": "ambient",
@@ -2296,6 +2583,12 @@ window.SPARK_PLAYGROUND = {
      "type": "bool"
     },
     {
+     "attr": "data-spark-foil",
+     "def": "false",
+     "desc": "Add a holographic foil whose colors shift with the pointer. On touch screens it is a still sheen.",
+     "type": "bool"
+    },
+    {
      "attr": "data-spark-reset",
      "def": "true",
      "desc": "Ease back to flat when the pointer leaves.",
@@ -2308,7 +2601,7 @@ window.SPARK_PLAYGROUND = {
      "type": "bool"
     }
    ],
-   "example": "<div class=\"grid md:grid-cols-2 gap-4\">\n  <div class=\"card spark-tilt p-6\"><h3>Tilt</h3><p>Hover me.</p></div>\n  <div class=\"card spark-tilt p-6\" data-spark-glare data-spark-max=\"16\" data-spark-scale=\"1.05\"><h3>With glare</h3><p>Stronger tilt.</p></div>\n</div>"
+   "example": "<div class=\"grid md:grid-cols-2 gap-4\">\n  <div class=\"card spark-tilt p-6\"><h3>Tilt</h3><p>Hover me.</p></div>\n  <div class=\"card spark-tilt p-6\" data-spark-foil data-spark-max=\"14\"><h3>Foil</h3><p>Colors shift as you move.</p></div>\n  <div class=\"card spark-tilt p-6\" data-spark-glare data-spark-max=\"16\" data-spark-scale=\"1.05\"><h3>With glare</h3><p>Stronger tilt.</p></div>\n</div>"
   },
   {
    "name": "beam",
@@ -2357,6 +2650,36 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"spark-beam\" data-spark-links=\"#bm-a>#bm-hub|#bm-b>#bm-hub|#bm-c>#bm-hub|#bm-hub>#bm-out\" style=\"height:280px;display:flex;align-items:center;justify-content:space-between;padding:0 24px\">\n  <div class=\"stack gap-12\">\n    <div id=\"bm-a\" class=\"card p-3 rounded-lg\">Slack</div>\n    <div id=\"bm-b\" class=\"card p-3 rounded-lg\">GitHub</div>\n    <div id=\"bm-c\" class=\"card p-3 rounded-lg\">Stripe</div>\n  </div>\n  <div id=\"bm-hub\" class=\"card p-6 rounded-lg\"><strong>Hub</strong></div>\n  <div id=\"bm-out\" class=\"card p-3 rounded-lg\">Dashboard</div>\n</div>"
+  },
+  {
+   "name": "linked",
+   "title": "Linked words",
+   "group": "Sections",
+   "kind": "effect",
+   "classes": [
+    "spark-linked"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-link",
+     "def": "",
+     "desc": "On a word or phrase: the chart label or series it belongs to, or a data-spark-key.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-key",
+     "def": "",
+     "desc": "On any element (a table row, a list item, a picture): the name it answers to.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-target",
+     "def": "",
+     "desc": "Selector of a chart or block outside the container that should join in.",
+     "type": "text"
+    }
+   ],
+   "example": "<div class=\"spark-linked grid md:grid-cols-2 gap-6\">\n  <p class=\"text-lg\">Most visits come from <span data-spark-link=\"Search\">search</span>, but <span data-spark-link=\"Email\">email</span> is close behind. <span data-spark-link=\"Ads\">Ads</span> bring the fewest.</p>\n  <div class=\"spark-chart-bar\" data-spark-height=\"220\" data-spark-labels=\"Search|Email|Social|Ads\" data-spark-data=\"92,74,41,28\" data-spark-title=\"Visits by source\"></div>\n</div>"
   },
   {
    "name": "divider",
@@ -2629,6 +2952,42 @@ window.SPARK_PLAYGROUND = {
    "example": "<div class=\"spark-compare rounded-lg\" style=\"max-width:480px\">\n  <img src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22300%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23fff%22%20font-size%3D%2248%22%20font-family%3D%22sans-serif%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3EBefore%3C%2Ftext%3E%3C%2Fsvg%3E\" alt=\"Before\">\n  <img src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22300%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%236366f1%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23fff%22%20font-size%3D%2248%22%20font-family%3D%22sans-serif%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3EAfter%3C%2Ftext%3E%3C%2Fsvg%3E\" alt=\"After\">\n</div>"
   },
   {
+   "name": "deck",
+   "title": "Card pile",
+   "group": "Components",
+   "kind": "effect",
+   "classes": [
+    "spark-deck"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-show",
+     "def": "3",
+     "desc": "Cards you can see at once.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-rotate",
+     "def": "2",
+     "desc": "How crooked the pile is, in degrees. 0 = straight.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-offset",
+     "def": "9",
+     "desc": "How far each card sticks out below the one above, in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-click",
+     "def": "true",
+     "desc": "A click on the top card shows the next one. Links and buttons on a card keep working.",
+     "type": "bool"
+    }
+   ],
+   "example": "<div class=\"spark-deck\" style=\"max-width:320px;margin:0 auto\">\n  <div class=\"card p-6\"><p class=\"text-lg\">“Set up in an afternoon.”</p><p class=\"text-muted m-0\">Example quote one</p></div>\n  <div class=\"card p-6\"><p class=\"text-lg\">“The charts sold it to our team.”</p><p class=\"text-muted m-0\">Example quote two</p></div>\n  <div class=\"card p-6\"><p class=\"text-lg\">“It just works on phones.”</p><p class=\"text-muted m-0\">Example quote three</p></div>\n</div>"
+  },
+  {
    "name": "carousel",
    "title": "Carousel controls",
    "group": "Components",
@@ -2735,6 +3094,36 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"spark-drag\" style=\"display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.5rem\">\n  <div class=\"card p-6 rounded-lg\" style=\"flex:0 0 220px;scroll-snap-align:start\"><h4>One</h4><p>Drag me sideways.</p></div>\n  <div class=\"card p-6 rounded-lg\" style=\"flex:0 0 220px;scroll-snap-align:start\"><h4>Two</h4><a href=\"#\">Link (no click after drag)</a></div>\n  <div class=\"card p-6 rounded-lg\" style=\"flex:0 0 220px;scroll-snap-align:start\"><h4>Three</h4></div>\n  <div class=\"card p-6 rounded-lg\" style=\"flex:0 0 220px;scroll-snap-align:start\"><h4>Four</h4></div>\n  <div class=\"card p-6 rounded-lg\" style=\"flex:0 0 220px;scroll-snap-align:start\"><h4>Five</h4></div>\n</div>"
+  },
+  {
+   "name": "glide",
+   "title": "Gliding highlight",
+   "group": "Components",
+   "kind": "effect",
+   "classes": [
+    "spark-glide"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-type",
+     "def": "pill",
+     "desc": "pill (a tinted background) · line (a line under the item)",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-hover",
+     "def": "true",
+     "desc": "false = only move when another item becomes current.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-items",
+     "def": "a,button,[role=\"tab\"]",
+     "desc": "Selector of the items.",
+     "type": "text"
+    }
+   ],
+   "example": "<div class=\"stack gap-6\"><nav class=\"tabs tabs-pills spark-glide\" aria-label=\"Pill example\"><a href=\"#glide\" aria-current=\"page\">Home</a><a href=\"#glide\">Pricing</a><a href=\"#glide\">Docs</a><a href=\"#glide\">Blog</a></nav>\n<nav class=\"tabs spark-glide\" data-spark-type=\"line\" aria-label=\"Line example\"><a href=\"#glide\">Overview</a><a href=\"#glide\" aria-current=\"page\">Reviews</a><a href=\"#glide\">Questions</a></nav></div>"
   },
   {
    "name": "tour",
@@ -3107,6 +3496,48 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"stack gap-3\">\n  <div class=\"card p-4 tone-success spark-schedule\" hidden data-spark-from=\"2020-01-01\" data-spark-until=\"2099-01-01\">Visible now: inside the window.</div>\n  <div class=\"card p-4 tone-danger spark-schedule\" hidden data-spark-from=\"2099-01-01\">Hidden now: starts in 2099.</div>\n  <div class=\"card p-4 spark-schedule\" data-spark-days=\"mon-fri\" data-spark-hours=\"09:00-17:00\" data-spark-mode=\"hide\">Shown outside weekday office hours.</div>\n</div>"
+  },
+  {
+   "name": "scratch",
+   "title": "Scratch card",
+   "group": "Components",
+   "kind": "effect",
+   "classes": [
+    "spark-scratch"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-label",
+     "def": "Scratch here",
+     "desc": "Text on the foil.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-reveal",
+     "def": "0.45",
+     "desc": "Part of the foil to rub off before the rest disappears, 0 to 1.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-brush",
+     "def": "38",
+     "desc": "Width of the stroke in px.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-colors",
+     "def": "silver",
+     "desc": "Foil colors, separated by |.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-button",
+     "def": "true",
+     "desc": "false = no Reveal button. Offer another way in if you turn it off.",
+     "type": "bool"
+    }
+   ],
+   "example": "<div class=\"card spark-scratch spark-confetti\" data-spark-trigger=\"done\" style=\"max-width:320px;height:150px;display:grid;place-items:center;text-align:center\"><div><strong class=\"text-2xl\">SPARK15</strong><br>15% off your order</div></div>"
   },
   {
    "name": "shimmer",
@@ -3765,6 +4196,36 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"stack\">\n  <button class=\"btn btn-outline spark-pause\"></button>\n  <div class=\"spark-marquee\"><span>Design</span><span>Build</span><span>Launch</span><span>Repeat</span></div>\n  <p class=\"m-0\">We make <span class=\"spark-typed\" data-spark-words=\"websites|apps|brands\">websites</span></p>\n</div>"
+  },
+  {
+   "name": "theme",
+   "title": "Theme switch",
+   "group": "Page",
+   "kind": "effect",
+   "classes": [
+    "spark-theme"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-remember",
+     "def": "true",
+     "desc": "Keep the choice for the next visit (localStorage key spark-theme).",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-attr",
+     "def": "data-theme",
+     "desc": "Attribute on  to set, for example data-bs-theme for Bootstrap.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-duration",
+     "def": "600",
+     "desc": "Length of the spread, in ms.",
+     "type": "number"
+    }
+   ],
+   "example": "<div class=\"cluster gap-3\"><button class=\"btn btn-outline spark-theme\"></button><button class=\"btn spark-theme\">Dark theme</button></div>"
   },
   {
    "name": "countdown",

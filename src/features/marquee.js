@@ -1,12 +1,12 @@
 /* marquee — infinite scrolling ticker.
    <div class="spark-marquee" data-spark-speed="60"><span>One</span><span>Two</span>…</div> */
-import { onLoop, motionOK } from '../core.js';
+import { onLoop, onScroll, motionOK } from '../core.js';
 import { onResize } from './_dom.js';
 
 export default {
   name: 'marquee',
   selector: '.spark-marquee',
-  defaults: { speed: 60, direction: '', pause: true, gap: 32 },
+  defaults: { speed: 60, direction: '', pause: true, gap: 32, boost: 0 },
   init(el, o) {
     const kids = [...el.childNodes];
     el.style.setProperty('--spark-gap', o.gap + 'px');
@@ -46,9 +46,20 @@ export default {
     };
     build();
     const stopSize = onResize(build, el, g);
-    const stop = onLoop(el, v => el.classList.toggle('is-paused', !v));
+    // boost: scrolling the page pushes the strip faster and leans it, then it settles again
+    let on = false, id = 0, push = 0, y0 = scrollY;
+    const settle = () => {
+      push *= .9;
+      const still = Math.abs(push) < .3 || !on, a = track.getAnimations ? track.getAnimations()[0] : null;
+      if (still) push = 0;
+      if (a) a.playbackRate = 1 + Math.min(8, Math.abs(push) * o.boost * .12);
+      track.style.setProperty('--spark-lean', (-Math.max(-12, Math.min(12, push * o.boost * .3))).toFixed(2) + 'deg');
+      id = still ? 0 : requestAnimationFrame(settle);
+    };
+    const stopBoost = o.boost > 0 ? onScroll(y => { const d = y - y0; y0 = y; if (on && d) { push += (d - push) * .3; if (!id) id = requestAnimationFrame(settle); } }) : () => {};
+    const stop = onLoop(el, v => { on = v; el.classList.toggle('is-paused', !v); });
     return () => {
-      stopSize(); stop();
+      stopSize(); stop(); stopBoost(); cancelAnimationFrame(id);
       kids.forEach(k => el.insertBefore(k, track));
       track.remove();
       el.classList.remove('spark-marquee--on', 'spark-marquee--pause', 'is-paused');

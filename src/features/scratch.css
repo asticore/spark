@@ -1,0 +1,8 @@
+/* scratch: foil on top of the content, button on top of the foil */
+.spark-scratch--on { overflow: hidden; min-block-size: 7rem; }
+.spark-scratch__foil { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; transition: opacity .5s; }
+.is-open > .spark-scratch__foil { opacity: 0; pointer-events: none; }
+.spark-scratch__btn { position: absolute; inset-block-end: .5rem; inset-inline: 0; margin-inline: auto; width: fit-content; min-height: 2rem; padding: .25rem .9rem; border: 0; border-radius: 99px; background: #1e293b; color: #fff; font: 600 .8125rem/1.2 var(--sh-font-sans, system-ui, sans-serif); cursor: pointer; }
+.spark-scratch__btn[hidden] { display: none; }
+.spark-scratch__btn:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+@media print { .spark-scratch__foil, .spark-scratch__btn { display: none; } }

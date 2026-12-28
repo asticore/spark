@@ -20,9 +20,9 @@ const ROOT = __dirname;
 const SRC = path.join(ROOT, 'src');
 const pkg = require('./package.json');
 const BUDGET = { // gzip bytes
-  'spark.min.js': 62 * 1024, 'spark.min.css': 14 * 1024,
+  'spark.min.js': 70 * 1024, 'spark.min.css': 16 * 1024,
   'spark-ui.min.js': 24 * 1024, 'spark-ui.min.css': 8 * 1024,
-  'spark-charts.min.js': 44 * 1024, 'spark-charts.min.css': 5 * 1024,
+  'spark-charts.min.js': 45 * 1024, 'spark-charts.min.css': 5 * 1024,
   'spark-diagrams.min.js': 34 * 1024, 'spark-diagrams.min.css': 7 * 1024,
   'spark-viz.min.js': 33 * 1024, 'spark-viz.min.css': 4 * 1024,
 };

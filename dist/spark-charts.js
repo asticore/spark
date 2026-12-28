@@ -577,6 +577,18 @@
       el.classList.add("spark-chart--zoom");
     }
     const name = () => o.title || el.getAttribute("aria-label") || (el.querySelector("h1,h2,h3,h4,h5,h6,figcaption") || {}).textContent || phrase("Chart");
+    let lit = null;
+    const light = () => {
+      if (lit === null) return;
+      const has = (m) => m.label === lit || m.series === lit, any = marks.some(has);
+      marks.forEach((m) => {
+        if (m.node) {
+          m.node.classList.toggle("is-dim", any && !has(m));
+          m.node.classList.toggle("is-active", any && has(m));
+        }
+      });
+    };
+    const tell = (d) => el.dispatchEvent(new CustomEvent("spark:hover", { bubbles: true, detail: d }));
     function render(again) {
       endTween();
       if (again !== 2) head = tail = 0;
@@ -609,6 +621,7 @@
         }).join("") + goals + (marks.length > 200 ? `<li>${esc(phrase("{0} more values not listed", marks.length - 200))}</li>` : "");
         svg.setAttribute("tabindex", marks.length ? "0" : "-1");
       }
+      light();
     }
     function renderLegend() {
       legend.innerHTML = "";
@@ -642,6 +655,7 @@
       if (marks.length <= 1e3) marks.forEach((k, j) => k.node && k.node.classList.toggle("is-dim", j !== i && !rel.has(j) && (m.group == null || k.group !== m.group)));
       if (m.node) m.node.classList.add("is-active");
       if (draw.onShow) draw.onShow(m);
+      tell({ label: m.label, series: m.series, value: m.value });
       if (!o.tooltip) return;
       tip.innerHTML = m.html || `<strong>${esc(m.label)}</strong>${m.series ? `<span>${esc(m.series)}</span>` : ""}<b>${esc((_a = m.valueText) != null ? _a : fmt(m.value))}</b>`;
       if (m.note) tip.innerHTML += `<em>${esc(m.note)}</em>`;
@@ -653,10 +667,12 @@
       tip.style.top = (above ? y - tip.offsetHeight - 10 : y + 14) + "px";
     }
     function hide() {
+      if (active >= 0) tell(null);
       active = -1;
       tip.hidden = true;
       marks.forEach((k) => k.node && k.node.classList.remove("is-dim", "is-active"));
       if (draw.onShow) draw.onShow(null);
+      light();
     }
     const nearest = (px, py) => {
       let best = -1, bd = Infinity;
@@ -806,6 +822,10 @@
       el.dispatchEvent(new CustomEvent("spark:select", { bubbles: true, detail: { index: (_a = m.index) != null ? _a : i, label: m.label, value: m.value, series: m.series } }));
     }
     offs.push(on(el, "spark:redraw", () => render(true)));
+    offs.push(on(el, "spark:highlight", (e) => {
+      lit = e.detail == null ? null : String(e.detail);
+      hide();
+    }));
     offs.push(on(el, "spark:data", (e) => {
       const d = e.detail || {};
       data = parseData(el, { ...o, update: d, labels: Array.isArray(d.labels) ? d.labels : [] });

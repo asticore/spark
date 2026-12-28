@@ -1528,15 +1528,15 @@
       const ok = motionOK();
       if (!ok) cl.add("is-static");
       const gated = o.loading === "click";
-      let vis = true, busy = false, t = 0, wasAria = null;
-      const sync = () => cl.toggle("is-paused", !ok || !vis || gated && !busy);
+      let vis = true, busy2 = false, t = 0, wasAria = null;
+      const sync = () => cl.toggle("is-paused", !ok || !vis || gated && !busy2);
       const restoreAria = () => {
         if (wasAria === null) el.removeAttribute("aria-disabled");
         else el.setAttribute("aria-disabled", wasAria);
       };
       const stop = () => {
-        if (!busy) return;
-        busy = false;
+        if (!busy2) return;
+        busy2 = false;
         clearTimeout(t);
         cl.remove("is-loading");
         el.removeAttribute("aria-busy");
@@ -1545,12 +1545,12 @@
       };
       if (gated) {
         offs.push(on(el, "click", (e) => {
-          if (busy) {
+          if (busy2) {
             e.preventDefault();
             e.stopImmediatePropagation();
             return;
           }
-          busy = true;
+          busy2 = true;
           wasAria = el.getAttribute("aria-disabled");
           cl.add("is-loading");
           el.setAttribute("aria-busy", "true");
@@ -1567,7 +1567,7 @@
       return () => {
         offs.forEach((f2) => f2());
         clearTimeout(t);
-        if (busy) restoreAria();
+        if (busy2) restoreAria();
         unpin();
         cl.remove("is-paused", "is-static", "is-loading");
         el.removeAttribute("aria-busy");
@@ -2440,6 +2440,124 @@
     }
   };
 
+  // src/features/deck.js
+  var deck_default = {
+    name: "deck",
+    selector: ".spark-deck",
+    defaults: { show: 3, rotate: 2, offset: 9, click: true },
+    init(el, o) {
+      const all = [...el.children], n = all.length;
+      if (n < 2) return;
+      const live2 = document.createElement("span");
+      live2.className = "spark-deck__live";
+      live2.setAttribute("aria-live", "polite");
+      const undo = [setAttr(el, "role", el.getAttribute("role") || "group"), setAttr(el, "tabindex", el.getAttribute("tabindex") || "0"), setAttr(el, "aria-roledescription", phrase("card pile"))];
+      el.classList.add("spark-deck--on");
+      el.style.setProperty("--spark-deck-pad", Math.min(o.show, n) * o.offset + "px");
+      el.append(live2);
+      let order = all.slice(), drag = null, swallow = false, anim = null;
+      const lay = () => order.forEach((c, i) => {
+        const d = Math.min(i, o.show - 1), s = c.style;
+        s.zIndex = n - i;
+        s.translate = `0 ${d * o.offset}px`;
+        s.rotate = (d % 2 ? 1 : -1) * d * o.rotate + "deg";
+        s.scale = 1 - d * 0.04;
+        s.opacity = i < o.show ? 1 : 0;
+        c.inert = i > 0;
+      });
+      const go = (dir, back) => {
+        if (anim) anim.finish();
+        const c = back ? order[n - 1] : order[0], from = [c.style.translate, c.style.rotate], out = `${dir * 115}% 12px`;
+        const had = c.contains(document.activeElement);
+        back ? order.unshift(order.pop()) : order.push(order.shift());
+        const i = all.indexOf(order[0]);
+        live2.textContent = phrase("{0} of {1}", i + 1, n);
+        const done = () => {
+          anim = null;
+          c.style.transition = "";
+          lay();
+          if (had) el.focus({ preventScroll: true });
+        };
+        el.dispatchEvent(new CustomEvent("spark:step", { bubbles: true, detail: { index: i } }));
+        if (!motionOK()) return done();
+        if (back) {
+          done();
+          anim = c.animate({ translate: [out, "0 0"], rotate: [dir * 12 + "deg", "0deg"] }, { duration: 300, easing: "ease-out" });
+          anim.onfinish = () => {
+            anim = null;
+          };
+          return;
+        }
+        anim = c.animate({ translate: [from[0], out], rotate: [from[1], dir * 12 + "deg"], opacity: [1, 0] }, { duration: 260, easing: "ease-in" });
+        anim.onfinish = done;
+      };
+      const offs = [
+        on(el, "keydown", (e) => {
+          if (e.target !== el || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (e.key === "ArrowRight") go(1);
+          else if (e.key === "ArrowLeft") go(-1, true);
+          else return;
+          e.preventDefault();
+        }),
+        on(el, "pointerdown", (e) => {
+          swallow = false;
+          if (!e.button && order[0].contains(e.target) && !e.target.closest("input,textarea,select")) drag = { x: e.clientX, id: e.pointerId, on: false };
+        }),
+        on(el, "pointermove", (e) => {
+          if (!drag || e.pointerId !== drag.id) return;
+          const d = e.clientX - drag.x, s = order[0].style;
+          if (!drag.on) {
+            if (Math.abs(d) < 6) return;
+            if (anim) anim.finish();
+            drag.on = true;
+            el.classList.add("is-dragging");
+            try {
+              el.setPointerCapture(e.pointerId);
+            } catch (err) {
+            }
+          }
+          order[0].style.transition = "none";
+          s.translate = d + "px 0";
+          s.rotate = d / 20 + "deg";
+        }),
+        ...["pointerup", "pointercancel"].map((t) => on(el, t, (e) => {
+          if (!drag || e.pointerId !== drag.id) return;
+          const d = e.clientX - drag.x, was = drag.on;
+          drag = null;
+          el.classList.remove("is-dragging");
+          if (!was) return;
+          swallow = true;
+          order[0].style.transition = "";
+          if (t === "pointerup" && Math.abs(d) > Math.min(80, el.clientWidth / 4)) go(Math.sign(d));
+          else lay();
+        })),
+        on(el, "dragstart", (e) => e.preventDefault()),
+        on(el, "click", (e) => {
+          if (swallow) {
+            swallow = false;
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          if (o.click && order[0].contains(e.target) && !e.target.closest("a,button,input,textarea,select,label,summary,video,audio")) go(1);
+        }, true)
+      ];
+      lay();
+      return () => {
+        if (anim) anim.cancel();
+        offs.forEach((f2) => f2());
+        undo.forEach((f2) => f2());
+        live2.remove();
+        el.classList.remove("spark-deck--on", "is-dragging");
+        el.style.removeProperty("--spark-deck-pad");
+        all.forEach((c) => {
+          c.inert = false;
+          ["z-index", "translate", "rotate", "scale", "opacity", "transition"].forEach((p) => c.style.removeProperty(p));
+        });
+      };
+    }
+  };
+
   // src/features/dim.js
   var dim_default = {
     name: "dim",
@@ -3275,6 +3393,64 @@
     }
   };
 
+  // src/features/edge.js
+  var edge_default = {
+    name: "edge",
+    selector: ".spark-edge",
+    defaults: { side: "end", axis: "y", size: 64, blur: 8 },
+    init(el, o) {
+      const unpin = relative(el), x = o.axis === "x", box = el.firstElementChild;
+      const parts = (o.side === "both" ? ["start", "end"] : [o.side === "start" ? "start" : "end"]).map((side) => {
+        const s = document.createElement("span");
+        s.className = `spark-edge__blur spark-edge__blur--${o.axis === "x" ? "x" : "y"}-${side}`;
+        s.setAttribute("aria-hidden", "true");
+        s.style.cssText = `--spark-edge:${o.size}px;--spark-edge-blur:${o.blur}px`;
+        el.append(s);
+        return [side, s];
+      });
+      const scrolls = box && /auto|scroll/.test(getComputedStyle(box)[x ? "overflowX" : "overflowY"]);
+      const offs = [unpin];
+      if (scrolls) {
+        const check = () => {
+          const at = Math.abs(x ? box.scrollLeft : box.scrollTop), left = x ? box.scrollWidth - box.clientWidth - at : box.scrollHeight - box.clientHeight - at;
+          parts.forEach(([side, s]) => s.classList.toggle("is-clear", (side === "start" ? at : left) < 2));
+        };
+        offs.push(on(box, "scroll", check, { passive: true }), onResize(check, box, ...box.children));
+        check();
+      }
+      return () => {
+        offs.forEach((f2) => f2());
+        parts.forEach((p) => p[1].remove());
+      };
+    }
+  };
+
+  // src/features/expand.js
+  var expand_default = {
+    name: "expand",
+    selector: ".spark-expand",
+    defaults: { inset: 18, radius: 28, zoom: 1.2, start: 0.95, end: 0.25 },
+    init(el, o) {
+      if (!motionOK()) return;
+      const s = el.style, kid = el.firstElementChild, saved = [s.clipPath, kid && kid.style.scale];
+      const side = Math.min(45, Math.max(0, o.inset)), span2 = o.start - o.end || 1;
+      const stop = onScroll((y, vh) => {
+        const r = el.getBoundingClientRect(), p = Math.min(1, Math.max(0, (o.start - r.top / vh) / span2)), q = 1 - p * p * (3 - 2 * p);
+        return () => {
+          s.clipPath = q ? `inset(${(q * side * 0.7).toFixed(2)}% ${(q * side).toFixed(2)}% round ${(q * o.radius).toFixed(1)}px)` : saved[0];
+          s.setProperty("--spark-p", p.toFixed(3));
+          if (kid) kid.style.scale = q ? (1 + (o.zoom - 1) * q).toFixed(3) : saved[1];
+        };
+      });
+      return () => {
+        stop();
+        s.clipPath = saved[0];
+        s.removeProperty("--spark-p");
+        if (kid) kid.style.scale = saved[1];
+      };
+    }
+  };
+
   // src/features/feed.js
   var TR = ["height", "opacity", "margin", "padding", "border-width"].map((p) => p + " .45s ease").join(",");
   var feed_default = {
@@ -3400,6 +3576,136 @@
     }
   };
 
+  // src/features/flap.js
+  var ABC = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  var flap_default = {
+    name: "flap",
+    selector: ".spark-flap",
+    defaults: { words: [], pause: 3500, speed: 90, flips: 12, loop: true, upper: true },
+    init(el, o) {
+      const saved = el.innerHTML, W = o.words.length ? o.words : [el.textContent.trim().replace(/\s+/g, " ")];
+      if (!W[0]) return;
+      const show3 = W.map((w) => [...o.upper ? w.toUpperCase() : w]), n = Math.max(...show3.map((w) => w.length));
+      const sr = document.createElement("span"), board = document.createElement("span");
+      sr.className = "spark-flap__sr";
+      sr.textContent = W[0];
+      board.className = "spark-flap__board";
+      board.setAttribute("aria-hidden", "true");
+      const cells2 = Array.from({ length: n }, () => {
+        const c = document.createElement("span");
+        c.className = "spark-flap__c";
+        c.innerHTML = "<i></i><i></i><i></i><i></i>";
+        board.append(c);
+        return { k: [...c.children], ch: " " };
+      });
+      el.textContent = "";
+      el.append(sr, board);
+      const put2 = (h, ch) => {
+        h.dataset.c = ch;
+      };
+      const still = (c, ch) => {
+        c.ch = ch;
+        c.k.forEach((h) => put2(h, ch));
+      };
+      const half = o.speed / 2, timers = /* @__PURE__ */ new Set(), anims = /* @__PURE__ */ new Set();
+      const later = (fn, ms2) => {
+        const t = setTimeout(() => {
+          timers.delete(t);
+          fn();
+        }, ms2);
+        timers.add(t);
+      };
+      const play = (h, frames, delay) => {
+        const a = h.animate(frames, { duration: half, delay, fill: "both" });
+        anims.add(a);
+        return a;
+      };
+      const flip2 = (c, ch) => {
+        const [top, low, a, b] = c.k, old = c.ch;
+        c.ch = ch;
+        put2(top, ch);
+        put2(low, old);
+        put2(a, old);
+        put2(b, ch);
+        const fall2 = play(a, { transform: ["rotateX(0deg)", "rotateX(-90deg)"] }, 0), land = play(b, { transform: ["rotateX(90deg)", "rotateX(0deg)"] }, half);
+        land.onfinish = () => {
+          put2(low, ch);
+          put2(a, ch);
+          [fall2, land].forEach((x) => {
+            x.cancel();
+            anims.delete(x);
+          });
+        };
+      };
+      const run = (i3) => {
+        sr.textContent = W[i3];
+        cells2.forEach((c, x) => {
+          const goal = show3[i3][x] || " ";
+          if (c.ch === goal) return;
+          const g = ABC.indexOf(goal.toUpperCase()), from = ABC.indexOf(c.ch.toUpperCase());
+          const steps = g < 0 ? 1 : Math.max(1, Math.min(o.flips, (g - from + ABC.length) % ABC.length));
+          for (let s = 1; s <= steps; s++) later(() => flip2(c, s === steps ? goal : ABC[(g - steps + s + ABC.length) % ABC.length]), x * 35 + (s - 1) * o.speed);
+        });
+      };
+      const clear = () => {
+        timers.forEach(clearTimeout);
+        timers.clear();
+        anims.forEach((a) => a.cancel());
+        anims.clear();
+      };
+      let i = 0, stop = () => {
+      }, wait = 0;
+      if (!motionOK()) cells2.forEach((c, x) => still(c, show3[0][x] || " "));
+      else {
+        cells2.forEach((c) => still(c, " "));
+        let seen = false;
+        const first = () => {
+          if (!seen) {
+            seen = true;
+            run(0);
+          }
+        };
+        const next = () => {
+          wait = 0;
+          if (!o.loop && i === W.length - 1) return;
+          i = (i + 1) % W.length;
+          anims.clear();
+          run(i);
+          queue();
+        };
+        const queue = () => {
+          clearTimeout(wait);
+          wait = setTimeout(next, o.pause + o.flips * o.speed + n * 35);
+        };
+        const s1 = onVisible(el, (v) => {
+          if (v) first();
+        }), s2 = W.length > 1 ? onLoop(el, (v) => {
+          clearTimeout(wait);
+          wait = 0;
+          if (v) queue();
+        }) : () => {
+        };
+        const print = () => {
+          first();
+          clear();
+          cells2.forEach((c, x) => still(c, show3[i][x] || " "));
+        };
+        document.addEventListener("spark:print", print);
+        stop = () => {
+          s1();
+          s2();
+          document.removeEventListener("spark:print", print);
+        };
+      }
+      return () => {
+        stop();
+        clearTimeout(wait);
+        clear();
+        el.innerHTML = saved;
+      };
+    }
+  };
+
   // src/features/flip.js
   var flip_default = {
     name: "flip",
@@ -3456,6 +3762,73 @@
           const v = [prev.role, prev.tab, prev.pressed][i];
           v == null ? el.removeAttribute(a) : el.setAttribute(a, v);
         });
+      };
+    }
+  };
+
+  // src/features/glide.js
+  var NOW = '[aria-current]:not([aria-current="false"]),[aria-selected="true"],[aria-pressed="true"],.active,.is-active';
+  var glide_default = {
+    name: "glide",
+    selector: ".spark-glide",
+    defaults: { items: 'a,button,[role="tab"]', type: "pill", hover: true },
+    init(el, o) {
+      const unpin = relative(el);
+      const pill = document.createElement(el.matches("ul,ol") ? "li" : "span");
+      pill.className = "spark-glide__pill" + (o.type === "line" ? " spark-glide__pill--line" : "");
+      pill.setAttribute("aria-hidden", "true");
+      el.classList.add("spark-glide--on");
+      el.prepend(pill);
+      const items = () => [...el.querySelectorAll(o.items)];
+      const find = (n) => {
+        const t = n && n.closest && n.closest(o.items);
+        return t && el.contains(t) ? t : null;
+      };
+      let at = null, first = true;
+      const go = (t) => {
+        at = t;
+        pill.classList.toggle("is-shown", !!t);
+        if (!t) {
+          first = true;
+          return;
+        }
+        const r = t.getBoundingClientRect(), b = el.getBoundingClientRect();
+        if (!r.width) return;
+        if (first) pill.style.transition = "none";
+        pill.style.width = r.width + "px";
+        pill.style.height = r.height + "px";
+        pill.style.translate = `${r.left - b.left - el.clientLeft + el.scrollLeft}px ${r.top - b.top - el.clientTop + el.scrollTop}px`;
+        if (first) {
+          void pill.offsetWidth;
+          pill.style.transition = "";
+          first = false;
+        }
+      };
+      const home = () => go(items().find((x) => x.matches(NOW)) || null);
+      const place2 = () => at && at.isConnected && !first ? go(at) : home();
+      const offs = [onResize(place2, el, ...items()), unpin];
+      if (o.hover) offs.push(
+        on(el, "pointerover", (e) => {
+          const t = e.pointerType !== "touch" && find(e.target);
+          if (t) go(t);
+        }),
+        on(el, "pointerleave", home),
+        on(el, "focusin", (e) => {
+          const t = find(e.target);
+          if (t && t.matches(":focus-visible")) go(t);
+        }),
+        on(el, "focusout", (e) => {
+          if (!el.contains(e.relatedTarget)) home();
+        })
+      );
+      const mo2 = new MutationObserver(home);
+      mo2.observe(el, { subtree: true, attributes: true, attributeFilter: ["aria-current", "aria-selected", "aria-pressed", "class"] });
+      home();
+      return () => {
+        mo2.disconnect();
+        offs.forEach((f2) => f2());
+        pill.remove();
+        el.classList.remove("spark-glide--on");
       };
     }
   };
@@ -3596,6 +3969,117 @@
         offs.forEach((f2) => f2());
         cv2.remove();
         unpin();
+      };
+    }
+  };
+
+  // src/features/grain.js
+  var grain_default = { name: "grain", selector: ".spark-grain", init() {
+  } };
+
+  // src/features/hold.js
+  var hold_default = {
+    name: "hold",
+    selector: ".spark-hold",
+    defaults: { duration: 1200, done: "" },
+    init(el, o) {
+      const unpin = relative(el), fill = document.createElement("span"), live2 = document.createElement("span");
+      fill.className = "spark-hold__fill";
+      fill.setAttribute("aria-hidden", "true");
+      live2.className = "spark-hold__live";
+      live2.setAttribute("aria-live", "polite");
+      el.classList.add("spark-hold--on");
+      el.prepend(fill);
+      el.after(live2);
+      const undo = setAttr(el, "aria-description", phrase("Hold to confirm"));
+      let timer = 0, back = 0, armed = 0, pass = false, pressed = false, kids = null;
+      fill.style.setProperty("--spark-hold", o.duration + "ms");
+      const cancel = () => {
+        clearTimeout(timer);
+        timer = 0;
+        el.classList.remove("is-holding");
+      };
+      const restore = () => {
+        clearTimeout(back);
+        el.classList.remove("is-done");
+        live2.textContent = "";
+        if (kids) {
+          el.replaceChildren(...kids);
+          kids = null;
+        }
+      };
+      const finish = (through) => {
+        cancel();
+        clearTimeout(armed);
+        armed = 0;
+        restore();
+        el.classList.add("is-done");
+        if (o.done) {
+          kids = [...el.childNodes];
+          el.replaceChildren(fill, o.done);
+          live2.textContent = o.done;
+        }
+        back = setTimeout(restore, 1800);
+        if (!through) {
+          pass = true;
+          try {
+            el.click();
+          } finally {
+            pass = false;
+          }
+        }
+        el.dispatchEvent(new CustomEvent("spark:done", { bubbles: true }));
+      };
+      const start = () => {
+        if (timer || el.disabled || el.classList.contains("is-done")) return;
+        void fill.offsetWidth;
+        el.classList.add("is-holding");
+        timer = setTimeout(() => finish(), o.duration);
+      };
+      const offs = [
+        on(el, "pointerdown", (e) => {
+          pressed = true;
+          if (!e.button) start();
+        }),
+        on(el, "keydown", (e) => {
+          if (e.key === " " || e.key === "Enter") {
+            e.preventDefault();
+            if (!e.repeat) start();
+          }
+        }),
+        on(el, "keyup", (e) => {
+          if (e.key === " ") e.preventDefault();
+          cancel();
+        }),
+        ...["pointerup", "pointerleave", "pointercancel", "blur"].map((t) => on(el, t, cancel)),
+        on(el, "contextmenu", (e) => {
+          if (timer) e.preventDefault();
+        }),
+        on(el, "click", (e) => {
+          if (pass) return;
+          if (armed && !pressed && !el.classList.contains("is-done")) return finish(true);
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          const byPointer = pressed;
+          pressed = false;
+          if (byPointer || el.classList.contains("is-done")) return;
+          live2.textContent = phrase("Press again to confirm");
+          armed = setTimeout(() => {
+            armed = 0;
+            live2.textContent = "";
+          }, 5e3);
+        }, true)
+      ];
+      return () => {
+        cancel();
+        restore();
+        clearTimeout(armed);
+        offs.forEach((f2) => f2());
+        undo();
+        unpin();
+        fill.remove();
+        live2.remove();
+        el.classList.remove("spark-hold--on");
       };
     }
   };
@@ -4227,6 +4711,77 @@
     }
   };
 
+  // src/features/linked.js
+  var linked_default = {
+    name: "linked",
+    selector: ".spark-linked",
+    defaults: { target: "" },
+    init(el, o) {
+      let more = [];
+      if (o.target) try {
+        more = [...document.querySelectorAll(o.target)];
+      } catch (e) {
+      }
+      const all = (sel) => [el, ...more].flatMap((r) => [...r !== el && r.matches(sel) ? [r] : [], ...r.querySelectorAll(sel)]);
+      const words = () => all("[data-spark-link]"), undo = [];
+      let pinned = null, now = null;
+      words().forEach((w) => {
+        if (w.matches("a[href],button,[tabindex]")) return;
+        undo.push(setAttr(w, "tabindex", "0"), setAttr(w, "role", "button"), setAttr(w, "aria-pressed", "false"));
+      });
+      const set = (k, from) => {
+        if (k === now) return;
+        now = k;
+        el.classList.toggle("is-linking", k !== null);
+        words().forEach((w) => w.classList.toggle("is-linked", w.dataset.sparkLink === k));
+        all("[data-spark-key]").forEach((x) => x.classList.toggle("is-linked", x.dataset.sparkKey === k));
+        all(".spark-chart").forEach((c) => c !== from && c.dispatchEvent(new CustomEvent("spark:highlight", { detail: k })));
+      };
+      const pin = (k) => {
+        pinned = k;
+        words().forEach((w) => w.getAttribute("aria-pressed") && w.setAttribute("aria-pressed", String(w.dataset.sparkLink === k)));
+        set(k);
+      };
+      const key = (e) => {
+        var _a;
+        const t = e.target.closest && e.target.closest("[data-spark-link],[data-spark-key]");
+        return t ? (_a = t.dataset.sparkLink) != null ? _a : t.dataset.sparkKey : null;
+      };
+      const offs = [el, ...more].flatMap((r) => [
+        on(r, "pointerover", (e) => {
+          var _a;
+          return e.pointerType !== "touch" && set((_a = key(e)) != null ? _a : pinned);
+        }),
+        on(r, "pointerleave", () => set(pinned)),
+        on(r, "focusin", (e) => {
+          const k = key(e);
+          if (k !== null) set(k);
+        }),
+        on(r, "focusout", () => set(pinned)),
+        on(r, "click", (e) => {
+          const w = e.target.closest("[data-spark-link]");
+          if (w) pin(pinned === w.dataset.sparkLink ? null : w.dataset.sparkLink);
+        }),
+        on(r, "keydown", (e) => {
+          if (e.key === "Escape" && now !== null) pin(null);
+          else if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-spark-link]:not(a,button)")) {
+            e.preventDefault();
+            e.target.click();
+          }
+        }),
+        on(r, "spark:hover", (e) => {
+          const d = e.detail, has = (v) => words().some((w) => w.dataset.sparkLink === v);
+          set(d ? has(d.label) ? d.label : has(d.series) ? d.series : pinned : pinned, d && e.target);
+        })
+      ]);
+      return () => {
+        set(null);
+        offs.forEach((f2) => f2());
+        undo.forEach((f2) => f2());
+      };
+    }
+  };
+
   // src/features/lyrics.js
   var ts = (s) => s.split(":").reduce((a, v) => a * 60 + parseFloat(v), 0);
   var parse = (a) => (Array.isArray(a) ? a : []).map((c) => ({ t: +c.t || 0, end: c.end, text: String(c.text == null ? "" : c.text), words: c.words })).sort((a2, b) => a2.t - b.t);
@@ -4448,11 +5003,84 @@
     }
   };
 
+  // src/features/mark.js
+  var NS4 = "http://www.w3.org/2000/svg";
+  var mark_default = {
+    name: "mark",
+    selector: ".spark-mark",
+    defaults: { type: "highlight", trigger: "view", delay: 0, duration: 700, width: 0 },
+    init(el, o) {
+      const svg = document.createElementNS(NS4, "svg");
+      svg.setAttribute("class", "spark-mark__svg");
+      svg.setAttribute("aria-hidden", "true");
+      const seed = Array.from({ length: 12 }, () => Math.random() * 2 - 1);
+      const kind = ["underline", "circle", "strike"].includes(o.type) ? o.type : "highlight";
+      el.classList.add("spark-mark--on");
+      el.append(svg);
+      let block = el;
+      while (block.parentElement && getComputedStyle(block).display.startsWith("inline")) block = block.parentElement;
+      const draw2 = () => {
+        const s = svg.getBoundingClientRect(), k = parseFloat(getComputedStyle(el).fontSize) / 16;
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        range.setEndBefore(svg);
+        const rows = [];
+        [...range.getClientRects()].forEach((r) => {
+          if (!r.width) return;
+          const l = rows[rows.length - 1];
+          if (l && Math.abs((r.top + r.bottom) / 2 - (l.t + l.b) / 2) < r.height / 2) {
+            l.l = Math.min(l.l, r.left);
+            l.r = Math.max(l.r, r.right);
+            l.t = Math.min(l.t, r.top);
+            l.b = Math.max(l.b, r.bottom);
+          } else rows.push({ l: r.left, r: r.right, t: r.top, b: r.bottom });
+        });
+        svg.textContent = "";
+        rows.forEach((r, i) => {
+          const x = r.l - s.left, y = r.t - s.top, w = r.r - r.l, h = r.b - r.t, j = (n) => seed[(i * 3 + n) % 12] * k, e = (kind === "strike" ? 0 : 2) * k;
+          const line = (t) => `M${x - e},${y + h * t + j(0)}Q${x + w / 2},${y + h * t + j(1) * 3} ${x + w + e},${y + h * t + j(2)}`;
+          const p = document.createElementNS(NS4, "path");
+          const a = 5 * k, c = x + w / 2;
+          p.setAttribute("d", kind === "circle" ? `M${c + w * 0.2},${y - a * 0.2 + j(0)}C${c - w * 0.3},${y - a * 0.9} ${x - a * 1.3},${y + h * 0.1} ${x - a},${y + h * 0.55}S${c - w * 0.2},${y + h + a * 0.5} ${c + w * 0.1},${y + h + a * 0.3}S${x + w + a * 1.4},${y + h * 0.85} ${x + w + a},${y + h * 0.42 + j(1)}S${c + w * 0.1},${y - a * 0.4} ${c - w * 0.15},${y + a * 0.3 + j(2)}` : kind === "underline" ? `${line(0.97)}Q${x + w * 0.6},${y + h + 1.5 * k} ${x + w * 0.3},${y + h + (2.5 + seed[i % 12]) * k}` : line(kind === "strike" ? 0.55 : 0.54));
+          p.setAttribute("pathLength", 1);
+          p.style.strokeWidth = o.width || (kind === "highlight" ? h * 0.78 : 2.2 * k);
+          p.style.transitionDelay = o.delay + i * o.duration * 0.6 + "ms";
+          svg.append(p);
+        });
+      };
+      svg.style.setProperty("--spark-mark-duration", o.duration + "ms");
+      svg.classList.add("spark-mark--" + kind);
+      draw2();
+      const offs = [onResize(draw2, block)];
+      const show3 = (v) => el.classList.toggle("is-drawn", v);
+      if (document.fonts && document.fonts.status === "loading") document.fonts.ready.then(() => svg.isConnected && draw2());
+      if (!motionOK() || o.trigger === "none") show3(true);
+      else if (o.trigger === "hover") {
+        const host = el.closest("a,button,[tabindex]") || el;
+        offs.push(on(host, "pointerenter", () => show3(true)), on(host, "pointerleave", () => show3(false)), on(host, "focusin", () => show3(true)), on(host, "focusout", () => show3(false)));
+      } else {
+        void svg.getBoundingClientRect();
+        const stop = onVisible(el, (v) => {
+          if (v) {
+            show3(true);
+            stop && stop();
+          }
+        });
+        offs.push(stop);
+      }
+      return () => {
+        offs.forEach((f2) => f2());
+        svg.remove();
+        el.classList.remove("spark-mark--on", "is-drawn");
+      };
+    }
+  };
+
   // src/features/marquee.js
   var marquee_default = {
     name: "marquee",
     selector: ".spark-marquee",
-    defaults: { speed: 60, direction: "", pause: true, gap: 32 },
+    defaults: { speed: 60, direction: "", pause: true, gap: 32, boost: 0 },
     init(el, o) {
       const kids = [...el.childNodes];
       el.style.setProperty("--spark-gap", o.gap + "px");
@@ -4501,10 +5129,33 @@
       };
       build2();
       const stopSize = onResize(build2, el, g);
-      const stop = onLoop(el, (v) => el.classList.toggle("is-paused", !v));
+      let on2 = false, id = 0, push = 0, y0 = scrollY;
+      const settle = () => {
+        push *= 0.9;
+        const still = Math.abs(push) < 0.3 || !on2, a = track.getAnimations ? track.getAnimations()[0] : null;
+        if (still) push = 0;
+        if (a) a.playbackRate = 1 + Math.min(8, Math.abs(push) * o.boost * 0.12);
+        track.style.setProperty("--spark-lean", (-Math.max(-12, Math.min(12, push * o.boost * 0.3))).toFixed(2) + "deg");
+        id = still ? 0 : requestAnimationFrame(settle);
+      };
+      const stopBoost = o.boost > 0 ? onScroll((y) => {
+        const d = y - y0;
+        y0 = y;
+        if (on2 && d) {
+          push += (d - push) * 0.3;
+          if (!id) id = requestAnimationFrame(settle);
+        }
+      }) : () => {
+      };
+      const stop = onLoop(el, (v) => {
+        on2 = v;
+        el.classList.toggle("is-paused", !v);
+      });
       return () => {
         stopSize();
         stop();
+        stopBoost();
+        cancelAnimationFrame(id);
         kids.forEach((k) => el.insertBefore(k, track));
         track.remove();
         el.classList.remove("spark-marquee--on", "spark-marquee--pause", "is-paused");
@@ -5318,7 +5969,7 @@
   };
 
   // src/features/path.js
-  var NS4 = "http://www.w3.org/2000/svg";
+  var NS5 = "http://www.w3.org/2000/svg";
   var clamp2 = (v) => Math.min(1, Math.max(0, v));
   var ease2 = (t) => 1 - Math.pow(1 - t, 3);
   var path_default = {
@@ -5331,12 +5982,12 @@
       let path, ref = null, vbox = null;
       if (o.d) {
         const vb = o.viewbox.split(/[\s,]+/).map(Number);
-        const svg = document.createElementNS(NS4, "svg");
+        const svg = document.createElementNS(NS5, "svg");
         svg.setAttribute("viewBox", o.viewbox);
         svg.setAttribute("class", "spark-path__svg");
         svg.setAttribute("aria-hidden", "true");
         svg.setAttribute("focusable", "false");
-        path = document.createElementNS(NS4, "path");
+        path = document.createElementNS(NS5, "path");
         path.setAttribute("d", o.d);
         path.setAttribute("class", "spark-path__line");
         if (!o.showPath) path.style.visibility = "hidden";
@@ -6335,6 +6986,64 @@
     }
   };
 
+  // src/features/ring.js
+  var ring_default = {
+    name: "ring",
+    selector: ".spark-ring",
+    defaults: { text: "", size: 160, speed: 24, reverse: false, pause: true },
+    init(el, o) {
+      if (!o.text.trim()) return;
+      const sr = document.createElement("span"), ring = document.createElement("span");
+      sr.className = "spark-ring__sr";
+      sr.textContent = o.text.replace(/[\s·•*|–—-]+$/, "");
+      ring.className = "spark-ring__text";
+      ring.setAttribute("aria-hidden", "true");
+      el.style.setProperty("--spark-ring", o.size + "px");
+      ring.style.animationDuration = Math.max(1, o.speed) + "s";
+      if (o.reverse) ring.style.animationDirection = "reverse";
+      el.classList.add("spark-ring--on");
+      el.classList.toggle("spark-ring--pause", o.pause);
+      el.append(sr, ring);
+      const build2 = () => {
+        const base = parseFloat(getComputedStyle(el).fontSize) || 16, probe = document.createElement("canvas").getContext("2d"), cs = getComputedStyle(ring);
+        probe.font = `${cs.fontWeight} ${base}px ${cs.fontFamily}`;
+        const text = o.text.replace(/\s+/g, " "), one = [...text], w = one.map((c) => probe.measureText(c).width + base * 0.06), sum = w.reduce((a2, b) => a2 + b, 0);
+        let times = 1, round = 0;
+        for (let i = 0; i < 3; i++) {
+          const size = round && times ? round : base;
+          const c = Math.PI * (o.size - size * 1.5);
+          times = Math.max(1, Math.round(c / sum));
+          round = Math.min(o.size / 5, base * c / (sum * times));
+        }
+        ring.style.fontSize = round.toFixed(2) + "px";
+        ring.textContent = "";
+        let a = 0;
+        for (let t = 0; t < times; t++) one.forEach((c, i) => {
+          const s = document.createElement("span"), d = w[i] / (sum * times) * 360;
+          s.textContent = c;
+          s.style.rotate = (a + d / 2).toFixed(2) + "deg";
+          a += d;
+          ring.append(s);
+        });
+      };
+      build2();
+      let dead = false;
+      if (document.fonts && document.fonts.status === "loading") document.fonts.ready.then(() => {
+        if (!dead) build2();
+      });
+      const stop = motionOK() ? onLoop(el, (v) => el.classList.toggle("is-turning", v)) : () => {
+      };
+      return () => {
+        dead = true;
+        stop();
+        sr.remove();
+        ring.remove();
+        el.classList.remove("spark-ring--on", "spark-ring--pause", "is-turning");
+        el.style.removeProperty("--spark-ring");
+      };
+    }
+  };
+
   // src/features/ripple.js
   var ripple_default = {
     name: "ripple",
@@ -6560,6 +7269,115 @@
         stopVis();
         offs.forEach((f2) => f2());
         el.innerHTML = saved;
+      };
+    }
+  };
+
+  // src/features/scratch.js
+  var scratch_default = {
+    name: "scratch",
+    selector: ".spark-scratch",
+    lazy: true,
+    defaults: { label: "Scratch here", reveal: 0.45, brush: 38, colors: ["#94a3b8", "#e2e8f0", "#94a3b8", "#cbd5e1"], button: true },
+    init(el, o) {
+      const cv2 = document.createElement("canvas"), g = cv2.getContext("2d", { willReadFrequently: true });
+      if (!g) return;
+      const unpin = relative(el);
+      cv2.className = "spark-scratch__foil";
+      cv2.setAttribute("aria-hidden", "true");
+      el.classList.add("spark-scratch--on");
+      el.append(cv2);
+      const btn = o.button ? document.createElement("button") : null;
+      if (btn) {
+        btn.type = "button";
+        btn.className = "spark-scratch__btn";
+        btn.textContent = phrase("Reveal");
+        el.append(btn);
+      }
+      let w = 0, h = 0, last = null, open = false;
+      const cover = () => {
+        if (open || cv2.clientWidth === w && cv2.clientHeight === h || !cv2.clientWidth) return;
+        w = cv2.clientWidth;
+        h = cv2.clientHeight;
+        const d = Math.min(2, devicePixelRatio || 1);
+        cv2.width = w * d;
+        cv2.height = h * d;
+        g.setTransform(d, 0, 0, d, 0, 0);
+        const f2 = g.createLinearGradient(0, 0, w, h), C = o.colors.length ? o.colors : ["#94a3b8"];
+        C.forEach((c, i) => {
+          try {
+            f2.addColorStop(C.length > 1 ? i / (C.length - 1) : 0, c);
+          } catch (e) {
+          }
+        });
+        g.fillStyle = f2;
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = "#1e293b";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.font = `600 ${Math.max(13, Math.min(20, w / 14))}px ${getComputedStyle(el).fontFamily}`;
+        g.fillText(phrase(o.label), w / 2, btn ? Math.max(14, (h - btn.offsetHeight - 8) / 2) : h / 2, w - 16);
+        g.globalCompositeOperation = "destination-out";
+        g.lineWidth = o.brush;
+        g.lineCap = g.lineJoin = "round";
+      };
+      const finish = () => {
+        if (open) return;
+        open = true;
+        last = null;
+        const had = btn && document.activeElement === btn;
+        el.classList.add("is-open");
+        if (btn) btn.hidden = true;
+        if (had) {
+          el.setAttribute("tabindex", "-1");
+          el.focus({ preventScroll: true });
+        }
+        el.dispatchEvent(new CustomEvent("spark:done", { bubbles: true }));
+      };
+      const at = (e) => {
+        const r = cv2.getBoundingClientRect();
+        return [(e.clientX - r.left) * (w / r.width), (e.clientY - r.top) * (h / r.height)];
+      };
+      const line = (p) => {
+        g.beginPath();
+        g.moveTo(...last);
+        g.lineTo(...p);
+        g.stroke();
+        last = p;
+      };
+      const offs = [
+        onResize(cover, el),
+        on(cv2, "pointerdown", (e) => {
+          if (open || e.button) return;
+          last = at(e);
+          line([last[0] + 0.1, last[1]]);
+          try {
+            cv2.setPointerCapture(e.pointerId);
+          } catch (err) {
+          }
+        }),
+        on(cv2, "pointermove", (e) => {
+          if (last) line(at(e));
+        }),
+        ...["pointerup", "pointercancel"].map((t) => on(cv2, t, () => {
+          if (!last) return;
+          last = null;
+          const a = g.getImageData(0, 0, cv2.width, cv2.height).data, step = 4 * 37;
+          let off = 0, n = 0;
+          for (let i = 3; i < a.length; i += step, n++) if (a[i] < 60) off++;
+          if (off / n >= o.reveal) finish();
+        }))
+      ];
+      if (btn) offs.push(on(btn, "click", finish));
+      if (!motionOK()) cv2.style.transition = "none";
+      cover();
+      return () => {
+        offs.forEach((f2) => f2());
+        cv2.remove();
+        if (btn) btn.remove();
+        if (el.getAttribute("tabindex") === "-1") el.removeAttribute("tabindex");
+        el.classList.remove("spark-scratch--on", "is-open");
+        unpin();
       };
     }
   };
@@ -6839,7 +7657,7 @@
   };
 
   // src/features/shape.js
-  var NS5 = "http://www.w3.org/2000/svg";
+  var NS6 = "http://www.w3.org/2000/svg";
   var clamp3 = (v) => Math.min(1, Math.max(0, v));
   var star = [];
   for (let i = 0; i < 10; i++) {
@@ -6865,7 +7683,7 @@
     } else {
       const d = isD(tok) ? tok : get("shape", tok);
       if (!d) return null;
-      tmp = document.createElementNS(NS5, "path");
+      tmp = document.createElementNS(NS6, "path");
       tmp.setAttribute("d", d);
       host.appendChild(tmp);
       node = tmp;
@@ -6930,7 +7748,7 @@
       if (addVB) svg.setAttribute("viewBox", "0 0 100 100");
       let path = el;
       if (!isPath) {
-        path = document.createElementNS(NS5, "path");
+        path = document.createElementNS(NS6, "path");
         path.setAttribute("class", "spark-shape__path");
         svg.appendChild(path);
       }
@@ -7569,6 +8387,84 @@
     }
   };
 
+  // src/features/story.js
+  var parse3 = (raw) => {
+    if (/^\s*[[{]/.test(raw)) try {
+      const d = JSON.parse(raw);
+      return Array.isArray(d) ? d.some((x) => x && typeof x === "object") ? { series: d } : { data: d } : d;
+    } catch (e) {
+      console.warn("[spark] story data", e);
+      return {};
+    }
+    return { series: raw.split("|").map((s) => ({ values: s.split(",").map((v) => v.trim() === "" || isNaN(v) ? null : +v) })) };
+  };
+  var story_default = {
+    name: "story",
+    selector: ".spark-story",
+    defaults: { at: 0.6 },
+    init(el, o) {
+      const stage = el.querySelector(".spark-story__stage"), box = el.querySelector(".spark-story__steps");
+      const steps = box ? [...box.children] : [];
+      if (!stage || !steps.length) return;
+      const shots = [...stage.children], many = shots.length > 1;
+      const chart = many ? null : stage.querySelector('[class*="spark-chart-"]');
+      const keep = chart && ["data-spark-data", "data-spark-labels"].map((a) => [a, chart.getAttribute(a)]);
+      let now = -1;
+      const light = () => {
+        if (chart && now >= 0) chart.dispatchEvent(new CustomEvent("spark:highlight", { detail: steps[now].dataset.sparkFocus || null }));
+      };
+      const show3 = (i) => {
+        if (i === now) return;
+        now = i;
+        const { sparkData: data, sparkLabels: labels } = steps[i].dataset;
+        steps.forEach((s, k) => s.classList.toggle("is-active", k === i));
+        if (many) shots.forEach((s, k) => {
+          const v = k === Math.min(i, shots.length - 1);
+          s.classList.toggle("is-active", v);
+          s.inert = !v;
+        });
+        el.setAttribute("data-spark-step", i + 1);
+        if (chart && data) {
+          if (labels) chart.dataset.sparkLabels = labels;
+          chart.dataset.sparkData = data;
+          if (chart.hasAttribute("data-spark-ready")) chart.dispatchEvent(new CustomEvent("spark:data", { detail: { ...parse3(data), ...chart.dataset.sparkLabels ? { labels: chart.dataset.sparkLabels.split(/[|,]/).map((s) => s.trim()) } : {} } }));
+        }
+        light();
+        el.dispatchEvent(new CustomEvent("spark:step", { bubbles: true, detail: { index: i } }));
+      };
+      el.classList.add("spark-story--on");
+      if (many) stage.classList.add("spark-story__stage--many");
+      const started = chart && new MutationObserver(light);
+      if (started) started.observe(chart, { attributes: true, attributeFilter: ["data-spark-ready"] });
+      const stop = onScroll((y, vh) => {
+        const s = stage.getBoundingClientRect(), b = box.getBoundingClientRect();
+        const over = s.left < b.right && s.right > b.left ? Math.max(0, Math.min(vh * 0.8, s.bottom)) : 0;
+        const line = over + (vh - over) * o.at;
+        let i = 0;
+        steps.forEach((x, k) => {
+          if (x.getBoundingClientRect().top <= line) i = k;
+        });
+        if (i !== now) return () => show3(i);
+      });
+      return () => {
+        stop();
+        if (started) started.disconnect();
+        if (chart) {
+          keep.forEach(([a, v]) => v === null ? chart.removeAttribute(a) : chart.setAttribute(a, v));
+          chart.dispatchEvent(new CustomEvent("spark:highlight", { detail: null }));
+        }
+        steps.forEach((s) => s.classList.remove("is-active"));
+        if (many) shots.forEach((s) => {
+          s.classList.remove("is-active");
+          s.inert = false;
+        });
+        stage.classList.remove("spark-story__stage--many");
+        el.classList.remove("spark-story--on");
+        el.removeAttribute("data-spark-step");
+      };
+    }
+  };
+
   // src/features/textfill.js
   var textfill_default = {
     name: "textfill",
@@ -7650,15 +8546,99 @@
     }
   };
 
+  // src/features/theme.js
+  var KEY2 = "spark-theme";
+  var SVG = '<svg class="spark-theme__icon" viewBox="0 0 24 24" aria-hidden="true">';
+  var store3 = (v) => {
+    try {
+      return v ? localStorage.setItem(KEY2, v) : localStorage.getItem(KEY2);
+    } catch (e) {
+      return null;
+    }
+  };
+  var busy = false;
+  var theme_default = {
+    name: "theme",
+    selector: ".spark-theme",
+    defaults: { attr: "data-theme", remember: true, duration: 600 },
+    init(el, o) {
+      const root = document.documentElement, os = matchMedia("(prefers-color-scheme: dark)");
+      const dark = () => {
+        const t = root.getAttribute(o.attr);
+        return t === "dark" || t === "auto" && os.matches;
+      };
+      const own = !el.textContent.trim() && !el.firstElementChild, was = ["aria-pressed", "aria-label"].map((a) => [a, el.getAttribute(a)]);
+      const saved = o.remember && store3();
+      if (saved === "dark" || saved === "light") root.setAttribute(o.attr, saved);
+      if (own) el.innerHTML = `${SVG}<path class="spark-theme__sun" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/><path class="spark-theme__moon" d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z"/></svg>`;
+      const show3 = () => {
+        el.setAttribute("aria-pressed", String(dark()));
+        if (own && was[1][1] === null) el.setAttribute("aria-label", phrase("Dark theme"));
+        el.classList.toggle("is-dark", dark());
+      };
+      const flip2 = () => {
+        const t = dark() ? "light" : "dark";
+        root.setAttribute(o.attr, t);
+        if (o.remember) store3(t);
+        document.dispatchEvent(new CustomEvent("spark:theme", { detail: { theme: t } }));
+      };
+      const mo2 = new MutationObserver(show3);
+      mo2.observe(root, { attributes: true, attributeFilter: [o.attr] });
+      const offs = [
+        on(os, "change", show3),
+        on(el, "click", () => {
+          if (busy) return;
+          if (!document.startViewTransition || !motionOK()) return flip2();
+          const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+          const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+          busy = true;
+          root.classList.add("spark-theme-on");
+          const vt = document.startViewTransition(flip2), end = () => {
+            busy = false;
+            root.classList.remove("spark-theme-on");
+          };
+          vt.ready.then(() => root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: o.duration, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" }), () => {
+          });
+          vt.finished.then(end, end);
+        })
+      ];
+      show3();
+      return () => {
+        mo2.disconnect();
+        offs.forEach((f2) => f2());
+        if (own) el.textContent = "";
+        el.classList.remove("is-dark");
+        was.forEach(([a, v]) => v === null ? el.removeAttribute(a) : el.setAttribute(a, v));
+      };
+    }
+  };
+
   // src/features/tilt.js
   var tilt_default = {
     name: "tilt",
     selector: ".spark-tilt",
-    defaults: { max: 10, perspective: 900, scale: 1.02, glare: false, reset: true, gyro: false },
+    defaults: { max: 10, perspective: 900, scale: 1.02, glare: false, reset: true, gyro: false, foil: false },
     init(el, o) {
+      let foil = null;
+      if (o.foil) {
+        foil = document.createElement("span");
+        foil.className = "spark-tilt__foil";
+        foil.setAttribute("aria-hidden", "true");
+        el.classList.add("spark-tilt--foil");
+        el.prepend(foil);
+      }
+      const unfoil = () => {
+        if (foil) {
+          foil.remove();
+          el.classList.remove("spark-tilt--foil");
+        }
+      };
       const fine = finePointer(), gy = o.gyro && !fine && "DeviceOrientationEvent" in window;
-      if (!(fine || gy) || !motionOK()) return;
       const unpin = relative(el);
+      if (!(fine || gy) || !motionOK()) return () => {
+        unfoil();
+        unpin();
+      };
       el.style.setProperty("--spark-persp", o.perspective + "px");
       el.style.setProperty("--spark-tscale", o.scale);
       let g = null;
@@ -7682,10 +8662,12 @@
         el.style.setProperty("--spark-ry", ((x - 0.5) * 2 * o.max).toFixed(2) + "deg");
         el.style.setProperty("--spark-rx", ((0.5 - y) * 2 * o.max).toFixed(2) + "deg");
         el.classList.add("is-tilting");
-        if (g) {
-          g.style.setProperty("--spark-gx", x * 100 + "%");
-          g.style.setProperty("--spark-gy", y * 100 + "%");
-        }
+        [g, foil].forEach((l) => {
+          if (l) {
+            l.style.setProperty("--spark-gx", x * 100 + "%");
+            l.style.setProperty("--spark-gy", y * 100 + "%");
+          }
+        });
       });
       const reset = () => {
         move.cancel();
@@ -7711,6 +8693,7 @@
           else if (ang === 270 || ang === -90) [b, gm] = [gm, -b];
           else if (ang === 180 || ang === -180) [b, gm] = [-b, -gm];
           el.classList.add("is-tilt-active", "is-tilting");
+          if (foil) foil.style.setProperty("--spark-gx", 50 + k(gm) * 50 + "%");
           el.style.setProperty("--spark-ry", (k(gm) * o.max).toFixed(2) + "deg");
           el.style.setProperty("--spark-rx", (-k((b || 0) - (ang % 180 ? 0 : 45)) * o.max).toFixed(2) + "deg");
         });
@@ -7738,6 +8721,7 @@
         el.style.willChange = "";
         el.classList.remove("is-tilting", "is-tilt-active");
         unpin();
+        unfoil();
         g && g.remove();
       };
     }
@@ -8071,7 +9055,7 @@
   };
 
   // src/features/transition.js
-  var KEY2 = "spark-tr";
+  var KEY3 = "spark-tr";
   var css = (s, d) => `@view-transition{navigation:auto}::view-transition-group(root){animation-duration:${d}ms}` + ({
     "slide-up": `::view-transition-new(root){animation:spark-tr-up ${d}ms cubic-bezier(.22,1,.36,1)}@keyframes spark-tr-up{from{transform:translateY(8%);opacity:0}}`,
     zoom: `::view-transition-new(root){animation:spark-tr-zoom ${d}ms cubic-bezier(.22,1,.36,1)}@keyframes spark-tr-zoom{from{transform:scale(.94);opacity:0}}`
@@ -8103,14 +9087,14 @@
       const ss = {
         get: () => {
           try {
-            return sessionStorage.getItem(KEY2);
+            return sessionStorage.getItem(KEY3);
           } catch (e) {
             return null;
           }
         },
         set: (v) => {
           try {
-            v ? sessionStorage.setItem(KEY2, 1) : sessionStorage.removeItem(KEY2);
+            v ? sessionStorage.setItem(KEY3, 1) : sessionStorage.removeItem(KEY3);
           } catch (e) {
           }
         }
@@ -8334,7 +9318,7 @@
   };
 
   // src/spark-entry.js
-  define(ambient_default, animate_default, ascii_default, audio_default, beam_default, border_default, carousel_default, chapter_default, collapse_default, compare_default, confetti_default, copy_default, countdown_default, counter_default, cursor_default, dim_default, direction_default, distort_default, divider_default, drag_default, draggable_default, draw_default, feed_default, flip_default, glitch_default, globe_default, hscroll_default, kenburns_default, kinetic_default, layout_default, lazyimg_default, lightbox_default, lyrics_default, magnetic_default, marquee_default, mask_default, media_default, morph_default, mouse_default, nudge_default, odometer_default, parallax_default, particles_default, path_default, pause_default, pixelate_default, popout_default, popup_default, pricing_default, progress_default, proximity_default, reel_default, reveal_default, ripple_default, schedule_default, scramble_default, scrollspy_default, scrub_default, sequence_default, shape_default, shimmer_default, sortable_default, sparkles_default, spinner_default, split_default, spotlight_default, stack_default, sticky_default, textfill_default, tilt_default, toast_default, totop_default, trail_default, transition_default, typed_default, zoom_default);
+  define(ambient_default, animate_default, ascii_default, audio_default, beam_default, border_default, carousel_default, chapter_default, collapse_default, compare_default, confetti_default, copy_default, countdown_default, counter_default, cursor_default, deck_default, dim_default, direction_default, distort_default, divider_default, drag_default, draggable_default, draw_default, edge_default, expand_default, feed_default, flap_default, flip_default, glide_default, glitch_default, globe_default, grain_default, hold_default, hscroll_default, kenburns_default, kinetic_default, layout_default, lazyimg_default, lightbox_default, linked_default, lyrics_default, magnetic_default, mark_default, marquee_default, mask_default, media_default, morph_default, mouse_default, nudge_default, odometer_default, parallax_default, particles_default, path_default, pause_default, pixelate_default, popout_default, popup_default, pricing_default, progress_default, proximity_default, reel_default, reveal_default, ring_default, ripple_default, schedule_default, scramble_default, scratch_default, scrollspy_default, scrub_default, sequence_default, shape_default, shimmer_default, sortable_default, sparkles_default, spinner_default, split_default, spotlight_default, stack_default, sticky_default, story_default, textfill_default, theme_default, tilt_default, toast_default, totop_default, trail_default, transition_default, typed_default, zoom_default);
   if (typeof window !== "undefined") window.Spark = core_default;
   autoBoot();
   var spark_entry_default = core_default;

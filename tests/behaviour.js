@@ -753,6 +753,166 @@ test('log axis: equal steps, zero left out, negative values fall back', async op
   eq(r.warnings.length, 1); eq(await r.$$eval('.spark-chart-line__dot', n => n.length), 2);
 });
 
+/* ------------------------------------------------- effects added after v0.9 */
+const cls = (p, sel, c) => p.$eval(sel, (e, c) => e.classList.contains(c), c);
+test('mark: one stroke per line of text, redrawn when it wraps, removed on destroy', async open => {
+  const p = await open(`<div id="b" style="width:900px;font-size:20px"><span id="m" class="spark-mark">a phrase that is <b>long enough</b> to wrap onto several lines</span></div>`);
+  await ready(p, '#m');
+  eq(await p.$$eval('#m path', n => n.length), 1);
+  await p.$eval('#b', e => { e.style.width = '160px'; });
+  await p.waitForFunction(() => document.querySelectorAll('#m path').length > 2);
+  eq(await p.$eval('#m', e => { Spark.destroy(e); return e.innerHTML; }), 'a phrase that is <b>long enough</b> to wrap onto several lines');
+});
+test('mark: draws when scrolled into view, not before', async open => {
+  const p = await open(`<div style="height:2000px"></div><span id="m" class="spark-mark">hi</span>`, MOVE);
+  await ready(p, '#m'); assert(!await cls(p, '#m', 'is-drawn'));
+  await p.$eval('#m', e => e.scrollIntoView({ block: 'center' }));
+  await p.waitForSelector('#m.is-drawn');
+});
+test('charts: spark:highlight dims the other values and survives a redraw', async open => {
+  const p = await chart(open, 'chart-bar', 'data-spark-labels="a|b|c" data-spark-data="1,2,3"');
+  const dim = () => p.$$eval('#c rect.spark-chart__mark', n => n.map(e => e.classList.contains('is-dim')));
+  await p.$eval('#c', e => e.dispatchEvent(new CustomEvent('spark:highlight', { detail: 'b' })));
+  eq(await dim(), [true, false, true]);
+  await p.$eval('#c', e => Spark.setData(e, { labels: ['a', 'b', 'c'], data: [3, 2, 1] }));
+  eq(await dim(), [true, false, true]);
+  await p.$eval('#c', e => e.dispatchEvent(new CustomEvent('spark:highlight', { detail: null })));
+  eq(await dim(), [false, false, false]);
+});
+test('linked: focus, click and Escape light the chart; the chart lights the words', async open => {
+  const p = await open(`<div id="l" class="spark-linked"><p><span id="a" data-spark-link="A">aa</span> <span id="b" data-spark-link="B">bb</span></p>
+    <div id="c" class="spark-chart-bar" data-spark-labels="A|B" data-spark-data="1,2"></div></div>`);
+  await ready(p, '#c');
+  const dim = () => p.$$eval('#c rect.spark-chart__mark', n => n.map(e => e.classList.contains('is-dim')));
+  await p.focus('#a'); eq(await dim(), [false, true]);
+  await p.keyboard.press('Enter'); eq(await p.getAttribute('#a', 'aria-pressed'), 'true');
+  await p.$eval('#a', e => e.blur()); eq(await dim(), [false, true], 'stays lit after Enter');
+  await p.focus('#a'); await p.keyboard.press('Escape'); eq(await dim(), [false, false]);
+  await p.$eval('#a', e => e.blur());
+  await p.focus('#c svg'); await p.keyboard.press('End');
+  assert(await cls(p, '#b', 'is-linked')); assert(!await cls(p, '#a', 'is-linked'));
+  eq(await p.$eval('#l', e => { Spark.destroy(e); return document.getElementById('a').hasAttribute('role'); }), false);
+});
+test('story: the step in view drives the chart, also when the chart starts later', async open => {
+  const p = await open(`<div id="s" class="spark-story"><div class="spark-story__stage"><div id="c" class="spark-chart-bar" data-spark-labels="A|B" data-spark-data="1,2"></div></div>
+    <div class="spark-story__steps"><div data-spark-data="1,2">one</div><div data-spark-data="5,9" data-spark-focus="B">two</div></div></div><div style="height:1200px"></div>`);
+  await ready(p, '#c'); eq(await p.getAttribute('#s', 'data-spark-step'), '1');
+  await p.evaluate(() => scrollTo(0, 450));
+  await p.waitForSelector('#s[data-spark-step="2"]');
+  eq(await texts(p, '#c .spark-chart__sr li'), ['A: 5', 'B: 9']);
+  eq(await p.$$eval('#c rect.spark-chart__mark', n => n.map(e => e.classList.contains('is-dim'))), [true, false]);
+  eq(await p.$eval('#s', e => { Spark.destroy(e); return document.getElementById('c').dataset.sparkData; }), '1,2');
+});
+test('story: several pictures show one per step', async open => {
+  const p = await open(`<div id="s" class="spark-story"><div class="spark-story__stage"><i>1</i><i>2</i></div><div class="spark-story__steps"><div>one</div><div>two</div></div></div><div style="height:1200px"></div>`);
+  await ready(p, '#s'); eq(await texts(p, '#s i.is-active'), ['1']);
+  await p.evaluate(() => scrollTo(0, 450)); await p.waitForSelector('#s[data-spark-step="2"]');
+  eq(await texts(p, '#s i.is-active'), ['2']);
+});
+test('glide: rests on the current item and follows focus and changes', async open => {
+  const p = await open(`<nav id="g" class="spark-glide" style="display:flex"><a href="#a" aria-current="page">Home</a><a href="#b" style="margin-left:40px">Second item</a></nav>`);
+  await ready(p, '#g');
+  const over = i => p.$eval('#g', (e, i) => { const a = e.querySelector('.spark-glide__pill').getBoundingClientRect(), b = e.querySelectorAll('a')[i].getBoundingClientRect(); return Math.abs(a.left - b.left) < 1 && Math.abs(a.width - b.width) < 1; }, i);
+  assert(await over(0));
+  await p.keyboard.press('Tab'); await p.keyboard.press('Tab'); assert(await over(1), 'follows focus');
+  await p.$eval('#g a:last-child', e => e.blur()); assert(await over(0), 'goes home');
+  await p.$eval('#g', e => { const [a, b] = e.querySelectorAll('a'); a.removeAttribute('aria-current'); b.setAttribute('aria-current', 'page'); });
+  await p.waitForTimeout(50); assert(await over(1), 'follows aria-current');
+});
+test('theme: switches, remembers and updates every button', async open => {
+  const p = await open(`<button id="a" class="spark-theme"></button><button id="b" class="spark-theme">Dark</button>`, { html: 'data-theme="light"' });
+  await ready(p, '#b');
+  eq(await p.getAttribute('#a', 'aria-label'), 'Dark theme');
+  await p.click('#a');
+  eq(await p.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem('spark-theme')]), ['dark', 'dark']);
+  await p.waitForSelector('#b[aria-pressed="true"]');
+  await p.reload(); await ready(p, '#b');
+  eq(await p.evaluate(() => document.documentElement.dataset.theme), 'dark');
+});
+test('theme: works with view transitions, also when pressed twice quickly', async open => {
+  const p = await open(`<button id="a" class="spark-theme" data-spark-duration="100"></button>`, { ...MOVE, html: 'data-theme="light"' });
+  await ready(p, '#a');
+  await p.$eval('#a', e => { e.click(); e.click(); });
+  await p.waitForFunction(() => document.documentElement.dataset.theme === 'dark' && !document.documentElement.classList.contains('spark-theme-on'));
+});
+test('flap: lands on the phrase; screen readers get plain text', async open => {
+  const p = await open(`<h2 id="f" class="spark-flap" data-spark-words="Open 24h!|B" data-spark-speed="20" data-spark-pause="300">Open</h2>`, MOVE);
+  await ready(p, '#f');
+  const board = () => [...document.querySelectorAll('#f .spark-flap__c')].map(c => [0, 1].map(i => c.children[i].dataset.c).join('')).join('');
+  await p.waitForFunction(`(${board})() === 'OOPPEENN  2244HH!!'`);
+  eq(await texts(p, '#f .spark-flap__sr'), ['Open 24h!']);
+  await p.waitForFunction(`(${board})() === 'BB                '`);
+  eq(await p.$eval('#f', e => { Spark.destroy(e); return e.innerHTML; }), 'Open');
+});
+test('expand: full size once scrolled to, and untouched with reduced motion', async open => {
+  const body = `<div style="height:1200px"></div><div id="e" class="spark-expand"><div style="height:400px"></div></div><div style="height:1200px"></div>`;
+  const p = await open(body, MOVE); await ready(p, '#e');
+  assert((await p.$eval('#e', e => e.style.clipPath)).startsWith('inset('));
+  await p.$eval('#e', e => e.scrollIntoView()); await p.waitForFunction(() => document.getElementById('e').style.clipPath === '');
+  const q = await open(body); eq(await q.$eval('#e', e => e.style.clipPath), '');
+});
+const HOLD = `<form id="f"><button id="h" class="spark-hold" data-spark-duration="300" data-spark-done="Gone"><b>Hold</b></button></form><script>window.n = 0; f.addEventListener('submit', e => { e.preventDefault(); n++; });</script>`;
+test('hold: a short press does nothing, a full hold submits once', async open => {
+  const p = await open(HOLD); await ready(p, '#h');
+  await p.click('#h'); await p.waitForTimeout(400); eq(await p.evaluate('n'), 0);
+  await p.hover('#h'); await p.mouse.down(); await p.waitForFunction('n === 1'); await p.mouse.up();
+  await p.waitForTimeout(50); eq(await p.evaluate('n'), 1); eq(await p.$eval('#h', e => e.innerText.trim()), 'Gone');
+  await p.waitForFunction(() => document.querySelector('#h b'));
+});
+test('hold: Space must be held; two presses work for assistive technology', async open => {
+  const p = await open(HOLD); await ready(p, '#h');
+  await p.focus('#h'); await p.keyboard.press('Space'); await p.keyboard.press('Enter'); await p.waitForTimeout(400); eq(await p.evaluate('n'), 0);
+  await p.keyboard.down('Space'); await p.waitForFunction('n === 1'); await p.keyboard.up('Space'); await p.waitForTimeout(50); eq(await p.evaluate('n'), 1);
+  await p.waitForFunction(() => !document.querySelector('#h.is-done'));
+  await p.$eval('#h', e => e.click()); eq(await p.evaluate('n'), 1); await p.$eval('#h', e => e.click()); eq(await p.evaluate('n'), 2);
+});
+const DECK = `<div id="d" class="spark-deck" style="width:300px"><div style="height:120px;background:#ccc"><a id="k" href="#x">link</a></div><div>2</div><div>3</div></div>`;
+const top = p => p.$eval('#d', e => [...e.children].filter(c => !c.matches('.spark-deck__live')).findIndex(c => !c.inert));
+test('deck: keys, click and swipe change the top card; links still work', async open => {
+  const p = await open(DECK, MOVE); await ready(p, '#d');
+  await p.focus('#d'); await p.keyboard.press('ArrowRight'); eq(await top(p), 0); await p.waitForFunction(() => document.querySelector('#d').children[0].inert); eq(await top(p), 1);
+  await p.keyboard.press('ArrowLeft'); eq(await top(p), 0); await p.waitForTimeout(400);
+  await p.click('#k'); eq(await p.evaluate('location.hash'), '#x'); eq(await top(p), 0);
+  const b = await p.$eval('#d', e => { const r = e.getBoundingClientRect(); return [r.left, r.top]; });
+  const swipe = async dx => { await p.mouse.move(b[0] + 150, b[1] + 70); await p.mouse.down(); await p.mouse.move(b[0] + 150 + dx, b[1] + 70, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(500); };
+  await swipe(20); eq(await top(p), 0, 'short drag springs back');
+  await swipe(140); eq(await top(p), 1);
+});
+test('scratch: rubbing opens it, and so does the button', async open => {
+  const html = i => `<div id="s${i}" class="spark-scratch" style="width:240px;height:120px">CODE</div>`;
+  const p = await open(html(1) + html(2) + `<script>window.done = []; addEventListener('spark:done', e => done.push(e.target.id));</script>`);
+  await ready(p, '#s1'); await ready(p, '#s2');
+  const b = await (await p.$('#s1')).boundingBox();
+  await p.mouse.move(b.x + 5, b.y + 10); await p.mouse.down();
+  for (let y = 10; y < 90; y += 25) { await p.mouse.move(b.x + 235, b.y + y, { steps: 4 }); await p.mouse.move(b.x + 5, b.y + y + 12, { steps: 4 }); }
+  await p.mouse.up();
+  await p.waitForSelector('#s1.is-open'); await p.click('#s2 button'); await p.waitForSelector('#s2.is-open');
+  eq(await p.evaluate('done'), ['s1', 's2']);
+});
+test('ring: letters close the circle at any text length', async open => {
+  for (const t of ['Hi · ', 'A much longer text that has to shrink so that it fits around the circle once, more or less · ']) {
+    const p = await open(`<div id="r" class="spark-ring" data-spark-text="${t}">x</div>`); await ready(p, '#r');
+    const [deg, fs, n] = await p.$eval('#r .spark-ring__text', e => [parseFloat(e.lastChild.style.rotate), parseFloat(e.style.fontSize), e.children.length]);
+    assert(deg > 330 && deg < 360 && fs > 5 && fs < 33 && n % t.length === 0, [deg, fs, n].join());
+  }
+});
+test('edge: the blur clears at the end of a scrolling box', async open => {
+  const p = await open(`<div id="e" class="spark-edge" data-spark-side="both"><div style="height:100px;overflow:auto"><div style="height:400px">x</div></div></div>`); await ready(p, '#e');
+  const clear = () => p.$$eval('#e .spark-edge__blur', n => n.map(e => e.classList.contains('is-clear')));
+  eq(await clear(), [true, false]);
+  await p.$eval('#e > div', e => { e.scrollTop = 999; }); await p.waitForTimeout(100); eq(await clear(), [false, true]);
+});
+for (const kind of ['blinds', 'dots', 'slant', 'iris']) test(`reveal: ${kind} ends fully visible without a mask`, async open => {
+  const p = await open(`<div id="r" class="spark-reveal" data-spark-reveal="${kind}" style="height:100px;--spark-duration:60ms">x</div>`, MOVE);
+  await p.waitForFunction(() => { const e = document.getElementById('r'), c = getComputedStyle(e); return e.classList.contains('is-in') && !e.classList.contains('spark-reveal-pending') && c.opacity === '1' && (c.maskImage || c.webkitMaskImage) === 'none'; });
+});
+test('marquee: boost speeds up while scrolling and settles', async open => {
+  const p = await open(`<div style="position:sticky;top:0" id="m" class="spark-marquee" data-spark-boost="1"><span>aaaa</span></div><div style="height:4000px"></div>`, MOVE); await ready(p, '#m');
+  const rate = () => document.querySelector('.spark-marquee__track').getAnimations()[0].playbackRate;
+  await p.evaluate(() => { let y = 0; const t = setInterval(() => { scrollTo(0, y += 60); if (y > 1500) clearInterval(t); }, 16); });
+  await p.waitForFunction(`(${rate})() > 1.5`); await p.waitForFunction(`(${rate})() === 1`);
+});
+
 /* -------------------------------------------------------------------- run */
 (async () => {
   const browsers = process.argv.slice(2).length ? process.argv.slice(2) : ['chromium'];

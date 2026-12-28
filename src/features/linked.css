@@ -1,0 +1,7 @@
+/* linked: dotted line = there is something to see; the lit word gets a tint */
+.spark-linked [data-spark-link] { cursor: pointer; border-bottom: 2px dotted var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))); border-radius: 2px 2px 0 0; transition: background-color .2s; }
+.spark-linked [data-spark-link].is-linked { background-color: color-mix(in srgb, var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))) 22%, transparent); border-bottom-style: solid; }
+.spark-linked [data-spark-link]:focus-visible { outline: 2px solid var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))); outline-offset: 2px; }
+.spark-linked [data-spark-key] { transition: opacity .2s; }
+.spark-linked.is-linking [data-spark-key]:not(.is-linked) { opacity: .3; }
+@media (forced-colors: active) { .spark-linked [data-spark-link].is-linked { outline: 2px solid Highlight; } }
