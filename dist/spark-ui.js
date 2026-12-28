@@ -1,4 +1,4 @@
-/*! Spark UI v0.8.0 | MIT | https://github.com/asticore/spark */
+/*! Spark UI v0.9.0 | MIT | https://github.com/asticore/spark */
 (() => {
   // spark-host:spark-core
   var get = (...a) => window.Spark.get(...a);

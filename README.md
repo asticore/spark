@@ -53,7 +53,7 @@ Without Shine, Spark uses its own indigo default.
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/shine@v1.0.0/dist/shine.min.css">
-<script src="https://cdn.jsdelivr.net/gh/asticore/spark@v0.8.0/dist/spark.auto.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark.auto.min.js" defer></script>
 
 <button class="btn spark-confetti">Party</button>          <!-- fetches features/confetti.min.js -->
 <section class="spark-particles">…</section>               <!-- fetches features/particles.min.js + .css -->
@@ -78,8 +78,8 @@ Every effect has its own `dist/features/<name>.min.js`, plus a `.min.css` where 
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/shine@v1.0.0/dist/shine.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/spark@v0.8.0/dist/spark.min.css">
-<script src="https://cdn.jsdelivr.net/gh/asticore/spark@v0.8.0/dist/spark.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark.min.css">
+<script src="https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark.min.js" defer></script>
 ```
 
 The links name a release, so your page doesn't change when Spark does. To update, change the version in the link.
@@ -87,8 +87,8 @@ The links name a release, so your page doesn't change when Spark does. To update
 Charts and funnels are an optional add-on, so pages without charts never download them. Load order doesn't matter:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/spark@v0.8.0/dist/spark-charts.min.css">
-<script src="https://cdn.jsdelivr.net/gh/asticore/spark@v0.8.0/dist/spark-charts.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark-charts.min.css">
+<script src="https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark-charts.min.js" defer></script>
 ```
 
 You don't need to call anything. Add classes:
@@ -175,8 +175,8 @@ init();
 | Scroll | Chapter indicator | `spark-chapter` | 1.5 KB |
 | Scroll | Content timeline | `spark-timeline` `spark-timeline__item` `spark-timeline__time` `spark-timeline__body` `spark-timeline__marker` `spark-timeline--vertical / --alternate / --horizontal` | 1.8 KB |
 | Scroll | Counter | `spark-counter` | 0.9 KB |
-| Scroll | Expand on scroll | `spark-expand` | 0.4 KB |
-| Scroll | Horizontal scroll | `spark-hscroll` `spark-hscroll__track` | 1.1 KB |
+| Scroll | Expand on scroll | `spark-expand` | 0.5 KB |
+| Scroll | Horizontal scroll | `spark-hscroll` `spark-hscroll__track` | 1.2 KB |
 | Scroll | Marquee | `spark-marquee` | 1.1 KB |
 | Scroll | Motion path | `spark-path` `spark-path__item` | 1.6 KB |
 | Scroll | Odometer | `spark-odometer` | 1.0 KB |
@@ -235,7 +235,7 @@ init();
 | Components | Layout animation (FLIP) | `spark-layout` `data-spark-filter="tag" · "*"` `data-spark-sort="key"` `data-spark-tags` | 2.1 KB |
 | Components | Lazy images | `spark-lazyimg` `is-lazy / is-loaded / is-error` | 0.6 KB |
 | Components | Lightbox | `spark-lightbox` | 1.7 KB |
-| Components | Lyrics & captions | `spark-lyrics` `spark-lyrics__list` `spark-lyrics__line` `spark-lyrics__btn` `spark-lyrics__word` | 2.0 KB |
+| Components | Lyrics & captions | `spark-lyrics` `spark-lyrics__list` `spark-lyrics__line` `spark-lyrics__btn` `spark-lyrics__word` | 2.1 KB |
 | Components | Popup triggers | `spark-popup` `[data-spark-open="id"]` `[data-spark-close]` | 0.7 KB |
 | Components | Pricing toggle | `spark-pricing` `spark-pricing__toggle` | 1.7 KB |
 | Components | Schedule visibility | `spark-schedule` | 0.8 KB |

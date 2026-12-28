@@ -671,6 +671,8 @@ test('print: content further down the page is on the paper', async open => {
     <ol class="spark-timeline"><li id="t" class="spark-timeline__item">One</li></ol><div id="f" class="spark-feed"><p>1</p><p>2</p><p>3</p></div>
     <div id="c" class="spark-chart-bar" data-spark-data="3,5"></div><div id="amb" class="spark-ambient"></div>`, MOVE);
   await ready(p, '#r');
+  // hiding fades out just after load; Firefox keeps that fade running when print is only emulated (real prints are fine)
+  await p.waitForFunction(() => [...document.querySelectorAll('#r, #t')].every(e => getComputedStyle(e).opacity === '0'));
   eq(await p.$$eval('#c svg', n => n.length), 0);
   await p.evaluate(() => dispatchEvent(new Event('beforeprint'))); await p.emulateMedia({ media: 'print' });
   eq(await p.$$eval('#r, #t, .spark-split__p', n => n.map(e => getComputedStyle(e).opacity)), ['1', '1', '1', '1']);

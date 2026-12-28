@@ -18,6 +18,10 @@
 - **`spark-reveal`:** `blinds`, `dots`, `slant` and `iris` for pictures.
 - **`spark-marquee`:** `data-spark-boost` lets page scrolling push the strip.
 - **`spark-tilt`:** `data-spark-foil` adds a holographic foil.
+
+## v0.9.0
+
+### New
 - **`spark-pause`:** a button that stops and restarts everything that keeps moving on the page (marquees, typed text, feeds, backgrounds, carousels, videos that play by themselves), as WCAG 2.2.2 asks. From JS: `Spark.pause()` and `Spark.pause(false)`. In your own features, use `onLoop` instead of `onVisible` for movement that repeats.
 - **Axis maximum:** `data-spark-max` on bar, line, scatter and combo charts (`data-spark-max2` for the right axis of a combo chart), and `data-spark-min` on scatter charts.
 - **Log axis:** `data-spark-log` on bar, line and scatter charts.
