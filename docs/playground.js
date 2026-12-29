@@ -55,7 +55,20 @@
   /* ---------- state ---------- */
   var state = { base: 'button', sel: [], theme: '', reduce: false, width: 'full', collapsed: {} };
   var errorsByField = {};   // field id -> message (JSON problems)
+  var notice = '';          // one-off message, e.g. effects removed by a base change
 
+  function compatible(feat) { return state.base === 'own' || (feat.bases || []).indexOf(state.base) >= 0; }
+  /* Drop selected effects that do not work on the chosen base element. */
+  function pruneIncompatible() {
+    var dropped = [];
+    state.sel = state.sel.filter(function (s) {
+      var f = byName(s.name);
+      if (!f || compatible(f)) return true;
+      dropped.push(f.title);
+      return false;
+    });
+    if (dropped.length) notice = 'Removed ' + dropped.join(', ') + ': it does not work on ' + BASES[state.base].label + '.';
+  }
   function selOf(name) { for (var i = 0; i < state.sel.length; i++) if (state.sel[i].name === name) return state.sel[i]; return null; }
 
   function parseExample(feat) {
@@ -85,7 +98,7 @@
   function addFeature(name, cls, opts) {
     var feat = byName(name);
     if (!feat || selOf(name)) return null;
-    var item = { name: name, cls: feat.classes.indexOf(cls) >= 0 ? cls : feat.classes[0], opts: opts || {} };
+    var item = { name: name, cls: feat.classes.indexOf(cls) >= 0 ? cls : feat.classes[0], opts: opts || {}, vars: {} };
     if (feat.kind === 'chart') {
       state.sel = state.sel.filter(function (s) { var f = byName(s.name); return !(f && f.kind === 'chart'); });
       if (!opts) seedFromExample(feat, item);
@@ -151,6 +164,7 @@
         }
         target.setAttribute(attr, v);
       });
+      Object.keys(item.vars || {}).forEach(function (n) { target.style.setProperty(n, item.vars[n]); });
     });
 
     var inner = root.innerHTML.replace(/^\n/, '\n');
@@ -175,7 +189,11 @@
 
   /* ---------- share link ---------- */
   function encodeState() {
-    var o = { b: state.base, f: state.sel.map(function (s) { return [s.name, s.cls, s.opts]; }) };
+    var o = { b: state.base, f: state.sel.map(function (s) {
+      var r = [s.name, s.cls, s.opts];
+      if (Object.keys(s.vars || {}).length) r.push(s.vars);
+      return r;
+    }) };
     if (state.theme) o.t = state.theme;
     if (state.reduce) o.r = 1;
     if (state.width !== 'full') o.w = state.width;
@@ -193,8 +211,12 @@
         if (!Array.isArray(r) || typeof r[0] !== 'string') return;
         var opts = {};
         if (r[2] && typeof r[2] === 'object') Object.keys(r[2]).forEach(function (k) { if (/^data-spark-[\w-]+$/.test(k) && typeof r[2][k] === 'string') opts[k] = r[2][k]; });
-        addFeature(r[0], r[1], opts);
+        var item = addFeature(r[0], r[1], opts) || selOf(r[0]);
+        if (item && r[3] && typeof r[3] === 'object') Object.keys(r[3]).forEach(function (k) {
+          if (/^--[\w-]+$/.test(k) && typeof r[3][k] === 'string') item.vars[k] = r[3][k];
+        });
       });
+      pruneIncompatible();
       state.theme = o.t === 'light' || o.t === 'dark' ? o.t : '';
       state.reduce = !!o.r;
       state.width = o.w === '375' || o.w === '768' ? o.w : 'full';
@@ -215,14 +237,14 @@
       wrap.appendChild(h('div', { class: 'pg-group', text: g }));
       var isCharts = g === 'Charts';
       if (isCharts) {
-        var none = h('label', { class: 'pg-row', 'data-row': '', 'data-text': 'no chart none' }, [
+        var none = h('label', { class: 'pg-row', 'data-row': '', 'data-none': '', 'data-text': 'no chart none' }, [
           h('input', { type: 'radio', name: 'pg-chart', value: '', class: 'checkbox', id: 'pg-chart-none' }), ' No chart']);
         wrap.appendChild(none);
       }
       DATA.filter(function (f) { return f.group === g; }).forEach(function (f) {
         var id = 'pg-f-' + f.name;
         var input = h('input', { type: isCharts ? 'radio' : 'checkbox', class: 'checkbox', id: id, name: isCharts ? 'pg-chart' : 'pg-feat', value: f.name });
-        var row = h('div', { class: 'pg-row', 'data-row': '', 'data-text': (f.title + ' ' + f.name + ' ' + f.group).toLowerCase() }, [
+        var row = h('div', { class: 'pg-row', 'data-row': '', 'data-name': f.name, 'data-text': (f.title + ' ' + f.name + ' ' + f.group).toLowerCase() }, [
           input, h('label', { for: id, text: f.title })]);
         if (f.classes.length > 1) {
           var sel = h('select', { class: 'select input-sm', id: 'pg-c-' + f.name, 'aria-label': f.title + ' variant', 'data-cls-for': f.name, hidden: true });
@@ -248,7 +270,9 @@
     Array.prototype.forEach.call(listEl.querySelectorAll('[data-group]'), function (g) {
       var any = false;
       Array.prototype.forEach.call(g.querySelectorAll('[data-row]'), function (r) {
-        var show = !q || r.getAttribute('data-text').indexOf(q) >= 0 || !!r.querySelector('input:checked');
+        var feat = r.hasAttribute('data-name') ? byName(r.getAttribute('data-name')) : null;
+        var show = r.hasAttribute('data-none') ? state.base === 'chart'
+          : !!feat && compatible(feat) && (!q || r.getAttribute('data-text').indexOf(q) >= 0 || !!r.querySelector('input:checked'));
         r.hidden = !show;
         if (show) any = true;
       });
@@ -307,9 +331,74 @@
       var all = feat.options.concat(extras);
       if (!all.length) det.appendChild(h('p', { class: 'text-sm text-muted m-0 mt-2', text: 'No data-spark-* options.' }));
       all.forEach(function (o) { det.appendChild(optionField(item, feat, o)); });
+      if (feat.vars && feat.vars.length) {
+        var vd = h('details', { class: 'pg-sec' });
+        if (feat.vars.some(function (v) { return v.color; })) vd.setAttribute('open', '');
+        vd.appendChild(h('summary', { text: 'Colours & variables' }));
+        feat.vars.forEach(function (v) { vd.appendChild(varField(item, v)); });
+        det.appendChild(vd);
+      }
       optsEl.appendChild(det);
     });
     paintErrors();
+  }
+  /* A list of colours (e.g. the gradient of an animated border): one picker per colour, plus a text box. */
+  function listField(item, v) {
+    var id = 'pg-v-' + item.name + '-' + v.name.replace(/^--/, ''), box = h('div', { class: 'pg-opt' });
+    var FB = ['#6366f1', '#ec4899', '#06b6d4'], cur = item.vars[v.name] || '';
+    var parts = cur ? cur.split(',').map(function (x) { return x.trim(); }) : [];
+    var hexes = parts.length && parts.every(function (x) { return /^#[0-9a-f]{6}$/i.test(x); }) ? parts : FB;
+    var txt = h('input', { type: 'text', class: 'input input-sm', id: id, placeholder: v.def, 'aria-describedby': id + '-d' });
+    var row = h('div', { class: 'flex items-center gap-2 flex-wrap' }), picks = [];
+    txt.value = cur;
+    hexes.forEach(function (hx, i) {
+      var p = h('input', { type: 'color', class: 'pg-swatch', 'aria-label': v.name + ' colour ' + (i + 1), value: hx });
+      p.addEventListener('input', function () {
+        txt.value = picks.map(function (q) { return q.value; }).join(', ');
+        setVar(item, v.name, txt.value);
+      });
+      picks.push(p); row.appendChild(p);
+    });
+    var reset = h('button', { type: 'button', class: 'btn btn-sm btn-outline', text: 'Theme colours' });
+    reset.addEventListener('click', function () {
+      txt.value = ''; setVar(item, v.name, '');
+      picks.forEach(function (q, i) { q.value = FB[i] || FB[0]; });
+    });
+    row.appendChild(reset);
+    txt.addEventListener('input', function () {
+      var val = txt.value.trim(), ps = val.split(',').map(function (x) { return x.trim(); });
+      setVar(item, v.name, val);
+      if (ps.length && ps.every(function (x) { return /^#[0-9a-f]{6}$/i.test(x); })) picks.forEach(function (q, i) { if (ps[i]) q.value = ps[i]; });
+    });
+    box.appendChild(h('label', { for: id }, [h('code', { text: v.name })]));
+    box.appendChild(row); box.appendChild(txt);
+    box.appendChild(h('span', { class: 'hint', id: id + '-d', text: 'Default: ' + v.def + '. ' + v.desc + ' Type colours separated by commas, or use the pickers.' }));
+    return box;
+  }
+  function varField(item, v) {
+    if (/colors$/.test(v.name)) return listField(item, v);
+    var id = 'pg-v-' + item.name + '-' + v.name.replace(/^--/, ''), box = h('div', { class: 'pg-opt' });
+    var txt = h('input', { type: 'text', class: 'input input-sm', id: id, placeholder: v.def, 'aria-describedby': id + '-d' });
+    var pick = null, row = h('div', { class: 'flex items-center gap-2' });
+    txt.value = item.vars[v.name] || '';
+    if (v.color) {
+      pick = h('input', { type: 'color', class: 'pg-swatch', 'aria-label': v.name + ' colour', value: /^#[0-9a-f]{6}$/i.test(txt.value) ? txt.value : '#6366f1' });
+      pick.addEventListener('input', function () { txt.value = pick.value; setVar(item, v.name, pick.value); });
+      row.appendChild(pick);
+    }
+    txt.addEventListener('input', function () {
+      setVar(item, v.name, txt.value.trim());
+      if (pick && /^#[0-9a-f]{6}$/i.test(txt.value.trim())) pick.value = txt.value.trim();
+    });
+    row.appendChild(txt);
+    box.appendChild(h('label', { for: id }, [h('code', { text: v.name })]));
+    box.appendChild(row);
+    box.appendChild(h('span', { class: 'hint', id: id + '-d', text: (v.def ? 'Default: ' + v.def + '. ' : 'Theme value. ') + v.desc }));
+    return box;
+  }
+  function setVar(item, name, val) {
+    if (val === '' || val == null) delete item.vars[name]; else item.vars[name] = val;
+    schedule();
   }
   function paintErrors() {
     Array.prototype.forEach.call(optsEl.querySelectorAll('[data-err-for]'), function (el) {
@@ -336,9 +425,9 @@
     $('pg-code-html').textContent = out.html;
     $('pg-code-head').textContent = headTags();
     var msgs = out.errors.concat(out.hints);
+    if (notice) { msgs.push(notice); notice = ''; }
     statusEl.textContent = msgs.join(' ');
     statusEl.className = 'pg-status' + (out.errors.length ? ' err' : '');
-    if (!out.errors.length && !out.hints.length) statusEl.textContent = '';
     try {
       if (window.Spark) Spark.destroy(stage);
       stage.innerHTML = out.html;
@@ -381,7 +470,11 @@
     }
   });
   $('pg-search').addEventListener('input', filterList);
-  $('pg-base').addEventListener('change', function () { state.base = this.value; render(); });
+  $('pg-base').addEventListener('change', function () {
+    state.base = this.value;
+    pruneIncompatible();
+    syncList(); buildOptions(); filterList(); render();
+  });
   $('pg-reduce').addEventListener('change', function () { state.reduce = this.checked; render(); });
   $('pg-replay').addEventListener('click', render);
   document.addEventListener('click', function (e) {
