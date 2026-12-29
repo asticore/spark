@@ -83,7 +83,8 @@ src/charts/chart-<type>.js  one chart type (+ .css, + .meta.js)
 - Name `chart-<type>`, selector `.spark-chart-<type>`, `lazy: true`, `defaults: { ...COMMON, ...own }`.
 - `init` returns `chart(el, opts, draw)`. `draw(ctx)` paints into `ctx.g` and returns marks
   `[{ x, y, label, value, series, node, index, hit?, xOnly?, group?, html? }]`. The toolkit turns marks into tooltips,
-  hover dimming, ←/→ keyboard focus, `spark:select` events and the screen-reader value list.
+  hover dimming, ←/→ keyboard focus, `spark:select` and `spark:hover` events and the screen-reader value list.
+  A `spark:highlight` event (detail: a label or series name, or `null`) lights those marks from outside.
 - Data: `data-spark-data` ("1,2,3", "1,2|3,4", JSON), `data-spark-labels`, `data-spark-names`, inline
   `<script type="application/json">`, or `data-spark-source="#table"` to read a Shine table. Live updates:
   `el.dispatchEvent(new CustomEvent('spark:data', { detail: { labels, series } }))`.

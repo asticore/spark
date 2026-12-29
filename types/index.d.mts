@@ -85,6 +85,9 @@ export interface SparkConfig {
 /** detail of `spark:select` on charts. */
 export interface SelectDetail { index: number; label: string; value: number | null; series?: string }
 
+/** detail of `spark:hover` on charts; null when the pointer or focus leaves. */
+export type HoverDetail = { label: string; series?: string; value: number | null } | null;
+
 declare global {
   interface Window { Spark?: SparkApi; SparkConfig?: SparkConfig }
 }
