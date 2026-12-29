@@ -58,6 +58,7 @@ jobs:
           dist/spark-diagrams.min.js dist/spark-diagrams.min.css
           dist/spark-viz.min.js dist/spark-viz.min.css
           dist/spark-ui.min.js dist/spark-ui.min.css
+          dist/spark-extras.min.js dist/spark-extras.min.css
           dist/spark.all.min.js dist/spark.all.min.css
         env:
           GH_TOKEN: ${{ github.token }}

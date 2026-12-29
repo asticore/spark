@@ -1,6 +1,6 @@
 # Changelog
 
-## Next
+## v0.10.0
 
 ### Docs and playground
 - **Playground:** lists only the effects that work on the chosen base element, with two new bases (Number, Image in a box). Every color an effect or chart has gets a picker, and its CSS variables can be set too.

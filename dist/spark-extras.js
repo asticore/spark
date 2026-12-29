@@ -1,4 +1,4 @@
-/*! Spark Extras v0.9.0 | MIT | https://github.com/asticore/spark */
+/*! Spark Extras v0.10.0 | MIT | https://github.com/asticore/spark */
 (() => {
   // spark-host:spark-core
   var phrase = (...a) => window.Spark.phrase(...a);

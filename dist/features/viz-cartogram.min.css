@@ -1,2 +1,2 @@
-/*! Spark viz-cartogram v0.9.0 | MIT | https://github.com/asticore/spark */
-/*! Spark viz-cartogram v0.9.0 | MIT | https://github.com/asticore/spark */@layer shine,spark;@layer spark{.spark-viz__bubble{stroke:var(--sh-surface, #fff);stroke-width:1.5}.spark-viz__tag{fill:var(--sh-text, #0f172a);font-size:11px;font-weight:600;pointer-events:none;paint-order:stroke;stroke:var(--sh-surface, #fff);stroke-width:3px;stroke-linejoin:round}}
+/*! Spark viz-cartogram v0.10.0 | MIT | https://github.com/asticore/spark */
+/*! Spark viz-cartogram v0.10.0 | MIT | https://github.com/asticore/spark */@layer shine,spark;@layer spark{.spark-viz__bubble{stroke:var(--sh-surface, #fff);stroke-width:1.5}.spark-viz__tag{fill:var(--sh-text, #0f172a);font-size:11px;font-weight:600;pointer-events:none;paint-order:stroke;stroke:var(--sh-surface, #fff);stroke-width:3px;stroke-linejoin:round}}
