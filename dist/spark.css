@@ -245,6 +245,15 @@ video + .spark-ascii__out { cursor: pointer; }
 .spark-cursor__dot.spark-cursor--blend { background: #fff; }
 .spark-cursor-hide, .spark-cursor-hide * { cursor: none !important; }
 
+/* deck: all cards share one grid cell, so the pile is as tall as its tallest card */
+.spark-deck--on { display: grid; padding-block-end: var(--spark-deck-pad, 0); isolation: isolate; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.spark-deck--on > * { grid-area: 1 / 1; min-width: 0; margin: 0; transition: translate .35s var(--spark-ease, ease-out), rotate .35s var(--spark-ease, ease-out), scale .35s var(--spark-ease, ease-out), opacity .35s; }
+.spark-deck--on.is-dragging { cursor: grabbing; }
+.spark-deck--on:focus-visible { outline: 2px solid var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))); outline-offset: 6px; }
+.spark-deck--on > .spark-deck__live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .spark-deck--on > * { transition: none; } }
+@media print { .spark-deck--on { display: block; } .spark-deck--on > * { translate: none !important; rotate: none !important; scale: none !important; opacity: 1 !important; margin-block-end: 1rem; } }
+
 /* dim — siblings fade while one child is hovered/focused. Keyed on .spark-dim-active (set by JS only when active).
    Children's own transitions are never touched: dim.js fades them with the Web Animations API. */
 .spark-dim-active > :not(.is-hovered):not(.spark-dim__preview) { opacity: var(--spark-dim-opacity, .35); filter: blur(var(--spark-dim-blur, 0px)) grayscale(var(--spark-dim-gray, 0)); }
@@ -309,8 +318,37 @@ video + .spark-ascii__out { cursor: pointer; }
 .spark-draw path, .spark-draw line, .spark-draw polyline, .spark-draw polygon, .spark-draw circle, .spark-draw ellipse, .spark-draw rect { stroke-linecap: round; stroke-linejoin: round; }
 @media print { .spark-draw [style*="stroke-dashoffset"], .spark-draw[style*="stroke-dashoffset"] { stroke-dashoffset: 0 !important; fill-opacity: 1 !important; } }
 
+/* edge: a blurred strip that fades in toward the edge */
+.spark-edge__blur { position: absolute; z-index: 1; pointer-events: none; border-radius: inherit; -webkit-backdrop-filter: blur(var(--spark-edge-blur, 8px)); backdrop-filter: blur(var(--spark-edge-blur, 8px)); -webkit-mask: linear-gradient(var(--_to), #0000, #000 70%); mask: linear-gradient(var(--_to), #0000, #000 70%); transition: opacity .25s; }
+.spark-edge__blur.is-clear { opacity: 0; }
+.spark-edge__blur--y-end { --_to: to bottom; inset: auto 0 0; height: var(--spark-edge, 64px); }
+.spark-edge__blur--y-start { --_to: to top; inset: 0 0 auto; height: var(--spark-edge, 64px); }
+.spark-edge__blur--x-end { --_to: to right; inset-block: 0; inset-inline: auto 0; width: var(--spark-edge, 64px); }
+.spark-edge__blur--x-start { --_to: to left; inset-block: 0; inset-inline: 0 auto; width: var(--spark-edge, 64px); }
+[dir="rtl"] .spark-edge__blur--x-end { --_to: to left; }
+[dir="rtl"] .spark-edge__blur--x-start { --_to: to right; }
+@media print { .spark-edge__blur { display: none; } }
+@media (forced-colors: active) { .spark-edge__blur { display: none; } }
+
+/* expand: the frame clips the zoomed picture */
+.spark-expand { overflow: hidden; }
+.spark-expand > :is(img, video, picture) { display: block; width: 100%; }
+@media print { .spark-expand { clip-path: none !important; } .spark-expand > * { scale: none !important; } }
+
 /* feed — nothing static to style; items animate height/opacity inline. Keep hidden items out of the layout. */
 .spark-feed > [hidden] { display: none; }
+
+/* flap: sizes follow the font size. --spark-flap-bg and --spark-flap-color set the look */
+.spark-flap__sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.spark-flap__board { display: inline-flex; flex-wrap: wrap; gap: .08em; direction: ltr; font-family: var(--sh-font-mono, ui-monospace, Menlo, Consolas, monospace); font-weight: 700; line-height: 1.5; letter-spacing: 0; vertical-align: middle; }
+.spark-flap__c { position: relative; flex: none; width: 1em; height: 1.5em; perspective: 5em; }
+@supports (width: round(1em, 1px)) { .spark-flap__board { gap: round(up, .08em, 1px); } .spark-flap__c { width: round(1em, 1px); height: round(1.5em, 2px); } }
+.spark-flap__c i { position: absolute; inset: 0 0 50%; overflow: hidden; text-align: center; font-style: normal; color: var(--spark-flap-color, #f8fafc); background: var(--spark-flap-bg, #1e293b); border-radius: .1em .1em 0 0; transform-origin: bottom; backface-visibility: hidden; }
+.spark-flap__c i::before { content: attr(data-c); display: block; height: 1.5em; white-space: pre; }
+.spark-flap__c i:nth-child(even) { inset: calc(50% + .5px) 0 0; border-radius: 0 0 .1em .1em; transform-origin: top; }
+.spark-flap__c i:nth-child(even)::before { margin-top: calc(-.75em - .5px); }
+@media print { .spark-flap__board { display: none; } .spark-flap__sr { position: static; width: auto; height: auto; margin: 0; clip-path: none; white-space: normal; } }
+@media (forced-colors: active) { .spark-flap__c { border: 1px solid; } }
 
 .spark-flip-on { display: grid; }
 .spark-flip-on > .spark-flip__front, .spark-flip-on > .spark-flip__back {
@@ -327,6 +365,20 @@ video + .spark-ascii__out { cursor: pointer; }
 .spark-flip-fade > .spark-flip__front, .spark-flip-fade > .spark-flip__back, .spark-flip-fade.is-flipped > .spark-flip__front, .spark-flip-fade.is-flipped > .spark-flip__back { transform: none; }
 .spark-flip-fade > .spark-flip__back, .spark-flip-fade.is-flipped > .spark-flip__front { opacity: 0; pointer-events: none; }
 .spark-flip-fade.is-flipped > .spark-flip__back { opacity: 1; pointer-events: auto; }
+
+/* glide: replaces the item's own "current" background or line, so there is only one highlight */
+.spark-glide--on { isolation: isolate; }
+.spark-glide__pill {
+  position: absolute; inset: 0 auto auto 0; z-index: -1; margin: 0; padding: 0; list-style: none; pointer-events: none; opacity: 0;
+  border-radius: var(--spark-glide-radius, var(--sh-btn-radius, var(--sh-radius, .5rem)));
+  background: var(--spark-glide, color-mix(in srgb, var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))) 16%, transparent));
+  transition: translate .35s var(--spark-ease, cubic-bezier(.22,1,.36,1)), width .35s var(--spark-ease, cubic-bezier(.22,1,.36,1)), height .35s var(--spark-ease, cubic-bezier(.22,1,.36,1)), opacity .2s;
+}
+.spark-glide__pill.is-shown { opacity: 1; }
+.spark-glide__pill--line { border-radius: 0; background: linear-gradient(var(--spark-glide, var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1)))) 0 0) bottom / 100% 2px no-repeat; }
+.spark-glide--on :is(a, button, [role="tab"]):is([aria-current], [aria-selected="true"], [aria-pressed="true"], .active, .is-active) { background-color: transparent !important; border-color: transparent !important; }
+@media (prefers-reduced-motion: reduce) { .spark-glide__pill { transition: none; } }
+@media (forced-colors: active) { .spark-glide__pill { border-bottom: 3px solid Highlight; } }
 
 /* glitch — layers only appear once JS adds .spark-glitch-on (never under reduced motion) */
 .spark-glitch-on::before, .spark-glitch-on::after {
@@ -364,6 +416,24 @@ video + .spark-ascii__out { cursor: pointer; }
 /* globe — canvas fills the host; give the host a size (aspect-ratio keeps it square by default) */
 .spark-globe { aspect-ratio: 1; }
 .spark-globe__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* grain: a small noise tile, blended so light and dark areas both keep their color */
+:where(.spark-grain) { position: relative; }
+.spark-grain::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: overlay; opacity: var(--spark-grain, .5);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / var(--spark-grain-size, 180px);
+}
+@media print { .spark-grain::after { display: none; } }
+@media (forced-colors: active) { .spark-grain::after { display: none; } }
+
+/* hold: the fill uses the text color, so it shows on any button */
+.spark-hold--on { overflow: hidden; isolation: isolate; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.spark-hold__fill { position: absolute; inset: 0; z-index: -1; margin: 0; pointer-events: none; background: var(--spark-hold-color, currentColor); opacity: .28; scale: 0 1; transform-origin: left; transition: scale .2s ease-out; }
+[dir="rtl"] .spark-hold__fill { transform-origin: right; }
+.is-holding > .spark-hold__fill { scale: 1 1; transition: scale var(--spark-hold, 1200ms) linear; }
+.is-done > .spark-hold__fill { scale: 1 1; transition: none; }
+.spark-hold__live { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (forced-colors: active) { .spark-hold__fill { forced-color-adjust: none; background: Highlight; opacity: .6; } }
 
 /* hscroll — layout only applies while JS has set spark-hscroll-on / spark-hscroll-native */
 .spark-hscroll-on > .spark-hscroll__pin { position: sticky; overflow: hidden; }
@@ -442,6 +512,14 @@ video + .spark-ascii__out { cursor: pointer; }
 .spark-lightbox__count { position: absolute; inset-block-start: .75rem; inset-inline-start: .75rem; padding: .125rem .5rem; border-radius: 99px; font-size: .8125rem; background: color-mix(in oklab, var(--sh-surface, #fff) 80%, transparent); }
 .spark-lightbox__count:empty { display: none; }
 
+/* linked: dotted line = there is something to see; the lit word gets a tint */
+.spark-linked [data-spark-link] { cursor: pointer; border-bottom: 2px dotted var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))); border-radius: 2px 2px 0 0; transition: background-color .2s; }
+.spark-linked [data-spark-link].is-linked { background-color: color-mix(in srgb, var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))) 22%, transparent); border-bottom-style: solid; }
+.spark-linked [data-spark-link]:focus-visible { outline: 2px solid var(--spark-color, var(--sh-tone, var(--sh-primary, #6366f1))); outline-offset: 2px; }
+.spark-linked [data-spark-key] { transition: opacity .2s; }
+.spark-linked.is-linking [data-spark-key]:not(.is-linked) { opacity: .3; }
+@media (forced-colors: active) { .spark-linked [data-spark-link].is-linked { outline: 2px solid Highlight; } }
+
 .spark-lyrics { overflow-y: auto; max-height: var(--spark-lyrics-height, 16rem); overscroll-behavior: contain;
   -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
 .spark-lyrics__list { list-style: none; margin: 0; padding: 4rem 0; display: flex; flex-direction: column; gap: .4rem; text-align: center; }
@@ -462,10 +540,21 @@ span.spark-lyrics__btn { cursor: default; }
   transition: translate .3s cubic-bezier(.22, 1, .36, 1);
 }
 
+/* mark: the drawing sits behind the words (strike: in front). --spark-mark sets the color */
+.spark-mark--on { position: relative; z-index: 0; background: none; color: inherit; text-decoration: none; }
+.spark-mark__svg { position: absolute; inset: 0 auto auto 0; z-index: -1; width: 1px; height: 1px; overflow: visible; pointer-events: none; fill: none; stroke: var(--spark-mark, var(--spark-color, var(--sh-tone, var(--sh-accent, #db2777)))); stroke-linecap: round; }
+.spark-mark--highlight { stroke: var(--spark-mark, color-mix(in srgb, #facc15 45%, transparent)); stroke-linecap: butt; }
+.spark-mark--strike { z-index: 1; }
+.spark-mark__svg path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset var(--spark-mark-duration, 700ms) ease-out, opacity 1ms; }
+.is-drawn > .spark-mark__svg path { stroke-dashoffset: 0; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .spark-mark__svg path { transition: none; } }
+@media print { .spark-mark__svg path { stroke-dashoffset: 0; opacity: 1; transition: none; } }
+@media (forced-colors: active) { .spark-mark__svg { stroke: Highlight; } .spark-mark--highlight { stroke-width: 2px; } }
+
 /* marquee — track holds N identical groups, animated by one group width */
 .spark-marquee--on { display: flex; direction: ltr; overflow: hidden; }
 .spark-marquee__track { display: flex; flex: none; width: max-content; animation: spark-marquee 20s linear infinite; will-change: transform; }
-.spark-marquee__group { display: flex; flex: none; align-items: center; gap: var(--spark-gap, 32px); padding-right: var(--spark-gap, 32px); }
+.spark-marquee__group { display: flex; flex: none; align-items: center; gap: var(--spark-gap, 32px); padding-right: var(--spark-gap, 32px); transform: skewX(var(--spark-lean, 0deg)); }
 .spark-marquee--pause:hover .spark-marquee__track,
 .spark-marquee--pause:focus-within .spark-marquee__track,
 .spark-marquee.is-paused .spark-marquee__track { animation-play-state: paused; }
@@ -639,12 +728,33 @@ span.spark-lyrics__btn { cursor: default; }
 .spark-reveal-pending[data-spark-anim="wipe-right"] { --spark-wipe: inset(0 100% 0 0); }
 .spark-reveal-pending[data-spark-anim^="wipe"] { transition: none; }
 .spark-reveal-pending[data-spark-anim^="wipe"].is-in { animation: spark-wipe var(--spark-duration) var(--spark-ease) var(--spark-delay, 0ms) backwards; }
+/* pictures: masks that open. --spark-w goes from 0 (nothing) to 1 (all); a browser without @property shows the picture at once */
+@property --spark-w { syntax: "<number>"; inherits: false; initial-value: 1; }
+.spark-reveal-pending:is([data-spark-anim="blinds"], [data-spark-anim="dots"], [data-spark-anim="slant"], [data-spark-anim="iris"]) { transition: none; }
+.spark-reveal-pending.is-in:is([data-spark-anim="blinds"], [data-spark-anim="dots"], [data-spark-anim="slant"], [data-spark-anim="iris"]) {
+  -webkit-mask: var(--spark-open); mask: var(--spark-open);
+  animation: spark-open calc(var(--spark-duration) * 1.7) cubic-bezier(.5,0,.2,1) var(--spark-delay, 0ms) backwards;
+}
+.spark-reveal-pending[data-spark-anim="blinds"] { --spark-open: repeating-linear-gradient(90deg, #000 0 calc(var(--spark-w) * 12.6%), #0000 0 12.5%); }
+.spark-reveal-pending[data-spark-anim="dots"] { --spark-open: radial-gradient(circle, #000 calc(var(--spark-w) * 101%), #0000 calc(var(--spark-w) * 101% + 1px)) 0 0 / 28px 28px; }
+.spark-reveal-pending[data-spark-anim="slant"] { --spark-open: linear-gradient(115deg, #000 calc(var(--spark-w) * 130% - 30%), #0000 calc(var(--spark-w) * 130%)); }
+.spark-reveal-pending[data-spark-anim="iris"] { --spark-open: radial-gradient(circle, #000 calc(var(--spark-w) * 101%), #0000 calc(var(--spark-w) * 101% + 1px)); }
+@keyframes spark-open { from { --spark-w: 0; } to { --spark-w: 1; } }
 @keyframes spark-wipe { from { clip-path: var(--spark-wipe); } to { clip-path: inset(0); } }
 .spark-reveal-pending[data-spark-anim="rise"] { transform: translateY(calc(var(--spark-distance) * 1.5)) rotate(2deg); transform-origin: left bottom; }
 .spark-reveal-pending[data-spark-anim="scale-down"] { transform: scale(1.12); }
 .spark-reveal-pending.is-in { opacity: 1; transform: none; filter: none; }
 /* reduced motion: JS never adds .spark-reveal-pending, so content just shows */
-@media print { .spark-reveal-pending { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; animation: none !important; } }
+@media print { .spark-reveal-pending { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; animation: none !important; -webkit-mask: none !important; mask: none !important; } }
+
+/* ring: each letter is a full-height strip turned around the center */
+.spark-ring--on { position: relative; display: inline-grid; place-items: center; width: var(--spark-ring, 160px); height: var(--spark-ring, 160px); border-radius: 50%; }
+.spark-ring__text { position: absolute; inset: 0; font-weight: 700; line-height: 1.2; pointer-events: none; animation: spark-ring 24s linear infinite paused; }
+.spark-ring__text > span { position: absolute; inset: 0 auto 0 50%; width: 2em; margin-left: -1em; text-align: center; white-space: pre; }
+.is-turning > .spark-ring__text { animation-play-state: running; }
+.spark-ring--pause:is(:hover, :focus-within, :focus-visible) > .spark-ring__text { animation-play-state: paused; }
+.spark-ring__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes spark-ring { to { rotate: 360deg; } }
 
 /* ripple */
 .spark-ripple__clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
@@ -661,6 +771,15 @@ span.spark-lyrics__btn { cursor: default; }
 /* scramble */
 .spark-scramble__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .spark-scramble__v { display: inline-block; white-space: pre-wrap; }
+
+/* scratch: foil on top of the content, button on top of the foil */
+.spark-scratch--on { overflow: hidden; min-block-size: 7rem; }
+.spark-scratch__foil { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; transition: opacity .5s; }
+.is-open > .spark-scratch__foil { opacity: 0; pointer-events: none; }
+.spark-scratch__btn { position: absolute; inset-block-end: .5rem; inset-inline: 0; margin-inline: auto; width: fit-content; min-height: 2rem; padding: .25rem .9rem; border: 0; border-radius: 99px; background: #1e293b; color: #fff; font: 600 .8125rem/1.2 var(--sh-font-sans, system-ui, sans-serif); cursor: pointer; }
+.spark-scratch__btn[hidden] { display: none; }
+.spark-scratch__btn:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+@media print { .spark-scratch__foil, .spark-scratch__btn { display: none; } }
 
 /* scrollspy — minimal default highlight; Shine nav styles can override */
 .spark-scrollspy a { transition: color .2s, background-color .2s, box-shadow .2s; }
@@ -819,6 +938,28 @@ svg.spark-shape { fill: var(--spark-color, var(--sh-tone, var(--sh-primary, #636
   .spark-sticky-anim { transition: none; }
 }
 
+/* story: stage on top on phones, beside the steps from 768px. Without JS the steps are plain text under the chart */
+.spark-story__stage { background: var(--spark-story-bg, var(--sh-bg, Canvas)); }
+.spark-story--on > .spark-story__stage { position: sticky; top: var(--spark-story-top, 0px); z-index: 1; padding-block: 1rem; }
+.spark-story--on > .spark-story__steps > * { min-block-size: var(--spark-story-step, 55vh); padding-block: 1.5rem; opacity: .65; transition: opacity .3s; }
+.spark-story--on > .spark-story__steps > .is-active { opacity: 1; }
+.spark-story__stage--many { display: grid; }
+.spark-story__stage--many > * { grid-area: 1 / 1; min-width: 0; opacity: 0; transition: opacity .5s; }
+.spark-story__stage--many > .is-active { opacity: 1; }
+@media (min-width: 768px) {
+  .spark-story--on { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2.5rem; align-items: start; }
+  .spark-story--on > .spark-story__stage { top: max(var(--spark-story-top, 0px), 18vh); }
+  .spark-story--on > .spark-story__steps { padding-block: 12vh 20vh; }
+}
+@media (prefers-reduced-motion: reduce) { .spark-story__steps > *, .spark-story__stage > * { transition: none !important; } }
+@media print {
+  .spark-story--on { display: block; }
+  .spark-story--on > .spark-story__stage { position: static; }
+  .spark-story--on > .spark-story__steps { padding: 0; }
+  .spark-story--on > .spark-story__steps > * { min-block-size: 0; opacity: 1; }
+  .spark-story__stage--many { display: block; } .spark-story__stage--many > * { opacity: 1; }
+}
+
 /* textfill — pieces dim until filled (--f 0..1 set per piece by JS) */
 .spark-textfill__w { display: inline-block; white-space: nowrap; }
 .spark-textfill__p {
@@ -827,6 +968,14 @@ svg.spark-shape { fill: var(--spark-color, var(--sh-tone, var(--sh-primary, #636
 }
 .spark-textfill__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 @media print { .spark-textfill__p { --f: 1 !important; } }
+
+/* theme: icon shows the theme you are in; while switching, the old page stays still under the new one */
+.spark-theme__icon { display: block; width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.spark-theme__icon path { transition: opacity .3s, rotate .5s, scale .5s; transform-origin: center; }
+.spark-theme__moon, .is-dark > .spark-theme__icon > .spark-theme__sun { opacity: 0; rotate: -60deg; scale: .5; }
+.is-dark > .spark-theme__icon > .spark-theme__moon { opacity: 1; rotate: 0deg; scale: 1; }
+.spark-theme-on::view-transition-old(root), .spark-theme-on::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+@media (prefers-reduced-motion: reduce) { .spark-theme__icon path { transition: none; } }
 
 /* tilt — only active while JS has added .is-tilt-active (pointer inside + short settle); idle elements keep their own transforms/transitions */
 .spark-tilt.is-tilt-active {
@@ -841,6 +990,14 @@ svg.spark-shape { fill: var(--spark-color, var(--sh-tone, var(--sh-primary, #636
   background: radial-gradient(circle at var(--spark-gx, 50%) var(--spark-gy, 50%), rgba(255,255,255,.35), transparent 60%);
 }
 .spark-tilt.is-tilting > .spark-tilt__glare { opacity: 1; }
+/* foil: colored bands between the card's background and its content, so text stays readable */
+.spark-tilt--foil { isolation: isolate; }
+.spark-tilt__foil {
+  position: absolute; inset: 0; z-index: -1; margin: 0; border-radius: inherit; pointer-events: none; opacity: var(--spark-foil, .38);
+  background: radial-gradient(circle at var(--spark-gx, 30%) var(--spark-gy, 30%), rgb(255 255 255 / .7), transparent 45%),
+    repeating-linear-gradient(115deg, #d946ef 0, #22d3ee 14%, #facc15 28%, #4ade80 42%, #d946ef 56%) var(--spark-gx, 30%) var(--spark-gy, 30%) / 260% 260%;
+}
+@media print { .spark-tilt__foil { display: none; } }
 
 /* toast — motion + stacking only; look comes from Shine .toast / .btn-close */
 .spark-toast { display: none; }

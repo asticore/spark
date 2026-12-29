@@ -1,0 +1,4 @@
+/* expand: the frame clips the zoomed picture */
+.spark-expand { overflow: hidden; }
+.spark-expand > :is(img, video, picture) { display: block; width: 100%; }
+@media print { .spark-expand { clip-path: none !important; } .spark-expand > * { scale: none !important; } }

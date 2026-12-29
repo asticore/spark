@@ -469,6 +469,15 @@ export function chart(el, o, draw) {
 
   const name = () => o.title || el.getAttribute('aria-label') || (el.querySelector('h1,h2,h3,h4,h5,h6,figcaption') || {}).textContent || phrase('Chart');
 
+  // Another part of the page points at a label or series: el.dispatchEvent(new CustomEvent('spark:highlight', { detail: 'Email' })), null = stop.
+  let lit = null;
+  const light = () => {
+    if (lit === null) return;
+    const has = m => m.label === lit || m.series === lit, any = marks.some(has);
+    marks.forEach(m => { if (m.node) { m.node.classList.toggle('is-dim', any && !has(m)); m.node.classList.toggle('is-active', any && has(m)); } });
+  };
+  const tell = d => el.dispatchEvent(new CustomEvent('spark:hover', { bubbles: true, detail: d }));
+
   function render(again) {
     endTween();
     if (again !== 2) head = tail = 0;
@@ -494,6 +503,7 @@ export function chart(el, o, draw) {
       sr.innerHTML = marks.slice(0, 200).map(m => `<li>${esc(m.label)}${m.series ? ' (' + esc(m.series) + ')' : ''}: ${esc(m.valueText ?? fmt(m.value))}${m.note ? '. ' + esc(m.note) : ''}</li>`).join('') + goals + (marks.length > 200 ? `<li>${esc(phrase('{0} more values not listed', marks.length - 200))}</li>` : '');
       svg.setAttribute('tabindex', marks.length ? '0' : '-1');
     }
+    light();
   }
 
   function renderLegend() {
@@ -531,6 +541,7 @@ export function chart(el, o, draw) {
     if (marks.length <= 1000) marks.forEach((k, j) => k.node && k.node.classList.toggle('is-dim', j !== i && !rel.has(j) && (m.group == null || k.group !== m.group)));
     if (m.node) m.node.classList.add('is-active');
     if (draw.onShow) draw.onShow(m);
+    tell({ label: m.label, series: m.series, value: m.value });
     if (!o.tooltip) return;
     tip.innerHTML = m.html || `<strong>${esc(m.label)}</strong>${m.series ? `<span>${esc(m.series)}</span>` : ''}<b>${esc(m.valueText ?? fmt(m.value))}</b>`;
     if (m.note) tip.innerHTML += `<em>${esc(m.note)}</em>`;
@@ -543,10 +554,12 @@ export function chart(el, o, draw) {
     tip.style.top = (above ? y - tip.offsetHeight - 10 : y + 14) + 'px';
   }
   function hide() {
+    if (active >= 0) tell(null);
     active = -1;
     tip.hidden = true;
     marks.forEach(k => k.node && k.node.classList.remove('is-dim', 'is-active'));
     if (draw.onShow) draw.onShow(null);
+    light();
   }
   const nearest = (px, py) => {
     let best = -1, bd = Infinity;
@@ -639,6 +652,7 @@ export function chart(el, o, draw) {
   }
 
   offs.push(on(el, 'spark:redraw', () => render(true)));
+  offs.push(on(el, 'spark:highlight', e => { lit = e.detail == null ? null : String(e.detail); hide(); }));
 
   /* data updates: el.dispatchEvent(new CustomEvent('spark:data', { detail: { labels, series } })) */
   offs.push(on(el, 'spark:data', e => {

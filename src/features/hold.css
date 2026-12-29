@@ -1,0 +1,8 @@
+/* hold: the fill uses the text color, so it shows on any button */
+.spark-hold--on { overflow: hidden; isolation: isolate; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.spark-hold__fill { position: absolute; inset: 0; z-index: -1; margin: 0; pointer-events: none; background: var(--spark-hold-color, currentColor); opacity: .28; scale: 0 1; transform-origin: left; transition: scale .2s ease-out; }
+[dir="rtl"] .spark-hold__fill { transform-origin: right; }
+.is-holding > .spark-hold__fill { scale: 1 1; transition: scale var(--spark-hold, 1200ms) linear; }
+.is-done > .spark-hold__fill { scale: 1 1; transition: none; }
+.spark-hold__live { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (forced-colors: active) { .spark-hold__fill { forced-color-adjust: none; background: Highlight; opacity: .6; } }

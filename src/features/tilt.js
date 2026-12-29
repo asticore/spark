@@ -6,11 +6,20 @@ import { relative } from './_dom.js';
 export default {
   name: 'tilt',
   selector: '.spark-tilt',
-  defaults: { max: 10, perspective: 900, scale: 1.02, glare: false, reset: true, gyro: false },
+  defaults: { max: 10, perspective: 900, scale: 1.02, glare: false, reset: true, gyro: false, foil: false },
   init(el, o) {
+    let foil = null;
+    if (o.foil) { // stays on touch screens and with reduced motion, as a still sheen
+      foil = document.createElement('span');
+      foil.className = 'spark-tilt__foil';
+      foil.setAttribute('aria-hidden', 'true');
+      el.classList.add('spark-tilt--foil');
+      el.prepend(foil);
+    }
+    const unfoil = () => { if (foil) { foil.remove(); el.classList.remove('spark-tilt--foil'); } };
     const fine = finePointer(), gy = o.gyro && !fine && 'DeviceOrientationEvent' in window;
-    if (!(fine || gy) || !motionOK()) return;
     const unpin = relative(el);
+    if (!(fine || gy) || !motionOK()) return () => { unfoil(); unpin(); };
     el.style.setProperty('--spark-persp', o.perspective + 'px');
     el.style.setProperty('--spark-tscale', o.scale);
     let g = null;
@@ -34,7 +43,7 @@ export default {
       el.style.setProperty('--spark-ry', ((x - .5) * 2 * o.max).toFixed(2) + 'deg');
       el.style.setProperty('--spark-rx', ((.5 - y) * 2 * o.max).toFixed(2) + 'deg');
       el.classList.add('is-tilting');
-      if (g) { g.style.setProperty('--spark-gx', x * 100 + '%'); g.style.setProperty('--spark-gy', y * 100 + '%'); }
+      [g, foil].forEach(l => { if (l) { l.style.setProperty('--spark-gx', x * 100 + '%'); l.style.setProperty('--spark-gy', y * 100 + '%'); } });
     });
     const reset = () => {
       move.cancel();
@@ -59,6 +68,7 @@ export default {
         else if (ang === 270 || ang === -90) [b, gm] = [gm, -b];
         else if (ang === 180 || ang === -180) [b, gm] = [-b, -gm];
         el.classList.add('is-tilt-active', 'is-tilting');
+        if (foil) foil.style.setProperty('--spark-gx', 50 + k(gm) * 50 + '%');
         el.style.setProperty('--spark-ry', (k(gm) * o.max).toFixed(2) + 'deg');
         el.style.setProperty('--spark-rx', (-k((b || 0) - (ang % 180 ? 0 : 45)) * o.max).toFixed(2) + 'deg');
       });
@@ -73,7 +83,7 @@ export default {
       ['--spark-rx', '--spark-ry', '--spark-persp', '--spark-tscale'].forEach(v => el.style.removeProperty(v));
       clearTimeout(settle); el.style.willChange = '';
       el.classList.remove('is-tilting', 'is-tilt-active');
-      unpin();
+      unpin(); unfoil();
       g && g.remove();
     };
   },
