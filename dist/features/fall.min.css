@@ -1,2 +1,2 @@
-/*! Spark fall v0.9.0 | MIT | https://github.com/asticore/spark */
-/*! Spark fall v0.9.0 | MIT | https://github.com/asticore/spark */@layer shine,spark;@layer spark{.spark-fall--on{position:relative;display:block;overflow:hidden}.spark-fall--on>*{white-space:nowrap}.spark-fall--on:not(.is-dropped)>*{visibility:hidden}@media print{.spark-fall--on{height:auto!important}.spark-fall--on>*{position:static!important;visibility:visible!important;display:inline-block;margin:2px!important}}}
+/*! Spark fall v0.10.0 | MIT | https://github.com/asticore/spark */
+/*! Spark fall v0.10.0 | MIT | https://github.com/asticore/spark */@layer shine,spark;@layer spark{.spark-fall--on{position:relative;display:block;overflow:hidden}.spark-fall--on>*{white-space:nowrap}.spark-fall--on:not(.is-dropped)>*{visibility:hidden}@media print{.spark-fall--on{height:auto!important}.spark-fall--on>*{position:static!important;visibility:visible!important;display:inline-block;margin:2px!important}}}

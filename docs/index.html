@@ -15,6 +15,8 @@
 .code-edit:focus{outline:2px solid var(--sh-primary);outline-offset:-2px}
 .demo{position:relative;min-block-size:8rem}
 .hero{position:relative;overflow:hidden}
+.data-format{overflow-wrap:anywhere}
+.demo .spark-preloader--on{position:absolute;z-index:1}
 @media (min-width:1024px){.sticky-lg{position:sticky;top:5rem;align-self:start}.scroll-lg{max-block-size:calc(100vh - 7rem);overflow:auto}}
 .feature{scroll-margin-top:5rem}
 </style>
@@ -104,14 +106,14 @@ document.addEventListener('spark:ready', ({ detail: E }) => {
 <main id="main">
 <section id="top" class="hero section spark-particles" data-spark-count="60" data-spark-links="true" data-spark-opacity="0.5" aria-labelledby="h-hero">
   <div class="container mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-    <div class="lg:col-span-7 stack gap-6">
+    <div class="lg:col-span-6 stack gap-6">
       <p class="cluster gap-2">
         <span class="badge badge-solid">effects 83.7 KB gzip</span>
         <span class="badge tone-accent">charts add-on 46.9 KB</span>
         <span class="badge tone-success">core 3.4 KB</span>
         <span class="badge tone-neutral">MIT · 0 dependencies</span>
       </p>
-      <h1 id="h-hero" class="text-5xl md:text-6xl font-extrabold tracking-tight m-0"><span class="text-gradient">Spark</span><span class="sr-only"> JavaScript effects</span></h1>
+      <h1 id="h-hero" class="text-5xl font-extrabold tracking-tight m-0"><span class="text-gradient">Spark</span><span class="sr-only"> JavaScript effects</span></h1>
       <p class="lead m-0 max-w-xl">Effects that need JavaScript — <span class="spark-typed" data-spark-words="particles|parallax|tilt|magnetic buttons|rotating borders|shape dividers|carousels|popups">particles</span> — applied with classes, tuned with <code>data-spark-*</code>.</p>
       <p class="text-muted m-0 max-w-xl">Built as the partner of <a href="https://asticore.github.io/shine/docs/">Shine CSS</a>: Shine handles styling with zero JS, Spark adds behaviour and reads Shine's tokens, so <code>tone-*</code> classes and <code>--sh-primary</code> recolour every effect. Only the features found on the page start; heavy ones wait until they scroll into view.</p>
       <div class="cluster gap-3">
@@ -119,12 +121,12 @@ document.addEventListener('spark:ready', ({ detail: E }) => {
         <a class="btn btn-lg btn-outline spark-border-spin" href="#features">Browse 160 features</a>
       </div>
     </div>
-    <div class="lg:col-span-5">
+    <div class="lg:col-span-6">
       <div class="card spark-tilt spark-spotlight" data-spark-glare="true">
         <div class="card-body stack">
           <p class="label m-0">Drop it in your &lt;head&gt;</p>
           <div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="install-code" tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/shine@v1.0.0/dist/shine.min.css&quot;&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark.auto.min.js&quot; defer&gt;&lt;/script&gt;</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#install-code">Copy</button></div>
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/spark.auto.min.js&quot; defer&gt;&lt;/script&gt;</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#install-code">Copy</button></div>
           <p class="text-sm text-muted m-0">Then add classes: <code>spark-reveal</code>, <code>spark-particles</code>, <code>spark-tilt</code>…</p>
         </div>
       </div>
@@ -137,35 +139,35 @@ document.addEventListener('spark:ready', ({ detail: E }) => {
     <header class="stack gap-2 max-w-3xl"><p class="label m-0 text-primary">Quick start</p><h2 id="h-start" class="text-3xl md:text-4xl font-bold tracking-tight m-0">Four ways in</h2></header>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div class="card"><div class="card-body stack"><h3 class="card-title m-0">1 · Auto-loader <span class="badge tone-success">easiest</span></h3><p class="text-sm m-0">One tag. It looks for <code>spark-*</code> classes and fetches only those features' small files; charts, diagrams and visualisations add one shared chart toolkit file the first time one appears. Add <code>class="spark-confetti"</code> to a button and the confetti file loads by itself. With <code>&lt;html data-spark-observe&gt;</code> it also loads files for elements added later.</p><div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="q-cdn" tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/shine@v1.0.0/dist/shine.min.css&quot;&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark.auto.min.js&quot; defer&gt;&lt;/script&gt;</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#q-cdn">Copy</button></div></div></div>
-      <div class="card"><div class="card-body stack"><h3 class="card-title m-0">2 · Pick files yourself</h3><p class="text-sm m-0">The core plus one tag per feature, from <code>dist/features/</code>. Tag order doesn't matter.</p><div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="q-pick" tabindex="0"><code>&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark.core.min.js&quot; defer&gt;&lt;/script&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark.core.min.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/spark.auto.min.js&quot; defer&gt;&lt;/script&gt;</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#q-cdn">Copy</button></div></div></div>
+      <div class="card"><div class="card-body stack"><h3 class="card-title m-0">2 · Pick files yourself</h3><p class="text-sm m-0">The core plus one tag per feature, from <code>dist/features/</code>. Tag order doesn't matter.</p><div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="q-pick" tabindex="0"><code>&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/spark.core.min.js&quot; defer&gt;&lt;/script&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/spark.core.min.css&quot;&gt;
 &lt;!-- then one tag per feature you use --&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/features/confetti.min.js&quot; defer&gt;&lt;/script&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/features/particles.min.js&quot; defer&gt;&lt;/script&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/features/particles.min.css&quot;&gt;</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#q-pick">Copy</button></div></div></div>
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/features/confetti.min.js&quot; defer&gt;&lt;/script&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/features/particles.min.js&quot; defer&gt;&lt;/script&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/features/particles.min.css&quot;&gt;</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#q-pick">Copy</button></div></div></div>
       <div class="card"><div class="card-body stack"><h3 class="card-title m-0">3 · Everything bundled</h3><p class="text-sm m-0">All effects in one file, plus optional add-ons. Best when a site uses many features on every page.</p><div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="q-bundle" tabindex="0"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/shine@v1.0.0/dist/shine.min.css&quot;&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark.min.css&quot;&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark.min.js&quot; defer&gt;&lt;/script&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/spark.min.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/spark.min.js&quot; defer&gt;&lt;/script&gt;
 
 &lt;!-- optional: charts &amp; funnels add-on --&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark-charts.min.css&quot;&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark-charts.min.js&quot; defer&gt;&lt;/script&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/spark-charts.min.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/spark-charts.min.js&quot; defer&gt;&lt;/script&gt;
 
 &lt;!-- optional: diagrams add-on (tree, flow, sequence, cycle, fishbone) --&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark-diagrams.min.css&quot;&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark-diagrams.min.js&quot; defer&gt;&lt;/script&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/spark-diagrams.min.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/spark-diagrams.min.js&quot; defer&gt;&lt;/script&gt;
 
 &lt;!-- optional: visualisations add-on (network, map, chord, hexbin, contour, …) --&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark-viz.min.css&quot;&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark-viz.min.js&quot; defer&gt;&lt;/script&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/spark-viz.min.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/spark-viz.min.js&quot; defer&gt;&lt;/script&gt;
 
 &lt;!-- optional: UI widgets add-on (table, rating, combobox, upload, calendar, steps, timeline, tour, lottie) --&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark-ui.min.css&quot;&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark-ui.min.js&quot; defer&gt;&lt;/script&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/spark-ui.min.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/spark-ui.min.js&quot; defer&gt;&lt;/script&gt;
 &lt;!-- optional: extras add-on (loading screen, panels, cover flow, menu, fireworks and more) --&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark-extras.min.css&quot;&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.9.0/dist/spark-extras.min.js&quot; defer&gt;&lt;/script&gt;</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#q-bundle">Copy</button></div></div></div>
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/spark-extras.min.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/asticore/spark@v0.10.0/dist/spark-extras.min.js&quot; defer&gt;&lt;/script&gt;</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#q-bundle">Copy</button></div></div></div>
       <div class="card"><div class="card-body stack"><h3 class="card-title m-0">4 · npm / bundlers</h3><p class="text-sm m-0">Import the bundle, or only the features you use from the ES sources. <strong>Not on npm yet:</strong> until then use the CDN, or <code>npm i github:asticore/spark</code>.</p><div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="q-esm" tabindex="0"><code>npm i @asticore/spark shine-css
 
 import 'shine-css';
@@ -220,169 +222,169 @@ init();</code></pre><button class="btn btn-outline btn-sm flex-none self-start s
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
       <fieldset class="card lg:col-span-2"><legend class="sr-only">Features</legend><div class="card-body">
         <div class="cluster gap-2 mb-3"><button class="btn btn-sm btn-outline" type="button" id="pick-all">All</button><button class="btn btn-sm btn-outline" type="button" id="pick-none">None</button></div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2" id="picker"><label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="animate" data-kind="effect" data-size="3155" checked> Animations <span class="text-muted ml-auto">3.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="fall" data-kind="effect" data-size="990" checked> Falling tags <span class="text-muted ml-auto">1.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="nudge" data-kind="effect" data-size="1111" checked> Nudge <span class="text-muted ml-auto">1.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="reel" data-kind="effect" data-size="2696" checked> Scene reel <span class="text-muted ml-auto">2.6 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="ascii" data-kind="effect" data-size="2503" checked> ASCII art <span class="text-muted ml-auto">2.4 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="distort" data-kind="effect" data-size="837" checked> Distort <span class="text-muted ml-auto">0.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="grain" data-kind="effect" data-size="471" checked> Film grain <span class="text-muted ml-auto">0.5 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="flip" data-kind="effect" data-size="923" checked> Flip card <span class="text-muted ml-auto">0.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="kenburns" data-kind="effect" data-size="1015" checked> Ken Burns <span class="text-muted ml-auto">1.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="pixelate" data-kind="effect" data-size="1120" checked> Pixelate <span class="text-muted ml-auto">1.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="popout" data-kind="effect" data-size="1098" checked> Poster pop-out <span class="text-muted ml-auto">1.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="edge" data-kind="effect" data-size="881" checked> Soft blurred edge <span class="text-muted ml-auto">0.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="mask" data-kind="effect" data-size="1047" checked> Spotlight mask <span class="text-muted ml-auto">1.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="panels" data-kind="effect" data-size="824" checked> Widening panels <span class="text-muted ml-auto">0.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="totop" data-kind="effect" data-size="567" checked> Back to top <span class="text-muted ml-auto">0.6 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="bgshift" data-kind="effect" data-size="438" checked> Background shift <span class="text-muted ml-auto">0.4 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chapter" data-kind="effect" data-size="1519" checked> Chapter indicator <span class="text-muted ml-auto">1.5 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="timeline" data-kind="effect" data-size="1867" checked> Content timeline <span class="text-muted ml-auto">1.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="counter" data-kind="effect" data-size="877" checked> Counter <span class="text-muted ml-auto">0.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="expand" data-kind="effect" data-size="461" checked> Expand on scroll <span class="text-muted ml-auto">0.5 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="hscroll" data-kind="effect" data-size="1178" checked> Horizontal scroll <span class="text-muted ml-auto">1.2 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="marquee" data-kind="effect" data-size="1170" checked> Marquee <span class="text-muted ml-auto">1.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="path" data-kind="effect" data-size="1598" checked> Motion path <span class="text-muted ml-auto">1.6 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="odometer" data-kind="effect" data-size="1064" checked> Odometer <span class="text-muted ml-auto">1.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="parallax" data-kind="effect" data-size="677" checked> Parallax <span class="text-muted ml-auto">0.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="reveal" data-kind="effect" data-size="2051" checked> Reveal on scroll <span class="text-muted ml-auto">2.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="lean" data-kind="effect" data-size="245" checked> Scroll lean <span class="text-muted ml-auto">0.2 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="progress" data-kind="effect" data-size="656" checked> Scroll progress <span class="text-muted ml-auto">0.6 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="scrub" data-kind="effect" data-size="967" checked> Scroll scrub <span class="text-muted ml-auto">0.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="sequence" data-kind="effect" data-size="1519" checked> Scroll sequence <span class="text-muted ml-auto">1.5 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="story" data-kind="effect" data-size="1243" checked> Scroll story <span class="text-muted ml-auto">1.2 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="scrollspy" data-kind="effect" data-size="795" checked> Scrollspy <span class="text-muted ml-auto">0.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="stack" data-kind="effect" data-size="425" checked> Stacking cards <span class="text-muted ml-auto">0.4 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="sticky" data-kind="effect" data-size="711" checked> Sticky header <span class="text-muted ml-auto">0.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="draw" data-kind="effect" data-size="830" checked> SVG draw <span class="text-muted ml-auto">0.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="ring" data-kind="effect" data-size="1091" checked> Circle text <span class="text-muted ml-auto">1.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="glitch" data-kind="effect" data-size="703" checked> Glitch text <span class="text-muted ml-auto">0.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="mark" data-kind="effect" data-size="1631" checked> Hand-drawn marks <span class="text-muted ml-auto">1.6 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="kinetic" data-kind="effect" data-size="1447" checked> Kinetic bumper <span class="text-muted ml-auto">1.4 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="morph" data-kind="effect" data-size="951" checked> Morphing text <span class="text-muted ml-auto">0.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="proximity" data-kind="effect" data-size="1318" checked> Proximity <span class="text-muted ml-auto">1.3 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="sparkles" data-kind="effect" data-size="907" checked> Sparkles <span class="text-muted ml-auto">0.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="split" data-kind="effect" data-size="1040" checked> Split text <span class="text-muted ml-auto">1.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="flap" data-kind="effect" data-size="1649" checked> Split-flap board <span class="text-muted ml-auto">1.6 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="textfill" data-kind="effect" data-size="1002" checked> Text fill <span class="text-muted ml-auto">1.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="scramble" data-kind="effect" data-size="889" checked> Text scramble <span class="text-muted ml-auto">0.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="typed" data-kind="effect" data-size="1012" checked> Typed text <span class="text-muted ml-auto">1.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="border" data-kind="effect" data-size="1581" checked> Animated border <span class="text-muted ml-auto">1.5 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="confetti" data-kind="effect" data-size="1333" checked> Confetti <span class="text-muted ml-auto">1.3 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="fireworks" data-kind="effect" data-size="954" checked> Fireworks <span class="text-muted ml-auto">0.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="fly" data-kind="effect" data-size="771" checked> Fly to cart <span class="text-muted ml-auto">0.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="hold" data-kind="effect" data-size="1189" checked> Hold to confirm <span class="text-muted ml-auto">1.2 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="status" data-kind="effect" data-size="1176" checked> Loading button <span class="text-muted ml-auto">1.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="ambient" data-kind="effect" data-size="2821" checked> Ambient backgrounds <span class="text-muted ml-auto">2.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="aurora" data-kind="effect" data-size="796" checked> Aurora background <span class="text-muted ml-auto">0.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="globe" data-kind="effect" data-size="1287" checked> Dot globe <span class="text-muted ml-auto">1.3 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="beams" data-kind="effect" data-size="748" checked> Light beams <span class="text-muted ml-auto">0.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="particles" data-kind="effect" data-size="1861" checked> Particles <span class="text-muted ml-auto">1.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="trail" data-kind="effect" data-size="1687" checked> Cursor trail <span class="text-muted ml-auto">1.6 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="cursor" data-kind="effect" data-size="1092" checked> Custom cursor <span class="text-muted ml-auto">1.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="dim" data-kind="effect" data-size="1377" checked> Dim siblings <span class="text-muted ml-auto">1.3 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="direction" data-kind="effect" data-size="964" checked> Direction-aware hover <span class="text-muted ml-auto">0.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="draggable" data-kind="effect" data-size="1933" checked> Draggable <span class="text-muted ml-auto">1.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="magnetic" data-kind="effect" data-size="598" checked> Magnetic <span class="text-muted ml-auto">0.6 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="mouse" data-kind="effect" data-size="886" checked> Mouse parallax <span class="text-muted ml-auto">0.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="ripple" data-kind="effect" data-size="774" checked> Ripple <span class="text-muted ml-auto">0.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="spotlight" data-kind="effect" data-size="755" checked> Spotlight <span class="text-muted ml-auto">0.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="tilt" data-kind="effect" data-size="1412" checked> Tilt <span class="text-muted ml-auto">1.4 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="beam" data-kind="effect" data-size="1457" checked> Beam connectors <span class="text-muted ml-auto">1.4 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="linked" data-kind="effect" data-size="987" checked> Linked words <span class="text-muted ml-auto">1.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="divider" data-kind="effect" data-size="4166" checked> Shape dividers <span class="text-muted ml-auto">4.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="shape" data-kind="effect" data-size="2062" checked> Shape morph <span class="text-muted ml-auto">2.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="feed" data-kind="effect" data-size="831" checked> Animated feed <span class="text-muted ml-auto">0.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="audio" data-kind="effect" data-size="2408" checked> Audio visualizer <span class="text-muted ml-auto">2.4 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="compare" data-kind="effect" data-size="1349" checked> Before / after compare <span class="text-muted ml-auto">1.3 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="deck" data-kind="effect" data-size="1715" checked> Card pile <span class="text-muted ml-auto">1.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="carousel" data-kind="effect" data-size="1911" checked> Carousel controls <span class="text-muted ml-auto">1.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="copy" data-kind="effect" data-size="621" checked> Copy to clipboard <span class="text-muted ml-auto">0.6 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="coverflow" data-kind="effect" data-size="1176" checked> Cover flow carousel <span class="text-muted ml-auto">1.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="drag" data-kind="effect" data-size="757" checked> Drag to scroll <span class="text-muted ml-auto">0.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="glide" data-kind="effect" data-size="1277" checked> Gliding highlight <span class="text-muted ml-auto">1.2 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="tour" data-kind="effect" data-size="2716" checked> Guided tour <span class="text-muted ml-auto">2.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="zoom" data-kind="effect" data-size="878" checked> Image zoom lens <span class="text-muted ml-auto">0.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="layout" data-kind="effect" data-size="2151" checked> Layout animation (FLIP) <span class="text-muted ml-auto">2.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="lazyimg" data-kind="effect" data-size="582" checked> Lazy images <span class="text-muted ml-auto">0.6 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="lightbox" data-kind="effect" data-size="1733" checked> Lightbox <span class="text-muted ml-auto">1.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="lyrics" data-kind="effect" data-size="2100" checked> Lyrics &amp; captions <span class="text-muted ml-auto">2.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="popup" data-kind="effect" data-size="750" checked> Popup triggers <span class="text-muted ml-auto">0.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="pricing" data-kind="effect" data-size="1698" checked> Pricing toggle <span class="text-muted ml-auto">1.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="schedule" data-kind="effect" data-size="781" checked> Schedule visibility <span class="text-muted ml-auto">0.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="scratch" data-kind="effect" data-size="1618" checked> Scratch card <span class="text-muted ml-auto">1.6 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="shimmer" data-kind="effect" data-size="1143" checked> Shimmer / skeleton <span class="text-muted ml-auto">1.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="media" data-kind="effect" data-size="926" checked> Smart video <span class="text-muted ml-auto">0.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="collapse" data-kind="effect" data-size="742" checked> Smooth collapse <span class="text-muted ml-auto">0.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="sortable" data-kind="effect" data-size="3156" checked> Sortable lists <span class="text-muted ml-auto">3.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="spinner" data-kind="effect" data-size="1212" checked> Spinners <span class="text-muted ml-auto">1.2 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="toast" data-kind="effect" data-size="1492" checked> Toast <span class="text-muted ml-auto">1.5 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="calendar" data-kind="effect" data-size="4080" checked> Calendar &amp; date picker <span class="text-muted ml-auto">4.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="table" data-kind="effect" data-size="4916" checked> Data table <span class="text-muted ml-auto">4.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="upload" data-kind="effect" data-size="3404" checked> File upload box <span class="text-muted ml-auto">3.3 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="combobox" data-kind="effect" data-size="4145" checked> Searchable dropdown <span class="text-muted ml-auto">4.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="rating" data-kind="effect" data-size="1817" checked> Star rating <span class="text-muted ml-auto">1.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="steps" data-kind="effect" data-size="2715" checked> Stepper (multi-step) <span class="text-muted ml-auto">2.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="lottie" data-kind="effect" data-size="1184" checked> Lottie player <span class="text-muted ml-auto">1.2 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="menu" data-kind="effect" data-size="1214" checked> Full-screen menu <span class="text-muted ml-auto">1.2 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="preloader" data-kind="effect" data-size="939" checked> Intro loading screen <span class="text-muted ml-auto">0.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="transition" data-kind="effect" data-size="1496" checked> Page transitions <span class="text-muted ml-auto">1.5 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="pause" data-kind="effect" data-size="631" checked> Pause button <span class="text-muted ml-auto">0.6 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="theme" data-kind="effect" data-size="1251" checked> Theme switch <span class="text-muted ml-auto">1.2 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="countdown" data-kind="effect" data-size="1228" checked> Countdown <span class="text-muted ml-auto">1.2 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-bar" data-kind="chart" data-size="4332" checked> Bar chart <span class="text-muted ml-auto">4.2 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-box" data-kind="chart" data-size="3837" checked> Box plot <span class="text-muted ml-auto">3.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-bullet" data-kind="chart" data-size="3827" checked> Bullet chart <span class="text-muted ml-auto">3.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-candle" data-kind="chart" data-size="3736" checked> Candlestick chart <span class="text-muted ml-auto">3.6 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-combo" data-kind="chart" data-size="4305" checked> Combo chart <span class="text-muted ml-auto">4.2 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-download" data-kind="chart" data-size="5817" checked> Download as image <span class="text-muted ml-auto">5.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-flow" data-kind="chart" data-size="3929" checked> Flow chart <span class="text-muted ml-auto">3.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-funnel" data-kind="chart" data-size="5084" checked> Funnel chart <span class="text-muted ml-auto">5.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-gauge" data-kind="chart" data-size="3826" checked> Gauge &amp; ring <span class="text-muted ml-auto">3.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-heatmap" data-kind="chart" data-size="3772" checked> Heatmap <span class="text-muted ml-auto">3.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-histogram" data-kind="chart" data-size="3177" checked> Histogram <span class="text-muted ml-auto">3.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-line" data-kind="chart" data-size="4231" checked> Line chart <span class="text-muted ml-auto">4.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-pie" data-kind="chart" data-size="4135" checked> Pie &amp; donut chart <span class="text-muted ml-auto">4.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-polar" data-kind="chart" data-size="3252" checked> Polar area chart <span class="text-muted ml-auto">3.2 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-progress" data-kind="chart" data-size="3063" checked> Progress bars <span class="text-muted ml-auto">3.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-radar" data-kind="chart" data-size="3474" checked> Radar chart <span class="text-muted ml-auto">3.4 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-scatter" data-kind="chart" data-size="4015" checked> Scatter chart <span class="text-muted ml-auto">3.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-spark" data-kind="chart" data-size="3425" checked> Sparkline <span class="text-muted ml-auto">3.3 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-sunburst" data-kind="chart" data-size="4357" checked> Sunburst chart <span class="text-muted ml-auto">4.3 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-notes" data-kind="chart" data-size="3857" checked> Target lines and notes <span class="text-muted ml-auto">3.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-timeline" data-kind="chart" data-size="4271" checked> Timeline / Gantt chart <span class="text-muted ml-auto">4.2 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-treemap" data-kind="chart" data-size="3419" checked> Treemap chart <span class="text-muted ml-auto">3.3 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-waterfall" data-kind="chart" data-size="3257" checked> Waterfall chart <span class="text-muted ml-auto">3.2 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-cycle" data-kind="chart" data-size="3871" checked> Cycle diagram <span class="text-muted ml-auto">3.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-fishbone" data-kind="chart" data-size="4224" checked> Fishbone diagram <span class="text-muted ml-auto">4.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-flow" data-kind="chart" data-size="9851" checked> Flow diagram <span class="text-muted ml-auto">9.6 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-kanban" data-kind="chart" data-size="5824" checked> Kanban board <span class="text-muted ml-auto">5.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-pyramid" data-kind="chart" data-size="3593" checked> Pyramid <span class="text-muted ml-auto">3.5 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-quadrant" data-kind="chart" data-size="4142" checked> Quadrant matrix <span class="text-muted ml-auto">4.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-sequence" data-kind="chart" data-size="8305" checked> Sequence diagram <span class="text-muted ml-auto">8.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-blueprint" data-kind="chart" data-size="4565" checked> Service blueprint <span class="text-muted ml-auto">4.5 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-storymap" data-kind="chart" data-size="3687" checked> Story map <span class="text-muted ml-auto">3.6 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-tree" data-kind="chart" data-size="6401" checked> Tree diagram <span class="text-muted ml-auto">6.3 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-venn" data-kind="chart" data-size="5067" checked> Venn diagram <span class="text-muted ml-auto">4.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-wardley" data-kind="chart" data-size="4888" checked> Wardley map <span class="text-muted ml-auto">4.8 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-arc" data-kind="chart" data-size="3830" checked> Arc diagram <span class="text-muted ml-auto">3.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-rank" data-kind="chart" data-size="4082" checked> Bump and slope <span class="text-muted ml-auto">4.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-chord" data-kind="chart" data-size="3742" checked> Chord diagram <span class="text-muted ml-auto">3.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-pack" data-kind="chart" data-size="4973" checked> Circle packing <span class="text-muted ml-auto">4.9 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-contour" data-kind="chart" data-size="4222" checked> Contour density <span class="text-muted ml-auto">4.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-distribution" data-kind="chart" data-size="4761" checked> Distribution <span class="text-muted ml-auto">4.6 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-cartogram" data-kind="chart" data-size="3608" checked> Dorling cartogram <span class="text-muted ml-auto">3.5 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-bundle" data-kind="chart" data-size="4128" checked> Edge bundling <span class="text-muted ml-auto">4.0 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-hexbin" data-kind="chart" data-size="3374" checked> Hexbin <span class="text-muted ml-auto">3.3 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-map" data-kind="chart" data-size="5790" checked> Map <span class="text-muted ml-auto">5.7 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-marimekko" data-kind="chart" data-size="3146" checked> Marimekko <span class="text-muted ml-auto">3.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-network" data-kind="chart" data-size="5522" checked> Network graph <span class="text-muted ml-auto">5.4 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-parallel" data-kind="chart" data-size="4177" checked> Parallel coordinates <span class="text-muted ml-auto">4.1 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-voronoi" data-kind="chart" data-size="3516" checked> Voronoi <span class="text-muted ml-auto">3.4 KB</span></label>
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-wordcloud" data-kind="chart" data-size="3738" checked> Word cloud <span class="text-muted ml-auto">3.7 KB</span></label></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2" id="picker"><label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="animate" data-kind="effect" data-dir="features" data-size="3154" checked> Animations <span class="text-muted ml-auto">3.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="fall" data-kind="effect" data-dir="extras" data-size="990" checked> Falling tags <span class="text-muted ml-auto">1.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="nudge" data-kind="effect" data-dir="features" data-size="1110" checked> Nudge <span class="text-muted ml-auto">1.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="reel" data-kind="effect" data-dir="features" data-size="2695" checked> Scene reel <span class="text-muted ml-auto">2.6 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="ascii" data-kind="effect" data-dir="features" data-size="2502" checked> ASCII art <span class="text-muted ml-auto">2.4 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="distort" data-kind="effect" data-dir="features" data-size="837" checked> Distort <span class="text-muted ml-auto">0.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="grain" data-kind="effect" data-dir="features" data-size="471" checked> Film grain <span class="text-muted ml-auto">0.5 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="flip" data-kind="effect" data-dir="features" data-size="922" checked> Flip card <span class="text-muted ml-auto">0.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="kenburns" data-kind="effect" data-dir="features" data-size="1014" checked> Ken Burns <span class="text-muted ml-auto">1.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="pixelate" data-kind="effect" data-dir="features" data-size="1120" checked> Pixelate <span class="text-muted ml-auto">1.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="popout" data-kind="effect" data-dir="features" data-size="1098" checked> Poster pop-out <span class="text-muted ml-auto">1.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="edge" data-kind="effect" data-dir="features" data-size="880" checked> Soft blurred edge <span class="text-muted ml-auto">0.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="mask" data-kind="effect" data-dir="features" data-size="1047" checked> Spotlight mask <span class="text-muted ml-auto">1.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="panels" data-kind="effect" data-dir="extras" data-size="824" checked> Widening panels <span class="text-muted ml-auto">0.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="totop" data-kind="effect" data-dir="features" data-size="567" checked> Back to top <span class="text-muted ml-auto">0.6 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="bgshift" data-kind="effect" data-dir="extras" data-size="437" checked> Background shift <span class="text-muted ml-auto">0.4 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chapter" data-kind="effect" data-dir="features" data-size="1518" checked> Chapter indicator <span class="text-muted ml-auto">1.5 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="timeline" data-kind="effect" data-dir="ui" data-size="1867" checked> Content timeline <span class="text-muted ml-auto">1.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="counter" data-kind="effect" data-dir="features" data-size="876" checked> Counter <span class="text-muted ml-auto">0.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="expand" data-kind="effect" data-dir="features" data-size="461" checked> Expand on scroll <span class="text-muted ml-auto">0.5 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="hscroll" data-kind="effect" data-dir="features" data-size="1178" checked> Horizontal scroll <span class="text-muted ml-auto">1.2 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="marquee" data-kind="effect" data-dir="features" data-size="1170" checked> Marquee <span class="text-muted ml-auto">1.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="path" data-kind="effect" data-dir="features" data-size="1598" checked> Motion path <span class="text-muted ml-auto">1.6 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="odometer" data-kind="effect" data-dir="features" data-size="1063" checked> Odometer <span class="text-muted ml-auto">1.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="parallax" data-kind="effect" data-dir="features" data-size="676" checked> Parallax <span class="text-muted ml-auto">0.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="reveal" data-kind="effect" data-dir="features" data-size="2050" checked> Reveal on scroll <span class="text-muted ml-auto">2.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="lean" data-kind="effect" data-dir="extras" data-size="245" checked> Scroll lean <span class="text-muted ml-auto">0.2 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="progress" data-kind="effect" data-dir="features" data-size="655" checked> Scroll progress <span class="text-muted ml-auto">0.6 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="scrub" data-kind="effect" data-dir="features" data-size="967" checked> Scroll scrub <span class="text-muted ml-auto">0.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="sequence" data-kind="effect" data-dir="features" data-size="1519" checked> Scroll sequence <span class="text-muted ml-auto">1.5 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="story" data-kind="effect" data-dir="features" data-size="1243" checked> Scroll story <span class="text-muted ml-auto">1.2 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="scrollspy" data-kind="effect" data-dir="features" data-size="794" checked> Scrollspy <span class="text-muted ml-auto">0.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="stack" data-kind="effect" data-dir="features" data-size="424" checked> Stacking cards <span class="text-muted ml-auto">0.4 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="sticky" data-kind="effect" data-dir="features" data-size="711" checked> Sticky header <span class="text-muted ml-auto">0.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="draw" data-kind="effect" data-dir="features" data-size="829" checked> SVG draw <span class="text-muted ml-auto">0.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="ring" data-kind="effect" data-dir="features" data-size="1090" checked> Circle text <span class="text-muted ml-auto">1.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="glitch" data-kind="effect" data-dir="features" data-size="702" checked> Glitch text <span class="text-muted ml-auto">0.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="mark" data-kind="effect" data-dir="features" data-size="1630" checked> Hand-drawn marks <span class="text-muted ml-auto">1.6 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="kinetic" data-kind="effect" data-dir="features" data-size="1447" checked> Kinetic bumper <span class="text-muted ml-auto">1.4 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="morph" data-kind="effect" data-dir="features" data-size="950" checked> Morphing text <span class="text-muted ml-auto">0.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="proximity" data-kind="effect" data-dir="features" data-size="1317" checked> Proximity <span class="text-muted ml-auto">1.3 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="sparkles" data-kind="effect" data-dir="features" data-size="907" checked> Sparkles <span class="text-muted ml-auto">0.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="split" data-kind="effect" data-dir="features" data-size="1040" checked> Split text <span class="text-muted ml-auto">1.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="flap" data-kind="effect" data-dir="features" data-size="1649" checked> Split-flap board <span class="text-muted ml-auto">1.6 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="textfill" data-kind="effect" data-dir="features" data-size="1001" checked> Text fill <span class="text-muted ml-auto">1.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="scramble" data-kind="effect" data-dir="features" data-size="888" checked> Text scramble <span class="text-muted ml-auto">0.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="typed" data-kind="effect" data-dir="features" data-size="1012" checked> Typed text <span class="text-muted ml-auto">1.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="border" data-kind="effect" data-dir="features" data-size="1581" checked> Animated border <span class="text-muted ml-auto">1.5 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="confetti" data-kind="effect" data-dir="features" data-size="1332" checked> Confetti <span class="text-muted ml-auto">1.3 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="fireworks" data-kind="effect" data-dir="extras" data-size="953" checked> Fireworks <span class="text-muted ml-auto">0.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="fly" data-kind="effect" data-dir="extras" data-size="771" checked> Fly to cart <span class="text-muted ml-auto">0.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="hold" data-kind="effect" data-dir="features" data-size="1189" checked> Hold to confirm <span class="text-muted ml-auto">1.2 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="status" data-kind="effect" data-dir="extras" data-size="1176" checked> Loading button <span class="text-muted ml-auto">1.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="ambient" data-kind="effect" data-dir="features" data-size="2821" checked> Ambient backgrounds <span class="text-muted ml-auto">2.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="aurora" data-kind="effect" data-dir="extras" data-size="796" checked> Aurora background <span class="text-muted ml-auto">0.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="globe" data-kind="effect" data-dir="features" data-size="1285" checked> Dot globe <span class="text-muted ml-auto">1.3 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="beams" data-kind="effect" data-dir="extras" data-size="747" checked> Light beams <span class="text-muted ml-auto">0.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="particles" data-kind="effect" data-dir="features" data-size="1860" checked> Particles <span class="text-muted ml-auto">1.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="trail" data-kind="effect" data-dir="features" data-size="1686" checked> Cursor trail <span class="text-muted ml-auto">1.6 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="cursor" data-kind="effect" data-dir="features" data-size="1092" checked> Custom cursor <span class="text-muted ml-auto">1.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="dim" data-kind="effect" data-dir="features" data-size="1377" checked> Dim siblings <span class="text-muted ml-auto">1.3 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="direction" data-kind="effect" data-dir="features" data-size="963" checked> Direction-aware hover <span class="text-muted ml-auto">0.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="draggable" data-kind="effect" data-dir="features" data-size="1932" checked> Draggable <span class="text-muted ml-auto">1.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="magnetic" data-kind="effect" data-dir="features" data-size="598" checked> Magnetic <span class="text-muted ml-auto">0.6 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="mouse" data-kind="effect" data-dir="features" data-size="886" checked> Mouse parallax <span class="text-muted ml-auto">0.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="ripple" data-kind="effect" data-dir="features" data-size="773" checked> Ripple <span class="text-muted ml-auto">0.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="spotlight" data-kind="effect" data-dir="features" data-size="755" checked> Spotlight <span class="text-muted ml-auto">0.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="tilt" data-kind="effect" data-dir="features" data-size="1411" checked> Tilt <span class="text-muted ml-auto">1.4 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="beam" data-kind="effect" data-dir="features" data-size="1457" checked> Beam connectors <span class="text-muted ml-auto">1.4 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="linked" data-kind="effect" data-dir="features" data-size="987" checked> Linked words <span class="text-muted ml-auto">1.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="divider" data-kind="effect" data-dir="features" data-size="4165" checked> Shape dividers <span class="text-muted ml-auto">4.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="shape" data-kind="effect" data-dir="features" data-size="2062" checked> Shape morph <span class="text-muted ml-auto">2.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="feed" data-kind="effect" data-dir="features" data-size="831" checked> Animated feed <span class="text-muted ml-auto">0.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="audio" data-kind="effect" data-dir="features" data-size="2407" checked> Audio visualizer <span class="text-muted ml-auto">2.4 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="compare" data-kind="effect" data-dir="features" data-size="1348" checked> Before / after compare <span class="text-muted ml-auto">1.3 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="deck" data-kind="effect" data-dir="features" data-size="1715" checked> Card pile <span class="text-muted ml-auto">1.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="carousel" data-kind="effect" data-dir="features" data-size="1911" checked> Carousel controls <span class="text-muted ml-auto">1.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="copy" data-kind="effect" data-dir="features" data-size="620" checked> Copy to clipboard <span class="text-muted ml-auto">0.6 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="coverflow" data-kind="effect" data-dir="extras" data-size="1175" checked> Cover flow carousel <span class="text-muted ml-auto">1.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="drag" data-kind="effect" data-dir="features" data-size="757" checked> Drag to scroll <span class="text-muted ml-auto">0.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="glide" data-kind="effect" data-dir="features" data-size="1276" checked> Gliding highlight <span class="text-muted ml-auto">1.2 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="tour" data-kind="effect" data-dir="ui" data-size="2715" checked> Guided tour <span class="text-muted ml-auto">2.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="zoom" data-kind="effect" data-dir="features" data-size="877" checked> Image zoom lens <span class="text-muted ml-auto">0.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="layout" data-kind="effect" data-dir="features" data-size="2150" checked> Layout animation (FLIP) <span class="text-muted ml-auto">2.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="lazyimg" data-kind="effect" data-dir="features" data-size="581" checked> Lazy images <span class="text-muted ml-auto">0.6 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="lightbox" data-kind="effect" data-dir="features" data-size="1733" checked> Lightbox <span class="text-muted ml-auto">1.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="lyrics" data-kind="effect" data-dir="features" data-size="2100" checked> Lyrics &amp; captions <span class="text-muted ml-auto">2.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="popup" data-kind="effect" data-dir="features" data-size="750" checked> Popup triggers <span class="text-muted ml-auto">0.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="pricing" data-kind="effect" data-dir="features" data-size="1697" checked> Pricing toggle <span class="text-muted ml-auto">1.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="schedule" data-kind="effect" data-dir="features" data-size="781" checked> Schedule visibility <span class="text-muted ml-auto">0.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="scratch" data-kind="effect" data-dir="features" data-size="1618" checked> Scratch card <span class="text-muted ml-auto">1.6 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="shimmer" data-kind="effect" data-dir="features" data-size="1143" checked> Shimmer / skeleton <span class="text-muted ml-auto">1.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="media" data-kind="effect" data-dir="features" data-size="925" checked> Smart video <span class="text-muted ml-auto">0.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="collapse" data-kind="effect" data-dir="features" data-size="741" checked> Smooth collapse <span class="text-muted ml-auto">0.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="sortable" data-kind="effect" data-dir="features" data-size="3156" checked> Sortable lists <span class="text-muted ml-auto">3.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="spinner" data-kind="effect" data-dir="features" data-size="1211" checked> Spinners <span class="text-muted ml-auto">1.2 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="toast" data-kind="effect" data-dir="features" data-size="1491" checked> Toast <span class="text-muted ml-auto">1.5 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="calendar" data-kind="effect" data-dir="ui" data-size="4080" checked> Calendar &amp; date picker <span class="text-muted ml-auto">4.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="table" data-kind="effect" data-dir="ui" data-size="4915" checked> Data table <span class="text-muted ml-auto">4.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="upload" data-kind="effect" data-dir="ui" data-size="3403" checked> File upload box <span class="text-muted ml-auto">3.3 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="combobox" data-kind="effect" data-dir="ui" data-size="4145" checked> Searchable dropdown <span class="text-muted ml-auto">4.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="rating" data-kind="effect" data-dir="ui" data-size="1817" checked> Star rating <span class="text-muted ml-auto">1.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="steps" data-kind="effect" data-dir="ui" data-size="2714" checked> Stepper (multi-step) <span class="text-muted ml-auto">2.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="lottie" data-kind="effect" data-dir="ui" data-size="1183" checked> Lottie player <span class="text-muted ml-auto">1.2 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="menu" data-kind="effect" data-dir="extras" data-size="1213" checked> Full-screen menu <span class="text-muted ml-auto">1.2 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="preloader" data-kind="effect" data-dir="extras" data-size="939" checked> Intro loading screen <span class="text-muted ml-auto">0.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="transition" data-kind="effect" data-dir="features" data-size="1495" checked> Page transitions <span class="text-muted ml-auto">1.5 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="pause" data-kind="effect" data-dir="features" data-size="630" checked> Pause button <span class="text-muted ml-auto">0.6 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="theme" data-kind="effect" data-dir="features" data-size="1251" checked> Theme switch <span class="text-muted ml-auto">1.2 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="countdown" data-kind="effect" data-dir="features" data-size="1227" checked> Countdown <span class="text-muted ml-auto">1.2 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-bar" data-kind="chart" data-dir="charts" data-size="4332" checked> Bar chart <span class="text-muted ml-auto">4.2 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-box" data-kind="chart" data-dir="charts" data-size="3837" checked> Box plot <span class="text-muted ml-auto">3.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-bullet" data-kind="chart" data-dir="charts" data-size="3827" checked> Bullet chart <span class="text-muted ml-auto">3.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-candle" data-kind="chart" data-dir="charts" data-size="3736" checked> Candlestick chart <span class="text-muted ml-auto">3.6 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-combo" data-kind="chart" data-dir="charts" data-size="4305" checked> Combo chart <span class="text-muted ml-auto">4.2 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-download" data-kind="chart" data-dir="charts" data-size="5817" checked> Download as image <span class="text-muted ml-auto">5.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-flow" data-kind="chart" data-dir="charts" data-size="3929" checked> Flow chart <span class="text-muted ml-auto">3.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-funnel" data-kind="chart" data-dir="charts" data-size="5084" checked> Funnel chart <span class="text-muted ml-auto">5.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-gauge" data-kind="chart" data-dir="charts" data-size="3826" checked> Gauge &amp; ring <span class="text-muted ml-auto">3.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-heatmap" data-kind="chart" data-dir="charts" data-size="3772" checked> Heatmap <span class="text-muted ml-auto">3.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-histogram" data-kind="chart" data-dir="charts" data-size="3177" checked> Histogram <span class="text-muted ml-auto">3.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-line" data-kind="chart" data-dir="charts" data-size="4231" checked> Line chart <span class="text-muted ml-auto">4.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-pie" data-kind="chart" data-dir="charts" data-size="4135" checked> Pie &amp; donut chart <span class="text-muted ml-auto">4.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-polar" data-kind="chart" data-dir="charts" data-size="3252" checked> Polar area chart <span class="text-muted ml-auto">3.2 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-progress" data-kind="chart" data-dir="charts" data-size="3063" checked> Progress bars <span class="text-muted ml-auto">3.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-radar" data-kind="chart" data-dir="charts" data-size="3474" checked> Radar chart <span class="text-muted ml-auto">3.4 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-scatter" data-kind="chart" data-dir="charts" data-size="4015" checked> Scatter chart <span class="text-muted ml-auto">3.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-spark" data-kind="chart" data-dir="charts" data-size="3425" checked> Sparkline <span class="text-muted ml-auto">3.3 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-sunburst" data-kind="chart" data-dir="charts" data-size="4357" checked> Sunburst chart <span class="text-muted ml-auto">4.3 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-notes" data-kind="chart" data-dir="charts" data-size="3857" checked> Target lines and notes <span class="text-muted ml-auto">3.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-timeline" data-kind="chart" data-dir="charts" data-size="4271" checked> Timeline / Gantt chart <span class="text-muted ml-auto">4.2 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-treemap" data-kind="chart" data-dir="charts" data-size="3419" checked> Treemap chart <span class="text-muted ml-auto">3.3 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-waterfall" data-kind="chart" data-dir="charts" data-size="3257" checked> Waterfall chart <span class="text-muted ml-auto">3.2 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-cycle" data-kind="chart" data-dir="charts" data-size="3871" checked> Cycle diagram <span class="text-muted ml-auto">3.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-fishbone" data-kind="chart" data-dir="charts" data-size="4224" checked> Fishbone diagram <span class="text-muted ml-auto">4.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-flow" data-kind="chart" data-dir="charts" data-size="9851" checked> Flow diagram <span class="text-muted ml-auto">9.6 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-kanban" data-kind="chart" data-dir="charts" data-size="5824" checked> Kanban board <span class="text-muted ml-auto">5.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-pyramid" data-kind="chart" data-dir="charts" data-size="3593" checked> Pyramid <span class="text-muted ml-auto">3.5 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-quadrant" data-kind="chart" data-dir="charts" data-size="4142" checked> Quadrant matrix <span class="text-muted ml-auto">4.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-sequence" data-kind="chart" data-dir="charts" data-size="8305" checked> Sequence diagram <span class="text-muted ml-auto">8.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-blueprint" data-kind="chart" data-dir="charts" data-size="4565" checked> Service blueprint <span class="text-muted ml-auto">4.5 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-storymap" data-kind="chart" data-dir="charts" data-size="3687" checked> Story map <span class="text-muted ml-auto">3.6 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-tree" data-kind="chart" data-dir="charts" data-size="6401" checked> Tree diagram <span class="text-muted ml-auto">6.3 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="chart-venn" data-kind="chart" data-dir="charts" data-size="5067" checked> Venn diagram <span class="text-muted ml-auto">4.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="diagram-wardley" data-kind="chart" data-dir="charts" data-size="4888" checked> Wardley map <span class="text-muted ml-auto">4.8 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-arc" data-kind="chart" data-dir="charts" data-size="3830" checked> Arc diagram <span class="text-muted ml-auto">3.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-rank" data-kind="chart" data-dir="charts" data-size="4082" checked> Bump and slope <span class="text-muted ml-auto">4.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-chord" data-kind="chart" data-dir="charts" data-size="3742" checked> Chord diagram <span class="text-muted ml-auto">3.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-pack" data-kind="chart" data-dir="charts" data-size="4973" checked> Circle packing <span class="text-muted ml-auto">4.9 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-contour" data-kind="chart" data-dir="charts" data-size="4222" checked> Contour density <span class="text-muted ml-auto">4.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-distribution" data-kind="chart" data-dir="charts" data-size="4761" checked> Distribution <span class="text-muted ml-auto">4.6 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-cartogram" data-kind="chart" data-dir="charts" data-size="3608" checked> Dorling cartogram <span class="text-muted ml-auto">3.5 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-bundle" data-kind="chart" data-dir="charts" data-size="4128" checked> Edge bundling <span class="text-muted ml-auto">4.0 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-hexbin" data-kind="chart" data-dir="charts" data-size="3374" checked> Hexbin <span class="text-muted ml-auto">3.3 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-map" data-kind="chart" data-dir="charts" data-size="5790" checked> Map <span class="text-muted ml-auto">5.7 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-marimekko" data-kind="chart" data-dir="charts" data-size="3146" checked> Marimekko <span class="text-muted ml-auto">3.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-network" data-kind="chart" data-dir="charts" data-size="5522" checked> Network graph <span class="text-muted ml-auto">5.4 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-parallel" data-kind="chart" data-dir="charts" data-size="4177" checked> Parallel coordinates <span class="text-muted ml-auto">4.1 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-voronoi" data-kind="chart" data-dir="charts" data-size="3516" checked> Voronoi <span class="text-muted ml-auto">3.4 KB</span></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="viz-wordcloud" data-kind="chart" data-dir="charts" data-size="3738" checked> Word cloud <span class="text-muted ml-auto">3.7 KB</span></label></div>
       </div></fieldset>
       <div class="card"><div class="card-body stack">
-        <p class="m-0">Estimated: <strong id="pick-size" data-core="3490" data-chartlib="8532">130.7 KB</strong> gzip</p>
+        <p class="m-0">Estimated: <strong id="pick-size" data-core="3491" data-chartlib="8532">130.7 KB</strong> gzip</p>
         <div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="pick-cmd" tabindex="0"><code>node build.js</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#pick-cmd">Copy</button></div>
         <div class="flex items-stretch gap-2"><pre class="flex-1 min-w-0 m-0 bg-surface-2 border rounded-lg p-3 text-sm overflow-x-auto" id="pick-esm" tabindex="0"><code>import { define, init } from '@asticore/spark/core';</code></pre><button class="btn btn-outline btn-sm flex-none self-start spark-copy" type="button" data-spark-target="#pick-esm">Copy</button></div>
       </div></div>
@@ -820,7 +822,7 @@ document.addEventListener('spark:ready', ({ detail: E }) =&gt; {
     <div class="cluster gap-2"><h3 id="h-ascii" class="text-2xl font-bold m-0">ASCII art</h3>
       <span class="badge tone-neutral"><code>ascii</code></span>
       <span class="badge tone-success" title="gzip, JS + CSS, on top of the core">2.4 KB</span></div>
-    <p class="m-0 text-muted">Turns an image, video, canvas or big text into ASCII art in a <pre> (or canvas) by sampling luminance per cell. Characters scramble then settle when it scrolls into view; videos render live at a capped fps. The original stays in the DOM (visually hidden) for assistive tech; the art is aria-hidden. Images need to be same-origin or CORS-enabled, otherwise the original is shown and a warning logged. Reduced motion: static render.</p>
+    <p class="m-0 text-muted">Turns an image, video, canvas or big text into ASCII art in a &lt;pre> (or canvas) by sampling luminance per cell. Characters scramble then settle when it scrolls into view; videos render live at a capped fps. The original stays in the DOM (visually hidden) for assistive tech; the art is aria-hidden. Images need to be same-origin or CORS-enabled, otherwise the original is shown and a warning logged. Reduced motion: static render.</p>
   </header>
   <div class="card card-flat overflow-hidden">
   <div class="demo p-6" id="ex-ascii-5"><div class="grid md:grid-cols-2 gap-4 p-4">
@@ -4108,7 +4110,7 @@ Spark.refresh(document.querySelector('.spark-shape'));</code></pre><button class
     <div class="cluster gap-2"><h3 id="h-audio" class="text-2xl font-bold m-0">Audio visualizer</h3>
       <span class="badge tone-neutral"><code>audio</code></span>
       <span class="badge tone-success" title="gzip, JS + CSS, on top of the core">2.4 KB</span></div>
-    <p class="m-0 text-muted">Audio-reactive canvas visualizer (bars, wave, circle, scope, dots) for an <audio> or <video>. The AnalyserNode is created lazily on the first play (a user gesture) and shared per media element. It also exposes a smoothed --spark-level (0–1) for CSS. Pauses when paused or off-screen. Reduced motion: a static, low-level drawing. The media must be same-origin, blob:/data:, or loaded with crossorigin + CORS headers: otherwise the analyser is skipped (it would otherwise mute the audio) and the canvas stays idle.</p>
+    <p class="m-0 text-muted">Audio-reactive canvas visualizer (bars, wave, circle, scope, dots) for an &lt;audio> or &lt;video>. The AnalyserNode is created lazily on the first play (a user gesture) and shared per media element. It also exposes a smoothed --spark-level (0–1) for CSS. Pauses when paused or off-screen. Reduced motion: a static, low-level drawing. The media must be same-origin, blob:/data:, or loaded with crossorigin + CORS headers: otherwise the analyser is skipped (it would otherwise mute the audio) and the canvas stays idle.</p>
   </header>
   <div class="card card-flat overflow-hidden">
   <div class="demo p-6" id="ex-audio-92"><div class="stack gap-3 p-4">
@@ -4676,7 +4678,7 @@ window.SparkConfig = { extend(E) {
     <div class="cluster gap-2"><h3 id="h-lazyimg" class="text-2xl font-bold m-0">Lazy images</h3>
       <span class="badge tone-neutral"><code>lazyimg</code></span>
       <span class="badge tone-success" title="gzip, JS + CSS, on top of the core">0.6 KB</span></div>
-    <p class="m-0 text-muted">Blur-up image loading: a tiny placeholder shows first, the full image loads when near the viewport and sharpens in. Works for <img> and background images.</p>
+    <p class="m-0 text-muted">Blur-up image loading: a tiny placeholder shows first, the full image loads when near the viewport and sharpens in. Works for &lt;img> and background images.</p>
   </header>
   <div class="card card-flat overflow-hidden">
   <div class="demo p-6" id="ex-lazyimg-106"><div class="grid md:grid-cols-2 gap-4">
@@ -5110,7 +5112,7 @@ window.SparkConfig = { extend(E) {
     <div class="cluster gap-2"><h3 id="h-collapse" class="text-2xl font-bold m-0">Smooth collapse</h3>
       <span class="badge tone-neutral"><code>collapse</code></span>
       <span class="badge tone-success" title="gzip, JS + CSS, on top of the core">0.7 KB</span></div>
-    <p class="m-0 text-muted">Animates native <details> open and close (Shine accordions). Keyboard and name groups keep working; reduced motion toggles instantly.</p>
+    <p class="m-0 text-muted">Animates native &lt;details> open and close (Shine accordions). Keyboard and name groups keep working; reduced motion toggles instantly.</p>
   </header>
   <div class="card card-flat overflow-hidden">
   <div class="demo p-6" id="ex-collapse-116"><div class="spark-collapse stack gap-2 p-6">
@@ -5446,7 +5448,7 @@ window.SparkConfig = { extend(E) {
     <div class="cluster gap-2"><h3 id="h-upload" class="text-2xl font-bold m-0">File upload box</h3>
       <span class="badge tone-neutral"><code>upload</code></span>
       <span class="badge tone-success" title="gzip, JS + CSS, on top of the core">3.3 KB</span></div>
-    <p class="m-0 text-muted">Turns a normal file field into a box you can drop files on, with small previews, file sizes and a remove button for each file. Checks type, size and number before the form is sent. The files stay in the <input>, so the form sends them as usual; Spark uploads nothing itself.</p>
+    <p class="m-0 text-muted">Turns a normal file field into a box you can drop files on, with small previews, file sizes and a remove button for each file. Checks type, size and number before the form is sent. The files stay in the &lt;input>, so the form sends them as usual; Spark uploads nothing itself.</p>
   </header>
   <div class="card card-flat overflow-hidden">
   <div class="demo p-6" id="ex-upload-125"><form class="stack gap-3" onsubmit="return false">
@@ -5493,7 +5495,7 @@ window.SparkConfig = { extend(E) {
     <div class="cluster gap-2"><h3 id="h-combobox" class="text-2xl font-bold m-0">Searchable dropdown</h3>
       <span class="badge tone-neutral"><code>combobox</code></span>
       <span class="badge tone-success" title="gzip, JS + CSS, on top of the core">4.0 KB</span></div>
-    <p class="m-0 text-muted">Turns a normal <select> into a dropdown you can type in, with groups, tags for several choices and full keyboard use. The select stays the form field, so its value, change event, required, disabled and reset keep working, and without JavaScript people get the plain select.</p>
+    <p class="m-0 text-muted">Turns a normal &lt;select> into a dropdown you can type in, with groups, tags for several choices and full keyboard use. The select stays the form field, so its value, change event, required, disabled and reset keep working, and without JavaScript people get the plain select.</p>
   </header>
   <div class="card card-flat overflow-hidden">
   <div class="demo p-6" id="ex-combobox-126"><div class="grid md:grid-cols-2 gap-4">
@@ -5978,7 +5980,7 @@ window.SparkConfig = { extend(E) {
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Categories = <code>data-spark-labels</code>, one number per category per series.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Categories = <code>data-spark-labels</code>, one number per category per series.
 <code>data-spark-data="12,19,7"</code> (one series) or <code>"3,5|4,1"</code> (several, split by <code>|</code>).
 JSON: <code>[[3,5],[4,1]]</code> · <code>[{"name":"2025","data":[3,5]},{"name":"2026","data":[4,1]}]</code> · <code>[{"label":"Q1","value":3}]</code>.
 Also <code>{"labels":[…],"series":[{"name","values"}]}</code>, an inline <code>&lt;script type="application/json"&gt;</code>, or a table via <code>data-spark-source</code> (first column = labels, other columns = series).
@@ -6069,7 +6071,7 @@ Per-series color: <code>{"name":"A","data":[…],"color":"#f43f5e"}</code>.</div
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Raw samples per category (quartiles are computed, linear interpolation, whiskers at 1.5×IQR, the rest are outlier dots):
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Raw samples per category (quartiles are computed, linear interpolation, whiskers at 1.5×IQR, the rest are outlier dots):
 <code>{"labels":["A","B"],"series":[{"name":"2026","data":[[3,4,4,5,9],[6,7,7,8,8]]}]}</code>
 Or precomputed, one object per category:
 <code>[{"label":"A","min":1,"q1":2,"median":3,"q3":4,"max":5,"outliers":[9]}]</code>
@@ -6147,7 +6149,7 @@ Several series are grouped side by side (legend toggles them); labels can also c
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">One row per KPI: <code>[{"label":"Revenue","value":270,"target":300,"ranges":[150,225,300],"max":320}]</code>
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">One row per KPI: <code>[{"label":"Revenue","value":270,"target":300,"ranges":[150,225,300],"max":320}]</code>
 <code>ranges</code> are ascending upper bounds of the qualitative bands (poor, ok, good); <code>max</code> optional (default = largest number in the row); <code>color</code> optional per row.
 Or flat: <code>data-spark-data="270,45" data-spark-labels="Revenue|Profit" data-spark-targets="300|50" data-spark-ranges="150,225,300"</code>.
 Each row has its own 0–max scale unless <code>data-spark-shared</code> is set (one common axis).</div></div>
@@ -6233,7 +6235,7 @@ Each row has its own 0–max scale unless <code>data-spark-shared</code> is set 
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">One row per period with open, high, low, close and optional volume.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">One row per period with open, high, low, close and optional volume.
 <code>data-spark-data='[{"label":"Mon","o":10,"h":14,"l":9,"c":13,"v":900},{"label":"Tue","o":13,"h":15,"l":11,"c":12,"v":700}]'</code>
 Or series arrays in the order (or named) open, high, low, close, volume, with labels from <code>data-spark-labels</code>:
 <code>[{"name":"open","data":[10,13]},{"name":"high","data":[14,15]},{"name":"low","data":[9,11]},{"name":"close","data":[13,12]},{"name":"volume","data":[900,700]}]</code>
@@ -6310,7 +6312,7 @@ Rows where close &ge; open are drawn green, others red. <code>data-spark-volume<
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Categories = <code>data-spark-labels</code>; each series has numbers per category plus a <code>type</code> and <code>axis</code>.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Categories = <code>data-spark-labels</code>; each series has numbers per category plus a <code>type</code> and <code>axis</code>.
 <code>[{"name":"Revenue","data":[40,52,48],"type":"bar"},{"name":"Margin %","data":[22,31,27],"type":"line","axis":"right"}]</code>
 <code>type</code>: <code>"bar"</code> (default for the first series) or <code>"line"</code>; <code>axis</code>: <code>"left"</code> (default) or <code>"right"</code>.
 Plain data works too: <code>data-spark-data="40,52,48|22,31,27" data-spark-names="Revenue|Margin %"</code>
@@ -6440,7 +6442,7 @@ with <code>data-spark-types="bar|line"</code> and <code>data-spark-axes="left|ri
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">A graph of nodes and weighted links (Sankey). Link <code>source</code>/<code>target</code> are node indexes or names.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">A graph of nodes and weighted links (Sankey). Link <code>source</code>/<code>target</code> are node indexes or names.
 <code>data-spark-data='{"nodes":[{"name":"Visit"},{"name":"Signup"},{"name":"Paid"}],</code>
 <code>"links":[{"source":0,"target":1,"value":120},{"source":1,"target":2,"value":45}]}'</code>
 Names used only in links (<code>"source":"Visit"</code>) create nodes automatically. Links need value &gt; 0.
@@ -6527,7 +6529,7 @@ Can also live in an inline <code>&lt;script type="application/json"&gt;</code>; 
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Stages top to bottom = <code>data-spark-labels</code>, one number per stage (usually decreasing).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Stages top to bottom = <code>data-spark-labels</code>, one number per stage (usually decreasing).
 <code>data-spark-data="1200,780,420,180" data-spark-labels="Visits|Signups|Trials|Paid"</code>.
 JSON: <code>[{"label":"Visits","value":1200},{"label":"Signups","value":780}]</code>.
 Two series compare two funnels (<code>data-spark-compare="mirror|ghost"</code>):
@@ -6608,7 +6610,7 @@ Two series compare two funnels (<code>data-spark-compare="mirror|ghost"</code>):
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">A single value, within <code>data-spark-min</code> / <code>data-spark-max</code> (default 0–100).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">A single value, within <code>data-spark-min</code> / <code>data-spark-max</code> (default 0–100).
 <code>data-spark-value="72"</code> (gauge or ring) · or <code>data-spark-data="72"</code>; optional <code>data-spark-label="Uptime"</code>, <code>data-spark-target="90"</code>.
 Radial type (<code>data-spark-type="radial"</code>): one ring per value, names from labels:
 <code>data-spark-data="80,60,35" data-spark-labels="Move|Exercise|Stand"</code> or JSON <code>[{"label":"Move","value":80}]</code>.
@@ -6684,7 +6686,7 @@ Live update: dispatch <code>spark:data</code> with <code>detail: { value: 64 }</
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Grid: labels = columns, each series = a row of numbers (<code>null</code> = empty cell).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Grid: labels = columns, each series = a row of numbers (<code>null</code> = empty cell).
 <code>data-spark-data="[[1,4,2],[3,0,5]]" data-spark-labels="A|B|C" data-spark-names="Row 1|Row 2"</code>
 or <code>[{"name":"Mon","data":[1,4,2]}]</code>, or a table via <code>data-spark-source</code>.
 Calendar (<code>data-spark-calendar</code>): day values for up to the last 53 weeks:
@@ -6760,7 +6762,7 @@ Calendar (<code>data-spark-calendar</code>): day values for up to the last 53 we
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Raw values, binned for you: <code>data-spark-data="1.2,3.4,2.2,5.1,3.3"</code> (or JSON <code>[1.2,3.4,…]</code>, a table column via <code>data-spark-source</code>).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Raw values, binned for you: <code>data-spark-data="1.2,3.4,2.2,5.1,3.3"</code> (or JSON <code>[1.2,3.4,…]</code>, a table column via <code>data-spark-source</code>).
 Bins: Sturges' rule by default, <code>data-spark-bins="12"</code> for an exact count between min and max, or <code>data-spark-step="5"</code> for a fixed bin width.
 Bins are half-open [a, b), the last one is closed. Add <code>data-spark-curve</code> to overlay a normal curve fitted to the data.
 Live update: <code>spark:data</code> with <code>{series:[{values:[…]}]}</code>.</div></div>
@@ -6867,7 +6869,7 @@ Live update: <code>spark:data</code> with <code>{series:[{values:[…]}]}</code>
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Same shapes as the bar chart: one value per label per series.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Same shapes as the bar chart: one value per label per series.
 <code>data-spark-data="3,5,4,8"</code> · <code>"3,5,4|2,4,6"</code> (two series) · JSON <code>[[3,5],[4,1]]</code>.
 Named series: <code>[{"name":"Visits","data":[3,5,4]},{"name":"Signups","data":[1,2,2]}]</code>.
 Labels: <code>data-spark-labels="Mon|Tue|Wed"</code> or <code>{"labels":[…],"series":[…]}</code>; a table via <code>data-spark-source</code> also works.
@@ -6963,7 +6965,7 @@ Labels: <code>data-spark-labels="Mon|Tue|Wed"</code> or <code>{"labels":[…],"s
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">One slice per label, from the <em>first</em> series only; zero and negative values are skipped.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">One slice per label, from the <em>first</em> series only; zero and negative values are skipped.
 <code>data-spark-data="40,30,20,10" data-spark-labels="A|B|C|D"</code>.
 JSON: <code>[{"label":"Organic","value":4200},{"label":"Direct","value":2800}]</code> or <code>{"labels":["A","B"],"series":[{"values":[40,30]}]}</code>.
 A table via <code>data-spark-source</code> (first column = slice names, second = values) also works.
@@ -7021,7 +7023,7 @@ Slice colors: <code>data-spark-colors="#f43f5e|#8b5cf6"</code> (one per slice).<
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">One series: each label is a sector of equal angle, its radius shows the value (linear, on concentric rings).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">One series: each label is a sector of equal angle, its radius shows the value (linear, on concentric rings).
 <code>data-spark-data="12,19,7,15,9" data-spark-labels="A|B|C|D|E"</code>, JSON <code>[{"label":"A","value":12}]</code>, CSV or a table via <code>data-spark-source</code>.</div></div>
   <div class="overflow-x-auto"><table class="table table-sm">
 <thead><tr><th scope="col">Class</th><th scope="col">What it does</th></tr></thead>
@@ -7092,7 +7094,7 @@ Slice colors: <code>data-spark-colors="#f43f5e|#8b5cf6"</code> (one per slice).<
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Rows = labels; the first series = current values, an optional second series = targets (100% when absent).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Rows = labels; the first series = current values, an optional second series = targets (100% when absent).
 <code>data-spark-labels="Signups|Revenue" data-spark-data="820,64|1000,80"</code> (values | targets).
 JSON: <code>[{"name":"Value","data":[820,64]},{"name":"Target","data":[1000,80]}]</code> or <code>[{"label":"Signups","value":820}]</code>.
 <code>data-spark-max</code> sets a common scale when there are no targets; a table via <code>data-spark-source</code> also works.</div></div>
@@ -7168,7 +7170,7 @@ JSON: <code>[{"name":"Value","data":[820,64]},{"name":"Target","data":[1000,80]}
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Labels = the axes (3 or more), each series = one polygon, one number per axis, scaled to <code>data-spark-max</code> (default: nice max of the data).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Labels = the axes (3 or more), each series = one polygon, one number per axis, scaled to <code>data-spark-max</code> (default: nice max of the data).
 <code>data-spark-data="[[8,6,7,5,9],[5,8,4,7,6]]" data-spark-names="A|B" data-spark-labels="Speed|Power|Range|Cost|Style"</code>
 JSON: <code>[{"name":"A","data":[8,6,7,5,9]},{"name":"B","data":[5,8,4,7,6]}]</code>.
 A single series can be <code>"8,6,7,5,9"</code>; a table via <code>data-spark-source</code> also works.</div></div>
@@ -7259,7 +7261,7 @@ A single series can be <code>"8,6,7,5,9"</code>; a table via <code>data-spark-so
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Points are <code>{x, y}</code> objects; add <code>r</code> (size, with <code>data-spark-bubble</code>) and <code>label</code> if wanted.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Points are <code>{x, y}</code> objects; add <code>r</code> (size, with <code>data-spark-bubble</code>) and <code>label</code> if wanted.
 <code>data-spark-data='[{"x":1,"y":4},{"x":3,"y":7,"r":5,"label":"A"}]'</code>
 Several series: <code>[[{"x":1,"y":4}],[{"x":2,"y":5}]]</code> or <code>[{"name":"Plan A","points":[{"x":1,"y":4}]}]</code>.
 Also <code>{"series":[…]}</code> or an inline <code>&lt;script type="application/json"&gt;</code>. Axis titles: <code>data-spark-x-label</code> / <code>data-spark-y-label</code>.</div></div>
@@ -7333,7 +7335,7 @@ Also <code>{"series":[…]}</code> or an inline <code>&lt;script type="applicati
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">A short list of numbers (first series), drawn as <code>data-spark-type="line|bar|win-loss"</code>.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">A short list of numbers (first series), drawn as <code>data-spark-type="line|bar|win-loss"</code>.
 <code>data-spark-data="3,5,4,8,6,9"</code> or JSON <code>[3,5,4,8,6,9]</code> · <code>[{"label":"Mon","value":3}]</code>.
 Labels (optional, used by the tooltip): <code>data-spark-labels="Mon|Tue|Wed"</code>.
 Works on any inline element (<code>&lt;span&gt;</code>, badge, button, stat card) or as <code>data-spark-background</code>.</div></div>
@@ -7406,7 +7408,7 @@ Works on any inline element (<code>&lt;span&gt;</code>, badge, button, stat card
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">A tree: <code>{"name":"All","children":[{"name":"EU","children":[{"name":"FR","value":4},{"name":"DE","value":7}]},{"name":"US","value":12}]}</code>
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">A tree: <code>{"name":"All","children":[{"name":"EU","children":[{"name":"FR","value":4},{"name":"DE","value":7}]},{"name":"US","value":12}]}</code>
 Leaves carry <code>value</code>; a parent's value is the sum of its children. A bare array is treated as the children of an unnamed root.
 Colors follow the top-level branches (deeper rings are lighter). Click an arc to zoom into it, click the center to go back up.
 Inline <code>&lt;script type="application/json"&gt;</code> works too; live update with <code>spark:data</code> and a tree as detail.</div></div>
@@ -7542,7 +7544,7 @@ Inline <code>&lt;script type="application/json"&gt;</code> works too; live updat
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">One object per bar: <code>label</code>, <code>start</code>, <code>end</code> (ISO dates <code>"2026-01-05"</code> or plain numbers), plus optional <code>group</code>, <code>color</code>, <code>progress</code> (0–1 or 0–100).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">One object per bar: <code>label</code>, <code>start</code>, <code>end</code> (ISO dates <code>"2026-01-05"</code> or plain numbers), plus optional <code>group</code>, <code>color</code>, <code>progress</code> (0–1 or 0–100).
 <code>data-spark-data='[{"label":"Design","start":"2026-01-05","end":"2026-02-01","group":"Phase 1","progress":0.6},</code>
 <code>{"label":"Build","start":"2026-02-01","end":"2026-03-15","group":"Phase 2","color":"#8b5cf6"}]'</code>
 Rows sharing a <code>group</code> are listed together under a group heading and share a color. Also accepts <code>{"rows":[…]}</code> or an inline <code>&lt;script type="application/json"&gt;</code>.
@@ -7610,7 +7612,7 @@ Dates give a day/week/month/year axis and a Today marker; numbers give a numeric
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">One rectangle per label; area = value. First series only; zero and negative values are skipped.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">One rectangle per label; area = value. First series only; zero and negative values are skipped.
 <code>data-spark-data="40,25,15,10" data-spark-labels="A|B|C|D"</code>
 JSON: <code>[{"label":"Cloud","value":40},{"label":"Ads","value":25}]</code> or <code>{"labels":[…],"series":[{"values":[…]}]}</code>.
 A table via <code>data-spark-source</code> also works. One <code>data-spark-colors</code> value makes a shaded ramp of it; several = one color per tile.</div></div>
@@ -7688,7 +7690,7 @@ A table via <code>data-spark-source</code> also works. One <code>data-spark-colo
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">One number per label. Values are <em>deltas</em> (positive = up, negative = down), added to a running total.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">One number per label. Values are <em>deltas</em> (positive = up, negative = down), added to a running total.
 <code>data-spark-data="100,30,-20,15,-10,0" data-spark-labels="Start|Sales|Refunds|Upsell|Costs|End" data-spark-totals="0|5"</code>
 <code>data-spark-totals</code> lists the indexes drawn as total bars (from zero; <code>-1</code> = last). A total bar shows the running total; a non-zero value on it resets the total to that figure.
 JSON also works: <code>[{"label":"Start","value":100},{"label":"Sales","value":30},{"label":"Refunds","value":-20}]</code>
@@ -7764,7 +7766,7 @@ or <code>{"labels":[…],"series":[{"values":[…]}]}</code> (first series only)
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Steps are the labels, in order: <code>data-spark-labels="Plan|Build|Measure|Learn"</code> (or JSON <code>[{"label":"Plan","desc":"Pick a bet"}]</code>, <code>{"labels":[…]}</code>).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Steps are the labels, in order: <code>data-spark-labels="Plan|Build|Measure|Learn"</code> (or JSON <code>[{"label":"Plan","desc":"Pick a bet"}]</code>, <code>{"labels":[…]}</code>).
 Step descriptions show in the tooltip: <code>data-spark-descriptions="Pick a bet|Ship it|…"</code>, or a <code>desc</code> field on each JSON item. Arrows run clockwise and the last step loops back to the first.
 Values are not used; an inline <code>&lt;script type="application/json"&gt;</code> and <code>spark:data</code> (<code>{labels, descriptions}</code> or an items array) also work.</div></div>
   <div class="overflow-x-auto"><table class="table table-sm">
@@ -7838,7 +7840,7 @@ Values are not used; an inline <code>&lt;script type="application/json"&gt;</cod
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Cause-and-effect (Ishikawa). Either JSON in <code>data-spark-data</code> (or an inline <code>&lt;script type="application/json"&gt;</code>):
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Cause-and-effect (Ishikawa). Either JSON in <code>data-spark-data</code> (or an inline <code>&lt;script type="application/json"&gt;</code>):
 <code>{"problem":"Late deliveries","causes":[{"name":"People","items":["Training","Turnover"]},{"name":"Process","items":["Manual dispatch"]}]}</code>
 or a nested list inside the element with the problem in <code>data-spark-problem</code>:
 <code>&lt;ul&gt;&lt;li&gt;People&lt;ul&gt;&lt;li&gt;Training&lt;/li&gt;…&lt;/ul&gt;&lt;/li&gt;…&lt;/ul&gt;</code>. Update live with <code>spark:data</code> and the same object.</div></div>
@@ -7991,7 +7993,7 @@ or a nested list inside the element with the problem in <code>data-spark-problem
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Nodes are ordinary HTML children with an <code>id</code>; connections go in <code>data-spark-edges</code>, separated by <code>|</code>:
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Nodes are ordinary HTML children with an <code>id</code>; connections go in <code>data-spark-edges</code>, separated by <code>|</code>:
 <code>data-spark-edges="start&gt;check|check&gt;ok:Yes|check&gt;fix:No|fix~&gt;check"</code>
 Edge styles: <code>a&gt;b</code> solid arrow, <code>a~&gt;b</code> dashed, <code>a=&gt;b</code> thick, <code>a&lt;&gt;b</code> both ways. Text after <code>:</code> is the label.
 ER cardinality: a label such as <code>1..n</code>, <code>1..0n</code>, <code>01..n</code> (1, n, 0n = zero-or-many, 01 = zero-or-one) draws crow's-foot markers instead of text.
@@ -8066,7 +8068,7 @@ Placement: <code>data-spark-cell="col,row[,colspan,rowspan]"</code>, or <code>da
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Plain HTML. Each column is an element with <code>data-spark-col="Title"</code>; every other child of it is a card. Optional <code>data-spark-limit="3"</code> sets a WIP limit (the count badge turns red when exceeded and drops into a full column are refused).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Plain HTML. Each column is an element with <code>data-spark-col="Title"</code>; every other child of it is a card. Optional <code>data-spark-limit="3"</code> sets a WIP limit (the count badge turns red when exceeded and drops into a full column are refused).
 <code>&lt;div class="spark-diagram-kanban"&gt;&lt;section data-spark-col="To do" data-spark-limit="3"&gt;&lt;article&gt;Card&lt;/article&gt;&lt;/section&gt;&lt;section data-spark-col="Done"&gt;&lt;/section&gt;&lt;/div&gt;</code>
 Cards can hold any markup (links and buttons stay clickable). Without JS the columns stack as normal content.</div></div>
   <div class="overflow-x-auto"><table class="table table-sm">
@@ -8128,7 +8130,7 @@ Cards can hold any markup (links and buttons stay clickable). Without JS the col
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Tiers are the labels, <strong>top to bottom</strong>: <code>data-spark-labels="Vision|Strategy|Tactics|Tasks"</code>.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Tiers are the labels, <strong>top to bottom</strong>: <code>data-spark-labels="Vision|Strategy|Tactics|Tasks"</code>.
 Without values every tier gets the same height. Add values (<code>data-spark-data="1,3,6,12"</code>, JSON <code>[{"label":"Vision","value":1}]</code>, or a table via <code>data-spark-source</code>) and tier heights follow them (set <code>data-spark-equal</code> to ignore them).
 Side notes are one per tier, in the same order: <code>data-spark-notes="Why|Where|How|What"</code>. Only the first series is used.</div></div>
   <div class="overflow-x-auto"><table class="table table-sm">
@@ -8199,7 +8201,7 @@ Side notes are one per tier, in the same order: <code>data-spark-notes="Why|Wher
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">A list of items, each with a position: <code>[{"label":"Search","x":20,"y":80},{"label":"Rewrite","x":85,"y":70,"r":8,"group":"Core"}]</code>.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">A list of items, each with a position: <code>[{"label":"Search","x":20,"y":80},{"label":"Rewrite","x":85,"y":70,"r":8,"group":"Core"}]</code>.
 <code>x</code> and <code>y</code> run 0–100 unless you set <code>data-spark-x-domain="0,10"</code> / <code>data-spark-y-domain</code>. Optional <code>r</code> sizes the dot (bubble) and <code>group</code> colors it.
 Quadrants are named top-left | top-right | bottom-left | bottom-right in <code>data-spark-quadrants</code>.
 Data can sit in <code>data-spark-data</code>, an inline <code>&lt;script type="application/json"&gt;</code>, or arrive through <code>spark:data</code> as an array (or <code>{items:[…]}</code>).</div></div>
@@ -8307,7 +8309,7 @@ Server --&gt; Browser: 201 Created
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Plain text, one statement per line, inside an inline <code>&lt;script type="text/plain"&gt;</code> (or <code>data-spark-data</code>, or a <code>&lt;pre&gt;</code> that stays readable without JS).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Plain text, one statement per line, inside an inline <code>&lt;script type="text/plain"&gt;</code> (or <code>data-spark-data</code>, or a <code>&lt;pre&gt;</code> that stays readable without JS).
 <code>Client -&gt; API: GET /me</code> solid sync · <code>API --&gt; Client: 401</code> dashed return · <code>Client -&gt;&gt; Queue: enqueue</code> async open arrow (<code>-&gt;+</code> / <code>--&gt;-</code> activate / deactivate).
 <code>note over API: text</code> / <code>note left of A</code> / <code>note right of A</code> / <code>note over A,B</code> · <code>loop</code> <code>alt</code> <code>opt</code> <code>par</code> … <code>else</code> … <code>end</code> frames (nestable) · <code>participant API as "Gateway"</code> · <code>activate X</code> / <code>deactivate X</code> · <code>autonumber</code> · <code>title</code>.
 Participants appear in order of first mention. JSON works too: <code>{"participants":["A","B"],"messages":[{"from":"A","to":"B","text":"hi","kind":"sync|return|async"},{"note":"x","over":"B"},{"frame":"loop","label":"retry"},{"end":true}]}</code>. Update with <code>spark:data</code> (text or object).</div></div>
@@ -8393,7 +8395,7 @@ Participants appear in order of first mention. JSON works too: <code>{"participa
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Your own elements as direct children of the wrapper. Each card needs <code>data-spark-lane</code> (a lane name or 1-based number) and <code>data-spark-step</code> (a step name or 1-based number); give it an <code>id</code> to connect it.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Your own elements as direct children of the wrapper. Each card needs <code>data-spark-lane</code> (a lane name or 1-based number) and <code>data-spark-step</code> (a step name or 1-based number); give it an <code>id</code> to connect it.
 <code>&lt;div class="spark-diagram-blueprint" data-spark-steps="Find|Book" data-spark-edges="a&gt;b|b~&gt;c"&gt;&lt;div id="a" data-spark-lane="Customer actions" data-spark-step="1"&gt;Searches&lt;/div&gt;&lt;/div&gt;</code>
 Edges: <code>a&gt;b</code> solid, <code>a~&gt;b</code> dashed, joined with <code>|</code>. Lanes default to Evidence, Customer actions, Frontstage, Backstage, Support with the lines of interaction, visibility and internal interaction. Custom lanes: <code>data-spark-lanes="A|B|C"</code> and lines <code>data-spark-lines="1:Line of interaction|2:Line of visibility"</code> (number = how many lanes sit above the line).</div></div>
   <div class="overflow-x-auto"><table class="table table-sm">
@@ -8453,7 +8455,7 @@ Edges: <code>a&gt;b</code> solid, <code>a~&gt;b</code> dashed, joined with <code
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Either a nested list or JSON. List: activities are the top-level <code>&lt;li&gt;</code>, tasks the next level, stories the third; mark a story's release with <code>data-spark-release="MVP"</code> and list the lanes in <code>data-spark-releases="MVP|v1.1|Later"</code> (or they are taken from the stories in order). A top-level <code>data-spark-tone</code> colours an activity's column.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Either a nested list or JSON. List: activities are the top-level <code>&lt;li&gt;</code>, tasks the next level, stories the third; mark a story's release with <code>data-spark-release="MVP"</code> and list the lanes in <code>data-spark-releases="MVP|v1.1|Later"</code> (or they are taken from the stories in order). A top-level <code>data-spark-tone</code> colours an activity's column.
 JSON (<code>data-spark-data</code> or inline script): <code>{"releases":["MVP","v1.1"],"activities":[{"name":"Browse","tone":"primary","tasks":[{"name":"Search","stories":[{"name":"Keyword search","release":"MVP"},"Filters"]}]}]}</code>. A story without a release goes in the first lane.</div></div>
   <div class="overflow-x-auto"><table class="table table-sm">
 <thead><tr><th scope="col">Class</th><th scope="col">What it does</th></tr></thead>
@@ -8540,7 +8542,7 @@ JSON (<code>data-spark-data</code> or inline script): <code>{"releases":["MVP","
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">A plain nested list. The node is the first element (or text) of each <code>&lt;li&gt;</code>; a nested <code>&lt;ul&gt;</code> holds its children.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">A plain nested list. The node is the first element (or text) of each <code>&lt;li&gt;</code>; a nested <code>&lt;ul&gt;</code> holds its children.
 <code>&lt;ul class="spark-diagram-tree"&gt;&lt;li data-spark-tone="primary"&gt;&lt;span&gt;CEO&lt;/span&gt;&lt;ul&gt;&lt;li&gt;CTO&lt;/li&gt;&lt;li&gt;CFO&lt;/li&gt;&lt;/ul&gt;&lt;/li&gt;&lt;/ul&gt;</code>
 Per-node: <code>data-spark-tone="success"</code> (any Shine tone or CSS colour), <code>data-spark-collapsed</code> to start folded. Links, headings and other markup inside a node are kept. Without JS it stays a readable nested list.</div></div>
   <div class="overflow-x-auto"><table class="table table-sm">
@@ -8609,7 +8611,7 @@ Per-node: <code>data-spark-tone="success"</code> (any Shine tone or CSS colour),
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">A list of regions: <code>[{"sets":["Design"],"size":12},{"sets":["Dev"],"size":10},{"sets":["Design","Dev"],"size":4}]</code>.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">A list of regions: <code>[{"sets":["Design"],"size":12},{"sets":["Dev"],"size":10},{"sets":["Design","Dev"],"size":4}]</code>.
 A one-set entry is that set's <em>total</em> size (circle area ∝ size); a two- or three-set entry is the size of that overlap. Two-set overlaps are exact; with three sets each pair overlap is exact and the centre region is approximate.
 <code>sets</code> may also be written <code>"Design&amp;Dev"</code>. Up to three sets. Data can sit in <code>data-spark-data</code>, an inline <code>&lt;script type="application/json"&gt;</code>, or arrive through <code>spark:data</code> as an array.</div></div>
   <div class="overflow-x-auto"><table class="table table-sm">
@@ -8684,7 +8686,7 @@ A one-set entry is that set's <em>total</em> size (circle area ∝ size); a two-
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">JSON in <code>data-spark-data</code> or an inline <code>&lt;script type="application/json"&gt;</code>:
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">JSON in <code>data-spark-data</code> or an inline <code>&lt;script type="application/json"&gt;</code>:
 <code>{"components":[{"name":"Customer","evolution":0.7,"visibility":0.95,"inertia":false,"to":0.9,"tone":"success"}],"links":[{"from":"Customer","to":"Cup of tea"}]}</code>
 <code>evolution</code> (0 genesis to 1 commodity) and <code>visibility</code> (0 hidden to 1 visible) are 0..1. <code>to</code> (or <code>move</code>) is the planned evolution and draws a dashed movement arrow; <code>inertia: true</code> adds an inertia bar; <code>tone</code> is a Shine tone or CSS colour. Links refer to component names.</div></div>
   <div class="overflow-x-auto"><table class="table table-sm">
@@ -8740,7 +8742,7 @@ A one-set entry is that set's <em>total</em> size (circle area ∝ size); a two-
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Same graph JSON as the network graph: <code>{"nodes":[{"id","group?","label?"}],"links":[{"source","target","value?"}]}</code>.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Same graph JSON as the network graph: <code>{"nodes":[{"id","group?","label?"}],"links":[{"source","target","value?"}]}</code>.
 Nodes sit on a line in the given order (or <code>data-spark-sort="group|degree"</code>); link width = <code>value</code>.
 Example: <code>{"nodes":[{"id":"a"},{"id":"b"},{"id":"c"}],"links":[{"source":"a","target":"c","value":3}]}</code></div></div>
   <div class="overflow-x-auto"><table class="table table-sm">
@@ -8800,7 +8802,7 @@ Example: <code>{"nodes":[{"id":"a"},{"id":"b"},{"id":"c"}],"links":[{"source":"a
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Periods = <code>data-spark-labels</code>, one series per item with one value per period; ranks are computed per period (highest value = #1).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Periods = <code>data-spark-labels</code>, one series per item with one value per period; ranks are computed per period (highest value = #1).
 <code>{"labels":["2023","2024","2025"],"series":[{"name":"Rust","data":[5,8,9]},{"name":"Go","data":[7,7,6]}]}</code>
 Already have ranks? Add <code>data-spark-ranks</code> and give ranks (1 = best) as the values.
 Slope mode uses the first and last period and plots the values themselves.
@@ -8869,7 +8871,7 @@ Also <code>[{"name","data"}]</code>, an inline JSON script, a table via <code>da
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Square flow matrix: row = source, column = target; labels name the groups.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Square flow matrix: row = source, column = target; labels name the groups.
 <code>{"labels":["A","B","C"],"matrix":[[0,5,2],[3,0,4],[1,2,0]]}</code>
 or <code>data-spark-data="[[0,5,2],[3,0,4],[1,2,0]]"</code> with <code>data-spark-labels="A|B|C"</code>.
 Hover a ribbon for "A → B: x, B → A: y"; hover an outer arc to isolate its flows.</div></div>
@@ -8931,7 +8933,7 @@ Hover a ribbon for "A → B: x, B → A: y"; hover an outer arc to isolate its f
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Hierarchy JSON: <code>{"name","value?","children":[…]}</code>. Leaves carry <code>value</code> (default 1), parents sum their children.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Hierarchy JSON: <code>{"name","value?","children":[…]}</code>. Leaves carry <code>value</code> (default 1), parents sum their children.
 Example: <code>{"name":"root","children":[{"name":"a","value":3},{"name":"b","children":[{"name":"c","value":2},{"name":"d","value":1}]}]}</code></div></div>
   <div class="overflow-x-auto"><table class="table table-sm">
 <thead><tr><th scope="col">Class</th><th scope="col">What it does</th></tr></thead>
@@ -8994,7 +8996,7 @@ Example: <code>{"name":"root","children":[{"name":"a","value":3},{"name":"b","ch
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Points: <code>[{"x":1,"y":2},…]</code>, <code>[[x,y],…]</code> or <code>{"points":[…]}</code> (up to 5 000).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Points: <code>[{"x":1,"y":2},…]</code>, <code>[[x,y],…]</code> or <code>{"points":[…]}</code> (up to 5 000).
 A gaussian density is estimated on a grid, then contoured at evenly spaced thresholds.
 Pass it via <code>data-spark-data</code> or an inline <code>&lt;script type="application/json"&gt;</code>.
 Example: <code>[{"x":12,"y":40},{"x":13,"y":41},{"x":55,"y":20}]</code></div></div>
@@ -9063,7 +9065,7 @@ Example: <code>[{"x":12,"y":40},{"x":13,"y":41},{"x":55,"y":20}]</code></div></d
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Raw samples, not summaries. Groups = <code>data-spark-labels</code> (or <code>"labels"</code>), one array of numbers per group per series.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Raw samples, not summaries. Groups = <code>data-spark-labels</code> (or <code>"labels"</code>), one array of numbers per group per series.
 <code>{"labels":["Fri","Sat"],"series":[{"name":"Tips","data":[[2,3,3,5,8],[4,6,6,9,15]]}]}</code>
 Several series → <code>"series":[{"name":"2025","data":[[…],[…]]},{"name":"2026","data":[[…],[…]]}]</code> (one color per series).
 Shorthands: <code>[1,2,2,3]</code> (one group) · <code>[[…],[…]]</code> (one group per array).
@@ -9137,7 +9139,7 @@ Also an inline <code>&lt;script type="application/json"&gt;</code> or an <code>s
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Regions: <code>[{"id","label","value","x","y","group?"}]</code> or <code>{"regions":[…]}</code> (up to 400).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Regions: <code>[{"id","label","value","x","y","group?"}]</code> or <code>{"regions":[…]}</code> (up to 400).
 <code>x</code>/<code>y</code> = approximate centroid on any scale (y grows downward: use −latitude). Circle area = <code>value</code>.
 Circles are pushed apart until none overlap. Colour = <code>group</code>, else shade by value.
 Example: <code>[{"id":"fr","label":"France","value":68,"x":2,"y":-46},{"id":"de","label":"Germany","value":83,"x":10,"y":-51}]</code></div></div>
@@ -9203,7 +9205,7 @@ Example: <code>[{"id":"fr","label":"France","value":68,"x":2,"y":-46},{"id":"de"
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Graph JSON: <code>{"nodes":["a.b.c",…],"links":[{"source","target"}]}</code>. Node ids are dot paths; parents are implied.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Graph JSON: <code>{"nodes":["a.b.c",…],"links":[{"source","target"}]}</code>. Node ids are dot paths; parents are implied.
 Nodes may be objects <code>{"id","label?"}</code>. Leaves sit on a circle; links bend through their common ancestors.
 Colour = first path segment. Links may only join existing ids. Up to 1 500 nodes and 4 000 links.
 Pass it via <code>data-spark-data</code> or an inline <code>&lt;script type="application/json"&gt;</code>.
@@ -9270,7 +9272,7 @@ Example: <code>{"nodes":["a.x","a.y","b.z"],"links":[{"source":"a.x","target":"b
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Points: <code>[{"x":1,"y":2},…]</code>, <code>[[x,y],…]</code> or <code>{"points":[…]}</code> (up to 50 000).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Points: <code>[{"x":1,"y":2},…]</code>, <code>[[x,y],…]</code> or <code>{"points":[…]}</code> (up to 50 000).
 Points are binned into hexagons in pixel space; colour intensity = count.
 Pass it via <code>data-spark-data</code> or an inline <code>&lt;script type="application/json"&gt;</code>.
 Example: <code>[{"x":12,"y":40},{"x":13,"y":41},{"x":55,"y":20}]</code></div></div>
@@ -9337,7 +9339,7 @@ Example: <code>[{"x":12,"y":40},{"x":13,"y":41},{"x":55,"y":20}]</code></div></d
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm"><strong>No map data is bundled.</strong> Supply a GeoJSON FeatureCollection of Polygon / MultiPolygon features (e.g. from <a href="https://www.naturalearthdata.com/">Natural Earth</a>, simplified) as an inline <code>&lt;script type="application/json"&gt;</code>, <code>data-spark-geo='{…}'</code> or <code>data-spark-geo-url="/world.geojson"</code> (same origin or CORS). TopoJSON is not read.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format"><strong>No map data is bundled.</strong> Supply a GeoJSON FeatureCollection of Polygon / MultiPolygon features (e.g. from <a href="https://www.naturalearthdata.com/">Natural Earth</a>, simplified) as an inline <code>&lt;script type="application/json"&gt;</code>, <code>data-spark-geo='{…}'</code> or <code>data-spark-geo-url="/world.geojson"</code> (same origin or CORS). TopoJSON is not read.
 Choropleth <code>data-spark-data='[{"id":"FR","value":12},{"name":"Spain","value":7}]'</code> matches <code>feature.id</code> or <code>properties.name</code> (case-insensitive); also <code>{"FR":12}</code>.
 Bubbles <code>data-spark-points='[{"lat":48.8,"lon":2.3,"value":9,"label":"Paris"}]'</code> · routes <code>data-spark-routes='[{"from":[lat,lon],"to":[lat,lon]}]'</code> (arrays are [lat, lon]).
 Live update: <code>spark:data</code> with detail <code>{geo, data, points, routes}</code> (any subset).</div></div>
@@ -9403,7 +9405,7 @@ Live update: <code>spark:data</code> with detail <code>{geo, data, points, route
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Columns = <code>data-spark-labels</code> (width ∝ column total); series = segments stacked inside each column (height ∝ share).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Columns = <code>data-spark-labels</code> (width ∝ column total); series = segments stacked inside each column (height ∝ share).
 <code>{"labels":["Asia","Europe","US"],"series":[{"name":"Mobile","data":[40,20,30]},{"name":"Desktop","data":[10,25,25]}]}</code>
 Same inputs as every Spark chart: <code>data-spark-data</code>, inline JSON script, <code>data-spark-source</code> table (first column = columns) or an <code>spark:data</code> event.</div></div>
   <div class="overflow-x-auto"><table class="table table-sm">
@@ -9473,7 +9475,7 @@ Same inputs as every Spark chart: <code>data-spark-data</code>, inline JSON scri
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Graph JSON: <code>{"nodes":[{"id","group?","size?","label?"}],"links":[{"source","target","value?"}]}</code>. Up to 2 000 nodes.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Graph JSON: <code>{"nodes":[{"id","group?","size?","label?"}],"links":[{"source","target","value?"}]}</code>. Up to 2 000 nodes.
 <code>source</code>/<code>target</code> are node ids. Colour = <code>group</code>, radius = <code>size</code>, link width = <code>value</code>.
 Pass it via <code>data-spark-data</code> or an inline <code>&lt;script type="application/json"&gt;</code>.
 Example: <code>{"nodes":[{"id":"a","group":"x"},{"id":"b","group":"y"}],"links":[{"source":"a","target":"b"}]}</code></div></div>
@@ -9546,7 +9548,7 @@ Example: <code>{"nodes":[{"id":"a","group":"x"},{"id":"b","group":"y"}],"links":
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Rows of objects: one numeric field per axis, optional <code>name</code> and <code>group</code> (line color).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Rows of objects: one numeric field per axis, optional <code>name</code> and <code>group</code> (line color).
 <code>[{"name":"Golf","group":"Hatch","mpg":34,"hp":105,"weight":1.2},{"name":"Civic","group":"Sedan","mpg":38,"hp":130,"weight":1.3}]</code>
 Choose/order axes with <code>data-spark-dims="mpg|hp"</code>; the group field is <code>data-spark-group</code> (default "group").
 Or tabular: <code>data-spark-labels</code> = axes, series = rows: <code>[{"name":"Golf","data":[34,105,1.2]}]</code>.
@@ -9617,7 +9619,7 @@ Update with an <code>spark:data</code> event (rows array, or { labels, series })
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Points: <code>[{"x","y","group?","label?"}]</code> or <code>[[x,y,group?]]</code> (up to 600).
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Points: <code>[{"x","y","group?","label?"}]</code> or <code>[[x,y,group?]]</code> (up to 600).
 Each cell is the area closer to its point than to any other; colour = <code>group</code>.
 Pass it via <code>data-spark-data</code> or an inline <code>&lt;script type="application/json"&gt;</code>.
 Example: <code>[{"x":10,"y":20,"group":"a","label":"Ann"},{"x":60,"y":40,"group":"b"}]</code></div></div>
@@ -9684,7 +9686,7 @@ Example: <code>[{"x":10,"y":20,"group":"a","label":"Ann"},{"x":60,"y":40,"group"
   </div>
 </div>
   
-  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">Weighted words, or raw text to count.
+  <div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">Weighted words, or raw text to count.
 <code>data-spark-data="design:40|code:28|motion:19"</code> ("word:weight" split by <code>|</code>)
 JSON: <code>[{"text":"design","value":40},{"text":"code","value":28}]</code> (also <code>word</code>/<code>weight</code>/<code>count</code>)
 Raw text: <code>data-spark-text="long text…"</code> counts words (lower-cased, ~60 English stop words and 1-letter words dropped).
@@ -9722,7 +9724,7 @@ Also an inline <code>&lt;script type="application/json"&gt;</code>, or live: <co
 
 <footer class="border-t py-8">
   <div class="container mx-auto max-w-7xl cluster justify-between gap-4 text-sm text-muted">
-    <span>Spark v0.9.0 · MIT · pairs with <a href="https://github.com/asticore/shine">Shine CSS</a></span>
+    <span>Spark v0.10.0 · MIT · pairs with <a href="https://github.com/asticore/shine">Shine CSS</a></span>
     <button class="btn btn-sm btn-ghost spark-totop" type="button" aria-label="Back to top">↑ Top</button>
   </div>
 </footer>

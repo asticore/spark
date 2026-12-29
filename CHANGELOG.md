@@ -1,6 +1,10 @@
 # Changelog
 
-## Next
+## v0.10.0
+
+### Docs and playground
+- **Playground:** lists only the effects that work on the chosen base element, with two new bases (Number, Image in a box). Every color an effect or chart has gets a picker, and its CSS variables can be set too.
+- **Docs:** no more sideways scrolling, the header text uses its half of the page, the loading screen demo stays in its box, and custom build imports point at the right folders.
 
 ### New: the extras add-on (`spark-extras.min.js` / `.css`)
 - **`spark-preloader`:** a loading screen that lifts away once the page has loaded.

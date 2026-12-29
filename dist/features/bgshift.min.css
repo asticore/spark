@@ -1,2 +1,2 @@
-/*! Spark bgshift v0.9.0 | MIT | https://github.com/asticore/spark */
-/*! Spark bgshift v0.9.0 | MIT | https://github.com/asticore/spark */@layer shine,spark;@layer spark{.spark-bgshift--on{transition:background-color var(--spark-bgshift-duration, .6s),color var(--spark-bgshift-duration, .6s)}@media (prefers-reduced-motion: reduce){.spark-bgshift--on{transition:none}}@media print{.spark-bgshift--on{background:none!important;color:inherit!important}}}
+/*! Spark bgshift v0.10.0 | MIT | https://github.com/asticore/spark */
+/*! Spark bgshift v0.10.0 | MIT | https://github.com/asticore/spark */@layer shine,spark;@layer spark{.spark-bgshift--on{transition:background-color var(--spark-bgshift-duration, .6s),color var(--spark-bgshift-duration, .6s)}@media (prefers-reduced-motion: reduce){.spark-bgshift--on{transition:none}}@media print{.spark-bgshift--on{background:none!important;color:inherit!important}}}

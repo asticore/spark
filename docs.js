@@ -11,6 +11,8 @@ const ROOT = __dirname;
 const DIRS = ['features', 'ui', 'extras', 'charts'].map(d => path.join(ROOT, 'src', d));
 const pkg = require('./package.json');
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Meta text is HTML. Escape every tag but inline formatting: a stray <pre> or <select> in a summary would become a real element.
+const rich = s => String(s || '').replace(/<(?!\/?(?:code|em|strong|b|i|a|br|kbd)\b)/g, '&lt;');
 const kb = n => (n / 1024).toFixed(1) + ' KB';
 const warnings = [];
 
@@ -36,9 +38,9 @@ const feats = names.map(name => {
     name,
     title: m.title || name,
     group: m.group || 'Other',
-    summary: m.summary || '',
-    notes: m.notes || '',
-    dataFormat: m.dataFormat || '',
+    summary: rich(m.summary),
+    notes: rich(m.notes),
+    dataFormat: rich(m.dataFormat),
     extend: (m.extend || []).map(r => row(r, ['kind', 'signature', 'desc'])),
     extendExample: m.extendExample || '',
     classes: (m.classes || []).map(r => row(r, ['name', 'desc'])),
@@ -85,7 +87,7 @@ const featureSection = f => {
   </header>
   ${f.examples.map(ex => example(f, ex)).join('\n')}
   ${f.notes ? `<p class="text-sm m-0">${f.notes}</p>` : ''}
-  ${f.dataFormat ? `<div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm">${f.dataFormat}</div></div>` : ''}
+  ${f.dataFormat ? `<div class="alert tone-info"><span class="alert-title">Data format</span><div class="stack gap-2 text-sm min-w-0 data-format">${f.dataFormat}</div></div>` : ''}
   ${table(['Class', 'What it does'], f.classes)}
   ${table(['Attribute', 'Default', 'Values'], f.options, [0, 1])}
   ${table(['CSS variable', 'Default', 'Controls'], f.vars, [0, 1])}
@@ -246,15 +248,80 @@ const pgClasses = f => {
   const all = [...new Set(f.classes.flatMap(c => String(c[0]).match(/(?<![\w-])spark-[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])/g) || []))];
   return all.filter(c => !all.some(o => o !== c && c.startsWith(o + '-') && !f.name.startsWith('chart-')));
 };
+// Base elements each effect visibly works on. An effect that needs its own markup (slides, tabs, a target…) is not listed:
+// the playground offers it under "Feature's own example". Add new effects here when plain markup is enough for them.
+const PG_BASES = {
+  button: 'animate nudge border confetti fireworks hold status magnetic ripple draggable reveal scramble shimmer sparkles theme',
+  card: 'animate border aurora beams ambient particles direction draggable ripple spotlight tilt trail cursor reveal parallax scrub scratch',
+  hero: 'animate border aurora beams ambient particles spotlight trail cursor reveal',
+  heading: 'animate ascii flap glitch kinetic mark morph proximity scramble shimmer sparkles split textfill typed reveal parallax scrub',
+  number: 'animate counter odometer glitch scramble sparkles reveal parallax scrub',
+  image: 'animate ascii distort kenburns pixelate lazyimg reveal parallax scrub',
+  frame: 'animate expand grain lean ripple scratch tilt zoom reveal parallax scrub',
+  stat: 'animate border aurora beams ambient particles direction ripple spotlight tilt reveal parallax scrub',
+};
+// Diagrams built from their own child elements rather than from data.
+const PG_OWN_CHARTS = ['diagram-fishbone', 'diagram-flow', 'diagram-kanban', 'diagram-sequence', 'diagram-blueprint', 'diagram-storymap', 'diagram-tree'];
+const pgBases = f => dirOf(f.name).endsWith('charts') ? (PG_OWN_CHARTS.includes(f.name) ? [] : ['chart'])
+  : Object.keys(PG_BASES).filter(b => PG_BASES[b].split(' ').includes(f.name));
+for (const b in PG_BASES) for (const n of PG_BASES[b].split(' ')) if (!names.includes(n)) warnings.push(`playground: unknown effect ${n} on ${b}`);
+// Classes that suit a base, where the feature's other classes would spoil it (a skeleton hides a button's label).
+const PG_BASE_CLASSES = { shimmer: { button: ['spark-shimmer-btn'], heading: ['spark-shimmer-text'] } };
+// Settings that only some of a feature's classes use.
+const PG_ONLY = {
+  border: { 'data-spark-colors': ['spark-border-spin', 'spark-border-gradient'], '--spark-border-color': ['spark-border-trace', 'spark-border-glow', 'spark-border-wipe', 'spark-border-pulse'] },
+};
+// CSS variables the scripts write themselves, so setting them by hand does nothing.
+const PG_READONLY = /^--spark-(x|y|r|p|mx|my|rx|ry|progress|steps-progress|level|blur|pos|gap|per-view|odo-duration|kb-.*)$/;
+const PG_COLOR = /color|colour|tint|background|surface|foil colou?r|--sh-(bg|text|tone|primary|accent|secondary|success|warning|danger|border|surface)\b|#[0-9a-f]{3,8}\b|rgba?\(|currentColor/i;
+// The value a color picker starts from: the variable's documented default, else the nearest Shine token.
+const pgStart = (n, d) => {
+  if (/^--sh-/.test(n)) return `var(${n})`;
+  if (/^(#|rgba?\(|color-mix)/.test(d)) return d;
+  const t = d.match(/--sh-[\w-]+/);
+  if (t) return `var(${t[0]})`;
+  return /text|currentcolor/i.test(n + d) ? 'var(--sh-text-muted)' : /grid|border color|line$|empty/i.test(n + d) ? 'var(--sh-border)'
+    : /surface|theme.*bg|-bg$/i.test(n + d) ? 'var(--sh-surface)' : /accent/i.test(d) ? 'var(--sh-accent)' : /secondary/i.test(d) ? 'var(--sh-secondary)' : 'var(--sh-primary)';
+};
+const pgVars = f => {
+  const out = [], opts = f.options.map(o => String(o[0])), has = n => opts.some(o => o.split('/')[0].trim() === n);
+  for (const [name, def, desc] of f.vars) {
+    const d = String(def ?? '').trim(), t = String(desc ?? '').replace(/<[^>]+>/g, '').trim();
+    // "--spark-chart-grid / text" is short for two variables
+    const list = String(name).replace(/(--[\w-]+-)([a-z]+) \/ ([a-z]+)$/, '$1$2 / $1$3').match(/--(?:spark|sh)-[\w-]+/g) || [];
+    for (const n of list) {
+      if (out.some(v => v.name === n) || PG_READONLY.test(n)) continue;
+      // the matching data-spark-color(s) option already covers these
+      if (has('data-spark-colors') && /colors$|-chart-\d$/.test(n)) continue;
+      if (has('data-spark-color') && /^--spark-(color|[a-z]+-color|beams)$/.test(n)) continue;
+      const color = !/opacity|size|width|speed|duration|dur$|radius|height|gap|thickness|distance|ease|delay|iter/.test(n) && (/color|bg$|grid|text$|line$|tone|shade|-dot$|empty$/.test(n) || PG_COLOR.test(d + ' ' + t));
+      out.push({ name: n, def: d, desc: t, ...(color && { color: 1, start: pgStart(n, d) }) });
+    }
+  }
+  return out;
+};
+// The chart palette, in the order of TOKENS in src/charts/_lib.js.
+const PG_PALETTE = ['primary', 'accent', 'success', 'warning', 'info', 'danger', 'secondary'].map(t => `var(--sh-${t})`).join('|');
+// Color lists whose order has a meaning start from those colors.
+const PG_LISTS = {
+  'chart-candle': 'var(--sh-success)|var(--sh-danger)', 'chart-waterfall': 'var(--sh-primary)|var(--sh-success)|var(--sh-danger)',
+  confetti: 'var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-danger)',
+};
+const pgOpts = f => pgOptions(f).map(o => {
+  if (o.type === 'text' && /^data-spark-(color|bg)$/.test(o.attr) && !/mono/.test(o.def) && !/section/.test(o.desc)) return { ...o, type: 'color', start: 'var(--sh-primary)' };
+  if (o.type === 'text' && o.attr === 'data-spark-colors') return { ...o, type: 'colors', start: PG_LISTS[f.name] || (/\|/.test(o.def) ? o.def : dirOf(f.name).endsWith('charts') ? PG_PALETTE : undefined) };
+  return o;
+});
+
 const pgFeatures = feats.map(f => ({
   name: f.name, title: f.title, group: f.group,
   kind: dirOf(f.name).endsWith('charts') ? 'chart' : 'effect',
-  classes: pgClasses(f), options: pgOptions(f), example: (f.examples[0] || {}).html || '',
+  classes: pgClasses(f), options: pgOpts(f), vars: pgVars(f), bases: pgBases(f), ...(PG_BASE_CLASSES[f.name] && { baseClasses: PG_BASE_CLASSES[f.name] }), ...(PG_ONLY[f.name] && { only: PG_ONLY[f.name] }), example: (f.examples[0] || {}).html || '',
 })).filter(f => f.classes.length);
 fs.writeFileSync(path.join(ROOT, 'docs', 'playground-data.js'),
   '/* generated by docs.js — do not edit */\nwindow.SPARK_PLAYGROUND = ' + JSON.stringify({ cdn: { spark: CDN, shine: SHINE }, features: pgFeatures }, null, 1) + ';\n');
 
-const picker = feats.map(f => `<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="${f.name}" data-kind="${(sizes.features[f.name] || {}).kind || 'effect'}" data-size="${sizeOf(f.name)}" checked> ${esc(f.title)} <span class="text-muted ml-auto">${kb(sizeOf(f.name))}</span></label>`).join('\n');
+const picker = feats.map(f => `<label class="flex items-center gap-2 text-sm"><input type="checkbox" class="checkbox" name="feat" value="${f.name}" data-kind="${(sizes.features[f.name] || {}).kind || 'effect'}" data-dir="${path.basename(dirOf(f.name))}" data-size="${sizeOf(f.name)}" checked> ${esc(f.title)} <span class="text-muted ml-auto">${kb(sizeOf(f.name))}</span></label>`).join('\n');
 
 const html = `<!doctype html>
 <html lang="en" data-theme="auto">
@@ -273,6 +340,8 @@ const html = `<!doctype html>
 .code-edit:focus{outline:2px solid var(--sh-primary);outline-offset:-2px}
 .demo{position:relative;min-block-size:8rem}
 .hero{position:relative;overflow:hidden}
+.data-format{overflow-wrap:anywhere}
+.demo .spark-preloader--on{position:absolute;z-index:1}
 @media (min-width:1024px){.sticky-lg{position:sticky;top:5rem;align-self:start}.scroll-lg{max-block-size:calc(100vh - 7rem);overflow:auto}}
 .feature{scroll-margin-top:5rem}
 </style>
@@ -310,14 +379,14 @@ ${EXTEND_DEMO}
 <main id="main">
 <section id="top" class="hero section spark-particles" data-spark-count="60" data-spark-links="true" data-spark-opacity="0.5" aria-labelledby="h-hero">
   <div class="container mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-    <div class="lg:col-span-7 stack gap-6">
+    <div class="lg:col-span-6 stack gap-6">
       <p class="cluster gap-2">
         <span class="badge badge-solid">effects ${kb(effectsKB)} gzip</span>
         <span class="badge tone-accent">charts add-on ${kb(chartsKB)}</span>
         <span class="badge tone-success">core ${kb(sizes.core)}</span>
         <span class="badge tone-neutral">MIT · 0 dependencies</span>
       </p>
-      <h1 id="h-hero" class="text-5xl md:text-6xl font-extrabold tracking-tight m-0"><span class="text-gradient">Spark</span><span class="sr-only"> JavaScript effects</span></h1>
+      <h1 id="h-hero" class="text-5xl font-extrabold tracking-tight m-0"><span class="text-gradient">Spark</span><span class="sr-only"> JavaScript effects</span></h1>
       <p class="lead m-0 max-w-xl">Effects that need JavaScript — <span class="spark-typed" data-spark-words="particles|parallax|tilt|magnetic buttons|rotating borders|shape dividers|carousels|popups">particles</span> — applied with classes, tuned with <code>data-spark-*</code>.</p>
       <p class="text-muted m-0 max-w-xl">Built as the partner of <a href="https://asticore.github.io/shine/docs/">Shine CSS</a>: Shine handles styling with zero JS, Spark adds behaviour and reads Shine's tokens, so <code>tone-*</code> classes and <code>--sh-primary</code> recolour every effect. Only the features found on the page start; heavy ones wait until they scroll into view.</p>
       <div class="cluster gap-3">
@@ -325,7 +394,7 @@ ${EXTEND_DEMO}
         <a class="btn btn-lg btn-outline spark-border-spin" href="#features">Browse ${feats.length} features</a>
       </div>
     </div>
-    <div class="lg:col-span-5">
+    <div class="lg:col-span-6">
       <div class="card spark-tilt spark-spotlight" data-spark-glare="true">
         <div class="card-body stack">
           <p class="label m-0">Drop it in your &lt;head&gt;</p>
@@ -485,6 +554,7 @@ const playground = `<!doctype html>
 <link rel="stylesheet" href="vendor/shine.min.css">
 <link rel="stylesheet" href="../dist/spark.all.min.css">
 <style>
+.pg-controls [hidden]{display:none!important}
 .pg{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:1.25rem;align-items:start;padding-block:1.25rem}
 .pg-controls{position:sticky;top:4.5rem;max-block-size:calc(100vh - 5.5rem);overflow:auto;display:flex;flex-direction:column;gap:1rem;padding-inline-end:.25rem}
 .pg-main{display:flex;flex-direction:column;gap:1rem;min-width:0}
@@ -498,7 +568,7 @@ const playground = `<!doctype html>
 .pg-opt{display:grid;grid-template-columns:1fr;gap:.15rem;margin-block-start:.6rem;font-size:.8rem}
 .pg-opt code{font-size:.75rem}
 .pg-opt .hint{color:var(--sh-text-muted,var(--sh-muted,#6b7280));font-size:.72rem;line-height:1.3}
-.pg-opts{display:flex;flex-direction:column}
+.pg-opts{display:flex;flex-direction:column;gap:1rem}
 .pg-toolbar{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
 .pg-viewport{border:1px dashed var(--sh-border);border-radius:var(--sh-radius,.5rem);padding:.5rem;overflow:auto;background:var(--sh-surface-2,var(--sh-bg))}
 #pg-frame{max-inline-size:100%;margin-inline:auto;resize:horizontal;overflow:auto;min-inline-size:240px}
@@ -507,10 +577,15 @@ const playground = `<!doctype html>
 #pg-stage>.spark-chart-box,#pg-stage>[data-pg-fill]{inline-size:100%}
 .pg-code{margin:0;background:var(--sh-surface-2,var(--sh-bg));border:1px solid var(--sh-border);border-radius:.5rem;padding:.75rem;font:13px/1.5 var(--sh-font-mono,monospace);overflow:auto;white-space:pre;max-block-size:22rem}
 .pg-status{min-block-size:1.25rem;font-size:.8rem}
+.pg-list-note{margin:.5rem 0 0;font-size:.75rem;color:var(--sh-text-muted)}
+.pg-colors{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.pg-colors .input{flex:1 1 9rem;min-inline-size:0}
+.pg-swatch{inline-size:2.25rem;block-size:2rem;padding:0;border:1px solid var(--sh-border);border-radius:.375rem;background:none;cursor:pointer;flex:none}
 .pg-status.err{color:var(--sh-danger,#dc2626)}
 .pg-status.ok{color:var(--sh-success,#16a34a)}
 .pg-textarea{font:12px/1.4 var(--sh-font-mono,monospace);inline-size:100%;min-block-size:7rem;resize:vertical}
-@media (max-width:900px){.pg{grid-template-columns:1fr}.pg-controls{position:static;max-block-size:none}}
+/* small screens: element, effects, preview, options, code */
+@media (max-width:900px){.pg{display:flex;flex-direction:column;align-items:stretch;gap:1rem}.pg-controls,.pg-main{display:contents}.pg-opts{order:1}.pg-main>section{order:2;min-inline-size:0}}
 </style>
 <script src="../dist/spark.all.min.js" defer></script>
 <script src="playground-data.js" defer></script>
@@ -543,6 +618,7 @@ const playground = `<!doctype html>
       <label class="sr-only" for="pg-search">Search effects</label>
       <input class="input input-sm" type="search" id="pg-search" placeholder="Search effects…" autocomplete="off">
       <div class="pg-list" id="pg-list" role="group" aria-label="Effects"></div>
+      <p class="pg-list-note" id="pg-list-note"></p>
     </fieldset>
     <div class="pg-opts" id="pg-opts" aria-label="Options"></div>
   </form>
