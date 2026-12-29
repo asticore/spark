@@ -902,7 +902,9 @@ test('edge: the blur clears at the end of a scrolling box', async open => {
   const p = await open(`<div id="e" class="spark-edge" data-spark-side="both"><div style="height:100px;overflow:auto"><div style="height:400px">x</div></div></div>`); await ready(p, '#e');
   const clear = () => p.$$eval('#e .spark-edge__blur', n => n.map(e => e.classList.contains('is-clear')));
   eq(await clear(), [true, false]);
-  await p.$eval('#e > div', e => { e.scrollTop = 999; }); await p.waitForTimeout(100); eq(await clear(), [false, true]);
+  await p.$eval('#e > div', e => { e.scrollTop = 999; });
+  await p.waitForFunction(() => !document.querySelector('.spark-edge__blur--y-start').classList.contains('is-clear')); // the scroll event can be late on a busy machine
+  eq(await clear(), [false, true]);
 });
 for (const kind of ['blinds', 'dots', 'slant', 'iris']) test(`reveal: ${kind} ends fully visible without a mask`, async open => {
   const p = await open(`<div id="r" class="spark-reveal" data-spark-reveal="${kind}" style="height:100px;--spark-duration:60ms">x</div>`, MOVE);
@@ -921,17 +923,19 @@ test('marquee: boost speeds up while scrolling and settles', async open => {
   const picked = tests.filter(t => !process.env.ONLY || t.name.includes(process.env.ONLY));
   let failed = 0;
   for (const name of browsers) {
-    const browser = await playwright[name].launch(process.env.PW_EXECUTABLE ? { executablePath: process.env.PW_EXECUTABLE } : {});
+    const launch = () => playwright[name].launch(process.env.PW_EXECUTABLE ? { executablePath: process.env.PW_EXECUTABLE } : {});
     const queue = picked.slice(), bad = [];
+    // one browser per worker: in Firefox, pages of one browser get each other's mouse moves and clicks
     await Promise.all(Array.from({ length: 6 }, async () => {
+      const browser = await launch();
       while (queue.length) {
         const t = queue.shift(), pages = [], open = opener(browser);
         try { await t.fn(async (...a) => { const p = await open(...a); pages.push(p); return p; }, name); }
         catch (e) { bad.push(`${t.name}\n      ${String(e.message).split('\n').slice(0, 14).join('\n      ')}`); }
         await Promise.all(pages.map(p => p.close()));
       }
+      await browser.close();
     }));
-    await browser.close();
     failed += bad.length;
     console.log(`${bad.length ? '✗' : '✓'} ${name}: ${picked.length - bad.length}/${picked.length} behaviour tests pass`);
     bad.forEach(b => console.error('  ✗ ' + b));
