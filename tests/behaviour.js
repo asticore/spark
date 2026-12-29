@@ -984,7 +984,8 @@ test('fireworks: a canvas while they burst, none with reduced motion', async ope
   const q = await open(`<button id="b" class="spark-fireworks">Go</button>`); await ready(q, '#b'); await q.click('#b'); eq(await q.$$eval('.spark-fireworks__canvas', n => n.length), 0);
 });
 /* ----------------------------------------------------- docs and playground */
-const site = async (open, file, page) => { const p = await open('', { page }); await p.goto(require('url').pathToFileURL(path.join(root, 'docs', file)).href, { waitUntil: 'load' }); await p.waitForFunction(() => window.Spark && document.querySelector('[data-spark-ready]')); return p; };
+// The docs page starts every demo at once, which takes WebKit in CI longer than the usual 8 s
+const site = async (open, file, page) => { const p = await open('', { page }); p.setDefaultTimeout(30000); await p.goto(require('url').pathToFileURL(path.join(root, 'docs', file)).href, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.Spark && document.querySelector('[data-spark-ready]')); return p; };
 const pgHtml = p => p.waitForTimeout(400).then(() => p.textContent('#pg-code-html'));
 for (const width of [1440, 375]) test(`docs: no sideways scrolling at ${width} px, header text uses its half`, async open => {
   const p = await site(open, 'index.html', { viewport: { width, height: 900 } });
