@@ -33,12 +33,17 @@
       "types": "./types/index.d.mts",
       "default": "./src/entry/ui.js"
     },
+    "./extras": {
+      "types": "./types/index.d.mts",
+      "default": "./src/entry/extras.js"
+    },
     "./css": "./dist/spark.min.css",
     "./all.css": "./dist/spark.all.min.css",
     "./charts.css": "./dist/spark-charts.min.css",
     "./diagrams.css": "./dist/spark-diagrams.min.css",
     "./viz.css": "./dist/spark-viz.min.css",
     "./ui.css": "./dist/spark-ui.min.css",
+    "./extras.css": "./dist/spark-extras.min.css",
     "./core": {
       "types": "./types/core.d.mts",
       "default": "./src/core.js"
@@ -54,6 +59,10 @@
     "./ui/*": {
       "types": "./types/feature.d.mts",
       "default": "./src/ui/*.js"
+    },
+    "./extras/*": {
+      "types": "./types/feature.d.mts",
+      "default": "./src/extras/*.js"
     },
     "./react": {
       "types": "./types/react.d.mts",

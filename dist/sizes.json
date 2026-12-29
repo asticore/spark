@@ -13,11 +13,13 @@
     "spark-viz.min.css": 2070,
     "spark-ui.min.js": 17454,
     "spark-ui.min.css": 4827,
+    "spark-extras.min.js": 5606,
+    "spark-extras.min.css": 2215,
     "spark.core.min.js": 3538,
     "spark.core.min.css": 383,
-    "spark.auto.min.js": 6360,
-    "spark.all.min.js": 177602,
-    "spark.all.min.css": 26108
+    "spark.auto.min.js": 6498,
+    "spark.all.min.js": 182145,
+    "spark.all.min.css": 27552
   },
   "features": {
     "ambient": {
@@ -508,6 +510,66 @@
     "upload": {
       "js": 2306,
       "css": 1098,
+      "kind": "effect"
+    },
+    "aurora": {
+      "js": 333,
+      "css": 463,
+      "kind": "effect"
+    },
+    "beams": {
+      "js": 390,
+      "css": 358,
+      "kind": "effect"
+    },
+    "bgshift": {
+      "js": 278,
+      "css": 160,
+      "kind": "effect"
+    },
+    "coverflow": {
+      "js": 804,
+      "css": 372,
+      "kind": "effect"
+    },
+    "fall": {
+      "js": 793,
+      "css": 197,
+      "kind": "effect"
+    },
+    "fireworks": {
+      "js": 823,
+      "css": 131,
+      "kind": "effect"
+    },
+    "fly": {
+      "js": 638,
+      "css": 133,
+      "kind": "effect"
+    },
+    "lean": {
+      "js": 245,
+      "css": 0,
+      "kind": "effect"
+    },
+    "menu": {
+      "js": 598,
+      "css": 616,
+      "kind": "effect"
+    },
+    "panels": {
+      "js": 349,
+      "css": 475,
+      "kind": "effect"
+    },
+    "preloader": {
+      "js": 572,
+      "css": 367,
+      "kind": "effect"
+    },
+    "status": {
+      "js": 677,
+      "css": 499,
       "kind": "effect"
     },
     "chart-bar": {

@@ -2,6 +2,18 @@
 
 ## Next
 
+### New: the extras add-on (`spark-extras.min.js` / `.css`)
+- **`spark-preloader`:** a loading screen that lifts away once the page has loaded.
+- **`spark-panels`:** pictures in a row; the one you point at grows wide.
+- **`spark-coverflow`:** a 3D cover flow carousel.
+- **`spark-status`:** a button that shows loading, then a tick or a cross.
+- **`spark-fly`:** the product picture flies into the cart.
+- **`spark-menu`:** a full-screen menu that opens from its button.
+- **`spark-bgshift`** and **`spark-lean`:** background color per section, and a lean that follows scroll speed.
+- **`spark-aurora`** and **`spark-beams`:** two quiet backgrounds in CSS.
+- **`spark-fall`:** tags that drop and pile up.
+- **`spark-fireworks`:** rockets and sparks.
+
 ### New
 - **`spark-mark`:** a hand-drawn highlighter, underline, circle or strike that draws itself onto a phrase and follows line breaks.
 - **`spark-story`:** a chart or picture stays in place while text steps scroll past, and changes with every step.

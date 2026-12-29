@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = __dirname;
-const DIRS = ['features', 'ui', 'charts'].map(d => path.join(ROOT, 'src', d));
+const DIRS = ['features', 'ui', 'extras', 'charts'].map(d => path.join(ROOT, 'src', d));
 const pkg = require('./package.json');
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const kb = n => (n / 1024).toFixed(1) + ' KB';
@@ -120,7 +120,10 @@ const installBundle = `<link rel="stylesheet" href="${SHINE}/dist/shine.min.css"
 
 <!-- optional: UI widgets add-on (table, rating, combobox, upload, calendar, steps, timeline, tour, lottie) -->
 <link rel="stylesheet" href="${CDN}/dist/spark-ui.min.css">
-<script src="${CDN}/dist/spark-ui.min.js" defer></script>`;
+<script src="${CDN}/dist/spark-ui.min.js" defer></script>
+<!-- optional: extras add-on (loading screen, panels, cover flow, menu, fireworks and more) -->
+<link rel="stylesheet" href="${CDN}/dist/spark-extras.min.css">
+<script src="${CDN}/dist/spark-extras.min.js" defer></script>`;
 const installPick = `<script src="${CDN}/dist/spark.core.min.js" defer></script>
 <link rel="stylesheet" href="${CDN}/dist/spark.core.min.css">
 <!-- then one tag per feature you use -->

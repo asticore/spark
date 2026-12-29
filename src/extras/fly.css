@@ -1,0 +1,2 @@
+/* fly */
+.spark-fly__ghost { position: fixed; z-index: 2147483000; margin: 0; max-width: none; object-fit: cover; border-radius: 50%; pointer-events: none; }

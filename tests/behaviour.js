@@ -917,6 +917,72 @@ test('marquee: boost speeds up while scrolling and settles', async open => {
   await p.waitForFunction(`(${rate})() > 1.5`); await p.waitForFunction(`(${rate})() === 1`);
 });
 
+/* ------------------------------------------------------------- extras add-on */
+test('preloader: covers, then lifts and says so; skipped with reduced motion', async open => {
+  const html = `<div id="p" class="spark-preloader" data-spark-min="100" data-spark-count="true">Acme</div><p id="t">Text</p><script>window.n = 0; addEventListener('spark:done', () => n++);</script>`;
+  const p = await open(html, MOVE); await p.waitForSelector('#p.is-gone', { state: 'attached' }); eq(await p.evaluate('n'), 1);
+  const q = await open(html); await ready(q, '#p'); eq(await q.isVisible('#p'), false);
+});
+test('panels: focus and click open one panel; a first tap does not follow its link', async open => {
+  const p = await open(`<div id="g" class="spark-panels" style="width:600px"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a></div>`); await ready(p, '#g');
+  const on = () => p.$$eval('#g > a', n => n.map(e => e.classList.contains('is-active')));
+  eq(await on(), [true, false, false]);
+  await p.focus('#g > a:nth-child(2)'); eq(await on(), [false, true, false]);
+  await p.$eval('#g > a:nth-child(3)', e => e.click()); eq(await on(), [false, false, true]); eq(await p.evaluate('location.hash'), '');
+  await p.$eval('#g > a:nth-child(3)', e => e.click()); eq(await p.evaluate('location.hash'), '#c');
+});
+test('coverflow: starts on the middle card; arrows and clicks move it', async open => {
+  const p = await open(`<div id="f" class="spark-coverflow" style="width:600px">${'<div style="height:100px">x</div>'.repeat(5)}</div>`); await ready(p, '#f');
+  const at = i => p.waitForFunction(i => [...document.querySelector('#f').children].findIndex(c => c.classList.contains('is-active')) === i, i);
+  await at(2); await p.focus('#f'); await p.keyboard.press('ArrowRight'); await at(3);
+  await p.$eval('#f > div:nth-child(1)', e => e.click()); await at(0);
+});
+test('status: loading, then what the page says, then the label again', async open => {
+  const p = await open(`<button id="b" class="spark-status" data-spark-reset="150">Save</button>`); await ready(p, '#b');
+  await p.click('#b'); assert(await cls(p, '#b', 'is-loading')); eq(await p.getAttribute('#b', 'aria-busy'), 'true');
+  await p.$eval('#b', e => e.dispatchEvent(new CustomEvent('spark:status', { detail: 'error' }))); assert(await cls(p, '#b', 'is-error'));
+  await p.waitForFunction(() => document.querySelector('#b').className === 'spark-status spark-status--on');
+});
+test('fly: a copy flies to the target and is removed', async open => {
+  const p = await open(`<button id="b" class="spark-fly" data-spark-to="#c" data-spark-duration="200">Add</button><div id="c" style="margin:200px">Cart</div><script>window.n = 0; addEventListener('spark:done', () => n++);</script>`, MOVE); await ready(p, '#b');
+  await p.click('#b'); eq(await p.$$eval('.spark-fly__ghost', n => n.length), 1);
+  await p.waitForFunction('n === 1'); eq(await p.$$eval('.spark-fly__ghost', n => n.length), 0);
+});
+test('menu: opens from its button, Escape and links close it, focus returns', async open => {
+  const p = await open(`<button id="o" data-spark-open="m">Menu</button><dialog id="m" class="spark-menu"><a href="#x">X</a></dialog>`); await ready(p, '#m');
+  await p.click('#o'); eq(await p.$eval('#m', e => e.open), true);
+  await p.keyboard.press('Escape'); eq(await p.$eval('#m', e => e.open), false); eq(await p.evaluate('document.activeElement.id'), 'o');
+  await p.click('#o'); await p.click('#m a'); eq(await p.$eval('#m', e => e.open), false); eq(await p.evaluate('location.hash'), '#x');
+});
+test('bgshift: takes the color of the section in view; destroy puts it back', async open => {
+  const p = await open(`<div id="s" class="spark-bgshift"><div style="height:900px" data-spark-bg="rgb(255, 0, 0)">a</div><div style="height:900px" data-spark-bg="rgb(0, 0, 255)">b</div></div>`); await ready(p, '#s');
+  const bg = c => p.waitForFunction(c => document.querySelector('#s').style.backgroundColor === c, c);
+  await bg('rgb(255, 0, 0)'); await p.evaluate(() => scrollTo(0, 1000)); await bg('rgb(0, 0, 255)');
+  await p.evaluate(() => Spark.destroy(document)); eq(await p.getAttribute('#s', 'style'), null);
+});
+test('lean: skews while scrolling and settles back', async open => {
+  const p = await open(`<div id="l" class="spark-lean" style="height:300px">x</div>${FAR}`, MOVE); await ready(p, '#l');
+  await p.waitForTimeout(200);
+  await p.evaluate(() => { let y = 0; const t = setInterval(() => { scrollTo(0, y += 30); if (y > 200) clearInterval(t); }, 16); });
+  await p.waitForFunction(() => document.querySelector('#l').style.transform.startsWith('skewY'));
+  await p.waitForFunction(() => document.querySelector('#l').style.transform === '');
+});
+test('aurora and beams: decoration only, gone after destroy', async open => {
+  const p = await open(`<div id="a" class="spark-aurora">A</div><div id="b" class="spark-beams" data-spark-count="4">B</div>`); await ready(p, '#a'); await ready(p, '#b');
+  eq(await p.$$eval('#b i', n => n.length), 4);
+  await p.evaluate(() => Spark.destroy(document)); eq(await p.innerHTML('#a'), 'A'); eq(await p.innerHTML('#b'), 'B');
+});
+test('fall: tags land inside the box without overlapping', async open => {
+  const p = await open(`<div id="f" class="spark-fall" style="width:300px" data-spark-tilt="0">${'<span style="display:inline-block;width:90px;height:30px">tag</span>'.repeat(9)}</div>`, MOVE); await ready(p, '#f');
+  await p.waitForSelector('#f.is-dropped'); await p.waitForFunction(() => !document.getAnimations().length);
+  eq(await p.$eval('#f', e => { const o = e.getBoundingClientRect(), r = [...e.children].map(c => c.getBoundingClientRect()); return r.every((a, i) => a.left >= o.left - 1 && a.right <= o.right + 1 && a.bottom <= o.bottom + 1 && r.every((b, j) => i === j || a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1)); }), true);
+});
+test('fireworks: a canvas while they burst, none with reduced motion', async open => {
+  const p = await open(`<button id="b" class="spark-fireworks" data-spark-shots="1">Go</button>`, MOVE); await ready(p, '#b');
+  await p.click('#b'); eq(await p.$$eval('.spark-fireworks__canvas', n => n.length), 1);
+  await p.waitForFunction(() => !document.querySelector('.spark-fireworks__canvas'), null, { timeout: 20000 });
+  const q = await open(`<button id="b" class="spark-fireworks">Go</button>`); await ready(q, '#b'); await q.click('#b'); eq(await q.$$eval('.spark-fireworks__canvas', n => n.length), 0);
+});
 /* -------------------------------------------------------------------- run */
 (async () => {
   const browsers = process.argv.slice(2).length ? process.argv.slice(2) : ['chromium'];
