@@ -1,0 +1,13 @@
+/* panels */
+.spark-panels--on { display: flex; gap: var(--spark-panels-gap, .5rem); height: var(--spark-panels-height, 320px); }
+.spark-panels--on > * { position: relative; flex: 1 1 0; min-width: 0; margin: 0; overflow: hidden; border-radius: var(--sh-radius, .5rem); cursor: pointer; transition: flex-grow .5s cubic-bezier(.4, 0, .2, 1); }
+.spark-panels--on > .is-active { flex-grow: var(--spark-panels-grow, 4); cursor: auto; }
+.spark-panels--on > * > img, .spark-panels--on > * > video { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.spark-panels--on > * > figcaption { position: absolute; inset: auto 0 0; padding: 1.5rem .75rem .75rem; color: #fff; background: linear-gradient(#0000, #000a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .3s; }
+.spark-panels--on > .is-active > figcaption { opacity: 1; }
+@media (max-width: 40rem) {
+  .spark-panels--on { flex-direction: column; height: auto; }
+  .spark-panels--on > * { flex: none; height: 10rem; }
+  .spark-panels--on > * > figcaption { opacity: 1; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .spark-panels--on > * { transition: none; } }

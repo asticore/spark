@@ -25,7 +25,7 @@ const write = (f, s) => fs.writeFileSync(path.join(app, f), s);
   write('package.json', '{ "private": true, "type": "module" }');
 
   /* 1. server-side import of every JavaScript entry, and every other target exists */
-  const js = [], sample = { './features/*': 'tilt', './charts/*': 'chart-line', './ui/*': 'table' };
+  const js = [], sample = { './features/*': 'tilt', './charts/*': 'chart-line', './ui/*': 'table', './extras/*': 'panels' };
   for (const [key, v] of Object.entries(pkg.exports)) {
     const file = typeof v === 'string' ? v : v.default, name = sample[key];
     if (key.includes('*') && !name) continue;
@@ -45,7 +45,7 @@ if (all.default.version !== '${pkg.version}') console.log('wrong version ' + all
 import { define, init, onVisible, type SparkApi } from '${pkg.name}/core';
 import tilt from '${pkg.name}/features/tilt';
 import line from '${pkg.name}/charts/chart-line';
-import '${pkg.name}/charts'; import '${pkg.name}/diagrams'; import '${pkg.name}/viz'; import '${pkg.name}/ui';
+import '${pkg.name}/charts'; import '${pkg.name}/diagrams'; import '${pkg.name}/viz'; import '${pkg.name}/ui'; import '${pkg.name}/extras';
 import { useSpark } from '${pkg.name}/react';
 import { vSpark } from '${pkg.name}/vue';
 import { spark } from '${pkg.name}/svelte';

@@ -1,0 +1,9 @@
+/* aurora */
+.spark-aurora--on { isolation: isolate; }
+.spark-aurora__layer { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.spark-aurora__layer > i { position: absolute; width: 80%; height: 120%; left: -10%; top: -30%; background: radial-gradient(closest-side, var(--spark-c), transparent); animation: spark-aurora calc(14s / var(--spark-aurora-speed, 1)) ease-in-out infinite alternate paused; }
+.spark-aurora__layer > i:nth-child(2) { left: 30%; top: -10%; animation-duration: calc(19s / var(--spark-aurora-speed, 1)); animation-direction: alternate-reverse; }
+.spark-aurora__layer > i:nth-child(3) { left: 10%; top: 20%; animation-duration: calc(23s / var(--spark-aurora-speed, 1)); }
+.spark-aurora__layer.is-playing > i { animation-play-state: running; }
+@keyframes spark-aurora { from { transform: translate(-12%, -6%) rotate(-12deg) scale(.9); } to { transform: translate(22%, 14%) rotate(16deg) scale(1.2); } }
+@media print, (forced-colors: active) { .spark-aurora__layer { display: none; } }

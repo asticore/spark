@@ -1,0 +1,5 @@
+/* fall: hidden above the box until it drops */
+.spark-fall--on { position: relative; display: block; overflow: hidden; }
+.spark-fall--on > * { white-space: nowrap; }
+.spark-fall--on:not(.is-dropped) > * { visibility: hidden; }
+@media print { .spark-fall--on { height: auto !important; } .spark-fall--on > * { position: static !important; visibility: visible !important; display: inline-block; margin: 2px !important; } }

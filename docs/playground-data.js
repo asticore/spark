@@ -115,6 +115,36 @@ window.SPARK_PLAYGROUND = {
    "example": "<div class=\"spark-stagger grid md:grid-cols-4 gap-4 p-6\" data-spark-stagger=\"100\">\n  <div class=\"card p-4 spark-fade-in-up spark-scroll\">Fade in up</div>\n  <div class=\"card p-4 spark-bounce-in spark-scroll\">Bounce in</div>\n  <div class=\"card p-4 spark-pop-elastic spark-scroll\">Pop elastic</div>\n  <div class=\"card p-4 spark-flip-x spark-scroll\">Flip X</div>\n</div>\n<div class=\"cluster gap-3 p-6\">\n  <button class=\"btn spark-shake spark-hover\">Hover: shake</button>\n  <button class=\"btn spark-tada spark-click\">Click: tada</button>\n  <button class=\"btn spark-pulse spark-loop\">Pulse loop</button>\n  <a href=\"#\" class=\"spark-underline-center\">Center underline</a>\n  <a href=\"#\" class=\"spark-underline-grow\">Grow underline</a>\n</div>"
   },
   {
+   "name": "fall",
+   "title": "Falling tags",
+   "group": "Animations",
+   "kind": "effect",
+   "classes": [
+    "spark-fall"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-height",
+     "def": "220",
+     "desc": "Smallest height of the box.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-gap",
+     "def": "4",
+     "desc": "Space between stacked tags.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-tilt",
+     "def": "6",
+     "desc": "Largest random tilt in degrees.",
+     "type": "number"
+    }
+   ],
+   "example": "<div class=\"spark-fall card\"><span class=\"badge\">Design</span><span class=\"badge\">Code</span><span class=\"badge\">Writing</span><span class=\"badge\">Photography</span><span class=\"badge\">Research</span><span class=\"badge\">Strategy</span><span class=\"badge\">Motion</span><span class=\"badge\">Sound</span><span class=\"badge\">Testing</span><span class=\"badge\">Support</span><span class=\"badge\">Branding</span><span class=\"badge\">Data</span></div>"
+  },
+  {
    "name": "nudge",
    "title": "Nudge",
    "group": "Animations",
@@ -504,6 +534,24 @@ window.SPARK_PLAYGROUND = {
    "example": "<div class=\"grid md:grid-cols-2 gap-4\">\n  <div class=\"spark-mask rounded-lg overflow-hidden\" style=\"height:240px\"><img src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20400%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ec4899%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%22130%22%20r%3D%2270%22%20fill%3D%22%23fde68a%22%2F%3E%3Cpath%20d%3D%22M0%20400V290l130-110%20110%2090%20120-150%20240%20170v110z%22%20fill%3D%22%230f172a%22%20opacity%3D%22.55%22%2F%3E%3C%2Fsvg%3E\" alt=\"Mountain at sunrise\"></div>\n  <div class=\"spark-mask rounded-lg overflow-hidden\" data-spark-gray=\"false\" data-spark-radius=\"90\" style=\"height:240px\"><img src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20400%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f97316%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a855f7%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url(%23g)%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.55%22%3E%3Crect%20x%3D%2260%22%20y%3D%22230%22%20width%3D%2270%22%20height%3D%22110%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22160%22%20width%3D%2270%22%20height%3D%22180%22%2F%3E%3Crect%20x%3D%22240%22%20y%3D%22100%22%20width%3D%2270%22%20height%3D%22240%22%2F%3E%3Crect%20x%3D%22330%22%20y%3D%22190%22%20width%3D%2270%22%20height%3D%22150%22%2F%3E%3Crect%20x%3D%22420%22%20y%3D%22130%22%20width%3D%2270%22%20height%3D%22210%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%22500%22%20cy%3D%2270%22%20r%3D%2236%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E\" alt=\"City by day\"><img class=\"spark-mask__reveal\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20400%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2306b6d4%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2322c55e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url(%23g)%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.7%22%20stroke-width%3D%2210%22%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22200%22%20r%3D%2250%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22200%22%20r%3D%22100%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22200%22%20r%3D%22150%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2260%22%20y%3D%2260%22%20width%3D%2290%22%20height%3D%2290%22%20fill%3D%22%23fff%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E\" alt=\"\"></div>\n</div>"
   },
   {
+   "name": "panels",
+   "title": "Widening panels",
+   "group": "Images",
+   "kind": "effect",
+   "classes": [
+    "spark-panels"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-start",
+     "def": "1",
+     "desc": "Panel open at the start.",
+     "type": "number"
+    }
+   ],
+   "example": "<div class=\"spark-panels\"><figure><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%23db2777'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='800' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='240' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Coast\"><figcaption>Coast</figcaption></figure><figure><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%230f766e'/%3E%3Cstop offset='1' stop-color='%2384cc16'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='800' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='240' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Forest\"><figcaption>Forest</figcaption></figure><figure><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23b45309'/%3E%3Cstop offset='1' stop-color='%23facc15'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='800' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='240' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Desert\"><figcaption>Desert</figcaption></figure><figure><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%230369a1'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='800' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='240' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Sky\"><figcaption>Sky</figcaption></figure></div>"
+  },
+  {
    "name": "totop",
    "title": "Back to top",
    "group": "Scroll",
@@ -526,6 +574,42 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"cluster\"><button class=\"btn spark-totop\" data-spark-show=\"100\" data-spark-fixed=\"false\" style=\"position:static\" aria-label=\"Back to top\">↑ Top</button><span>Appears after scrolling 100px.</span></div>"
+  },
+  {
+   "name": "bgshift",
+   "title": "Background shift",
+   "group": "Scroll",
+   "kind": "effect",
+   "classes": [
+    "spark-bgshift"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-bg",
+     "def": "",
+     "desc": "On a section: its background color.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-color",
+     "def": "",
+     "desc": "On a section: its text color.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-at",
+     "def": "0.5",
+     "desc": "Where on the screen a section takes over.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-duration",
+     "def": "600",
+     "desc": "Fade time in ms.",
+     "type": "number"
+    }
+   ],
+   "example": "<div class=\"spark-bgshift\"><section class=\"p-6\" style=\"min-height:240px\" data-spark-bg=\"#fef3c7\" data-spark-color=\"#451a03\"><h3>Morning</h3></section><section class=\"p-6\" style=\"min-height:240px\" data-spark-bg=\"#bae6fd\" data-spark-color=\"#082f49\"><h3>Noon</h3></section><section class=\"p-6\" style=\"min-height:240px\" data-spark-bg=\"#1e1b4b\" data-spark-color=\"#e0e7ff\"><h3>Night</h3></section></div>"
   },
   {
    "name": "chapter",
@@ -971,6 +1055,30 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"spark-stagger grid md:grid-cols-3 gap-4\" data-spark-stagger=\"120\">\n  <div class=\"card spark-reveal\" data-spark-reveal=\"fade-up\">Fade up</div>\n  <div class=\"card spark-reveal\" data-spark-reveal=\"zoom\">Zoom</div>\n  <div class=\"card spark-reveal\" data-spark-reveal=\"blur\">Blur</div>\n  <div class=\"card spark-reveal\" data-spark-reveal=\"wipe-up\">Wipe up</div>\n  <div class=\"card spark-reveal\" data-spark-reveal=\"rise\">Rise</div>\n  <div class=\"card spark-reveal\" data-spark-reveal=\"scale-down\">Scale down</div>\n</div>"
+  },
+  {
+   "name": "lean",
+   "title": "Scroll lean",
+   "group": "Scroll",
+   "kind": "effect",
+   "classes": [
+    "spark-lean"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-max",
+     "def": "8",
+     "desc": "Largest lean in degrees.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-strength",
+     "def": "0.15",
+     "desc": "How much each scrolled pixel counts.",
+     "type": "number"
+    }
+   ],
+   "example": "<div class=\"spark-lean\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%230369a1'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='300' fill='url(%23g)'/%3E%3Ccircle cx='560' cy='90' r='128' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Sky\" style=\"width:100%\"></div>"
   },
   {
    "name": "progress",
@@ -1968,6 +2076,66 @@ window.SPARK_PLAYGROUND = {
    "example": "<div class=\"cluster gap-4 p-6\" style=\"min-height:200px;align-items:center;justify-content:center\">\n  <button class=\"btn spark-confetti\">Celebrate</button>\n  <button class=\"btn spark-confetti\" data-spark-count=\"150\" data-spark-spread=\"140\" data-spark-colors=\"#f43f5e|#facc15|#22c55e\">Big burst</button>\n</div>"
   },
   {
+   "name": "fireworks",
+   "title": "Fireworks",
+   "group": "Buttons & borders",
+   "kind": "effect",
+   "classes": [
+    "spark-fireworks"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-trigger",
+     "def": "click",
+     "desc": "click, view or done (after spark:done, e.g. from spark-hold).",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-shots",
+     "def": "5",
+     "desc": "Number of rockets.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-colors",
+     "def": "",
+     "desc": "Colors separated by |.",
+     "type": "text"
+    }
+   ],
+   "example": "<button class=\"btn tone-primary spark-fireworks\">Celebrate</button>"
+  },
+  {
+   "name": "fly",
+   "title": "Fly to cart",
+   "group": "Buttons & borders",
+   "kind": "effect",
+   "classes": [
+    "spark-fly"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-to",
+     "def": "",
+     "desc": "Selector of the cart.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-from",
+     "def": "",
+     "desc": "Selector of the picture (or an element holding one). Without a picture, a dot flies from the button.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-duration",
+     "def": "800",
+     "desc": "Flight time in ms.",
+     "type": "number"
+    }
+   ],
+   "example": "<div class=\"cluster gap-4\"><img id=\"fly-pic\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%230f766e'/%3E%3Cstop offset='1' stop-color='%2384cc16'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' fill='url(%23g)'/%3E%3Ccircle cx='84' cy='36' r='19' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Shoe\" width=\"96\" height=\"96\"><button class=\"btn tone-primary spark-fly\" data-spark-to=\"#fly-cart\" data-spark-from=\"#fly-pic\">Add to cart</button><span id=\"fly-cart\" class=\"badge\">Cart</span></div>"
+  },
+  {
    "name": "hold",
    "title": "Hold to confirm",
    "group": "Buttons & borders",
@@ -1990,6 +2158,30 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"cluster gap-3\"><button class=\"btn btn-outline tone-danger spark-hold\" data-spark-done=\"Deleted\">Hold to delete</button><button class=\"btn tone-primary spark-hold\" data-spark-done=\"Paid\">Hold to pay $25</button></div>"
+  },
+  {
+   "name": "status",
+   "title": "Loading button",
+   "group": "Buttons & borders",
+   "kind": "effect",
+   "classes": [
+    "spark-status"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-duration",
+     "def": "0",
+     "desc": "Finish by itself after this many ms (for demos). 0 waits for your event.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-reset",
+     "def": "2000",
+     "desc": "Go back to the label after this many ms; 0 keeps the result.",
+     "type": "number"
+    }
+   ],
+   "example": "<button class=\"btn tone-primary spark-status\" data-spark-duration=\"1500\">Save changes</button>"
   },
   {
    "name": "ambient",
@@ -2040,6 +2232,36 @@ window.SPARK_PLAYGROUND = {
    "example": "<section class=\"spark-ambient p-6 rounded-lg\" data-spark-mode=\"orbs\" data-spark-color=\"#6366f1|#ec4899|#06b6d4\" style=\"min-height:280px;background:#0b1020;color:#fff\">\n  <div class=\"stack\"><h3>Mesh gradient orbs</h3><p>Move the pointer: the orbs drift toward it.</p><button class=\"btn\">Still clickable</button></div>\n</section>"
   },
   {
+   "name": "aurora",
+   "title": "Aurora background",
+   "group": "Background",
+   "kind": "effect",
+   "classes": [
+    "spark-aurora"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-colors",
+     "def": "#22d3ee|#818cf8|#34d399",
+     "desc": "Colors.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-opacity",
+     "def": "0.45",
+     "desc": "Strength.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-speed",
+     "def": "1",
+     "desc": "Speed.",
+     "type": "number"
+    }
+   ],
+   "example": "<div class=\"spark-aurora card p-6\" style=\"min-height:220px\"><h3>Aurora</h3><p>Color drifts behind the text.</p></div>"
+  },
+  {
    "name": "globe",
    "title": "Dot globe",
    "group": "Background",
@@ -2086,6 +2308,36 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"p-6\" style=\"display:flex;justify-content:center\">\n  <div class=\"spark-globe\" data-spark-markers=\"51.5,-0.12|40.7,-74|35.7,139.7|-33.9,151.2|-23.5,-46.6\" style=\"width:100%;max-width:280px\"></div>\n</div>"
+  },
+  {
+   "name": "beams",
+   "title": "Light beams",
+   "group": "Background",
+   "kind": "effect",
+   "classes": [
+    "spark-beams"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-count",
+     "def": "7",
+     "desc": "Number of beams.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-color",
+     "def": "",
+     "desc": "Color; the theme color if empty.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-speed",
+     "def": "1",
+     "desc": "Speed.",
+     "type": "number"
+    }
+   ],
+   "example": "<div class=\"spark-beams card p-6\" style=\"min-height:220px\" data-spark-count=\"12\"><h3>Beams</h3><p>Light falls behind the text.</p></div>"
   },
   {
    "name": "particles",
@@ -3070,6 +3322,36 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"card p-6 stack gap-4\">\n  <code id=\"demo-copy-code\">npm install spark</code>\n  <div class=\"cluster gap-2\">\n    <button class=\"btn spark-copy\" data-spark-target=\"#demo-copy-code\">Copy command</button>\n    <button class=\"btn btn-outline spark-copy\" data-spark-text=\"https://example.com\" data-spark-done=\"Link copied\">Copy link</button>\n  </div>\n</div>"
+  },
+  {
+   "name": "coverflow",
+   "title": "Cover flow carousel",
+   "group": "Components",
+   "kind": "effect",
+   "classes": [
+    "spark-coverflow"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-angle",
+     "def": "45",
+     "desc": "How far side cards turn, in degrees.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-scale",
+     "def": "0.8",
+     "desc": "Size of the side cards.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-start",
+     "def": "0",
+     "desc": "Card in the middle at the start; 0 picks the centre one.",
+     "type": "number"
+    }
+   ],
+   "example": "<div class=\"spark-coverflow\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%23db2777'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='600' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='180' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Coast\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%230f766e'/%3E%3Cstop offset='1' stop-color='%2384cc16'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='600' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='180' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Forest\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23b45309'/%3E%3Cstop offset='1' stop-color='%23facc15'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='600' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='180' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Desert\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%230369a1'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='600' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='180' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Sky\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23be123c'/%3E%3Cstop offset='1' stop-color='%23fb923c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='600' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='180' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Canyon\"></div>"
   },
   {
    "name": "drag",
@@ -4142,6 +4424,72 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "example": "<div class=\"spark-lottie\" data-spark-src=\"https://lottie.host/embed/placeholder.lottie\" data-spark-trigger=\"visible\" data-spark-label=\"Animation\" style=\"width:200px\"><p class=\"m-0 text-sm\">Animation placeholder</p></div>"
+  },
+  {
+   "name": "menu",
+   "title": "Full-screen menu",
+   "group": "Page",
+   "kind": "effect",
+   "classes": [
+    "spark-menu"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-type",
+     "def": "circle",
+     "desc": "circle or slide.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-duration",
+     "def": "500",
+     "desc": "Opening time in ms.",
+     "type": "number"
+    }
+   ],
+   "example": "<button class=\"btn btn-outline\" data-spark-open=\"demo-menu\">Menu</button><dialog class=\"spark-menu\" id=\"demo-menu\"><a href=\"#menu\">Home</a><a href=\"#menu\">Work</a><a href=\"#menu\">About</a><a href=\"#menu\">Contact</a></dialog>"
+  },
+  {
+   "name": "preloader",
+   "title": "Intro loading screen",
+   "group": "Page",
+   "kind": "effect",
+   "classes": [
+    "spark-preloader"
+   ],
+   "options": [
+    {
+     "attr": "data-spark-type",
+     "def": "curtain",
+     "desc": "curtain or fade.",
+     "type": "text"
+    },
+    {
+     "attr": "data-spark-min",
+     "def": "600",
+     "desc": "Shortest time on screen, in ms.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-max",
+     "def": "8000",
+     "desc": "Longest wait, even if the page has not finished loading.",
+     "type": "number"
+    },
+    {
+     "attr": "data-spark-count",
+     "def": "false",
+     "desc": "Show a percentage.",
+     "type": "bool"
+    },
+    {
+     "attr": "data-spark-once",
+     "def": "false",
+     "desc": "Only the first visit in a browser tab.",
+     "type": "bool"
+    }
+   ],
+   "example": "<div class=\"spark-preloader\" data-spark-count=\"true\" data-spark-once=\"true\"><strong>Acme</strong></div>"
   },
   {
    "name": "transition",

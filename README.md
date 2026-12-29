@@ -60,7 +60,7 @@ Without Shine, Spark uses its own indigo default.
 <div class="spark-chart-funnel" data-spark-data="…"></div>   <!-- fetches the chart toolkit once + chart-funnel.min.js -->
 ```
 
-The loader is 6.2 KB. It looks for `spark-*` classes and fetches only the matching files from the same folder it was loaded from, including each file's CSS. With `<html data-spark-observe>` it also loads files for elements added later. You can load a file by hand with `Spark.load('confetti')`, and `data-spark-base="…/dist/"` on the script tag points it at another folder.
+The loader is 6.3 KB. It looks for `spark-*` classes and fetches only the matching files from the same folder it was loaded from, including each file's CSS. With `<html data-spark-observe>` it also loads files for elements added later. You can load a file by hand with `Spark.load('confetti')`, and `data-spark-base="…/dist/"` on the script tag points it at another folder.
 
 ### Pick files yourself (no loader)
 
@@ -160,6 +160,7 @@ init();
 | Group | Feature | Classes | gzip |
 |---|---|---|---|
 | Animations | Animations | `spark-fade-in · spark-fade-out · spark-fade-in-up · spark-fade-in-down` `spark-bounce · spark-bounce-in · spark-bounce-out · spark-bounce-up · spark-bounce-down` `spark-slide-up · spark-slide-down · spark-slide-left · spark-slide-right` `spark-pop · spark-pop-in · spark-pop-elastic · spark-rotate · spark-rotate-in · spark-spin · spark-spin-reverse` `spark-scale-up · spark-scale-down · spark-zoom-in · spark-zoom-out · spark-flip-x · spark-flip-y · spark-flip-3d · spark-shake` `spark-wobble · spark-pulse · spark-heartbeat · spark-jello · spark-tada · spark-swing · spark-rubber` `spark-anim` `spark-hover · spark-focus · spark-active` `spark-load` `spark-click` `spark-scroll` `spark-loop` `spark-underline-grow` `spark-underline-left · spark-underline-right · spark-underline-center` `spark-stagger` | 3.1 KB |
+| Animations | Falling tags | `spark-fall` | 1.0 KB |
 | Animations | Nudge | `spark-nudge` | 1.1 KB |
 | Animations | Scene reel | `spark-reel` `spark-reel__scene` | 2.6 KB |
 | Images | ASCII art | `spark-ascii` `spark-ascii__out` `spark-ascii__src` | 2.4 KB |
@@ -171,7 +172,9 @@ init();
 | Images | Poster pop-out | `spark-popout` `spark-popout__bg` `spark-popout__fg` | 1.1 KB |
 | Images | Soft blurred edge | `spark-edge` | 0.9 KB |
 | Images | Spotlight mask | `spark-mask` `spark-mask__reveal` | 1.0 KB |
+| Images | Widening panels | `spark-panels` `is-active` | 0.8 KB |
 | Scroll | Back to top | `spark-totop` | 0.6 KB |
+| Scroll | Background shift | `spark-bgshift` `is-active` | 0.4 KB |
 | Scroll | Chapter indicator | `spark-chapter` | 1.5 KB |
 | Scroll | Content timeline | `spark-timeline` `spark-timeline__item` `spark-timeline__time` `spark-timeline__body` `spark-timeline__marker` `spark-timeline--vertical / --alternate / --horizontal` | 1.8 KB |
 | Scroll | Counter | `spark-counter` | 0.9 KB |
@@ -182,6 +185,7 @@ init();
 | Scroll | Odometer | `spark-odometer` | 1.0 KB |
 | Scroll | Parallax | `spark-parallax` | 0.7 KB |
 | Scroll | Reveal on scroll | `spark-reveal` `spark-stagger` | 2.0 KB |
+| Scroll | Scroll lean | `spark-lean` | 0.2 KB |
 | Scroll | Scroll progress | `spark-progress` | 0.6 KB |
 | Scroll | Scroll scrub | `spark-scrub` | 0.9 KB |
 | Scroll | Scroll sequence | `spark-sequence` | 1.5 KB |
@@ -204,9 +208,14 @@ init();
 | Text | Typed text | `spark-typed` | 1.0 KB |
 | Buttons & borders | Animated border | `spark-border-spin` `spark-border-trace` `spark-border-glow` `spark-border-gradient` `spark-border-wipe` `spark-border-pulse` | 1.5 KB |
 | Buttons & borders | Confetti | `spark-confetti` | 1.3 KB |
+| Buttons & borders | Fireworks | `spark-fireworks` | 0.9 KB |
+| Buttons & borders | Fly to cart | `spark-fly` | 0.8 KB |
 | Buttons & borders | Hold to confirm | `spark-hold` `is-holding / is-done` | 1.2 KB |
+| Buttons & borders | Loading button | `spark-status` `is-loading / is-success / is-error` | 1.1 KB |
 | Background | Ambient backgrounds | `spark-ambient` | 2.8 KB |
+| Background | Aurora background | `spark-aurora` | 0.8 KB |
 | Background | Dot globe | `spark-globe` | 1.3 KB |
+| Background | Light beams | `spark-beams` | 0.7 KB |
 | Background | Particles | `spark-particles` | 1.8 KB |
 | Pointer | Cursor trail | `spark-trail` `spark-trail__item` | 1.6 KB |
 | Pointer | Custom cursor | `spark-cursor` `spark-cursor-hover` `spark-cursor-hide` | 1.1 KB |
@@ -228,6 +237,7 @@ init();
 | Components | Card pile | `spark-deck` | 1.7 KB |
 | Components | Carousel controls | `spark-carousel` `spark-carousel__nav` | 1.9 KB |
 | Components | Copy to clipboard | `spark-copy` | 0.6 KB |
+| Components | Cover flow carousel | `spark-coverflow` `is-active` | 1.1 KB |
 | Components | Drag to scroll | `spark-drag` | 0.7 KB |
 | Components | Gliding highlight | `spark-glide` | 1.2 KB |
 | Components | Guided tour | `spark-tour` `spark-tour__card / __spot` | 2.7 KB |
@@ -253,6 +263,8 @@ init();
 | Data | Star rating | `spark-rating` `spark-rating__star` `is-readonly` `rating / rating-input / rating-half` | 1.8 KB |
 | Data | Stepper (multi-step) | `spark-steps` `spark-step` `spark-steps__list / __item / __btn / __num / __title` `spark-steps__bar` `spark-steps__nav / __back / __next` | 2.7 KB |
 | Media | Lottie player | `spark-lottie` `is-ready / is-error` | 1.2 KB |
+| Page | Full-screen menu | `spark-menu` | 1.2 KB |
+| Page | Intro loading screen | `spark-preloader` | 0.9 KB |
 | Page | Page transitions | `spark-transition` `spark-transition__curtain` | 1.5 KB |
 | Page | Pause button | `spark-pause` `is-paused` | 0.6 KB |
 | Page | Theme switch | `spark-theme` `is-dark` | 1.2 KB |
@@ -372,6 +384,12 @@ Scatter, candlestick, timeline, flow and the heatmap calendar take their own row
 ```
 
 `data-spark-goals` draws target lines and `data-spark-notes` pins notes to points, on every chart with a value axis (bar, line, combo, scatter, candlestick, box, waterfall, histogram). `data-spark-download` adds a button that saves any chart, diagram or visualisation as a PNG or SVG.
+
+## Show pieces (extras add-on)
+
+Effects in `src/extras` ship as their own files, so pages that don't use them don't download them: `dist/spark-extras.min.js` and `dist/spark-extras.min.css`, loaded after `spark.min.js` or `spark.core.min.js` (from npm: `@asticore/spark/extras` and `@asticore/spark/extras.css`). The auto-loader and `spark.all` include them already.
+
+`spark-preloader` (loading screen), `spark-panels` (widening pictures), `spark-coverflow`, `spark-status` (loading button), `spark-fly` (fly to cart), `spark-menu` (full-screen menu), `spark-bgshift`, `spark-lean`, `spark-aurora`, `spark-beams`, `spark-fall` (falling tags), `spark-fireworks`.
 
 ## Data widgets (UI add-on)
 
@@ -510,6 +528,7 @@ npm test                                        # behaviour, npm package and smo
 | `dist/spark.min.js` | Minified bundle: `window.Spark`, starts itself |
 | `dist/spark-charts.min.js` / `spark-diagrams.min.js` | Charts add-on and diagrams add-on (tree, flow, sequence, cycle, fishbone); the auto-loader fetches each only when used |
 | `dist/spark-viz.min.js` | Visualisations add-on: network, arc, chord, map, hexbin, contour, Voronoi, edge bundling, word cloud and more |
+| `dist/spark-extras.min.js` | Show pieces add-on: loading screen, panels, cover flow, loading button, fly to cart, menu, backgrounds, falling tags, fireworks |
 | `dist/spark-ui.min.js` | Data widgets add-on: table, rating, combobox, upload, calendar, steps, timeline, tour, lottie |
 | `dist/spark.esm.js` | Self-contained ES module for `<script type="module">`. Apps with a bundler should import `@asticore/spark` instead |
 | `dist/spark.min.css` | Styles, in `@layer spark` (ordered after Shine's layers) |
