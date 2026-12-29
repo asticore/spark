@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch: # start by hand, for example when GitHub missed a push
 
 jobs:
   build:
