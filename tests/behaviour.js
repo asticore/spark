@@ -660,7 +660,7 @@ test('tour: starts by itself once', async open => {
 });
 test('many charts at once all start, a few per frame', async open => {
   const p = await open('<span class="spark-chart-spark" data-spark-data="3,5,2"></span> '.repeat(300));
-  await p.waitForFunction(() => document.querySelectorAll('.spark-chart-spark[data-spark-ready] svg').length === 300);
+  await p.waitForFunction(() => document.querySelectorAll('.spark-chart-spark[data-spark-ready] svg').length === 300, null, { timeout: 30000 }); // a few per frame, so slow when other tests share the machine
   eq(await p.$$eval('[data-spark-lazy]', n => n.length), 0);
 });
 
@@ -925,17 +925,19 @@ test('marquee: boost speeds up while scrolling and settles', async open => {
   for (const name of browsers) {
     const launch = () => playwright[name].launch(process.env.PW_EXECUTABLE ? { executablePath: process.env.PW_EXECUTABLE } : {});
     const queue = picked.slice(), bad = [];
-    // one browser per worker: in Firefox, pages of one browser get each other's mouse moves and clicks
+    // Firefox needs a browser per worker: pages of one browser get each other's mouse moves and clicks. The others share one, which is lighter
+    const shared = name === 'firefox' ? null : await launch();
     await Promise.all(Array.from({ length: 6 }, async () => {
-      const browser = await launch();
+      const browser = shared || await launch();
       while (queue.length) {
         const t = queue.shift(), pages = [], open = opener(browser);
         try { await t.fn(async (...a) => { const p = await open(...a); pages.push(p); return p; }, name); }
         catch (e) { bad.push(`${t.name}\n      ${String(e.message).split('\n').slice(0, 14).join('\n      ')}`); }
         await Promise.all(pages.map(p => p.close()));
       }
-      await browser.close();
+      if (!shared) await browser.close();
     }));
+    if (shared) await shared.close();
     failed += bad.length;
     console.log(`${bad.length ? '✗' : '✓'} ${name}: ${picked.length - bad.length}/${picked.length} behaviour tests pass`);
     bad.forEach(b => console.error('  ✗ ' + b));
