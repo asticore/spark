@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="vendor/shine.min.css">
 <link rel="stylesheet" href="../dist/spark.all.min.css">
 <style>
+.pg-controls [hidden]{display:none!important}
 .pg{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:1.25rem;align-items:start;padding-block:1.25rem}
 .pg-controls{position:sticky;top:4.5rem;max-block-size:calc(100vh - 5.5rem);overflow:auto;display:flex;flex-direction:column;gap:1rem;padding-inline-end:.25rem}
 .pg-main{display:flex;flex-direction:column;gap:1rem;min-width:0}
@@ -22,7 +23,7 @@
 .pg-opt{display:grid;grid-template-columns:1fr;gap:.15rem;margin-block-start:.6rem;font-size:.8rem}
 .pg-opt code{font-size:.75rem}
 .pg-opt .hint{color:var(--sh-text-muted,var(--sh-muted,#6b7280));font-size:.72rem;line-height:1.3}
-.pg-opts{display:flex;flex-direction:column}
+.pg-opts{display:flex;flex-direction:column;gap:1rem}
 .pg-toolbar{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
 .pg-viewport{border:1px dashed var(--sh-border);border-radius:var(--sh-radius,.5rem);padding:.5rem;overflow:auto;background:var(--sh-surface-2,var(--sh-bg))}
 #pg-frame{max-inline-size:100%;margin-inline:auto;resize:horizontal;overflow:auto;min-inline-size:240px}
@@ -31,11 +32,15 @@
 #pg-stage>.spark-chart-box,#pg-stage>[data-pg-fill]{inline-size:100%}
 .pg-code{margin:0;background:var(--sh-surface-2,var(--sh-bg));border:1px solid var(--sh-border);border-radius:.5rem;padding:.75rem;font:13px/1.5 var(--sh-font-mono,monospace);overflow:auto;white-space:pre;max-block-size:22rem}
 .pg-status{min-block-size:1.25rem;font-size:.8rem}
+.pg-list-note{margin:.5rem 0 0;font-size:.75rem;color:var(--sh-text-muted)}
+.pg-colors{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.pg-colors .input{flex:1 1 9rem;min-inline-size:0}
 .pg-swatch{inline-size:2.25rem;block-size:2rem;padding:0;border:1px solid var(--sh-border);border-radius:.375rem;background:none;cursor:pointer;flex:none}
 .pg-status.err{color:var(--sh-danger,#dc2626)}
 .pg-status.ok{color:var(--sh-success,#16a34a)}
 .pg-textarea{font:12px/1.4 var(--sh-font-mono,monospace);inline-size:100%;min-block-size:7rem;resize:vertical}
-@media (max-width:900px){.pg{grid-template-columns:1fr}.pg-controls{position:static;max-block-size:none}}
+/* small screens: element, effects, preview, options, code */
+@media (max-width:900px){.pg{display:flex;flex-direction:column;align-items:stretch;gap:1rem}.pg-controls,.pg-main{display:contents}.pg-opts{order:1}.pg-main>section{order:2;min-inline-size:0}}
 </style>
 <script src="../dist/spark.all.min.js" defer></script>
 <script src="playground-data.js" defer></script>
@@ -68,6 +73,7 @@
       <label class="sr-only" for="pg-search">Search effects</label>
       <input class="input input-sm" type="search" id="pg-search" placeholder="Search effects…" autocomplete="off">
       <div class="pg-list" id="pg-list" role="group" aria-label="Effects"></div>
+      <p class="pg-list-note" id="pg-list-note"></p>
     </fieldset>
     <div class="pg-opts" id="pg-opts" aria-label="Options"></div>
   </form>

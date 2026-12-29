@@ -116,51 +116,49 @@ window.SPARK_PLAYGROUND = {
     {
      "name": "--spark-duration",
      "def": "700ms",
-     "desc": "Animation length.",
-     "color": false
+     "desc": "Animation length."
     },
     {
      "name": "--spark-ease",
      "def": "cubic-bezier(.22,1,.36,1)",
-     "desc": "Easing.",
-     "color": false
+     "desc": "Easing."
     },
     {
      "name": "--spark-delay",
      "def": "0s",
-     "desc": "Start delay.",
-     "color": false
+     "desc": "Start delay."
     },
     {
      "name": "--spark-iter",
      "def": "1",
-     "desc": "Iteration count.",
-     "color": false
+     "desc": "Iteration count."
     },
     {
      "name": "--spark-distance",
      "def": "24px",
-     "desc": "Travel for fade-in-up/down.",
-     "color": false
+     "desc": "Travel for fade-in-up/down."
     },
     {
      "name": "--spark-color",
      "def": "Shine tone/primary",
      "desc": "Underline color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     },
     {
      "name": "--spark-thickness",
      "def": "2px",
-     "desc": "Underline thickness.",
-     "color": false
+     "desc": "Underline thickness."
     }
    ],
    "bases": [
     "button",
     "card",
+    "hero",
     "heading",
+    "number",
     "image",
+    "frame",
     "stat"
    ],
    "example": "<div class=\"spark-stagger grid md:grid-cols-4 gap-4 p-6\" data-spark-stagger=\"100\">\n  <div class=\"card p-4 spark-fade-in-up spark-scroll\">Fade in up</div>\n  <div class=\"card p-4 spark-bounce-in spark-scroll\">Bounce in</div>\n  <div class=\"card p-4 spark-pop-elastic spark-scroll\">Pop elastic</div>\n  <div class=\"card p-4 spark-flip-x spark-scroll\">Flip X</div>\n</div>\n<div class=\"cluster gap-3 p-6\">\n  <button class=\"btn spark-shake spark-hover\">Hover: shake</button>\n  <button class=\"btn spark-tada spark-click\">Click: tada</button>\n  <button class=\"btn spark-pulse spark-loop\">Pulse loop</button>\n  <a href=\"#\" class=\"spark-underline-center\">Center underline</a>\n  <a href=\"#\" class=\"spark-underline-grow\">Grow underline</a>\n</div>"
@@ -194,13 +192,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "button",
-    "card",
-    "heading",
-    "image",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-fall card\"><span class=\"badge\">Design</span><span class=\"badge\">Code</span><span class=\"badge\">Writing</span><span class=\"badge\">Photography</span><span class=\"badge\">Research</span><span class=\"badge\">Strategy</span><span class=\"badge\">Motion</span><span class=\"badge\">Sound</span><span class=\"badge\">Testing</span><span class=\"badge\">Support</span><span class=\"badge\">Branding</span><span class=\"badge\">Data</span></div>"
   },
   {
@@ -249,13 +241,17 @@ window.SPARK_PLAYGROUND = {
      "type": "bool"
     }
    ],
-   "vars": [],
+   "vars": [
+    {
+     "name": "--spark-nudge-dot",
+     "def": "var(--sh-danger)",
+     "desc": "Dot color.",
+     "color": 1,
+     "start": "var(--sh-danger)"
+    }
+   ],
    "bases": [
-    "button",
-    "card",
-    "heading",
-    "image",
-    "stat"
+    "button"
    ],
    "example": "<div class=\"cluster gap-6 p-6\" style=\"min-height:300px;align-content:center;justify-content:center\">\n  <button class=\"btn spark-nudge\" data-spark-anim=\"ring\" data-spark-dot data-spark-delay=\"600\" data-spark-every=\"3000\" aria-label=\"Notifications\">🔔</button>\n  <button class=\"btn tone-primary spark-nudge\" data-spark-anim=\"shake\" data-spark-delay=\"1200\" data-spark-every=\"3000\">Click me</button>\n  <button class=\"btn spark-nudge\" data-spark-anim=\"wobble\" data-spark-stop=\"hover\" data-spark-delay=\"1800\" data-spark-every=\"3000\">Hover to stop</button>\n</div>"
   },
@@ -301,19 +297,19 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
+     "name": "--spark-reel-t",
+     "def": "600ms",
+     "desc": "Transition length."
+    },
+    {
      "name": "--spark-color",
      "def": "Shine tone",
      "desc": "Progress fill color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
-   "bases": [
-    "button",
-    "card",
-    "heading",
-    "image",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-reel rounded-lg\" data-spark-loop>\n  <section class=\"spark-reel__scene tone-primary p-6 stack gap-2 justify-center\" data-spark-duration=\"2200\" data-spark-transition=\"fade\" style=\"min-height:260px;background:var(--sh-tone);color:var(--sh-on-tone,#fff)\"><h2 class=\"spark-fade-in-up spark-scroll\" >Meet Spark</h2><p class=\"spark-fade-in-up spark-scroll\" data-spark-delay=\"200\">Motion for Shine, in one script.</p></section>\n  <section class=\"spark-reel__scene tone-success p-6 stack gap-2 justify-center\" data-spark-duration=\"2200\" data-spark-transition=\"slide\" style=\"min-height:260px;background:var(--sh-tone);color:var(--sh-on-tone,#fff)\"><h2 class=\"spark-fade-in-up spark-scroll\" >Slide right in</h2><p class=\"spark-fade-in-up spark-scroll\" data-spark-delay=\"200\">Each scene replays its own effects.</p></section>\n  <section class=\"spark-reel__scene tone-info p-6 stack gap-2 justify-center\" data-spark-duration=\"2200\" data-spark-transition=\"wipe\" style=\"min-height:260px;background:var(--sh-tone);color:var(--sh-on-tone,#fff)\"><h2 class=\"spark-fade-in-up spark-scroll\" >Wipe it clean</h2><p class=\"spark-fade-in-up spark-scroll\" data-spark-delay=\"200\">Clip-path reveal.</p></section>\n  <section class=\"spark-reel__scene tone-warning p-6 stack gap-2 justify-center\" data-spark-duration=\"2200\" data-spark-transition=\"zoom\" style=\"min-height:260px;background:var(--sh-tone);color:var(--sh-on-tone,#fff)\"><h2 class=\"spark-fade-in-up spark-scroll\" >Zoom finale</h2><p class=\"spark-fade-in-up spark-scroll\" data-spark-delay=\"200\">Loop, pause, or jump with the bar.</p></section>\n</div>"
   },
   {
@@ -386,15 +382,9 @@ window.SPARK_PLAYGROUND = {
      "type": "bool"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-ascii-color",
-     "def": "inherit",
-     "desc": "Text color of the art.",
-     "color": true
-    }
-   ],
+   "vars": [],
    "bases": [
+    "heading",
     "image"
    ],
    "example": "<div class=\"grid md:grid-cols-2 gap-4 p-4\">\n  <div><img class=\"spark-ascii\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27320%27%20height%3D%27200%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27g%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27white%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27black%27%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27320%27%20height%3D%27200%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%27160%27%20cy%3D%27100%27%20r%3D%2785%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%2785%27%20r%3D%2714%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%2785%27%20r%3D%2714%27%20fill%3D%27black%27%2F%3E%3Cpath%20d%3D%27M110%20125%20Q160%20175%20210%20125%27%20stroke%3D%27black%27%20stroke-width%3D%2710%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E\" alt=\"A smiling face\" data-spark-cols=\"60\" data-spark-color=\"source\" style=\"width:100%\"></div>\n  <div class=\"stack gap-3\" style=\"min-width:0\"><div class=\"spark-ascii\" data-spark-text=\"SPARK\" data-spark-cols=\"46\" style=\"font-weight:800;font-family:sans-serif\"></div>\n  <img class=\"spark-ascii\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27320%27%20height%3D%27200%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27g%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27white%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27black%27%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27320%27%20height%3D%27200%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%27160%27%20cy%3D%27100%27%20r%3D%2785%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%2785%27%20r%3D%2714%27%20fill%3D%27black%27%2F%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%2785%27%20r%3D%2714%27%20fill%3D%27black%27%2F%3E%3Cpath%20d%3D%27M110%20125%20Q160%20175%20210%20125%27%20stroke%3D%27black%27%20stroke-width%3D%2710%27%20fill%3D%27none%27%2F%3E%3C%2Fsvg%3E\" alt=\"A smiling face\" data-spark-cols=\"36\" data-spark-chars=\" .oO@\" data-spark-reveal=\"false\" style=\"width:100%\"></div>\n</div>"
@@ -452,18 +442,16 @@ window.SPARK_PLAYGROUND = {
     {
      "name": "--spark-grain",
      "def": ".5",
-     "desc": "Strength, 0 to 1.",
-     "color": false
+     "desc": "Strength, 0 to 1."
     },
     {
      "name": "--spark-grain-size",
      "def": "180px",
-     "desc": "Size of the noise tile. Larger = coarser.",
-     "color": false
+     "desc": "Size of the noise tile. Larger = coarser."
     }
    ],
    "bases": [
-    "image"
+    "frame"
    ],
    "example": "<div class=\"grid md:grid-cols-2 gap-4\"><div class=\"spark-grain rounded overflow-hidden\"><svg viewBox=\"0 0 600 340\" preserveAspectRatio=\"xMidYMid slice\" role=\"img\" aria-label=\"Hills at sunset\" style=\"display:block;width:100%;height:200px\"><rect width=\"600\" height=\"340\" fill=\"#a78bfa\"/><circle cx=\"410\" cy=\"150\" r=\"52\" fill=\"#fef3c7\"/><path fill=\"#8b5cf6\" d=\"M0 210q110-90 220-20t190-30 190 30v150H0z\"/><path fill=\"#6d28d9\" d=\"M0 260q150-80 300-10t300-30v120H0z\"/><path fill=\"#4c1d95\" d=\"M0 310q180-70 330-15t270-25v70H0z\"/></svg></div><div class=\"spark-grain rounded\" style=\"--spark-grain:.9;height:200px;background:linear-gradient(135deg,#f97316,#db2777)\"></div></div>"
   },
@@ -499,13 +487,10 @@ window.SPARK_PLAYGROUND = {
     {
      "name": "--spark-ease",
      "def": "cubic-bezier(.22,1,.36,1)",
-     "desc": "Easing.",
-     "color": false
+     "desc": "Easing."
     }
    ],
-   "bases": [
-    "image"
-   ],
+   "bases": [],
    "example": "<div class=\"grid md:grid-cols-2 gap-4\">\n  <div class=\"spark-flip\">\n    <div class=\"spark-flip__front card p-0 overflow-hidden\"><img src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20400%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ec4899%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%22130%22%20r%3D%2270%22%20fill%3D%22%23fde68a%22%2F%3E%3Cpath%20d%3D%22M0%20400V290l130-110%20110%2090%20120-150%20240%20170v110z%22%20fill%3D%22%230f172a%22%20opacity%3D%22.55%22%2F%3E%3C%2Fsvg%3E\" alt=\"Mountain at sunrise\" style=\"display:block;width:100%;height:220px;object-fit:cover\"><div class=\"p-4\">Hover to flip</div></div>\n    <div class=\"spark-flip__back card tone-primary p-6\"><h3>Back side</h3><p>Any content, any height.</p></div>\n  </div>\n  <div class=\"spark-flip\" data-spark-trigger=\"click\" data-spark-axis=\"x\">\n    <div class=\"spark-flip__front card p-0 overflow-hidden\"><img src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20400%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f97316%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a855f7%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url(%23g)%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.55%22%3E%3Crect%20x%3D%2260%22%20y%3D%22230%22%20width%3D%2270%22%20height%3D%22110%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22160%22%20width%3D%2270%22%20height%3D%22180%22%2F%3E%3Crect%20x%3D%22240%22%20y%3D%22100%22%20width%3D%2270%22%20height%3D%22240%22%2F%3E%3Crect%20x%3D%22330%22%20y%3D%22190%22%20width%3D%2270%22%20height%3D%22150%22%2F%3E%3Crect%20x%3D%22420%22%20y%3D%22130%22%20width%3D%2270%22%20height%3D%22210%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%22500%22%20cy%3D%2270%22%20r%3D%2236%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E\" alt=\"City skyline\" style=\"display:block;width:100%;height:220px;object-fit:cover\"><div class=\"p-4\">Click, Enter or Space (vertical)</div></div>\n    <div class=\"spark-flip__back card tone-success p-6\"><h3>Flipped</h3><p>Press again to flip back.</p></div>\n  </div>\n</div>"
   },
   {
@@ -599,9 +584,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "image"
-   ],
+   "bases": [],
    "example": "<div class=\"p-6\" style=\"padding-top:5rem\"><div class=\"spark-popout rounded-xl\" style=\"max-width:360px;margin-inline:auto;aspect-ratio:4/3\" data-spark-depth=\"26\" data-spark-tilt=\"9\">\n  <div class=\"spark-popout__bg\" style=\"background-image:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22420%22%20viewBox%3D%220%200%20600%20420%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231e1b4b%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%237c3aed%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f472b6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22420%22%20fill%3D%22url(%23s)%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2250%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22110%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22330%22%20cy%3D%2240%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%22470%22%20cy%3D%2290%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%22540%22%20cy%3D%22200%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22220%22%20r%3D%221.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E')\"></div>\n  <img class=\"spark-popout__fg\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22500%22%20viewBox%3D%220%200%20420%20500%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22p%22%20cx%3D%22.35%22%20cy%3D%22.3%22%20r%3D%22.8%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fde68a%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23f59e0b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b45309%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Cellipse%20cx%3D%22210%22%20cy%3D%22190%22%20rx%3D%22205%22%20ry%3D%2242%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2210%22%20opacity%3D%22.9%22%20transform%3D%22rotate(-14%20210%20190)%22%2F%3E%3Ccircle%20cx%3D%22210%22%20cy%3D%22190%22%20r%3D%22125%22%20fill%3D%22url(%23p)%22%2F%3E%3Cpath%20d%3D%22M95%20200a125%20125%200%200%200%20230%200z%22%20fill%3D%22%2392400e%22%20opacity%3D%22.25%22%2F%3E%3Cpath%20d%3D%22M5%20190c60-50%20330-90%20410%200%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2210%22%20transform%3D%22rotate(-14%20210%20190)%22%20opacity%3D%22.95%22%2F%3E%3Crect%20x%3D%22170%22%20y%3D%22310%22%20width%3D%2280%22%20height%3D%22170%22%20rx%3D%2240%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%22210%22%20cy%3D%22365%22%20r%3D%2220%22%20fill%3D%22%237c3aed%22%2F%3E%3C%2Fsvg%3E\" alt=\"A ringed planet bursting out of the frame\">\n</div></div>"
   },
   {
@@ -639,9 +622,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "image"
-   ],
+   "bases": [],
    "example": "<div class=\"grid md:grid-cols-2 gap-4\"><div class=\"spark-edge\" data-spark-side=\"both\"><div tabindex=\"0\" role=\"region\" aria-label=\"Scrolling example\" style=\"height:200px;overflow:auto\"><p>Scroll this box. The text fades into a soft blur at the top and bottom, and each edge clears when you get there.</p><p>That way people can see there is more to read, without a hard line through the middle of a sentence.</p><p>It works around lists, menus, chat windows and long tables.</p><p>This is the last line, and nothing covers it.</p></div></div><div class=\"spark-edge rounded overflow-hidden\" data-spark-size=\"90\"><svg viewBox=\"0 0 600 340\" preserveAspectRatio=\"xMidYMid slice\" role=\"img\" aria-label=\"Hills at sunset\" style=\"display:block;width:100%;height:200px\"><rect width=\"600\" height=\"340\" fill=\"#a78bfa\"/><circle cx=\"410\" cy=\"150\" r=\"52\" fill=\"#fef3c7\"/><path fill=\"#8b5cf6\" d=\"M0 210q110-90 220-20t190-30 190 30v150H0z\"/><path fill=\"#6d28d9\" d=\"M0 260q150-80 300-10t300-30v120H0z\"/><path fill=\"#4c1d95\" d=\"M0 310q180-70 330-15t270-25v70H0z\"/></svg></div></div>"
   },
   {
@@ -673,9 +654,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "image"
-   ],
+   "bases": [],
    "example": "<div class=\"grid md:grid-cols-2 gap-4\">\n  <div class=\"spark-mask rounded-lg overflow-hidden\" style=\"height:240px\"><img src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20400%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ec4899%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%22130%22%20r%3D%2270%22%20fill%3D%22%23fde68a%22%2F%3E%3Cpath%20d%3D%22M0%20400V290l130-110%20110%2090%20120-150%20240%20170v110z%22%20fill%3D%22%230f172a%22%20opacity%3D%22.55%22%2F%3E%3C%2Fsvg%3E\" alt=\"Mountain at sunrise\"></div>\n  <div class=\"spark-mask rounded-lg overflow-hidden\" data-spark-gray=\"false\" data-spark-radius=\"90\" style=\"height:240px\"><img src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20400%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f97316%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a855f7%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url(%23g)%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.55%22%3E%3Crect%20x%3D%2260%22%20y%3D%22230%22%20width%3D%2270%22%20height%3D%22110%22%2F%3E%3Crect%20x%3D%22150%22%20y%3D%22160%22%20width%3D%2270%22%20height%3D%22180%22%2F%3E%3Crect%20x%3D%22240%22%20y%3D%22100%22%20width%3D%2270%22%20height%3D%22240%22%2F%3E%3Crect%20x%3D%22330%22%20y%3D%22190%22%20width%3D%2270%22%20height%3D%22150%22%2F%3E%3Crect%20x%3D%22420%22%20y%3D%22130%22%20width%3D%2270%22%20height%3D%22210%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%22500%22%20cy%3D%2270%22%20r%3D%2236%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E\" alt=\"City by day\"><img class=\"spark-mask__reveal\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20400%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2306b6d4%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2322c55e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22400%22%20fill%3D%22url(%23g)%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.7%22%20stroke-width%3D%2210%22%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22200%22%20r%3D%2250%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22200%22%20r%3D%22100%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22200%22%20r%3D%22150%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2260%22%20y%3D%2260%22%20width%3D%2290%22%20height%3D%2290%22%20fill%3D%22%23fff%22%20opacity%3D%22.35%22%2F%3E%3C%2Fsvg%3E\" alt=\"\"></div>\n</div>"
   },
   {
@@ -694,10 +673,24 @@ window.SPARK_PLAYGROUND = {
      "type": "number"
     }
    ],
-   "vars": [],
-   "bases": [
-    "image"
+   "vars": [
+    {
+     "name": "--spark-panels-height",
+     "def": "320px",
+     "desc": "Height of the row."
+    },
+    {
+     "name": "--spark-panels-grow",
+     "def": "4",
+     "desc": "How many times wider the open panel is."
+    },
+    {
+     "name": "--spark-panels-gap",
+     "def": ".5rem",
+     "desc": "Space between panels."
+    }
    ],
+   "bases": [],
    "example": "<div class=\"spark-panels\"><figure><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%23db2777'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='800' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='240' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Coast\"><figcaption>Coast</figcaption></figure><figure><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%230f766e'/%3E%3Cstop offset='1' stop-color='%2384cc16'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='800' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='240' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Forest\"><figcaption>Forest</figcaption></figure><figure><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23b45309'/%3E%3Cstop offset='1' stop-color='%23facc15'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='800' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='240' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Desert\"><figcaption>Desert</figcaption></figure><figure><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%230369a1'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='800' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='240' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Sky\"><figcaption>Sky</figcaption></figure></div>"
   },
   {
@@ -723,13 +716,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "heading",
-    "image",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"cluster\"><button class=\"btn spark-totop\" data-spark-show=\"100\" data-spark-fixed=\"false\" style=\"position:static\" aria-label=\"Back to top\">↑ Top</button><span>Appears after scrolling 100px.</span></div>"
   },
   {
@@ -767,13 +754,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "heading",
-    "image",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-bgshift\"><section class=\"p-6\" style=\"min-height:240px\" data-spark-bg=\"#fef3c7\" data-spark-color=\"#451a03\"><h3>Morning</h3></section><section class=\"p-6\" style=\"min-height:240px\" data-spark-bg=\"#bae6fd\" data-spark-color=\"#082f49\"><h3>Noon</h3></section><section class=\"p-6\" style=\"min-height:240px\" data-spark-bg=\"#1e1b4b\" data-spark-color=\"#e0e7ff\"><h3>Night</h3></section></div>"
   },
   {
@@ -803,22 +784,18 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-chapter-bg",
      "def": "surface 85%",
      "desc": "Chip background.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-surface)"
     },
     {
      "name": "--spark-color",
      "def": "Shine tone/primary",
      "desc": "Ring color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
-   "bases": [
-    "card",
-    "hero",
-    "heading",
-    "image",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"stack\">\n  <div style=\"position:sticky;top:1rem;z-index:2\"><a class=\"spark-chapter\" href=\"#\" data-spark-sections=\"#spark-chap-demo section\"></a></div>\n  <div id=\"spark-chap-demo\" class=\"stack\">\n    <section data-spark-title=\"Discover\" class=\"card p-6\" style=\"min-height:70vh\"><h3>Discover</h3></section>\n    <section data-spark-title=\"Build\" class=\"card p-6\" style=\"min-height:70vh\"><h3>Build</h3></section>\n    <section class=\"card p-6\" style=\"min-height:70vh\"><h3>Ship</h3></section>\n  </div>\n</div>"
   },
   {
@@ -859,29 +836,24 @@ window.SPARK_PLAYGROUND = {
     {
      "name": "--spark-tl-size",
      "def": "2rem",
-     "desc": "Marker size.",
-     "color": false
+     "desc": "Marker size."
     },
     {
      "name": "--spark-tl-line",
      "def": "border color",
      "desc": "Line colour.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-border)"
     },
     {
      "name": "--spark-color",
      "def": "Shine tone",
      "desc": "Marker / progress colour.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
-   "bases": [
-    "card",
-    "hero",
-    "heading",
-    "image",
-    "stat"
-   ],
+   "bases": [],
    "example": "<ol class=\"spark-timeline\" data-spark-layout=\"alternate\" data-spark-progress>\n  <li class=\"spark-timeline__item\" data-spark-icon=\"★\"><time class=\"spark-timeline__time\">2023</time><div class=\"spark-timeline__body\"><h4>Founded</h4><p>Two people and an idea.</p></div></li>\n  <li class=\"spark-timeline__item\" data-spark-icon=\"⚑\"><time class=\"spark-timeline__time\">2024</time><div class=\"spark-timeline__body\"><h4>First release</h4><p>Version 1 ships.</p></div></li>\n  <li class=\"spark-timeline__item\"><time class=\"spark-timeline__time\">2025</time><div class=\"spark-timeline__body\"><h4>Growth</h4><p>Ten thousand users.</p></div></li>\n</ol>"
   },
   {
@@ -950,8 +922,7 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [],
    "bases": [
-    "stat",
-    "heading"
+    "number"
    ],
    "example": "<div class=\"grid md:grid-cols-3 gap-4 text-center\">\n  <div class=\"card p-6\"><div class=\"spark-counter\" style=\"font-size:2.25rem;font-weight:700\" data-spark-suffix=\"+\">12840</div>Users</div>\n  <div class=\"card p-6\"><div class=\"spark-counter\" style=\"font-size:2.25rem;font-weight:700\" data-spark-prefix=\"$\">9.99</div>Price</div>\n  <div class=\"card p-6\"><div class=\"spark-counter\" style=\"font-size:2.25rem;font-weight:700\" data-spark-suffix=\"%\" data-spark-once=\"false\">99</div>Uptime</div>\n</div>"
   },
@@ -997,11 +968,7 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [],
    "bases": [
-    "card",
-    "hero",
-    "heading",
-    "image",
-    "stat"
+    "frame"
    ],
    "example": "<div class=\"spark-expand\"><svg viewBox=\"0 0 600 340\" preserveAspectRatio=\"xMidYMid slice\" role=\"img\" aria-label=\"Hills at sunset\" style=\"display:block;width:100%;height:360px\"><rect width=\"600\" height=\"340\" fill=\"#a78bfa\"/><circle cx=\"410\" cy=\"150\" r=\"52\" fill=\"#fef3c7\"/><path fill=\"#8b5cf6\" d=\"M0 210q110-90 220-20t190-30 190 30v150H0z\"/><path fill=\"#6d28d9\" d=\"M0 260q150-80 300-10t300-30v120H0z\"/><path fill=\"#4c1d95\" d=\"M0 310q180-70 330-15t270-25v70H0z\"/></svg></div>"
   },
@@ -1028,13 +995,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "heading",
-    "image",
-    "stat"
-   ],
+   "bases": [],
    "example": "<section class=\"spark-hscroll rounded-lg\" data-spark-snap>\n  <div class=\"spark-hscroll__track\">\n    <div class=\"card tone-primary p-6 m-4\"><h3>One</h3><p>Keep scrolling down.</p></div>\n    <div class=\"card tone-secondary p-6 m-4\"><h3>Two</h3><p>The page moves sideways.</p></div>\n    <div class=\"card tone-success p-6 m-4\"><h3>Three</h3><p>Then continues down.</p></div>\n  </div>\n</section>"
   },
   {
@@ -1078,12 +1039,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "heading",
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-marquee\" data-spark-speed=\"80\"><span class=\"btn\">Alpha</span><span class=\"btn tone-primary\">Beta</span><span class=\"btn\">Gamma</span><span class=\"btn tone-secondary\">Delta</span><span class=\"btn\">Epsilon</span></div>"
   },
   {
@@ -1161,14 +1117,11 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-color",
      "def": "var(--sh-primary)",
      "desc": "Trail color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-path\" data-spark-d=\"M20,250 C250,-40 450,330 700,120 S900,60 980,150\" data-spark-viewbox=\"0 0 1000 300\" data-spark-mode=\"loop\" data-spark-duration=\"5000\" data-spark-gap=\"0.1\" style=\"max-width:640px;margin:auto\">\n  <span class=\"spark-path__item\" style=\"font-size:1.6rem\">➤</span>\n  <span class=\"spark-path__item\" style=\"font-size:1.2rem;opacity:.6\">➤</span>\n</div>"
   },
   {
@@ -1207,8 +1160,7 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [],
    "bases": [
-    "stat",
-    "heading"
+    "number"
    ],
    "example": "<div class=\"stack gap-4 p-6 text-center\" style=\"min-height:300px;align-content:center\">\n  <div class=\"text-5xl font-bold\"><span id=\"odo-demo\" class=\"spark-odometer\">$12,840</span></div>\n  <div><button class=\"btn\" onclick=\"document.getElementById('odo-demo').dispatchEvent(new CustomEvent('spark:data',{detail:{value:Math.round(Math.random()*90000)+1000}}))\">Roll new value</button></div>\n</div>"
   },
@@ -1243,9 +1195,10 @@ window.SPARK_PLAYGROUND = {
    "vars": [],
    "bases": [
     "card",
-    "hero",
     "heading",
+    "number",
     "image",
+    "frame",
     "stat"
    ],
    "example": "<div class=\"grid md:grid-cols-2 gap-4\" style=\"min-height:300px;overflow:hidden\">\n  <div class=\"card tone-primary p-6 spark-parallax\" data-spark-speed=\"0.25\">Slow drift</div>\n  <div class=\"card tone-secondary p-6 spark-parallax\" data-spark-speed=\"-0.25\">Opposite drift</div>\n</div>"
@@ -1325,27 +1278,27 @@ window.SPARK_PLAYGROUND = {
     {
      "name": "--spark-duration",
      "def": "700ms",
-     "desc": "Animation length.",
-     "color": false
+     "desc": "Animation length."
     },
     {
      "name": "--spark-ease",
      "def": "cubic-bezier(.22,1,.36,1)",
-     "desc": "Easing.",
-     "color": false
+     "desc": "Easing."
     },
     {
      "name": "--spark-distance",
      "def": "24px",
-     "desc": "Travel distance for fade/slide.",
-     "color": false
+     "desc": "Travel distance for fade/slide."
     }
    ],
    "bases": [
+    "button",
     "card",
     "hero",
     "heading",
+    "number",
     "image",
+    "frame",
     "stat"
    ],
    "example": "<div class=\"spark-stagger grid md:grid-cols-3 gap-4\" data-spark-stagger=\"120\">\n  <div class=\"card spark-reveal\" data-spark-reveal=\"fade-up\">Fade up</div>\n  <div class=\"card spark-reveal\" data-spark-reveal=\"zoom\">Zoom</div>\n  <div class=\"card spark-reveal\" data-spark-reveal=\"blur\">Blur</div>\n  <div class=\"card spark-reveal\" data-spark-reveal=\"wipe-up\">Wipe up</div>\n  <div class=\"card spark-reveal\" data-spark-reveal=\"rise\">Rise</div>\n  <div class=\"card spark-reveal\" data-spark-reveal=\"scale-down\">Scale down</div>\n</div>"
@@ -1374,11 +1327,7 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [],
    "bases": [
-    "card",
-    "hero",
-    "heading",
-    "image",
-    "stat"
+    "frame"
    ],
    "example": "<div class=\"spark-lean\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%230369a1'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='300' fill='url(%23g)'/%3E%3Ccircle cx='560' cy='90' r='128' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Sky\" style=\"width:100%\"></div>"
   },
@@ -1415,16 +1364,11 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-color",
      "def": "var(--sh-tone, --sh-primary)",
      "desc": "Bar color (Shine .tone-* classes work).",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-tone)"
     }
    ],
-   "bases": [
-    "card",
-    "hero",
-    "heading",
-    "image",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"card p-6 stack\"><div class=\"spark-progress\" data-spark-position=\"none\" data-spark-height=\"8\" data-spark-target=\"#spark-prog-art\" style=\"border-radius:4px\"></div>\n  <article id=\"spark-prog-art\" class=\"stack\" style=\"min-height:700px\"><p>This bar tracks how far you have scrolled through this article.</p><p>Keep scrolling the page.</p></article></div>"
   },
   {
@@ -1512,9 +1456,10 @@ window.SPARK_PLAYGROUND = {
    "vars": [],
    "bases": [
     "card",
-    "hero",
     "heading",
+    "number",
     "image",
+    "frame",
     "stat"
    ],
    "example": "<div class=\"grid md:grid-cols-3 gap-4 text-center\" style=\"min-height:300px;align-content:center\">\n  <div class=\"card tone-primary p-6 spark-scrub\" data-spark-from=\"y:60 opacity:0\" data-spark-to=\"y:0 opacity:1\" data-spark-end=\".5\">Rises in</div>\n  <div class=\"card tone-secondary p-6 spark-scrub\" data-spark-rotate=\"180\" data-spark-scale=\".6\">Spins and shrinks</div>\n  <div class=\"card tone-success p-6 spark-scrub\" data-spark-peak=\"center\" data-spark-scale=\"1.3\">Peaks at center</div>\n  <button class=\"btn spark-scrub\" data-spark-x=\"-80\" data-spark-blur=\"6\">Slides and blurs</button>\n</div>"
@@ -1572,13 +1517,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "heading",
-    "image",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-sequence rounded-lg\" data-spark-height=\"200\" data-spark-fit=\"cover\" data-spark-list=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(0%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(0)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(0%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(30%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(30)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(30%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(60%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(60)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(60%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(90%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(90)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(90%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(120%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(120)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(120%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(150%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(150)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(150%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(180%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(180)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(180%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(210%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(210)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(210%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(240%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(240)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(240%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(270%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(270)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(270%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(300%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(300)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(300%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E|data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22hsl(330%2C60%25%2C16%25)%22%2F%3E%3Cg%20transform%3D%22translate(320%20180)%20rotate(330)%22%3E%3Crect%20x%3D%22-70%22%20y%3D%22-70%22%20width%3D%22140%22%20height%3D%22140%22%20rx%3D%2222%22%20fill%3D%22hsl(330%2C80%25%2C60%25)%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%220%22%20r%3D%2222%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\"></div>"
   },
   {
@@ -1619,29 +1558,22 @@ window.SPARK_PLAYGROUND = {
     {
      "name": "--spark-story-top",
      "def": "0px",
-     "desc": "Space above the stage, for a sticky header.",
-     "color": false
+     "desc": "Space above the stage, for a sticky header."
     },
     {
      "name": "--spark-story-step",
      "def": "55vh",
-     "desc": "Smallest height of a step.",
-     "color": false
+     "desc": "Smallest height of a step."
     },
     {
      "name": "--spark-story-bg",
      "def": "--sh-bg",
      "desc": "Background behind the stage.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-bg)"
     }
    ],
-   "bases": [
-    "card",
-    "hero",
-    "heading",
-    "image",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-story\">\n  <div class=\"spark-story__stage\"><div class=\"spark-chart-bar\" data-spark-labels=\"Jan|Feb|Mar|Apr|May\" data-spark-data=\"30,32,31,35,34\" data-spark-max=\"80\" data-spark-title=\"Orders per month\"></div></div>\n  <div class=\"spark-story__steps\">\n    <div data-spark-data=\"30,32,31,35,34\"><h3>A flat year</h3><p>Orders hardly moved from month to month.</p></div>\n    <div data-spark-data=\"30,32,62,35,34\" data-spark-focus=\"Mar\"><h3>The March sale</h3><p>It doubled orders, but only for a month.</p></div>\n    <div data-spark-data=\"30,32,62,71,80\" data-spark-focus=\"May\"><h3>People stayed</h3><p>With free returns, May became the best month yet.</p></div>\n  </div>\n</div>"
   },
   {
@@ -1673,13 +1605,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "heading",
-    "image",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"grid md:grid-cols-2 gap-4\">\n  <nav class=\"spark-scrollspy stack\" data-spark-offset=\"20\" aria-label=\"Contents\">\n    <a href=\"#spark-spy-a\">Section A</a><a href=\"#spark-spy-b\">Section B</a><a href=\"#spark-spy-c\">Section C</a>\n  </nav>\n  <div class=\"stack\"><section id=\"spark-spy-a\" class=\"card p-6\" style=\"min-height:240px\">A</section><section id=\"spark-spy-b\" class=\"card p-6\" style=\"min-height:240px\">B</section><section id=\"spark-spy-c\" class=\"card p-6\" style=\"min-height:240px\">C</section></div>\n</div>"
   },
   {
@@ -1723,13 +1649,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "heading",
-    "image",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-stack stack gap-4\" data-spark-offset=\"16\" data-spark-gap=\"14\">\n  <div class=\"card tone-primary p-6\" style=\"min-height:260px\"><h3>Step one</h3><p>Scroll on.</p></div>\n  <div class=\"card tone-secondary p-6\" style=\"min-height:260px\"><h3>Step two</h3><p>Covers the first.</p></div>\n  <div class=\"card tone-success p-6\" style=\"min-height:260px\"><h3>Step three</h3><p>And the second.</p></div>\n</div>"
   },
   {
@@ -1767,13 +1687,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "heading",
-    "image",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div>\n  <div class=\"spark-sticky card p-4 tone-primary\" data-spark-shrink data-spark-shrink-at=\"20\" style=\"top:0\">Sticky bar: gets is-stuck (shadow) and is-shrunk while scrolling</div>\n  <div class=\"p-6\" style=\"min-height:900px\">Scroll the page so the bar sticks.</div>\n</div>"
   },
   {
@@ -1823,11 +1737,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "heading",
-    "card",
-    "hero"
-   ],
+   "bases": [],
    "example": "<div class=\"grid md:grid-cols-2 gap-4 p-6 items-center\" style=\"min-height:300px\">\n  <svg class=\"spark-draw\" data-spark-mode=\"view\" data-spark-stagger=\"300\" data-spark-duration=\"1600\" viewBox=\"0 0 200 100\" width=\"100%\" height=\"140\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\">\n    <path d=\"M10 80 C 40 10, 70 10, 100 50 S 160 90, 190 20\"/>\n    <circle cx=\"100\" cy=\"50\" r=\"22\"/>\n    <rect x=\"20\" y=\"20\" width=\"40\" height=\"30\" rx=\"6\"/>\n  </svg>\n  <svg class=\"spark-draw tone-primary\" data-spark-fill data-spark-mode=\"view\" data-spark-duration=\"2000\" viewBox=\"0 0 100 100\" width=\"100%\" height=\"140\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\">\n    <polygon points=\"50,8 61,38 93,38 67,57 77,90 50,70 23,90 33,57 7,38 39,38\"/>\n  </svg>\n</div>"
   },
   {
@@ -1871,12 +1781,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "heading",
-    "hero",
-    "stat",
-    "button"
-   ],
+   "bases": [],
    "example": "<div class=\"cluster gap-6\"><a class=\"spark-ring text-2xl\" href=\"#ring\" style=\"text-decoration:none\" data-spark-text=\"Scroll to explore · New work · \">↓</a>\n<div class=\"spark-ring text-3xl\" data-spark-text=\"Play the film · \" data-spark-size=\"130\" data-spark-reverse>▶</div></div>"
   },
   {
@@ -1906,32 +1811,32 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-glitch-a",
      "def": "Shine accent",
      "desc": "First split color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-accent)"
     },
     {
      "name": "--spark-glitch-b",
      "def": "Shine secondary",
      "desc": "Second split color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-secondary)"
     },
     {
      "name": "--spark-glitch-speed",
      "def": "2.4s",
-     "desc": "Cycle length.",
-     "color": false
+     "desc": "Cycle length."
     },
     {
      "name": "--spark-glitch-bg",
      "def": "transparent",
      "desc": "Background of glitch layers (set to the surface color to mask the original).",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
    "bases": [
     "heading",
-    "hero",
-    "stat",
-    "button"
+    "number"
    ],
    "example": "<div class=\"stack gap-4 p-6\">\n  <h2 class=\"spark-glitch text-4xl font-bold\">System failure</h2>\n  <h3 class=\"spark-glitch text-2xl font-bold\" data-spark-trigger=\"hover\">Hover me</h3>\n</div>"
   },
@@ -1980,14 +1885,12 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-mark",
      "def": "yellow for highlight, else --spark-color, --sh-tone or --sh-accent",
      "desc": "Color of the drawing.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-tone)"
     }
    ],
    "bases": [
-    "heading",
-    "hero",
-    "stat",
-    "button"
+    "heading"
    ],
    "example": "<p class=\"text-2xl\" style=\"line-height:1.8;max-width:26em\">Our plan is <span class=\"spark-mark\">simple to start</span>, used to cost <s class=\"spark-mark\" data-spark-type=\"strike\" data-spark-delay=\"600\">$40</s> and is now only <span class=\"spark-mark\" data-spark-type=\"circle\" data-spark-delay=\"1200\" style=\"margin-inline:.4em\">$25</span> a month, with <span class=\"spark-mark\" data-spark-type=\"underline\" data-spark-delay=\"1900\">no contract</span>.</p>"
   },
@@ -2028,7 +1931,7 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "",
      "desc": "Per-word colors separated by |; defaults to Shine tones.",
-     "type": "text"
+     "type": "colors"
     },
     {
      "attr": "data-spark-hold",
@@ -2039,10 +1942,7 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [],
    "bases": [
-    "heading",
-    "hero",
-    "stat",
-    "button"
+    "heading"
    ],
    "example": "<div class=\"spark-kinetic\" style=\"min-height:260px\" data-spark-words=\"Ship|faster|with|Spark\" data-spark-beat=\"700\"></div>"
   },
@@ -2078,15 +1978,11 @@ window.SPARK_PLAYGROUND = {
     {
      "name": "--spark-morph-justify",
      "def": "center",
-     "desc": "Alignment of shorter words inside the reserved width (start | center | end).",
-     "color": false
+     "desc": "Alignment of shorter words inside the reserved width (start | center | end)."
     }
    ],
    "bases": [
-    "heading",
-    "hero",
-    "stat",
-    "button"
+    "heading"
    ],
    "example": "<div class=\"p-6\" style=\"text-align:center\">\n  <h1 style=\"font-size:3rem;font-weight:800\">We <span class=\"spark-morph\" data-spark-words=\"Design|Build|Ship|Scale\"></span> products</h1>\n</div>"
   },
@@ -2127,7 +2023,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-color",
      "def": "",
      "desc": "Color to mix in near the pointer (empty = off), e.g. var(--sh-primary).",
-     "type": "text"
+     "type": "color",
+     "start": "var(--sh-primary)"
     },
     {
      "attr": "data-spark-mode",
@@ -2138,10 +2035,7 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [],
    "bases": [
-    "heading",
-    "hero",
-    "stat",
-    "button"
+    "heading"
    ],
    "example": "<div class=\"card p-6 stack\" style=\"min-height:260px\">\n  <h2 class=\"spark-proximity\" data-spark-radius=\"110\" data-spark-scale=\"1.5\" data-spark-lift=\"6\" data-spark-color=\"var(--sh-primary,#4f46e5)\">Hover over these letters</h2>\n  <div class=\"spark-proximity cluster gap-4\" data-spark-mode=\"items\" data-spark-scale=\"1.7\" data-spark-lift=\"8\" data-spark-radius=\"100\" style=\"font-size:2rem\">\n    <span data-spark-item>★</span><span data-spark-item>♥</span><span data-spark-item>⚡</span><span data-spark-item>☀</span><span data-spark-item>✿</span>\n  </div>\n</div>"
   },
@@ -2164,7 +2058,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-color",
      "def": "(theme + gold)",
      "desc": "One color or a list separated by |.",
-     "type": "text"
+     "type": "color",
+     "start": "var(--sh-primary)"
     },
     {
      "attr": "data-spark-size-min",
@@ -2191,19 +2086,11 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-color",
-     "def": "Shine tone / primary",
-     "desc": "Used for the first color when data-spark-color is empty.",
-     "color": true
-    }
-   ],
+   "vars": [],
    "bases": [
+    "button",
     "heading",
-    "hero",
-    "stat",
-    "button"
+    "number"
    ],
    "example": "<div class=\"stack gap-8 p-6\" style=\"align-items:center\">\n  <h2><span class=\"spark-sparkles\" data-spark-count=\"14\">Make it sparkle</span></h2>\n  <button class=\"btn spark-sparkles\" data-spark-color=\"#fde68a|#fff|#f59e0b\" data-spark-count=\"8\">Upgrade now</button>\n</div>"
   },
@@ -2257,15 +2144,11 @@ window.SPARK_PLAYGROUND = {
     {
      "name": "--spark-ease",
      "def": "cubic-bezier(.22,1,.36,1)",
-     "desc": "Easing.",
-     "color": false
+     "desc": "Easing."
     }
    ],
    "bases": [
-    "heading",
-    "hero",
-    "stat",
-    "button"
+    "heading"
    ],
    "example": "<div class=\"stack gap-4 p-6\">\n  <h2 class=\"spark-split\" data-spark-by=\"letter\" data-spark-effect=\"fade-up\">Letters rise in</h2>\n  <h3 class=\"spark-split\" data-spark-effect=\"blur\">Words fade from blur into focus</h3>\n  <h3 class=\"spark-split\" data-spark-by=\"letter\" data-spark-effect=\"wave\" data-spark-stagger=\"60\">Looping wave</h3>\n</div>"
   },
@@ -2320,18 +2203,19 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-flap-bg",
      "def": "#1e293b",
      "desc": "Color of the flaps.",
-     "color": true
+     "color": 1,
+     "start": "#1e293b"
     },
     {
      "name": "--spark-flap-color",
      "def": "#f8fafc",
      "desc": "Color of the letters.",
-     "color": true
+     "color": 1,
+     "start": "#f8fafc"
     }
    ],
    "bases": [
-    "heading",
-    "stat"
+    "heading"
    ],
    "example": "<p class=\"spark-flap m-0\" style=\"font-size:clamp(1.3rem,6vw,2.6rem)\" data-spark-words=\"Now open|Book today|Save 20\">Now open</p>"
   },
@@ -2372,28 +2256,19 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-color",
      "def": "",
      "desc": "Text color once filled (default: current color).",
-     "type": "text"
+     "type": "color",
+     "start": "var(--sh-primary)"
     }
    ],
    "vars": [
     {
      "name": "--spark-textfill-dim",
      "def": "0.2",
-     "desc": "Opacity of unfilled text.",
-     "color": true
-    },
-    {
-     "name": "--spark-textfill-color",
-     "def": "currentColor",
-     "desc": "Filled text color.",
-     "color": true
+     "desc": "Opacity of unfilled text."
     }
    ],
    "bases": [
-    "heading",
-    "hero",
-    "stat",
-    "button"
+    "heading"
    ],
    "example": "<div class=\"p-6\" style=\"min-height:300px\">\n  <p class=\"spark-textfill text-2xl font-bold\">Scroll this panel into view and every word lights up in turn, one after another, as you move down the page.</p>\n</div>"
   },
@@ -2451,10 +2326,9 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [],
    "bases": [
+    "button",
     "heading",
-    "hero",
-    "stat",
-    "button"
+    "number"
    ],
    "example": "<div class=\"stack gap-4 p-6\" style=\"min-height:200px;align-items:flex-start\">\n  <h2 class=\"spark-scramble\" data-spark-trigger=\"load\" data-spark-once=\"false\">Decode this headline</h2>\n  <button class=\"btn spark-scramble\" data-spark-trigger=\"hover\">Hover to scramble</button>\n  <p class=\"spark-scramble\" data-spark-words=\"Build faster|Ship smoother|Delight everyone\" data-spark-duration=\"700\">Build faster</p>\n</div>"
   },
@@ -2512,10 +2386,7 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [],
    "bases": [
-    "heading",
-    "hero",
-    "stat",
-    "button"
+    "heading"
    ],
    "example": "<div class=\"stack gap-4 p-6\">\n  <h2>Build <span class=\"spark-typed\" data-spark-words=\"fast|light|accessible|beautiful\">fast</span> sites</h2>\n  <h3>Make it <span class=\"spark-typed\" data-spark-mode=\"slide\" data-spark-cursor=\"false\" data-spark-words=\"simple|bold|yours\">simple</span></h3>\n</div>"
   },
@@ -2537,7 +2408,7 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "(Shine primary/accent/secondary)",
      "desc": "Gradient colors, e.g. #f0f|#0ff|#f0f (end with the first color for a seamless loop).",
-     "type": "text"
+     "type": "colors"
     },
     {
      "attr": "data-spark-speed",
@@ -2566,49 +2437,51 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-border-colors",
-     "def": "primary, accent, secondary",
-     "desc": "Comma list of gradient colors.",
-     "color": false
-    },
-    {
      "name": "--spark-border-color",
      "def": "var(--sh-tone, --sh-primary)",
      "desc": "Single color for trace and glow.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-tone)"
     },
     {
      "name": "--spark-border-width",
      "def": "2px",
-     "desc": "Ring thickness.",
-     "color": false
+     "desc": "Ring thickness."
     },
     {
      "name": "--spark-border-speed",
      "def": "3s",
-     "desc": "Cycle duration.",
-     "color": false
+     "desc": "Cycle duration."
     },
     {
      "name": "--spark-border-reach",
      "def": "14px",
-     "desc": "How far the pulse ring spreads.",
-     "color": false
+     "desc": "How far the pulse ring spreads."
     },
     {
      "name": "--spark-border-radius",
      "def": "inherit",
-     "desc": "Ring radius (inherits Shine button/card radius).",
-     "color": false
+     "desc": "Ring radius (inherits Shine button/card radius)."
     }
    ],
    "bases": [
     "button",
     "card",
     "hero",
-    "image",
     "stat"
    ],
+   "only": {
+    "data-spark-colors": [
+     "spark-border-spin",
+     "spark-border-gradient"
+    ],
+    "--spark-border-color": [
+     "spark-border-trace",
+     "spark-border-glow",
+     "spark-border-wipe",
+     "spark-border-pulse"
+    ]
+   },
    "example": "<div class=\"grid md:grid-cols-2 gap-4 p-6\">\n  <div class=\"card p-6 spark-border-spin\">Spinning border</div>\n  <div class=\"card p-6 spark-border-glow\">Glow pulse</div>\n  <div class=\"card p-6 spark-border-gradient\">Shifting gradient</div>\n  <div class=\"stack gap-3 p-6\"><button class=\"btn spark-border-trace\" data-spark-loading=\"click\" data-spark-timeout=\"3000\">Click to load</button>\n  <button class=\"btn spark-border-spin\" data-spark-speed=\"1.5\">Fast spin</button>\n  <button class=\"btn spark-border-wipe\">Hover: wipe</button>\n  <button class=\"btn spark-border-pulse\">Pulse ring</button></div>\n</div>"
   },
   {
@@ -2654,7 +2527,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "",
      "desc": "red|#0af|… (default: Shine primary, accent, success, warning, danger).",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-danger)"
     },
     {
      "attr": "data-spark-shapes",
@@ -2700,7 +2574,7 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "",
      "desc": "Colors separated by |.",
-     "type": "text"
+     "type": "colors"
     }
    ],
    "vars": [],
@@ -2738,9 +2612,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "button"
-   ],
+   "bases": [],
    "example": "<div class=\"cluster gap-4\"><img id=\"fly-pic\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%230f766e'/%3E%3Cstop offset='1' stop-color='%2384cc16'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' fill='url(%23g)'/%3E%3Ccircle cx='84' cy='36' r='19' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Shoe\" width=\"96\" height=\"96\"><button class=\"btn tone-primary spark-fly\" data-spark-to=\"#fly-cart\" data-spark-from=\"#fly-pic\">Add to cart</button><span id=\"fly-cart\" class=\"badge\">Cart</span></div>"
   },
   {
@@ -2770,7 +2642,8 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-hold-color",
      "def": "currentColor",
      "desc": "Color of the fill.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     }
    ],
    "bases": [
@@ -2831,7 +2704,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-color",
      "def": "(theme)",
      "desc": "One color or a list separated by | (commas outside parentheses also work). Empty = Shine tone/primary.",
-     "type": "text"
+     "type": "color",
+     "start": "var(--sh-primary)"
     },
     {
      "attr": "data-spark-speed",
@@ -2852,14 +2726,7 @@ window.SPARK_PLAYGROUND = {
      "type": "bool"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-color",
-     "def": "Shine tone / primary",
-     "desc": "Color when data-spark-color is empty.",
-     "color": true
-    }
-   ],
+   "vars": [],
    "bases": [
     "card",
     "hero",
@@ -2880,7 +2747,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "#22d3ee|#818cf8|#34d399",
      "desc": "Colors.",
-     "type": "text"
+     "type": "colors",
+     "start": "#22d3ee|#818cf8|#34d399"
     },
     {
      "attr": "data-spark-opacity",
@@ -2934,7 +2802,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-color",
      "def": "(theme)",
      "desc": "Dot and marker color. Empty = Shine tone/primary.",
-     "type": "text"
+     "type": "color",
+     "start": "var(--sh-primary)"
     },
     {
      "attr": "data-spark-tilt",
@@ -2949,19 +2818,8 @@ window.SPARK_PLAYGROUND = {
      "type": "bool"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-color",
-     "def": "Shine tone / primary",
-     "desc": "Color when data-spark-color is empty.",
-     "color": true
-    }
-   ],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "vars": [],
+   "bases": [],
    "example": "<div class=\"p-6\" style=\"display:flex;justify-content:center\">\n  <div class=\"spark-globe\" data-spark-markers=\"51.5,-0.12|40.7,-74|35.7,139.7|-33.9,151.2|-23.5,-46.6\" style=\"width:100%;max-width:280px\"></div>\n</div>"
   },
   {
@@ -2983,7 +2841,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-color",
      "def": "",
      "desc": "Color; the theme color if empty.",
-     "type": "text"
+     "type": "color",
+     "start": "var(--sh-primary)"
     },
     {
      "attr": "data-spark-speed",
@@ -2992,14 +2851,7 @@ window.SPARK_PLAYGROUND = {
      "type": "number"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-beams",
-     "def": "--sh-primary",
-     "desc": "Color.",
-     "color": false
-    }
-   ],
+   "vars": [],
    "bases": [
     "card",
     "hero",
@@ -3026,7 +2878,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-color",
      "def": "(theme)",
      "desc": "One color or a list separated by | (commas outside parentheses also work) for multicolor, e.g. rgb(1,2,3)|#f00. Empty = Shine tone/primary.",
-     "type": "text"
+     "type": "color",
+     "start": "var(--sh-primary)"
     },
     {
      "attr": "data-spark-size-min",
@@ -3083,14 +2936,7 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-color",
-     "def": "Shine tone / primary",
-     "desc": "Particle color when data-spark-color is empty.",
-     "color": true
-    }
-   ],
+   "vars": [],
    "bases": [
     "card",
     "hero",
@@ -3167,15 +3013,13 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-color",
      "def": "Shine tone/primary",
      "desc": "Color for dot and ring shapes.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
    "bases": [
-    "button",
     "card",
-    "hero",
-    "image",
-    "stat"
+    "hero"
    ],
    "example": "<div class=\"spark-trail card rounded-lg p-6\" data-spark-shape=\"emoji:✨\" data-spark-spacing=\"50\" data-spark-size=\"60\" style=\"min-height:240px;display:grid;place-items:center\">\n  <p>Move the pointer around here</p>\n</div>\n<div class=\"spark-trail card rounded-lg p-6\" data-spark-mode=\"hover\" data-spark-size=\"200\" style=\"min-height:240px\">\n  <ul class=\"stack gap-2\">\n    <li><a href=\"#\" data-spark-image=\"data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='140'%3E%3Crect width='200' height='140' fill='%234f46e5'/%3E%3C/svg%3E\">Indigo project</a></li>\n    <li><a href=\"#\" data-spark-image=\"data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='140'%3E%3Crect width='200' height='140' fill='%23db2777'/%3E%3C/svg%3E\">Pink project</a></li>\n  </ul>\n</div>"
   },
@@ -3204,7 +3048,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-color",
      "def": "(theme)",
      "desc": "Cursor color.",
-     "type": "text"
+     "type": "color",
+     "start": "var(--sh-primary)"
     },
     {
      "attr": "data-spark-hide-native",
@@ -3227,24 +3072,14 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-cursor-color",
-     "def": "theme",
-     "desc": "Set on the injected cursor elements.",
-     "color": true
-    },
-    {
      "name": "--spark-cursor-size",
      "def": "size option",
-     "desc": "Set on the injected cursor elements.",
-     "color": false
+     "desc": "Set on the injected cursor elements."
     }
    ],
    "bases": [
-    "button",
     "card",
-    "hero",
-    "image",
-    "stat"
+    "hero"
    ],
    "example": "<div class=\"spark-cursor p-6 rounded-lg stack\" data-spark-style=\"dot-ring\" data-spark-hide-native style=\"min-height:240px;background:var(--sh-surface,#f1f5f9)\">\n  <h3>Custom cursor zone</h3><div class=\"cluster gap-4\"><button class=\"btn\">Hover me</button><a href=\"#\">A link</a></div>\n</div>"
   },
@@ -3284,31 +3119,27 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
+     "name": "--spark-dim-opacity",
+     "def": "0.35",
+     "desc": "Dimmed opacity (also set by data-spark-opacity)."
+    },
+    {
      "name": "--spark-dim-blur",
      "def": "0px",
-     "desc": "Dimmed blur.",
-     "color": true
+     "desc": "Dimmed blur."
     },
     {
      "name": "--spark-dim-gray",
      "def": "0",
-     "desc": "Grayscale amount 0 to 1 for dimmed items.",
-     "color": true
+     "desc": "Grayscale amount 0 to 1 for dimmed items."
     },
     {
      "name": "--spark-dim-size",
      "def": "220px",
-     "desc": "Preview width.",
-     "color": true
+     "desc": "Preview width."
     }
    ],
-   "bases": [
-    "button",
-    "card",
-    "hero",
-    "image",
-    "stat"
-   ],
+   "bases": [],
    "example": "<ul class=\"spark-dim stack gap-2\" data-spark-blur=\"1\" style=\"list-style:none;padding:0;min-height:260px\">\n  <li class=\"card p-4\" tabindex=\"0\" data-spark-image=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='154'%3E%3Crect width='220' height='154' fill='%236366f1'/%3E%3C/svg%3E\"><h4>Alpha</h4></li>\n  <li class=\"card p-4\" tabindex=\"0\" data-spark-image=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='154'%3E%3Crect width='220' height='154' fill='%23ec4899'/%3E%3C/svg%3E\"><h4>Beta</h4></li>\n  <li class=\"card p-4\" tabindex=\"0\" data-spark-image=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='154'%3E%3Crect width='220' height='154' fill='%2310b981'/%3E%3C/svg%3E\"><h4>Gamma</h4></li>\n  <li class=\"card p-4\" tabindex=\"0\"><h4>Delta (no image)</h4></li>\n</ul>"
   },
   {
@@ -3332,20 +3163,17 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-direction-color",
      "def": "Shine primary 15%",
      "desc": "Fill color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     },
     {
      "name": "--spark-direction-duration",
      "def": "280ms",
-     "desc": "Slide duration.",
-     "color": false
+     "desc": "Slide duration."
     }
    ],
    "bases": [
-    "button",
     "card",
-    "hero",
-    "image",
     "stat"
    ],
    "example": "<div class=\"grid md:grid-cols-3 gap-4\">\n  <div class=\"card spark-direction p-6 rounded-lg\" style=\"--spark-direction-color:rgb(99 102 241 / .25)\"><h4>Card</h4><p>Enter and leave from different sides.</p></div>\n  <div class=\"card spark-direction p-6 rounded-lg\" style=\"--spark-direction-color:rgb(244 63 94 / .25)\"><h4>Another</h4><p>Keyboard focus fills from the left.</p></div>\n  <a href=\"#\" class=\"btn spark-direction\" style=\"--spark-direction-color:rgb(16 185 129 / .3)\">Button</a>\n  <div class=\"card spark-direction p-6 rounded-lg\" data-spark-fill=\"circle\" style=\"--spark-direction-color:rgb(245 158 11 / .3)\"><h4>Circle</h4><p>Floods from where the pointer enters.</p></div>\n</div>"
@@ -3419,15 +3247,13 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-color",
      "def": "Shine tone/primary",
      "desc": "Focus ring color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
    "bases": [
     "button",
-    "card",
-    "hero",
-    "image",
-    "stat"
+    "card"
    ],
    "example": "<div class=\"grid md:grid-cols-3 gap-4 p-4\">\n  <div class=\"card p-4\" style=\"height:200px\"><p class=\"text-sm\">Spring back</p>\n    <button class=\"btn spark-draggable\" data-spark-release=\"spring\">Drag me</button></div>\n  <div class=\"card p-4\" style=\"height:200px\"><p class=\"text-sm\">Throw (inertia)</p>\n    <button class=\"btn spark-draggable\" data-spark-release=\"inertia\">Throw me</button></div>\n  <div class=\"card p-4\" style=\"height:200px\"><p class=\"text-sm\">Axis x, 40px grid</p>\n    <button class=\"btn spark-draggable\" data-spark-release=\"stay\" data-spark-axis=\"x\" data-spark-snap=\"40\">Snap</button></div>\n</div>"
   },
@@ -3518,13 +3344,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "button",
-    "card",
-    "hero",
-    "image",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-mouse card p-6 rounded-lg\" data-spark-strength=\"40\" data-spark-rotate=\"6\" style=\"min-height:260px;position:relative;overflow:hidden\">\n  <div class=\"rounded-lg tone-primary\" data-spark-depth=\"0.3\" style=\"position:absolute;left:12%;top:20%;width:90px;height:90px;background:var(--sh-primary,#4f46e5);opacity:.35\"></div>\n  <div class=\"rounded-lg\" data-spark-depth=\"0.7\" style=\"position:absolute;right:15%;top:30%;width:60px;height:60px;background:var(--sh-accent,#db2777);opacity:.5\"></div>\n  <h3 data-spark-depth=\"1\" style=\"position:relative;text-align:center;margin-top:90px\">Move the pointer</h3>\n</div>"
   },
   {
@@ -3540,7 +3360,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-color",
      "def": "(currentColor 25%)",
      "desc": "Ripple color.",
-     "type": "text"
+     "type": "color",
+     "start": "var(--sh-primary)"
     },
     {
      "attr": "data-spark-duration",
@@ -3555,11 +3376,18 @@ window.SPARK_PLAYGROUND = {
      "type": "bool"
     }
    ],
-   "vars": [],
+   "vars": [
+    {
+     "name": "--spark-ripple-dur",
+     "def": "600ms",
+     "desc": "Duration."
+    }
+   ],
    "bases": [
     "button",
     "card",
-    "image"
+    "frame",
+    "stat"
    ],
    "example": "<div class=\"cluster gap-4 p-6\">\n  <button class=\"btn spark-ripple\">Click me</button>\n  <button class=\"btn spark-ripple\" data-spark-center data-spark-duration=\"900\">Centered</button>\n  <div class=\"card spark-ripple p-6\" tabindex=\"0\">Cards ripple too</div>\n</div>"
   },
@@ -3582,7 +3410,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-color",
      "def": "(theme)",
      "desc": "Glow color. Empty = Shine tone/primary.",
-     "type": "text"
+     "type": "color",
+     "start": "var(--sh-primary)"
     },
     {
      "attr": "data-spark-opacity",
@@ -3597,14 +3426,7 @@ window.SPARK_PLAYGROUND = {
      "type": "bool"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-color",
-     "def": "Shine tone / primary",
-     "desc": "Glow color fallback.",
-     "color": true
-    }
-   ],
+   "vars": [],
    "bases": [
     "card",
     "hero",
@@ -3668,13 +3490,12 @@ window.SPARK_PLAYGROUND = {
     {
      "name": "--spark-foil",
      "def": ".38",
-     "desc": "Strength of the foil, 0 to 1.",
-     "color": true
+     "desc": "Strength of the foil, 0 to 1."
     }
    ],
    "bases": [
     "card",
-    "image",
+    "frame",
     "stat"
    ],
    "example": "<div class=\"grid md:grid-cols-2 gap-4\">\n  <div class=\"card spark-tilt p-6\"><h3>Tilt</h3><p>Hover me.</p></div>\n  <div class=\"card spark-tilt p-6\" data-spark-foil data-spark-max=\"14\"><h3>Foil</h3><p>Colors shift as you move.</p></div>\n  <div class=\"card spark-tilt p-6\" data-spark-glare data-spark-max=\"16\" data-spark-scale=\"1.05\"><h3>With glare</h3><p>Stronger tilt.</p></div>\n</div>"
@@ -3716,7 +3537,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-color",
      "def": "(Shine primary to accent)",
      "desc": "Solid CSS color. Empty = gradient from --sh-primary to --sh-accent.",
-     "type": "text"
+     "type": "color",
+     "start": "var(--sh-primary)"
     },
     {
      "attr": "data-spark-reverse",
@@ -3730,19 +3552,18 @@ window.SPARK_PLAYGROUND = {
      "name": "--sh-primary",
      "def": "#6366f1",
      "desc": "Gradient start (Shine token).",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     },
     {
      "name": "--sh-accent",
      "def": "#ec4899",
      "desc": "Gradient end (Shine token).",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-accent)"
     }
    ],
-   "bases": [
-    "card",
-    "hero"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-beam\" data-spark-links=\"#bm-a>#bm-hub|#bm-b>#bm-hub|#bm-c>#bm-hub|#bm-hub>#bm-out\" style=\"height:280px;display:flex;align-items:center;justify-content:space-between;padding:0 24px\">\n  <div class=\"stack gap-12\">\n    <div id=\"bm-a\" class=\"card p-3 rounded-lg\">Slack</div>\n    <div id=\"bm-b\" class=\"card p-3 rounded-lg\">GitHub</div>\n    <div id=\"bm-c\" class=\"card p-3 rounded-lg\">Stripe</div>\n  </div>\n  <div id=\"bm-hub\" class=\"card p-6 rounded-lg\"><strong>Hub</strong></div>\n  <div id=\"bm-out\" class=\"card p-3 rounded-lg\">Dashboard</div>\n</div>"
   },
   {
@@ -3774,10 +3595,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-linked grid md:grid-cols-2 gap-6\">\n  <p class=\"text-lg\">Most visits come from <span data-spark-link=\"Search\">search</span>, but <span data-spark-link=\"Email\">email</span> is close behind. <span data-spark-link=\"Ads\">Ads</span> bring the fewest.</p>\n  <div class=\"spark-chart-bar\" data-spark-height=\"220\" data-spark-labels=\"Search|Email|Social|Ads\" data-spark-data=\"92,74,41,28\" data-spark-title=\"Visits by source\"></div>\n</div>"
   },
   {
@@ -3799,7 +3617,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-color",
      "def": "",
      "desc": "Fill color; \"#a|#b\" = horizontal gradient; empty = --spark-divider-color or Shine --sh-bg.",
-     "type": "text"
+     "type": "color",
+     "start": "var(--sh-primary)"
     },
     {
      "attr": "data-spark-height",
@@ -3874,18 +3693,8 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-divider-color",
-     "def": "var(--sh-bg)",
-     "desc": "Fill color (use the next section's background).",
-     "color": true
-    }
-   ],
-   "bases": [
-    "card",
-    "hero"
-   ],
+   "vars": [],
+   "bases": [],
    "example": "<section class=\"p-6\" style=\"position:relative;height:260px;overflow:hidden;background:var(--sh-primary,#4f46e5);color:#fff\">\n  <h3>Morphing waves</h3><p>The waves undulate in place (default animation).</p>\n  <div class=\"spark-divider\" data-spark-shape=\"waves\" data-spark-animate=\"morph\" data-spark-position=\"bottom\" data-spark-height=\"90\" data-spark-color=\"#fff\"></div>\n</section>"
   },
   {
@@ -3957,13 +3766,11 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-color",
      "def": "Shine tone/primary",
      "desc": "Fill of the generated path.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
-   "bases": [
-    "card",
-    "hero"
-   ],
+   "bases": [],
    "example": "<div class=\"cluster gap-6 p-6 items-center\">\n  <svg class=\"spark-shape\" viewBox=\"0 0 100 100\" width=\"160\" height=\"160\" data-spark-d=\"blob|star|heart|circle\" role=\"img\" aria-label=\"Morphing shape\"></svg>\n  <button class=\"btn\" style=\"display:inline-flex;align-items:center;gap:.75rem\">\n    <svg class=\"spark-shape\" viewBox=\"0 0 100 100\" width=\"40\" height=\"40\" data-spark-d=\"square|circle\" data-spark-trigger=\"hover\" data-spark-duration=\"400\" aria-hidden=\"true\"></svg>\n    Hover me\n  </button>\n</div>"
   },
   {
@@ -4001,11 +3808,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-feed stack gap-2\" data-spark-max=\"4\" data-spark-interval=\"1400\" style=\"min-height:300px\">\n  <div class=\"card p-3 rounded-lg\">New signup: <strong>Ada</strong></div>\n  <div class=\"card p-3 rounded-lg\">Payment received: <strong>$49</strong></div>\n  <div class=\"card p-3 rounded-lg\">Deploy finished on <strong>main</strong></div>\n  <div class=\"card p-3 rounded-lg\">Comment from <strong>Linus</strong></div>\n  <div class=\"card p-3 rounded-lg\">Invoice <strong>#1042</strong> sent</div>\n  <div class=\"card p-3 rounded-lg\">New review: 5 stars</div>\n</div>"
   },
   {
@@ -4033,7 +3836,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-color",
      "def": "(Shine chain)",
      "desc": "Color or list separated by |; empty = --spark-chart-1…4, then Shine tone/primary.",
-     "type": "text"
+     "type": "color",
+     "start": "var(--sh-primary)"
     },
     {
      "attr": "data-spark-count",
@@ -4049,11 +3853,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"stack gap-3 p-4\">\n  <audio id=\"spark-au-a\" controls loop style=\"width:100%\"></audio>\n  <div class=\"spark-audio card rounded-lg\" data-spark-for=\"#spark-au-a\" data-spark-type=\"bars\"  style=\"height:140px\"></div>\n</div><script>(function(a){var r=8000,n=r*10,b=new Uint8Array(44+n),d=new DataView(b.buffer),w=function(o,t){for(var i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};w(0,'RIFF');d.setUint32(4,36+n,1);w(8,'WAVEfmt ');d.setUint32(16,16,1);d.setUint16(20,1,1);d.setUint16(22,1,1);d.setUint32(24,r,1);d.setUint32(28,r,1);d.setUint16(32,1,1);d.setUint16(34,8,1);w(36,'data');d.setUint32(40,n,1);for(var i=0;i<n;i++){var t=i/r,f=110*Math.pow(2,[0,3,7,10][Math.floor(t*2)%4]/12),e=Math.pow(1-(t*4%1),2),s=Math.sin(6.283*f*t)+.5*Math.sin(6.283*f*2*t)+.3*Math.sin(6.283*(300+200*Math.sin(t))*t);b[44+i]=128+34*s*(.35+.65*e)}a.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}))})(document.getElementById('spark-au-a'))</script>"
   },
   {
@@ -4089,14 +3889,11 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-handle",
      "def": "var(--sh-bg)",
      "desc": "Handle line color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-bg)"
     }
    ],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-compare rounded-lg\" style=\"max-width:480px\">\n  <img src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22300%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23fff%22%20font-size%3D%2248%22%20font-family%3D%22sans-serif%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3EBefore%3C%2Ftext%3E%3C%2Fsvg%3E\" alt=\"Before\">\n  <img src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22300%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%236366f1%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23fff%22%20font-size%3D%2248%22%20font-family%3D%22sans-serif%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3EAfter%3C%2Ftext%3E%3C%2Fsvg%3E\" alt=\"After\">\n</div>"
   },
   {
@@ -4134,11 +3931,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-deck\" style=\"max-width:320px;margin:0 auto\">\n  <div class=\"card p-6\"><p class=\"text-lg\">“Set up in an afternoon.”</p><p class=\"text-muted m-0\">Example quote one</p></div>\n  <div class=\"card p-6\"><p class=\"text-lg\">“The charts sold it to our team.”</p><p class=\"text-muted m-0\">Example quote two</p></div>\n  <div class=\"card p-6\"><p class=\"text-lg\">“It just works on phones.”</p><p class=\"text-muted m-0\">Example quote three</p></div>\n</div>"
   },
   {
@@ -4188,11 +3981,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"carousel spark-carousel\" tabindex=\"0\" aria-label=\"Demo slides\" data-spark-autoplay=\"4000\">\n  <div class=\"card p-6 bg-primary-soft\" style=\"min-height:160px\">Slide one</div>\n  <div class=\"card p-6 bg-success-soft\" style=\"min-height:160px\">Slide two</div>\n  <div class=\"card p-6 bg-warning-soft\" style=\"min-height:160px\">Slide three</div>\n</div>"
   },
   {
@@ -4230,11 +4019,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"card p-6 stack gap-4\">\n  <code id=\"demo-copy-code\">npm install spark</code>\n  <div class=\"cluster gap-2\">\n    <button class=\"btn spark-copy\" data-spark-target=\"#demo-copy-code\">Copy command</button>\n    <button class=\"btn btn-outline spark-copy\" data-spark-text=\"https://example.com\" data-spark-done=\"Link copied\">Copy link</button>\n  </div>\n</div>"
   },
   {
@@ -4269,21 +4054,15 @@ window.SPARK_PLAYGROUND = {
     {
      "name": "--spark-coverflow-size",
      "def": "14rem",
-     "desc": "Width of a card.",
-     "color": false
+     "desc": "Width of a card."
     },
     {
      "name": "--spark-coverflow-gap",
      "def": "0px",
-     "desc": "Space between cards.",
-     "color": false
+     "desc": "Space between cards."
     }
    ],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-coverflow\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%23db2777'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='600' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='180' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Coast\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%230f766e'/%3E%3Cstop offset='1' stop-color='%2384cc16'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='600' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='180' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Forest\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23b45309'/%3E%3Cstop offset='1' stop-color='%23facc15'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='600' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='180' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Desert\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%230369a1'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='600' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='180' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Sky\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23be123c'/%3E%3Cstop offset='1' stop-color='%23fb923c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='600' fill='url(%23g)'/%3E%3Ccircle cx='420' cy='180' r='96' fill='%23fef3c7'/%3E%3C/svg%3E\" alt=\"Canyon\"></div>"
   },
   {
@@ -4309,11 +4088,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "stat",
-    "image"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-drag\" style=\"display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.5rem\">\n  <div class=\"card p-6 rounded-lg\" style=\"flex:0 0 220px;scroll-snap-align:start\"><h4>One</h4><p>Drag me sideways.</p></div>\n  <div class=\"card p-6 rounded-lg\" style=\"flex:0 0 220px;scroll-snap-align:start\"><h4>Two</h4><a href=\"#\">Link (no click after drag)</a></div>\n  <div class=\"card p-6 rounded-lg\" style=\"flex:0 0 220px;scroll-snap-align:start\"><h4>Three</h4></div>\n  <div class=\"card p-6 rounded-lg\" style=\"flex:0 0 220px;scroll-snap-align:start\"><h4>Four</h4></div>\n  <div class=\"card p-6 rounded-lg\" style=\"flex:0 0 220px;scroll-snap-align:start\"><h4>Five</h4></div>\n</div>"
   },
   {
@@ -4349,20 +4124,16 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-glide",
      "def": "a tint of --spark-color",
      "desc": "Color of the highlight.",
-     "color": false
+     "color": 1,
+     "start": "var(--sh-primary)"
     },
     {
      "name": "--spark-glide-radius",
      "def": "--sh-btn-radius",
-     "desc": "Corner radius of the pill.",
-     "color": false
+     "desc": "Corner radius of the pill."
     }
    ],
-   "bases": [
-    "card",
-    "button",
-    "image"
-   ],
+   "bases": [],
    "example": "<div class=\"stack gap-6\"><nav class=\"tabs tabs-pills spark-glide\" aria-label=\"Pill example\"><a href=\"#glide\" aria-current=\"page\">Home</a><a href=\"#glide\">Pricing</a><a href=\"#glide\">Docs</a><a href=\"#glide\">Blog</a></nav>\n<nav class=\"tabs spark-glide\" data-spark-type=\"line\" aria-label=\"Line example\"><a href=\"#glide\">Overview</a><a href=\"#glide\" aria-current=\"page\">Reviews</a><a href=\"#glide\">Questions</a></nav></div>"
   },
   {
@@ -4428,20 +4199,18 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-tour-shade",
      "def": "rgb(8 12 24 / .6)",
      "desc": "Color over the rest of the page.",
-     "color": true
+     "color": 1,
+     "start": "rgb(8 12 24 / .6)"
     },
     {
      "name": "--sh-tone",
      "def": "primary",
      "desc": "Line around the target.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-tone)"
     }
    ],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"card p-6 stack gap-3\">\n  <div class=\"flex items-center gap-3 flex-wrap\"><input class=\"input\" id=\"tour-search\" style=\"max-width:14rem\" placeholder=\"Search…\" aria-label=\"Search\"><button type=\"button\" class=\"btn btn-outline\" id=\"tour-new\">New project</button><span class=\"avatar\" id=\"tour-me\">AB</span></div>\n  <div><button type=\"button\" class=\"btn\" id=\"tour-start\">Show me around</button></div>\n  <ol class=\"spark-tour\" data-spark-start=\"#tour-start\" data-spark-title=\"Getting started\">\n    <li data-spark-target=\"#tour-search\"><strong>Search</strong><p>Find any project, file or person from here.</p></li>\n    <li data-spark-target=\"#tour-new\"><strong>New project</strong><p>Start with an empty project or pick a template.</p></li>\n    <li data-spark-target=\"#tour-me\"><strong>Your account</strong><p>Change your settings and sign out here.</p></li>\n  </ol>\n</div>"
   },
   {
@@ -4474,9 +4243,7 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [],
    "bases": [
-    "card",
-    "hero",
-    "stat"
+    "frame"
    ],
    "example": "<div class=\"grid md:grid-cols-2 gap-4\">\n  <div class=\"spark-zoom\" data-spark-shape=\"circle\"><img alt=\"Gradient sample\" style=\"display:block;width:100%;height:220px;object-fit:cover\" src=\"data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='400' fill='url(%23g)'/%3E%3Ccircle cx='300' cy='200' r='90' fill='none' stroke='white' stroke-width='6'/%3E%3Ctext x='300' y='215' font-size='40' text-anchor='middle' fill='white'%3ESpark%3C/text%3E%3C/svg%3E\"></div>\n  <div class=\"spark-zoom\" data-spark-shape=\"inner\" data-spark-scale=\"3\"><img alt=\"Gradient sample\" style=\"display:block;width:100%;height:220px;object-fit:cover\" src=\"data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%2310b981'/%3E%3Cstop offset='1' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='400' fill='url(%23g)'/%3E%3Cpath d='M0 300 L150 150 L300 280 L450 120 L600 260 V400 H0Z' fill='white' opacity='.5'/%3E%3C/svg%3E\"></div>\n</div>"
   },
@@ -4525,14 +4292,11 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-color",
      "def": "Shine tone/primary",
      "desc": "Outline of the pressed filter/sort buttons.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"stack gap-3 p-4\">\n  <div class=\"cluster gap-2\">\n    <button class=\"btn btn-sm\" data-spark-filter=\"*\" data-spark-for=\"#layout-demo\">All</button>\n    <button class=\"btn btn-sm\" data-spark-filter=\"design\" data-spark-for=\"#layout-demo\">Design</button>\n    <button class=\"btn btn-sm\" data-spark-filter=\"dev\" data-spark-for=\"#layout-demo\">Dev</button>\n    <button class=\"btn btn-sm\" data-spark-sort=\"price\" data-spark-for=\"#layout-demo\">Price</button>\n    <button class=\"btn btn-sm\" data-spark-sort=\"name\" data-spark-for=\"#layout-demo\">Name</button>\n  </div>\n  <div class=\"spark-layout grid grid-cols-3 gap-3\" id=\"layout-demo\">\n  <div class=\"card p-4\" data-spark-tags=\"design\" data-spark-key-price=\"19\" data-spark-key-name=\"Alpha\"><strong>Alpha</strong><br><small>design · $19</small></div>\n  <div class=\"card p-4\" data-spark-tags=\"dev\" data-spark-key-price=\"7\" data-spark-key-name=\"Bravo\"><strong>Bravo</strong><br><small>dev · $7</small></div>\n  <div class=\"card p-4\" data-spark-tags=\"design dev\" data-spark-key-price=\"42\" data-spark-key-name=\"Charlie\"><strong>Charlie</strong><br><small>design dev · $42</small></div>\n  <div class=\"card p-4\" data-spark-tags=\"dev\" data-spark-key-price=\"12\" data-spark-key-name=\"Delta\"><strong>Delta</strong><br><small>dev · $12</small></div>\n  <div class=\"card p-4\" data-spark-tags=\"design\" data-spark-key-price=\"28\" data-spark-key-name=\"Echo\"><strong>Echo</strong><br><small>design · $28</small></div>\n  <div class=\"card p-4\" data-spark-tags=\"dev\" data-spark-key-price=\"3\" data-spark-key-name=\"Foxtrot\"><strong>Foxtrot</strong><br><small>dev · $3</small></div>\n  </div>\n</div>"
   },
   {
@@ -4572,7 +4336,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-bg",
      "def": "",
      "desc": "Full background image URL (any element).",
-     "type": "text"
+     "type": "color",
+     "start": "var(--sh-primary)"
     }
    ],
    "vars": [],
@@ -4609,12 +4374,16 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
+   "vars": [
+    {
+     "name": "--spark-lb-bg",
+     "def": "var(--sh-surface)",
+     "desc": "Dialog background.",
+     "color": 1,
+     "start": "var(--sh-surface)"
+    }
    ],
+   "bases": [],
    "example": "<div class=\"spark-lightbox cluster gap-3\">\n  <a href=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22500%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%236366f1%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23fff%22%20font-size%3D%2264%22%20font-family%3D%22sans-serif%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3EOne%3C%2Ftext%3E%3C%2Fsvg%3E\" data-spark-caption=\"One caption\"><img src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22500%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%236366f1%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23fff%22%20font-size%3D%2264%22%20font-family%3D%22sans-serif%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3EOne%3C%2Ftext%3E%3C%2Fsvg%3E\" alt=\"One\" class=\"rounded-lg\" style=\"width:120px;height:75px;object-fit:cover\"></a>\n  <a href=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22500%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%230f766e%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23fff%22%20font-size%3D%2264%22%20font-family%3D%22sans-serif%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3ETwo%3C%2Ftext%3E%3C%2Fsvg%3E\" data-spark-caption=\"Two caption\"><img src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22500%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%230f766e%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23fff%22%20font-size%3D%2264%22%20font-family%3D%22sans-serif%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3ETwo%3C%2Ftext%3E%3C%2Fsvg%3E\" alt=\"Two\" class=\"rounded-lg\" style=\"width:120px;height:75px;object-fit:cover\"></a>\n  <a href=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22500%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%23be123c%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23fff%22%20font-size%3D%2264%22%20font-family%3D%22sans-serif%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3EThree%3C%2Ftext%3E%3C%2Fsvg%3E\" data-spark-caption=\"Three caption\"><img src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22500%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%23be123c%22%2F%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20fill%3D%22%23fff%22%20font-size%3D%2264%22%20font-family%3D%22sans-serif%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22middle%22%3EThree%3C%2Ftext%3E%3C%2Fsvg%3E\" alt=\"Three\" class=\"rounded-lg\" style=\"width:120px;height:75px;object-fit:cover\"></a>\n</div>"
   },
   {
@@ -4667,33 +4436,31 @@ window.SPARK_PLAYGROUND = {
     {
      "name": "--spark-lyrics-height",
      "def": "16rem",
-     "desc": "Max height of the box.",
-     "color": false
+     "desc": "Max height of the box."
     },
     {
      "name": "--spark-lyrics-active",
      "def": "--sh-primary mixed with the text color",
      "desc": "Active line color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     },
     {
      "name": "--spark-lyrics-fill",
      "def": "var(--sh-primary)",
      "desc": "Karaoke filled color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     },
     {
      "name": "--spark-lyrics-dim",
      "def": "70% currentColor",
      "desc": "Karaoke unfilled color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     }
    ],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"stack gap-3 p-4\">\n  <audio id=\"spark-ly-a\" controls loop style=\"width:100%\"></audio>\n  <div class=\"spark-lyrics card\" data-spark-for=\"#spark-ly-a\" data-spark-cues='[{\"t\":0,\"text\":\"Every light is turning on\"},{\"t\":2,\"text\":\"Somewhere past the edge of dawn\"},{\"t\":4,\"text\":\"Carry me, carry me home\"},{\"t\":6,\"text\":\"Where the quiet signals roam\"},{\"t\":8,\"text\":\"Count the stars and let them go\"},{\"t\":10,\"text\":\"Softly now, the river flows\"}]' style=\"--spark-lyrics-height:11rem\"></div>\n</div><script>(function(a){var r=8000,n=r*12,b=new Uint8Array(44+n),d=new DataView(b.buffer),w=function(o,t){for(var i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};w(0,'RIFF');d.setUint32(4,36+n,1);w(8,'WAVEfmt ');d.setUint32(16,16,1);d.setUint16(20,1,1);d.setUint16(22,1,1);d.setUint32(24,r,1);d.setUint32(28,r,1);d.setUint16(32,1,1);d.setUint16(34,8,1);w(36,'data');d.setUint32(40,n,1);for(var i=0;i<n;i++){var t=i/r,f=220*Math.pow(2,[0,4,7,12,7,4][Math.floor(t*2)%6]/12);b[44+i]=128+40*Math.sin(6.283*f*t)}a.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}))})(document.getElementById('spark-ly-a'))</script>"
   },
   {
@@ -4743,11 +4510,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<button class=\"btn\" data-spark-open=\"demo-popup\">Open popup</button>\n<dialog class=\"modal spark-popup\" id=\"demo-popup\" aria-labelledby=\"demo-popup-t\">\n  <div class=\"modal-header\"><strong id=\"demo-popup-t\">Join the newsletter</strong><button class=\"btn-close\" data-spark-close aria-label=\"Close\"></button></div>\n  <div class=\"modal-body\">Auto popups wait for a delay, scroll depth or exit intent, and respect a frequency cap.</div>\n  <div class=\"modal-footer\"><button class=\"btn btn-ghost\" data-spark-close>Not now</button><button class=\"btn\" data-spark-close>Subscribe</button></div>\n</dialog>"
   },
   {
@@ -4779,11 +4542,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-pricing card p-6 stack gap-4 text-center\" data-spark-periods=\"Monthly|Yearly\" style=\"max-width:22rem;margin:auto\">\n  <div class=\"cluster gap-2\" style=\"justify-content:center\">\n    <button class=\"btn\" data-spark-period=\"Monthly\">Monthly</button>\n    <button class=\"btn\" data-spark-period=\"Yearly\">Yearly</button>\n    <span class=\"badge tone-success\" data-spark-show-on=\"Yearly\">Save 20%</span>\n  </div>\n  <div class=\"text-5xl font-bold\"><span data-spark-prices=\"9|90\">$<span class=\"spark-odometer\">9</span></span></div>\n  <div class=\"text-muted\" data-spark-period-text=\"per month|per year\">per month</div>\n  <div class=\"text-2xl\">Fallback tween: <b data-spark-prices=\"$19.50|$190.00\">$19.50</b></div>\n</div>"
   },
   {
@@ -4827,11 +4586,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"stack gap-3\">\n  <div class=\"card p-4 tone-success spark-schedule\" hidden data-spark-from=\"2020-01-01\" data-spark-until=\"2099-01-01\">Visible now: inside the window.</div>\n  <div class=\"card p-4 tone-danger spark-schedule\" hidden data-spark-from=\"2099-01-01\">Hidden now: starts in 2099.</div>\n  <div class=\"card p-4 spark-schedule\" data-spark-days=\"mon-fri\" data-spark-hours=\"09:00-17:00\" data-spark-mode=\"hide\">Shown outside weekday office hours.</div>\n</div>"
   },
   {
@@ -4865,7 +4620,7 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "silver",
      "desc": "Foil colors, separated by |.",
-     "type": "text"
+     "type": "colors"
     },
     {
      "attr": "data-spark-button",
@@ -4877,8 +4632,7 @@ window.SPARK_PLAYGROUND = {
    "vars": [],
    "bases": [
     "card",
-    "hero",
-    "stat"
+    "frame"
    ],
    "example": "<div class=\"card spark-scratch spark-confetti\" data-spark-trigger=\"done\" style=\"max-width:320px;height:150px;display:grid;place-items:center;text-align:center\"><div><strong class=\"text-2xl\">SPARK15</strong><br>15% off your order</div></div>"
   },
@@ -4912,32 +4666,41 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-shimmer-base",
      "def": "var(--sh-surface-2)",
      "desc": "Skeleton base color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-surface-2)"
     },
     {
      "name": "--spark-shimmer-hi",
      "def": "derived",
      "desc": "Sweep highlight color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     },
     {
      "name": "--spark-shimmer-shine",
      "def": "rgba(255, 255, 255, .38)",
      "desc": "Colour of the shine that crosses a button.",
-     "color": true
+     "color": 1,
+     "start": "rgba(255, 255, 255, .38)"
     },
     {
      "name": "--spark-shimmer-duration",
      "def": "1.6s",
-     "desc": "Sweep time.",
-     "color": false
+     "desc": "Sweep time."
     }
    ],
    "bases": [
-    "card",
-    "hero",
-    "stat"
+    "button",
+    "heading"
    ],
+   "baseClasses": {
+    "button": [
+     "spark-shimmer-btn"
+    ],
+    "heading": [
+     "spark-shimmer-text"
+    ]
+   },
    "example": "<div class=\"grid md:grid-cols-2 gap-6 p-6\" style=\"min-height:300px\">\n  <div class=\"stack gap-3\">\n    <div class=\"cluster gap-3\"><div class=\"spark-skeleton-circle\"></div><div class=\"stack\" style=\"flex:1\"><div class=\"spark-skeleton-line\"></div><div class=\"spark-skeleton-line\" style=\"width:60%\"></div></div></div>\n    <div class=\"spark-skeleton-rect\"></div>\n    <div class=\"spark-shimmer-text text-2xl font-bold\">Loading…</div>\n    <button class=\"btn spark-shimmer-btn\">Upgrade now</button>\n  </div>\n  <div class=\"spark-shimmer card\" data-spark-for=\"2500\" style=\"min-height:10rem\"><div class=\"p-4\"><h3>Content ready</h3><p>This card was a skeleton for 2.5 seconds.</p></div></div>\n</div>"
   },
   {
@@ -4975,11 +4738,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"grid md:grid-cols-2 gap-4\">\n  <video class=\"spark-media rounded-lg\" muted playsinline loop preload=\"none\" style=\"width:100%\" data-spark-src=\"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm\"></video>\n  <video class=\"spark-media rounded-lg\" muted playsinline loop preload=\"none\" style=\"width:100%\" data-spark-play=\"hover\" data-spark-reset data-spark-src=\"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm\"></video>\n</div>"
   },
   {
@@ -5005,11 +4764,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-collapse stack gap-2 p-6\">\n  <details class=\"card p-4\" name=\"faq\" open><summary>What is Spark?</summary><p class=\"mt-2\">A small JS partner for the Shine CSS framework.</p></details>\n  <details class=\"card p-4\" name=\"faq\"><summary>Is it accessible?</summary><p class=\"mt-2\">Native details/summary: keyboard and screen readers work as usual.</p><p>Opening one closes the other, animated.</p></details>\n  <details class=\"card p-4\" name=\"faq\"><summary>Does it need JS?</summary><p class=\"mt-2\">No: without JS the accordion toggles natively.</p></details>\n</div>"
   },
   {
@@ -5051,14 +4806,11 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-color",
      "def": "tone",
      "desc": "Placeholder and focus colour.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<ul class=\"spark-sortable card p-4\" aria-label=\"Priorities\" style=\"list-style:none;display:grid;gap:.5rem;max-width:22rem\">\n  <li class=\"card p-3\">Write the docs</li><li class=\"card p-3\">Fix the flaky test</li><li class=\"card p-3\">Ship v2</li><li class=\"card p-3\">Celebrate</li></ul>"
   },
   {
@@ -5087,21 +4839,17 @@ window.SPARK_PLAYGROUND = {
     {
      "name": "--spark-spinner-size",
      "def": "2.5rem",
-     "desc": "Width and height.",
-     "color": false
+     "desc": "Width and height."
     },
     {
      "name": "--spark-color",
      "def": "Shine tone/primary",
      "desc": "Spinner color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"cluster gap-6\" style=\"align-items:center;min-height:120px\">\n  <span class=\"spark-spinner\" data-spark-type=\"ring\"></span>\n  <span class=\"spark-spinner\" data-spark-type=\"dots\"></span>\n  <span class=\"spark-spinner\" data-spark-type=\"bars\"></span>\n  <span class=\"spark-spinner\" data-spark-type=\"pulse\"></span>\n  <span class=\"spark-spinner\" data-spark-type=\"orbit\"></span>\n  <span class=\"spark-spinner\" data-spark-type=\"wave\"></span>\n  <span class=\"spark-spinner spark-spinner-square\" style=\"--spark-color:#ec4899\"></span>\n</div>"
   },
   {
@@ -5139,11 +4887,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "card",
-    "hero",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"stack gap-3 p-6 text-center\" style=\"min-height:300px;align-content:center\">\n  <div class=\"spark-toast\" id=\"toast-demo\" data-spark-tone=\"success\" data-spark-duration=\"4000\" hidden><strong>Saved!</strong> Your changes are live.</div>\n  <div class=\"cluster gap-3\" style=\"justify-content:center\">\n    <button class=\"btn tone-primary\" data-spark-toast=\"#toast-demo\">Show toast</button>\n    <button class=\"btn\" onclick=\"document.dispatchEvent(new CustomEvent('spark:toast',{detail:{text:'Ad-hoc <b>escaped</b> toast',tone:'warning',position:'top-center'}}))\">Ad-hoc toast</button>\n  </div>\n</div>"
   },
   {
@@ -5227,13 +4971,11 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-color",
      "def": "Shine tone",
      "desc": "Selection and today colour.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
-   "bases": [
-    "card",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"card p-6\"><div class=\"spark-calendar\" data-spark-first-day=\"1\" data-spark-month=\"2026-11\" data-spark-events='[{\"date\":\"2026-11-12\",\"title\":\"Team offsite\",\"end\":\"2026-11-13\"},{\"date\":\"2026-11-20\",\"title\":\"Launch\",\"color\":\"#ef4444\"}]'></div></div>"
   },
   {
@@ -5334,14 +5076,10 @@ window.SPARK_PLAYGROUND = {
     {
      "name": "--spark-table-top",
      "def": "0",
-     "desc": "Sticky header offset (e.g. under a fixed navbar).",
-     "color": false
+     "desc": "Sticky header offset (e.g. under a fixed navbar)."
     }
    ],
-   "bases": [
-    "card",
-    "stat"
-   ],
+   "bases": [],
    "example": "<table class=\"table table-hover spark-table\" data-spark-search data-spark-filters data-spark-page-size=\"3\" data-spark-select data-spark-columns data-spark-csv data-spark-filename=\"plans\">\n  <thead><tr><th>Plan</th><th>Seats</th><th>Price</th></tr></thead>\n  <tbody>\n    <tr><td>Starter</td><td>3</td><td>$9</td></tr>\n    <tr><td>Team</td><td>10</td><td>$49</td></tr>\n    <tr><td>Business</td><td>50</td><td>$199</td></tr>\n    <tr><td>Enterprise</td><td>500</td><td>$999</td></tr>\n    <tr><td>Hobby</td><td>1</td><td>$0</td></tr>\n  </tbody>\n</table>"
   },
   {
@@ -5389,13 +5127,11 @@ window.SPARK_PLAYGROUND = {
      "name": "--sh-tone",
      "def": "primary",
      "desc": "Icon, border and highlight.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-tone)"
     }
    ],
-   "bases": [
-    "card",
-    "stat"
-   ],
+   "bases": [],
    "example": "<form class=\"stack gap-3\" onsubmit=\"return false\">\n<label class=\"label\" for=\"up-photos\">Photos</label>\n<input type=\"file\" id=\"up-photos\" class=\"file spark-upload\" name=\"photos\" accept=\"image/*\" multiple data-spark-max-size=\"5MB\" data-spark-max-files=\"6\" data-spark-label=\"Drop photos here or click to choose\">\n</form>"
   },
   {
@@ -5437,13 +5173,11 @@ window.SPARK_PLAYGROUND = {
      "name": "--sh-tone",
      "def": "primary",
      "desc": "Focus ring, tags and highlight.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-tone)"
     }
    ],
-   "bases": [
-    "card",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"grid md:grid-cols-2 gap-4\">\n<label class=\"field\"><span class=\"label\">Country</span>\n<select class=\"select spark-combobox\" name=\"country\"><option value=\"\">Choose a country…</option><optgroup label=\"Americas\"><option>Brazil</option><option>Canada</option><option>Mexico</option><option>United States</option></optgroup><optgroup label=\"Europe\"><option>Austria</option><option>France</option><option>Germany</option><option>Portugal</option><option>Sweden</option></optgroup></select></label>\n<label class=\"field\"><span class=\"label\">Skills</span>\n<select class=\"select spark-combobox\" name=\"skills\" multiple data-spark-placeholder=\"Add skills…\"><option selected>Design</option><option selected>Writing</option><option>Research</option><option>Photography</option><option>Video</option><option>Translation</option></select></label>\n</div>"
   },
   {
@@ -5497,13 +5231,18 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-color",
      "def": "Shine tone / amber",
      "desc": "Filled star colour.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
+    },
+    {
+     "name": "--spark-rating-empty",
+     "def": "border color",
+     "desc": "Empty star colour.",
+     "color": 1,
+     "start": "var(--sh-border)"
     }
    ],
-   "bases": [
-    "card",
-    "stat"
-   ],
+   "bases": [],
    "example": "<div class=\"stack gap-3\"><div class=\"spark-rating\" data-spark-value=\"3.5\" data-spark-half data-spark-label=\"Average rating\"></div>\n<div class=\"spark-rating\" data-spark-readonly=\"false\" data-spark-half data-spark-value=\"2\" data-spark-name=\"score\"></div></div>"
   },
   {
@@ -5576,13 +5315,11 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-color",
      "def": "Shine tone",
      "desc": "Accent colour.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
-   "bases": [
-    "card",
-    "stat"
-   ],
+   "bases": [],
    "example": "<form class=\"spark-steps card p-6\" onsubmit=\"return false\">\n  <section class=\"spark-step\" data-spark-title=\"Account\"><label class=\"field\">Email <input class=\"input\" type=\"email\" required></label></section>\n  <section class=\"spark-step\" data-spark-title=\"Plan\"><label class=\"field\">Plan <select class=\"select\"><option>Starter</option><option>Team</option></select></label></section>\n  <section class=\"spark-step\" data-spark-title=\"Confirm\"><p class=\"m-0\">All set. Press Finish.</p></section>\n</form>"
   },
   {
@@ -5641,14 +5378,10 @@ window.SPARK_PLAYGROUND = {
     {
      "name": "--spark-lottie-ratio",
      "def": "1",
-     "desc": "Aspect ratio of the box, e.g. 16 / 9.",
-     "color": false
+     "desc": "Aspect ratio of the box, e.g. 16 / 9."
     }
    ],
-   "bases": [
-    "card",
-    "image"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-lottie\" data-spark-src=\"https://lottie.host/embed/placeholder.lottie\" data-spark-trigger=\"visible\" data-spark-label=\"Animation\" style=\"width:200px\"><p class=\"m-0 text-sm\">Animation placeholder</p></div>"
   },
   {
@@ -5678,26 +5411,23 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-menu-bg",
      "def": "--sh-bg",
      "desc": "Background.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-bg)"
     },
     {
      "name": "--spark-menu-color",
      "def": "--sh-text",
      "desc": "Text color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text)"
     },
     {
      "name": "--spark-menu-size",
      "def": "1.75rem",
-     "desc": "Size of the items.",
-     "color": false
+     "desc": "Size of the items."
     }
    ],
-   "bases": [
-    "button",
-    "card",
-    "hero"
-   ],
+   "bases": [],
    "example": "<button class=\"btn btn-outline\" data-spark-open=\"demo-menu\">Menu</button><dialog class=\"spark-menu\" id=\"demo-menu\"><a href=\"#menu\">Home</a><a href=\"#menu\">Work</a><a href=\"#menu\">About</a><a href=\"#menu\">Contact</a></dialog>"
   },
   {
@@ -5740,12 +5470,16 @@ window.SPARK_PLAYGROUND = {
      "type": "bool"
     }
    ],
-   "vars": [],
-   "bases": [
-    "button",
-    "card",
-    "hero"
+   "vars": [
+    {
+     "name": "--spark-preloader-bg",
+     "def": "--sh-bg",
+     "desc": "Background.",
+     "color": 1,
+     "start": "var(--sh-bg)"
+    }
    ],
+   "bases": [],
    "example": "<div class=\"spark-preloader\" data-spark-count=\"true\" data-spark-once=\"true\"><strong>Acme</strong></div>"
   },
   {
@@ -5787,14 +5521,11 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-color",
      "def": "Shine primary",
      "desc": "Curtain color (style \"curtain\").",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
-   "bases": [
-    "button",
-    "card",
-    "hero"
-   ],
+   "bases": [],
    "example": "<div class=\"card p-6 stack\">\n  <p>Add the class to your page root, once per page:</p>\n  <pre style=\"overflow-x:auto\"><code>&lt;html class=\"spark-transition\" data-spark-style=\"curtain\"&gt;</code></pre>\n  <p class=\"muted\">Clicking same-site links then fades or wipes between pages. Links with <code>target=_blank</code>, modifier keys, #anchors, downloads or <code>data-spark-no-transition</code> are left alone.</p>\n  <a class=\"btn\" href=\"#demo\" data-spark-no-transition>Example link (not animated)</a>\n</div>"
   },
   {
@@ -5814,11 +5545,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "button",
-    "card",
-    "hero"
-   ],
+   "bases": [],
    "example": "<div class=\"stack\">\n  <button class=\"btn btn-outline spark-pause\"></button>\n  <div class=\"spark-marquee\"><span>Design</span><span>Build</span><span>Launch</span><span>Repeat</span></div>\n  <p class=\"m-0\">We make <span class=\"spark-typed\" data-spark-words=\"websites|apps|brands\">websites</span></p>\n</div>"
   },
   {
@@ -5851,9 +5578,7 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [],
    "bases": [
-    "button",
-    "card",
-    "hero"
+    "button"
    ],
    "example": "<div class=\"cluster gap-3\"><button class=\"btn btn-outline spark-theme\"></button><button class=\"btn spark-theme\">Dark theme</button></div>"
   },
@@ -5908,13 +5633,11 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-countdown-bg",
      "def": "var(--sh-surface-2)",
      "desc": "Unit card background.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-surface-2)"
     }
    ],
-   "bases": [
-    "stat",
-    "card"
-   ],
+   "bases": [],
    "example": "<div class=\"stack gap-4 p-6\">\n  <div class=\"spark-countdown\" data-spark-to=\"2027-12-31T23:59\"></div>\n  <div class=\"spark-countdown\" data-spark-compact data-spark-to=\"2027-12-31T23:59\" data-spark-units=\"dhms\"></div>\n</div>"
   },
   {
@@ -6044,7 +5767,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Series colors \"#f43f5e|#8b5cf6\".",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -6121,64 +5845,23 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-grid",
      "def": "border color",
      "desc": "Gridlines.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-border)"
     },
     {
      "name": "--spark-chart-text",
      "def": "muted text",
      "desc": "Axis labels.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     },
     {
      "name": "--spark-chart-bg-opacity",
      "def": ".35",
-     "desc": "Opacity in background mode.",
-     "color": true
+     "desc": "Opacity in background mode."
     }
    ],
    "bases": [
@@ -6235,7 +5918,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors \"#f43f5e|#8b5cf6\".",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -6312,58 +5996,23 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-grid",
      "def": "theme",
      "desc": "Gridlines and axis labels.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-border)"
+    },
+    {
+     "name": "--spark-chart-text",
+     "def": "theme",
+     "desc": "Gridlines and axis labels.",
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     },
     {
      "name": "--spark-chart-bg-opacity",
      "def": ".35",
-     "desc": "Opacity in background mode.",
-     "color": true
+     "desc": "Opacity in background mode."
     }
    ],
    "bases": [
@@ -6438,7 +6087,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Measure bar color.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -6497,22 +6147,16 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine primary",
-     "desc": "Measure bar.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-text",
      "def": "muted text",
      "desc": "Row labels.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     },
     {
      "name": "--spark-chart-bg-opacity",
      "def": ".35",
-     "desc": "Opacity in background mode.",
-     "color": true
+     "desc": "Opacity in background mode."
     }
    ],
    "bases": [
@@ -6557,7 +6201,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "success / danger",
      "desc": "Override as \"up|down\".",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-success)|var(--sh-danger)"
     },
     {
      "attr": "data-spark-prefix",
@@ -6655,25 +6300,29 @@ window.SPARK_PLAYGROUND = {
      "name": "--sh-success",
      "def": "Shine tones",
      "desc": "Up and down colors.",
-     "color": false
+     "color": 1,
+     "start": "var(--sh-success)"
     },
     {
      "name": "--sh-danger",
      "def": "Shine tones",
      "desc": "Up and down colors.",
-     "color": false
+     "color": 1,
+     "start": "var(--sh-danger)"
     },
     {
      "name": "--spark-chart-grid",
      "def": "",
      "desc": "Gridlines and axis text.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-border)"
     },
     {
      "name": "--spark-chart-text",
      "def": "",
      "desc": "Gridlines and axis text.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     }
    ],
    "bases": [
@@ -6796,7 +6445,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Series colors \"#f43f5e|#8b5cf6\".",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-legend",
@@ -6853,50 +6503,7 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    }
-   ],
+   "vars": [],
    "bases": [
     "chart"
    ],
@@ -6939,7 +6546,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Node colors (ribbons take their source node color).",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-height",
@@ -6998,52 +6606,9 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-bg-opacity",
      "def": ".35",
-     "desc": "Opacity in background mode.",
-     "color": true
+     "desc": "Opacity in background mode."
     }
    ],
    "bases": [
@@ -7130,7 +6695,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors \"#f43f5e|#8b5cf6\" (per stage / slice / series).",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -7183,52 +6749,11 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-text",
      "def": "muted text",
      "desc": "Secondary labels and drop-off rates.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     }
    ],
    "bases": [
@@ -7315,7 +6840,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors \"#f43f5e|#8b5cf6\" (per stage / slice / series).",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -7366,50 +6892,7 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Arc colors (first = gauge/ring).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Arc colors (first = gauge/ring).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Arc colors (first = gauge/ring).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Arc colors (first = gauge/ring).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Arc colors (first = gauge/ring).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Arc colors (first = gauge/ring).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Arc colors (first = gauge/ring).",
-     "color": true
-    }
-   ],
+   "vars": [],
    "bases": [
     "chart"
    ],
@@ -7494,7 +6977,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Ramp color, or \"#positive|#negative\" for diverging.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -7547,52 +7031,11 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-text",
      "def": "muted",
      "desc": "Axis text and empty cells.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     }
    ],
    "bases": [
@@ -7649,7 +7092,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors \"#f43f5e|#8b5cf6\".",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -7726,28 +7170,23 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Bars (1) and curve (2).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Bars (1) and curve (2).",
-     "color": true
-    },
-    {
      "name": "--spark-chart-grid",
      "def": "theme",
      "desc": "Gridlines and axis labels.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-border)"
+    },
+    {
+     "name": "--spark-chart-text",
+     "def": "theme",
+     "desc": "Gridlines and axis labels.",
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     },
     {
      "name": "--spark-chart-bg-opacity",
      "def": ".35",
-     "desc": "Opacity in background mode.",
-     "color": true
+     "desc": "Opacity in background mode."
     }
    ],
    "bases": [
@@ -7870,7 +7309,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Series colors \"#f43f5e|#8b5cf6\".",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -7953,58 +7393,18 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-grid",
      "def": "border / muted",
      "desc": "Gridlines and axis text.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-border)"
     },
     {
      "name": "--spark-chart-text",
      "def": "border / muted",
      "desc": "Gridlines and axis text.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     }
    ],
    "bases": [
@@ -8091,7 +7491,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors \"#f43f5e|#8b5cf6\" (per stage / slice / series).",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -8142,50 +7543,7 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    }
-   ],
+   "vars": [],
    "bases": [
     "chart"
    ],
@@ -8252,7 +7610,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors \"#f43f5e|#8b5cf6\".",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -8297,50 +7656,7 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Sector colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Sector colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Sector colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Sector colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Sector colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Sector colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Sector colors.",
-     "color": true
-    }
-   ],
+   "vars": [],
    "bases": [
     "chart"
    ],
@@ -8419,7 +7735,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Cycled per row; give one color to use it everywhere.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-height",
@@ -8478,52 +7795,11 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
      "name": "--sh-surface-2",
      "def": "Shine",
      "desc": "Track color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-surface-2)"
     }
    ],
    "bases": [
@@ -8592,7 +7868,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors \"#f43f5e|#8b5cf6\" (per stage / slice / series).",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -8645,52 +7922,11 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Series colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Series colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Series colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Series colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Series colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Series colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Series colors.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-grid",
      "def": "border color",
      "desc": "Rings and axes.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-border)"
     }
    ],
    "bases": [
@@ -8771,7 +8007,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Series colors \"#f43f5e|#8b5cf6\".",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -8854,58 +8091,18 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-grid",
      "def": "border / muted",
      "desc": "Gridlines and axis text.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-border)"
     },
     {
      "name": "--spark-chart-text",
      "def": "border / muted",
      "desc": "Gridlines and axis text.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     }
    ],
    "bases": [
@@ -8968,7 +8165,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Line/bar color; win-loss uses \"#win|#loss\" (default success / danger).",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -9027,52 +8225,9 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-bg-opacity",
      "def": ".35",
-     "desc": "Opacity in background mode.",
-     "color": true
+     "desc": "Opacity in background mode."
     }
    ],
    "bases": [
@@ -9117,7 +8272,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "One color per top-level branch.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -9176,52 +8332,9 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Branch colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Branch colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Branch colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Branch colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Branch colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Branch colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Branch colors.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-bg-opacity",
      "def": ".35",
-     "desc": "Opacity in background mode.",
-     "color": true
+     "desc": "Opacity in background mode."
     }
    ],
    "bases": [
@@ -9260,7 +8373,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Group colors \"#f43f5e|#8b5cf6\" (a row's own color wins).",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -9311,50 +8425,7 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Group palette (Today marker uses the 6th).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Group palette (Today marker uses the 6th).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Group palette (Today marker uses the 6th).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Group palette (Today marker uses the 6th).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Group palette (Today marker uses the 6th).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Group palette (Today marker uses the 6th).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Group palette (Today marker uses the 6th).",
-     "color": true
-    }
-   ],
+   "vars": [],
    "bases": [
     "chart"
    ],
@@ -9427,7 +8498,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Cycled per tile; a single color gives a ramp by rank.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-height",
@@ -9486,52 +8558,9 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-bg-opacity",
      "def": ".35",
-     "desc": "Opacity in background mode.",
-     "color": true
+     "desc": "Opacity in background mode."
     }
    ],
    "bases": [
@@ -9588,7 +8617,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "success / danger / primary",
      "desc": "Override as \"total|up|down\".",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-success)|var(--sh-danger)"
     },
     {
      "attr": "data-spark-prefix",
@@ -9680,31 +8710,36 @@ window.SPARK_PLAYGROUND = {
      "name": "--sh-success",
      "def": "Shine tones",
      "desc": "Up, down and total colors.",
-     "color": false
+     "color": 1,
+     "start": "var(--sh-success)"
     },
     {
      "name": "--sh-danger",
      "def": "Shine tones",
      "desc": "Up, down and total colors.",
-     "color": false
+     "color": 1,
+     "start": "var(--sh-danger)"
     },
     {
      "name": "--sh-primary",
      "def": "Shine tones",
      "desc": "Up, down and total colors.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     },
     {
      "name": "--spark-chart-grid",
      "def": "",
      "desc": "Gridlines and axis text.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-border)"
     },
     {
      "name": "--spark-chart-text",
      "def": "",
      "desc": "Gridlines and axis text.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     }
    ],
    "bases": [
@@ -9773,7 +8808,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "One color per step.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-tooltip",
@@ -9802,58 +8838,16 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Step colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Step colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Step colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Step colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Step colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Step colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Step colors.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-text",
      "def": "muted text",
      "desc": "Arrows.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     },
     {
      "name": "--spark-chart-bg-opacity",
      "def": ".35",
-     "desc": "Opacity in background mode.",
-     "color": true
+     "desc": "Opacity in background mode."
     }
    ],
    "bases": [
@@ -9886,7 +8880,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Bone colors.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-title",
@@ -9895,53 +8890,8 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Bone palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Bone palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Bone palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Bone palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Bone palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Bone palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Bone palette.",
-     "color": true
-    }
-   ],
-   "bases": [
-    "chart"
-   ],
+   "vars": [],
+   "bases": [],
    "example": "<div class=\"card p-4\"><div class=\"spark-diagram-fishbone\" data-spark-problem=\"Late deliveries\"><ul>\n  <li>People<ul><li>Short staffed</li><li>Training gaps</li><li>High turnover</li></ul></li>\n  <li>Process<ul><li>Manual dispatch</li><li>No backup route</li><li>Late cutoffs</li></ul></li>\n  <li>Vehicles<ul><li>Breakdowns</li><li>Fuel stops</li></ul></li>\n  <li>Customers<ul><li>Wrong address</li><li>Not home</li><li>Changed slot</li></ul></li>\n  <li>Weather<ul><li>Snow</li><li>Floods</li></ul></li>\n  <li>Systems<ul><li>Stale ETAs</li><li>Scanner outages</li><li>Slow routing</li></ul></li>\n</ul></div></div>"
   },
   {
@@ -9999,7 +8949,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Palette for numeric tones (data-spark-tone=\"3\").",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-title",
@@ -10012,25 +8963,29 @@ window.SPARK_PLAYGROUND = {
     {
      "name": "--spark-diagram-gap",
      "def": "3rem 3.5rem",
-     "desc": "Gap between nodes.",
-     "color": false
+     "desc": "Gap between nodes."
     },
     {
      "name": "--spark-lane-h",
      "def": "5.5rem",
-     "desc": "Minimum swimlane height.",
-     "color": false
+     "desc": "Minimum swimlane height."
     },
     {
      "name": "--spark-edge",
      "def": "text-muted",
      "desc": "Default connector color (a node tone colors its outgoing edges).",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
+    },
+    {
+     "name": "--spark-n",
+     "def": "per tone",
+     "desc": "Node accent color; set it on a node to override.",
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
-   "bases": [
-    "chart"
-   ],
+   "bases": [],
    "example": "<div class=\"card p-4\"><div class=\"spark-diagram-flow\" data-spark-layout=\"auto\" data-spark-edges=\"start>in|in>check|check>ok:Yes|check>fix:No|fix>in:retry|ok>done\">\n  <div id=\"start\" data-spark-shape=\"pill\" data-spark-tone=\"success\">Start</div>\n  <div id=\"in\">Receive order</div>\n  <div id=\"check\" data-spark-shape=\"diamond\">In stock?</div>\n  <div id=\"ok\">Ship order</div>\n  <div id=\"fix\" data-spark-tone=\"warning\">Backorder</div>\n  <div id=\"done\" data-spark-shape=\"pill\" data-spark-tone=\"primary\">Done</div>\n</div></div>"
   },
   {
@@ -10078,12 +9033,11 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-color",
      "def": "tone",
      "desc": "Drop target and focus colour.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
-   "bases": [
-    "chart"
-   ],
+   "bases": [],
    "example": "<div class=\"spark-diagram-kanban\" data-spark-title=\"Sprint board\">\n  <section data-spark-col=\"To do\"><article>Write the docs</article><article>Fix login redirect</article><article>Design empty state</article></section>\n  <section data-spark-col=\"Doing\" data-spark-limit=\"2\"><article>Refactor billing</article></section>\n  <section data-spark-col=\"Done\"><article>Set up CI</article></section></div>"
   },
   {
@@ -10141,7 +9095,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "One color per tier.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-legend",
@@ -10176,58 +9131,16 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Tier colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Tier colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Tier colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Tier colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Tier colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Tier colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Tier colors.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-text",
      "def": "muted text",
      "desc": "Side notes.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     },
     {
      "name": "--spark-chart-bg-opacity",
      "def": ".35",
-     "desc": "Opacity in background mode.",
-     "color": true
+     "desc": "Opacity in background mode."
     }
    ],
    "bases": [
@@ -10290,7 +9203,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Palette; groups and quadrant tints use it in order.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-tooltip",
@@ -10319,58 +9233,16 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-text",
      "def": "muted text",
      "desc": "Axis titles and quadrant names.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     },
     {
      "name": "--spark-chart-bg-opacity",
      "def": ".35",
-     "desc": "Opacity in background mode.",
-     "color": true
+     "desc": "Opacity in background mode."
     }
    ],
    "bases": [
@@ -10433,7 +9305,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Participant accent colors.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-tooltip",
@@ -10453,18 +9326,18 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-seq-line",
      "def": "muted text",
      "desc": "Arrow color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     },
     {
      "name": "--spark-seq-note",
      "def": "tinted warning",
      "desc": "Note fill.",
-     "color": false
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
-   "bases": [
-    "chart"
-   ],
+   "bases": [],
    "example": "<div class=\"card p-6 spark-diagram-sequence\" data-spark-title=\"Token refresh\" data-spark-bottom><script type=\"text/plain\">\nparticipant Client\nparticipant API as \"API Gateway\"\nparticipant Auth\nClient -> API: GET /me\nAPI --> Client: 401 Unauthorized\nnote over Client: token expired\nloop retry up to 3x\n  Client ->> Auth: POST /refresh\n  alt valid refresh token\n    Auth --> Client: new access token\n  else revoked\n    Auth --> Client: 403\n  end\nend\nClient -> API: GET /me\nAPI -> API: verify JWT\nAPI --> Client: 200 OK\n</script></div>"
   },
   {
@@ -10508,9 +9381,7 @@ window.SPARK_PLAYGROUND = {
     }
    ],
    "vars": [],
-   "bases": [
-    "chart"
-   ],
+   "bases": [],
    "example": "<div class=\"card p-6\"><div class=\"spark-diagram-blueprint\" data-spark-steps=\"Discover|Book|Arrive|Pay\" data-spark-edges=\"a>b|b>c|c>d|f>g|g~>h|b>g|d>h2\" data-spark-title=\"Booking blueprint\">\n  <div id=\"e1\" data-spark-lane=\"Evidence\" data-spark-step=\"1\">Website</div>\n  <div id=\"e2\" data-spark-lane=\"Evidence\" data-spark-step=\"3\">Menu card</div>\n  <div id=\"a\" data-spark-lane=\"Customer actions\" data-spark-step=\"1\">Searches</div>\n  <div id=\"b\" data-spark-lane=\"Customer actions\" data-spark-step=\"2\">Books table</div>\n  <div id=\"c\" data-spark-lane=\"Customer actions\" data-spark-step=\"3\">Arrives</div>\n  <div id=\"d\" data-spark-lane=\"Customer actions\" data-spark-step=\"4\">Pays</div>\n  <div id=\"f\" data-spark-lane=\"Frontstage\" data-spark-step=\"1\">Listing shown</div>\n  <div id=\"g\" data-spark-lane=\"Frontstage\" data-spark-step=\"2\">Confirms by SMS</div>\n  <div id=\"h\" data-spark-lane=\"Frontstage\" data-spark-step=\"3\">Greets guest</div>\n  <div id=\"h2\" data-spark-lane=\"Frontstage\" data-spark-step=\"4\">Takes payment</div>\n  <div data-spark-lane=\"Backstage\" data-spark-step=\"2\">Update rota</div>\n  <div data-spark-lane=\"Support\" data-spark-step=\"2\">Booking system</div>\n  <div data-spark-lane=\"Support\" data-spark-step=\"4\">Card terminal</div></div></div>"
   },
   {
@@ -10541,10 +9412,16 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "vars": [],
-   "bases": [
-    "chart"
+   "vars": [
+    {
+     "name": "--spark-tone",
+     "def": "per activity",
+     "desc": "Set by data-spark-tone.",
+     "color": 1,
+     "start": "var(--sh-primary)"
+    }
    ],
+   "bases": [],
    "example": "<div class=\"card p-6\"><ul class=\"spark-diagram-storymap\" data-spark-releases=\"MVP|v1.1|Later\" aria-label=\"Shop story map\">\n  <li data-spark-tone=\"primary\">Browse<ul>\n    <li>Search<ul><li data-spark-release=\"MVP\">Keyword search</li><li data-spark-release=\"v1.1\">Filters</li></ul></li>\n    <li>Compare<ul><li data-spark-release=\"Later\">Side-by-side</li></ul></li></ul></li>\n  <li data-spark-tone=\"success\">Buy<ul>\n    <li>Check out<ul><li data-spark-release=\"MVP\">Card payment</li><li data-spark-release=\"MVP\">Order email</li><li data-spark-release=\"v1.1\">Apple Pay</li></ul></li></ul></li>\n  <li data-spark-tone=\"warning\">Support<ul>\n    <li>Get help<ul><li data-spark-release=\"v1.1\">Live chat</li></ul></li></ul></li></ul></div>"
   },
   {
@@ -10622,12 +9499,18 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-tree-line",
      "def": "muted",
      "desc": "Connector colour.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
+    },
+    {
+     "name": "--spark-tone",
+     "def": "per node",
+     "desc": "Node accent + connector colour; set by data-spark-tone.",
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
-   "bases": [
-    "chart"
-   ],
+   "bases": [],
    "example": "<div class=\"card p-6\"><ul class=\"spark-diagram-tree\" aria-label=\"Organisation\">\n  <li data-spark-tone=\"primary\"><span>CEO</span><ul>\n    <li data-spark-tone=\"info\"><span>CTO</span><ul><li>Platform</li><li>Mobile</li><li>Data</li></ul></li>\n    <li data-spark-tone=\"success\"><span>CFO</span><ul><li>Finance</li><li>Legal</li></ul></li>\n    <li data-spark-tone=\"warning\"><span>COO</span><ul><li>Support</li><li>Ops</li></ul></li>\n  </ul></li></ul></div>"
   },
   {
@@ -10661,7 +9544,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "One color per set \"#f43f5e|#8b5cf6|#10b981\".",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -10714,28 +9598,9 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Set colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Set colors.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Set colors.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-bg-opacity",
      "def": ".35",
-     "desc": "Opacity in background mode.",
-     "color": true
+     "desc": "Opacity in background mode."
     }
    ],
    "bases": [
@@ -10800,7 +9665,8 @@ window.SPARK_PLAYGROUND = {
      "name": "--spark-color",
      "def": "tone",
      "desc": "Highlight and movement colour.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-primary)"
     }
    ],
    "bases": [
@@ -10845,7 +9711,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Group colors.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-tooltip",
@@ -10872,50 +9739,7 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    }
-   ],
+   "vars": [],
    "bases": [
     "chart"
    ],
@@ -10970,7 +9794,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors \"#f43f5e|#8b5cf6\".",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -11035,64 +9860,23 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-grid",
      "def": "muted",
      "desc": "Gridlines and axis labels.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-border)"
     },
     {
      "name": "--spark-chart-text",
      "def": "muted",
      "desc": "Gridlines and axis labels.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     },
     {
      "name": "--spark-chart-bg-opacity",
      "def": ".35",
-     "desc": "Opacity in background mode.",
-     "color": true
+     "desc": "Opacity in background mode."
     }
    ],
    "bases": [
@@ -11137,7 +9921,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Group colors.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -11182,50 +9967,7 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    }
-   ],
+   "vars": [],
    "bases": [
     "chart"
    ],
@@ -11262,7 +10004,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors for top-level branches.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -11307,50 +10050,7 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Branch palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Branch palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Branch palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Branch palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Branch palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Branch palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Branch palette.",
-     "color": true
-    }
-   ],
+   "vars": [],
    "bases": [
     "chart"
    ],
@@ -11399,7 +10099,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors '#f43f5e|#8b5cf6'.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-tooltip",
@@ -11428,52 +10129,11 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
      "name": "--sh-surface",
      "def": "#fff",
      "desc": "Ramp end color and outlines.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-surface)"
     }
    ],
    "bases": [
@@ -11542,7 +10202,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors \"#f43f5e|#8b5cf6\".",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -11607,64 +10268,23 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-grid",
      "def": "muted",
      "desc": "Gridlines and axis labels.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-border)"
     },
     {
      "name": "--spark-chart-text",
      "def": "muted",
      "desc": "Gridlines and axis labels.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     },
     {
      "name": "--spark-chart-bg-opacity",
      "def": ".35",
-     "desc": "Opacity in background mode.",
-     "color": true
+     "desc": "Opacity in background mode."
     }
    ],
    "bases": [
@@ -11709,7 +10329,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors '#f43f5e|#8b5cf6'.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-tooltip",
@@ -11738,52 +10359,11 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
      "name": "--sh-surface",
      "def": "#fff",
      "desc": "Ramp end color and outlines.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-surface)"
     }
    ],
    "bases": [
@@ -11828,7 +10408,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors '#f43f5e|#8b5cf6'.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-tooltip",
@@ -11857,52 +10438,11 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
      "name": "--sh-surface",
      "def": "#fff",
      "desc": "Ramp end color and outlines.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-surface)"
     }
    ],
    "bases": [
@@ -11941,7 +10481,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors '#f43f5e|#8b5cf6'.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-tooltip",
@@ -11970,52 +10511,11 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
      "name": "--sh-surface",
      "def": "#fff",
      "desc": "Ramp end color and outlines.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-surface)"
     }
    ],
    "bases": [
@@ -12084,7 +10584,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "First colour = choropleth ramp, second = bubbles and routes.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -12153,50 +10654,7 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette; ramps mix colour 1 with --sh-surface.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette; ramps mix colour 1 with --sh-surface.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette; ramps mix colour 1 with --sh-surface.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette; ramps mix colour 1 with --sh-surface.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette; ramps mix colour 1 with --sh-surface.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette; ramps mix colour 1 with --sh-surface.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette; ramps mix colour 1 with --sh-surface.",
-     "color": true
-    }
-   ],
+   "vars": [],
    "bases": [
     "chart"
    ],
@@ -12251,7 +10709,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors \"#f43f5e|#8b5cf6\".",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -12316,64 +10775,23 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-grid",
      "def": "muted",
      "desc": "Gridlines and axis labels.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-border)"
     },
     {
      "name": "--spark-chart-text",
      "def": "muted",
      "desc": "Gridlines and axis labels.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     },
     {
      "name": "--spark-chart-bg-opacity",
      "def": ".35",
-     "desc": "Opacity in background mode.",
-     "color": true
+     "desc": "Opacity in background mode."
     }
    ],
    "bases": [
@@ -12436,7 +10854,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Group colors \"#f43f5e|#8b5cf6\".",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-tooltip",
@@ -12465,52 +10884,11 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Group palette.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-text",
      "def": "muted text",
      "desc": "Link color.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     }
    ],
    "bases": [
@@ -12561,7 +10939,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors \"#f43f5e|#8b5cf6\".",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-prefix",
@@ -12626,64 +11005,23 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
      "name": "--spark-chart-grid",
      "def": "muted",
      "desc": "Gridlines and axis labels.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-border)"
     },
     {
      "name": "--spark-chart-text",
      "def": "muted",
      "desc": "Gridlines and axis labels.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-text-muted)"
     },
     {
      "name": "--spark-chart-bg-opacity",
      "def": ".35",
-     "desc": "Opacity in background mode.",
-     "color": true
+     "desc": "Opacity in background mode."
     }
    ],
    "bases": [
@@ -12722,7 +11060,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Colors '#f43f5e|#8b5cf6'.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-tooltip",
@@ -12751,52 +11090,11 @@ window.SPARK_PLAYGROUND = {
    ],
    "vars": [
     {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette (first color drives ramps).",
-     "color": true
-    },
-    {
      "name": "--sh-surface",
      "def": "#fff",
      "desc": "Ramp end color and outlines.",
-     "color": true
+     "color": 1,
+     "start": "var(--sh-surface)"
     }
    ],
    "bases": [
@@ -12865,7 +11163,8 @@ window.SPARK_PLAYGROUND = {
      "attr": "data-spark-colors",
      "def": "Shine tones",
      "desc": "Palette \"#f43f5e|#8b5cf6\", cycled by rank.",
-     "type": "text"
+     "type": "colors",
+     "start": "var(--sh-primary)|var(--sh-accent)|var(--sh-success)|var(--sh-warning)|var(--sh-info)|var(--sh-danger)|var(--sh-secondary)"
     },
     {
      "attr": "data-spark-tooltip",
@@ -12892,50 +11191,7 @@ window.SPARK_PLAYGROUND = {
      "type": "text"
     }
    ],
-   "vars": [
-    {
-     "name": "--spark-chart-1",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-2",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-3",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-4",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-5",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-6",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    },
-    {
-     "name": "--spark-chart-7",
-     "def": "Shine tones",
-     "desc": "Palette.",
-     "color": true
-    }
-   ],
+   "vars": [],
    "bases": [
     "chart"
    ],

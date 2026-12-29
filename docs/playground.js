@@ -39,18 +39,21 @@
   }
 
   /* ---------- base elements ---------- */
+  var PIC = "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 640 400%27 width=%27640%27 height=%27400%27%3E%3Crect width=%27640%27 height=%27400%27 fill=%27%236366f1%27/%3E%3Ccircle cx=%27470%27 cy=%27120%27 r=%2760%27 fill=%27%23fde68a%27/%3E%3Cpath d=%27M0 400L200 180 360 330 460 240 640 400z%27 fill=%27%231e1b4b%27/%3E%3C/svg%3E";
   var BASES = {
     button: { label: 'Button', tag: 'button', cls: 'btn', attrs: { type: 'button' }, inner: 'Button' },
     card: { label: 'Card', tag: 'div', cls: 'card', inner: '\n  <div class="card-body stack gap-2">\n    <h3 class="card-title m-0">Card title</h3>\n    <p class="m-0">A short sentence of supporting text.</p>\n  </div>\n' },
     hero: { label: 'Hero section', tag: 'section', cls: 'card p-8 stack gap-3 justify-center', attrs: { style: 'min-height:320px' },
       inner: '\n  <h2 class="text-4xl font-bold m-0">Build something remarkable</h2>\n  <p class="m-0 max-w-xl">Effects that need JavaScript, applied with plain classes.</p>\n  <div><button class="btn" type="button">Get started</button></div>\n' },
     heading: { label: 'Heading text', tag: 'h2', cls: 'text-4xl font-bold m-0', inner: 'Effects with plain classes' },
-    image: { label: 'Image', tag: 'div', cls: 'rounded-lg', attrs: { role: 'img', 'aria-label': 'Sample image', style: 'width:320px;max-width:100%;height:200px;background:linear-gradient(135deg,#6366f1,#ec4899)' }, inner: '' },
+    number: { label: 'Number', tag: 'p', cls: 'text-4xl font-bold m-0', inner: '1,284' },
+    image: { label: 'Image', tag: 'img', cls: 'rounded-lg', attrs: { src: PIC, alt: 'Hills at sunset', style: 'width:320px;max-width:100%' }, inner: '' },
+    frame: { label: 'Image in a box', tag: 'div', cls: 'rounded-lg', attrs: { style: 'width:320px;max-width:100%' }, inner: '\n  <img src="' + PIC + '" alt="Hills at sunset" style="display:block;width:100%">\n' },
     stat: { label: 'Stat card', tag: 'div', cls: 'card', inner: '\n  <div class="card-body stack gap-1">\n    <p class="label m-0">Revenue</p>\n    <p class="text-4xl font-bold m-0">1,284</p>\n    <p class="text-sm text-muted m-0">+12% this week</p>\n  </div>\n' },
-    chart: { label: 'Chart box', tag: 'div', cls: '', attrs: { style: 'width:100%;height:260px' }, inner: '' },
+    chart: { label: 'Chart box', tag: 'div', cls: '', attrs: { style: 'width:100%' }, inner: '' },
     own: { label: "Feature's own example", own: true }
   };
-  var BASE_ORDER = ['button', 'card', 'hero', 'heading', 'image', 'stat', 'chart', 'own'];
+  var BASE_ORDER = ['button', 'card', 'hero', 'heading', 'number', 'image', 'frame', 'stat', 'chart', 'own'];
 
   /* ---------- state ---------- */
   var state = { base: 'button', sel: [], theme: '', reduce: false, width: 'full', collapsed: {} };
@@ -63,12 +66,16 @@
     var dropped = [];
     state.sel = state.sel.filter(function (s) {
       var f = byName(s.name);
-      if (!f || compatible(f)) return true;
+      if (!f || compatible(f)) {
+        if (f && classesFor(f).indexOf(s.cls) < 0) s.cls = classesFor(f)[0];
+        return true;
+      }
       dropped.push(f.title);
       return false;
     });
-    if (dropped.length) notice = 'Removed ' + dropped.join(', ') + ': it does not work on ' + BASES[state.base].label + '.';
+    if (dropped.length) notice = 'Removed because ' + (dropped.length > 1 ? 'they do' : 'it does') + ' not work on "' + BASES[state.base].label + '": ' + dropped.join(', ') + '.';
   }
+  function classesFor(feat) { return (feat.baseClasses || {})[state.base] || feat.classes; }
   function selOf(name) { for (var i = 0; i < state.sel.length; i++) if (state.sel[i].name === name) return state.sel[i]; return null; }
 
   function parseExample(feat) {
@@ -77,12 +84,12 @@
     return d;
   }
   /* Charts need data: seed their options from the feature's first example. */
-  function seedFromExample(feat, item) {
+  function seedFromExample(feat, item, only) {
     var d = parseExample(feat), el = null;
     try { el = d.querySelector('.' + item.cls); } catch (e) {}
     if (!el) return;
     Array.prototype.forEach.call(el.attributes, function (a) {
-      if (!/^data-spark-/.test(a.name)) return;
+      if (!(only || /^data-spark-/).test(a.name)) return;
       var opt = feat.options.filter(function (o) { return o.attr === a.name; })[0];
       if (a.value === '' && !(opt && opt.type === 'bool')) return;
       item.opts[a.name] = a.value === '' ? 'true' : compactJSON(a.value);
@@ -98,13 +105,19 @@
   function addFeature(name, cls, opts) {
     var feat = byName(name);
     if (!feat || selOf(name)) return null;
-    var item = { name: name, cls: feat.classes.indexOf(cls) >= 0 ? cls : feat.classes[0], opts: opts || {}, vars: {} };
+    var item = { name: name, cls: classesFor(feat).indexOf(cls) >= 0 ? cls : classesFor(feat)[0], opts: opts || {}, vars: {} };
     if (feat.kind === 'chart') {
       state.sel = state.sel.filter(function (s) { var f = byName(s.name); return !(f && f.kind === 'chart'); });
       if (!opts) seedFromExample(feat, item);
-    }
+    } else if (!opts) seedFromExample(feat, item, /^data-spark-words$/);
     state.sel.push(item);
     return item;
+  }
+  /* Settings that only some of a feature's classes use. */
+  function applies(feat, item, key) { var only = feat.only && feat.only[key]; return !only || only.indexOf(item.cls) >= 0; }
+  function dropUnused(item) {
+    var feat = byName(item.name);
+    [item.opts, item.vars].forEach(function (o) { Object.keys(o).forEach(function (k) { if (!applies(feat, item, k)) delete o[k]; }); });
   }
   function removeFeature(name) { state.sel = state.sel.filter(function (s) { return s.name !== name; }); }
 
@@ -159,7 +172,7 @@
           var fid = fieldId(item.name, attr), t = String(v).trim();
           if (/^[\[{]/.test(t)) {
             try { v = JSON.stringify(JSON.parse(t)); }
-            catch (e) { errorsByField[fid] = e.message; errors.push(attr + ' (' + feat.title + '): invalid JSON. ' + e.message); return; }
+            catch (e) { if (!opt || opt.type !== 'json') { target.setAttribute(attr, v); return; } errorsByField[fid] = e.message; errors.push(attr + ' (' + feat.title + '): invalid JSON. ' + e.message); return; }
           }
         }
         target.setAttribute(attr, v);
@@ -171,7 +184,7 @@
     var out;
     if (root === target || state.base !== 'own') {
       var multi = inner.indexOf('\n') >= 0;
-      out = serializeOpen(root) + inner + (multi && !/\n$/.test(inner) ? '\n' : '') + '</' + root.localName + '>';
+      out = serializeOpen(root) + (root.localName === 'img' ? '' : inner + (multi && !/\n$/.test(inner) ? '\n' : '') + '</' + root.localName + '>');
       if (holder.children.length > 1) out += '\n' + Array.prototype.slice.call(holder.children, 1).map(function (e) { return e.outerHTML; }).join('\n');
     } else {
       out = holder.innerHTML.trim();
@@ -235,8 +248,8 @@
     groups.forEach(function (g) {
       var wrap = h('div', { 'data-group': g, role: 'group', 'aria-label': g });
       wrap.appendChild(h('div', { class: 'pg-group', text: g }));
-      var isCharts = g === 'Charts';
-      if (isCharts) {
+      var isCharts = DATA.some(function (f) { return f.group === g && f.kind === 'chart'; });
+      if (g === 'Charts') {
         var none = h('label', { class: 'pg-row', 'data-row': '', 'data-none': '', 'data-text': 'no chart none' }, [
           h('input', { type: 'radio', name: 'pg-chart', value: '', class: 'checkbox', id: 'pg-chart-none' }), ' No chart']);
         wrap.appendChild(none);
@@ -262,7 +275,12 @@
       var item = selOf(inp.value);
       inp.checked = !!item;
       var sel = $('pg-c-' + inp.value);
-      if (sel) { sel.hidden = !item; if (item) sel.value = item.cls; }
+      if (sel) {
+        var allowed = classesFor(byName(inp.value));
+        Array.prototype.forEach.call(sel.options, function (o) { o.hidden = o.disabled = allowed.indexOf(o.value) < 0; });
+        sel.hidden = !item || allowed.length < 2;
+        if (item) sel.value = item.cls;
+      }
     });
   }
   function filterList() {
@@ -278,11 +296,15 @@
       });
       g.hidden = !any;
     });
+    var own = state.base === 'own' ? 0 : DATA.filter(function (f) { return !(f.bases || []).length; }).length;
+    $('pg-list-note').textContent = own ? own + ' more need their own markup. To try them, set the base element to "' + BASES.own.label + '".' : '';
   }
 
   function optionField(item, feat, opt) {
     var id = fieldId(item.name, opt.attr), cur = item.opts[opt.attr] || '', desc = id + '-d';
     var box = h('div', { class: 'pg-opt' }), label = h('label', { for: id }, [h('code', { text: opt.attr })]), input;
+    if (opt.type === 'color' || opt.type === 'colors') return colorField({ id: id, name: opt.attr, desc: opt.desc, def: opt.def, cur: cur, start: opt.start,
+      many: opt.type === 'colors', loop: item.name === 'border', set: function (v) { setOpt(item, opt.attr, v); } });
     var hint = h('span', { class: 'hint', id: desc, text: (opt.def ? 'Default: ' + opt.def + '. ' : '') + opt.desc });
     if (opt.type === 'bool') {
       var st = cur === 'true' || cur === 'false' ? cur : '';
@@ -328,73 +350,80 @@
       if (!state.collapsed[item.name]) det.setAttribute('open', '');
       det.addEventListener('toggle', function () { state.collapsed[item.name] = !det.open; });
       det.appendChild(h('summary', { text: feat.title + ' options' }));
-      var all = feat.options.concat(extras);
-      if (!all.length) det.appendChild(h('p', { class: 'text-sm text-muted m-0 mt-2', text: 'No data-spark-* options.' }));
-      all.forEach(function (o) { det.appendChild(optionField(item, feat, o)); });
-      if (feat.vars && feat.vars.length) {
-        var vd = h('details', { class: 'pg-sec' });
-        if (feat.vars.some(function (v) { return v.color; })) vd.setAttribute('open', '');
-        vd.appendChild(h('summary', { text: 'Colours & variables' }));
-        feat.vars.forEach(function (v) { vd.appendChild(varField(item, v)); });
-        det.appendChild(vd);
-      }
+      // colors first, then the other options, then CSS variables
+      var isColor = function (o) { return o.color || o.type === 'color' || o.type === 'colors'; }, not = function (o) { return !isColor(o); };
+      var opts = feat.options.concat(extras).filter(function (o) { return applies(feat, item, o.attr); });
+      var vars = (feat.vars || []).filter(function (v) { return applies(feat, item, v.name); });
+      var addOpt = function (o) { det.appendChild(optionField(item, feat, o)); }, addVar = function (v) { det.appendChild(varField(item, v)); };
+      if (!opts.length && !vars.length) det.appendChild(h('p', { class: 'text-sm text-muted m-0 mt-2', text: 'Nothing to set.' }));
+      opts.filter(isColor).forEach(addOpt); vars.filter(isColor).forEach(addVar);
+      opts.filter(not).forEach(addOpt); vars.filter(not).forEach(addVar);
       optsEl.appendChild(det);
     });
     paintErrors();
   }
-  /* A list of colours (e.g. the gradient of an animated border): one picker per colour, plus a text box. */
-  function listField(item, v) {
-    var id = 'pg-v-' + item.name + '-' + v.name.replace(/^--/, ''), box = h('div', { class: 'pg-opt' });
-    var FB = ['#6366f1', '#ec4899', '#06b6d4'], cur = item.vars[v.name] || '';
-    var parts = cur ? cur.split(',').map(function (x) { return x.trim(); }) : [];
-    var hexes = parts.length && parts.every(function (x) { return /^#[0-9a-f]{6}$/i.test(x); }) ? parts : FB;
-    var txt = h('input', { type: 'text', class: 'input input-sm', id: id, placeholder: v.def, 'aria-describedby': id + '-d' });
-    var row = h('div', { class: 'flex items-center gap-2 flex-wrap' }), picks = [];
-    txt.value = cur;
-    hexes.forEach(function (hx, i) {
-      var p = h('input', { type: 'color', class: 'pg-swatch', 'aria-label': v.name + ' colour ' + (i + 1), value: hx });
-      p.addEventListener('input', function () {
-        txt.value = picks.map(function (q) { return q.value; }).join(', ');
-        setVar(item, v.name, txt.value);
+  /* Any CSS color (names, var(), color-mix()) as #rrggbb, read as it looks inside the preview. */
+  var px = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  function toHex(v) {
+    var el = h('span', { hidden: true });
+    el.style.color = v;
+    if (!el.style.color) return '';
+    stage.appendChild(el);
+    var c = getComputedStyle(el).color;
+    el.remove();
+    px.clearRect(0, 0, 1, 1); px.fillStyle = c; px.fillRect(0, 0, 1, 1);
+    return '#' + Array.prototype.slice.call(px.getImageData(0, 0, 1, 1).data, 0, 3).map(function (n) { return (n < 16 ? '0' : '') + n.toString(16); }).join('');
+  }
+  var THEME = ['var(--sh-primary)', 'var(--sh-accent)', 'var(--sh-secondary)'];
+  /* Color pickers beside a text box. f: { id, name, desc, def, cur, many, start, loop, set(value) } */
+  function colorField(f) {
+    var box = h('div', { class: 'pg-opt' }), row = h('div', { class: 'pg-colors', role: 'group', 'aria-label': f.name }), picks = [];
+    var txt = h('input', { type: 'text', class: 'input input-sm', id: f.id, placeholder: f.def || 'Theme color', 'aria-describedby': f.id + '-d' });
+    var add = f.many && h('button', { type: 'button', class: 'btn btn-sm btn-outline', 'aria-label': 'Add a color to ' + f.name, text: '+' });
+    var reset = h('button', { type: 'button', class: 'btn btn-sm btn-outline', 'aria-label': 'Reset ' + f.name, text: 'Reset' });
+    function values() {
+      var v = txt.value.trim();
+      if (!v) return f.many ? (f.start ? f.start.split('|') : THEME) : [f.start || THEME[0]];
+      var l = f.many ? v.split('|').map(function (x) { return x.trim(); }).filter(Boolean) : [v];
+      if (f.loop && l.length > 2 && l[0] === l[l.length - 1]) l.pop();
+      return l;
+    }
+    function write() {
+      var l = picks.map(function (p) { return p.value; });
+      if (f.loop && l.length > 1) l.push(l[0]); // back to the first color, so the gradient has no seam
+      txt.value = l.join('|');
+      reset.hidden = false;
+      f.set(txt.value);
+    }
+    function paint() {
+      picks.forEach(function (p) { p.remove(); });
+      picks = values().map(function (v, i) {
+        var p = h('input', { type: 'color', class: 'pg-swatch', value: toHex(v) || '#000000', 'aria-label': f.name + (f.many ? ' color ' + (i + 1) : ' color') });
+        p.addEventListener('input', write);
+        row.insertBefore(p, add || txt);
+        return p;
       });
-      picks.push(p); row.appendChild(p);
-    });
-    var reset = h('button', { type: 'button', class: 'btn btn-sm btn-outline', text: 'Theme colours' });
-    reset.addEventListener('click', function () {
-      txt.value = ''; setVar(item, v.name, '');
-      picks.forEach(function (q, i) { q.value = FB[i] || FB[0]; });
-    });
-    row.appendChild(reset);
-    txt.addEventListener('input', function () {
-      var val = txt.value.trim(), ps = val.split(',').map(function (x) { return x.trim(); });
-      setVar(item, v.name, val);
-      if (ps.length && ps.every(function (x) { return /^#[0-9a-f]{6}$/i.test(x); })) picks.forEach(function (q, i) { if (ps[i]) q.value = ps[i]; });
-    });
-    box.appendChild(h('label', { for: id }, [h('code', { text: v.name })]));
-    box.appendChild(row); box.appendChild(txt);
-    box.appendChild(h('span', { class: 'hint', id: id + '-d', text: 'Default: ' + v.def + '. ' + v.desc + ' Type colours separated by commas, or use the pickers.' }));
+      reset.hidden = !txt.value.trim();
+    }
+    txt.value = f.cur;
+    txt.addEventListener('input', function () { f.set(txt.value.trim()); paint(); });
+    reset.addEventListener('click', function () { txt.value = ''; f.set(''); paint(); txt.focus(); });
+    if (add) { row.appendChild(add); add.addEventListener('click', function () { txt.value = picks.map(function (p) { return p.value; }).concat('#f59e0b').join('|'); paint(); write(); }); }
+    row.appendChild(txt); row.appendChild(reset);
+    paint();
+    box.appendChild(h('label', { for: f.id }, [h('code', { text: f.name })]));
+    box.appendChild(row);
+    box.appendChild(h('span', { class: 'hint', id: f.id + '-d', text: (f.def ? 'Default: ' + f.def + '. ' : '') + f.desc }));
     return box;
   }
   function varField(item, v) {
-    if (/colors$/.test(v.name)) return listField(item, v);
-    var id = 'pg-v-' + item.name + '-' + v.name.replace(/^--/, ''), box = h('div', { class: 'pg-opt' });
+    var id = 'pg-v-' + item.name + '-' + v.name.replace(/^--/, ''), set = function (x) { setVar(item, v.name, x); };
+    if (v.color) return colorField({ id: id, name: v.name, desc: v.desc, def: v.def, cur: item.vars[v.name] || '', start: v.start, set: set });
     var txt = h('input', { type: 'text', class: 'input input-sm', id: id, placeholder: v.def, 'aria-describedby': id + '-d' });
-    var pick = null, row = h('div', { class: 'flex items-center gap-2' });
     txt.value = item.vars[v.name] || '';
-    if (v.color) {
-      pick = h('input', { type: 'color', class: 'pg-swatch', 'aria-label': v.name + ' colour', value: /^#[0-9a-f]{6}$/i.test(txt.value) ? txt.value : '#6366f1' });
-      pick.addEventListener('input', function () { txt.value = pick.value; setVar(item, v.name, pick.value); });
-      row.appendChild(pick);
-    }
-    txt.addEventListener('input', function () {
-      setVar(item, v.name, txt.value.trim());
-      if (pick && /^#[0-9a-f]{6}$/i.test(txt.value.trim())) pick.value = txt.value.trim();
-    });
-    row.appendChild(txt);
-    box.appendChild(h('label', { for: id }, [h('code', { text: v.name })]));
-    box.appendChild(row);
-    box.appendChild(h('span', { class: 'hint', id: id + '-d', text: (v.def ? 'Default: ' + v.def + '. ' : 'Theme value. ') + v.desc }));
-    return box;
+    txt.addEventListener('input', function () { set(txt.value.trim()); });
+    return h('div', { class: 'pg-opt' }, [h('label', { for: id }, [h('code', { text: v.name })]), txt,
+      h('span', { class: 'hint', id: id + '-d', text: (v.def ? 'Default: ' + v.def + '. ' : '') + v.desc })]);
   }
   function setVar(item, name, val) {
     if (val === '' || val == null) delete item.vars[name]; else item.vars[name] = val;
@@ -456,7 +485,7 @@
     var t = e.target;
     if (t.matches('select[data-cls-for]')) {
       var it = selOf(t.getAttribute('data-cls-for'));
-      if (it) { it.cls = t.value; render(); }
+      if (it) { it.cls = t.value; dropUnused(it); buildOptions(); render(); }
       return;
     }
     if (t.id === 'pg-chart-none') {

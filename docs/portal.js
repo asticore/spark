@@ -48,7 +48,7 @@
     sizeEl.textContent = kb(total);
     cmd.textContent = on.length === boxes.length ? 'node build.js' : 'node build.js --only=' + names.join(',');
     esm.textContent = "import { define, init } from '@asticore/spark/core';\n" +
-      on.map(function (b) { var n = b.value; return 'import ' + ident(n) + " from '@asticore/spark/" + (b.getAttribute('data-kind') === 'chart' ? 'charts/' : 'features/') + n + "';"; }).join('\n') +
+      on.map(function (b) { var n = b.value; return 'import ' + ident(n) + " from '@asticore/spark/" + b.getAttribute('data-dir') + '/' + n + "';"; }).join('\n') +
       '\n\ndefine(' + names.map(ident).join(', ') + ');\ninit();';
   }
   picker.addEventListener('change', update);

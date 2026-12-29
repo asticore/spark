@@ -983,6 +983,46 @@ test('fireworks: a canvas while they burst, none with reduced motion', async ope
   await p.waitForFunction(() => !document.querySelector('.spark-fireworks__canvas'), null, { timeout: 20000 });
   const q = await open(`<button id="b" class="spark-fireworks">Go</button>`); await ready(q, '#b'); await q.click('#b'); eq(await q.$$eval('.spark-fireworks__canvas', n => n.length), 0);
 });
+/* ----------------------------------------------------- docs and playground */
+const site = async (open, file, page) => { const p = await open('', { page }); await p.goto(require('url').pathToFileURL(path.join(root, 'docs', file)).href, { waitUntil: 'load' }); await p.waitForFunction(() => window.Spark && document.querySelector('[data-spark-ready]')); return p; };
+const pgHtml = p => p.waitForTimeout(400).then(() => p.textContent('#pg-code-html'));
+for (const width of [1440, 375]) test(`docs: no sideways scrolling at ${width} px, header text uses its half`, async open => {
+  const p = await site(open, 'index.html', { viewport: { width, height: 900 } });
+  eq(await p.evaluate(() => { window.scrollTo(9999, 0); return window.scrollX; }), 0);
+  assert(await p.$eval('#h-hero', e => e.parentElement.offsetWidth) > 300);
+  eq(await p.$$eval('.feature header select, .feature header pre, .feature header input', n => n.length), 0, 'no stray elements from meta text');
+});
+test('docs: custom build imports point at real files', async open => {
+  const p = await site(open, 'index.html');
+  const files = (await p.textContent('#pick-esm code')).match(/spark\/\w+\/[\w-]+/g);
+  eq(files.filter(f => !fs.existsSync(path.join(root, 'src', f.slice(6) + '.js'))), []);
+});
+test('playground: lists only effects that fit the base element', async open => {
+  const p = await site(open, 'playground.html');
+  const shown = () => p.$$eval('#pg-list [data-name]', n => n.filter(e => e.getClientRects().length).map(e => e.dataset.name));
+  let l = await shown(); assert(l.includes('ripple') && !l.includes('carousel') && !l.includes('chart-bar'));
+  await p.selectOption('#pg-base', 'heading'); l = await shown(); assert(l.includes('split') && !l.includes('border'));
+  assert((await p.textContent('#pg-status')).includes('Animated border')); assert(!(await pgHtml(p)).includes('spark-border'));
+  await p.selectOption('#pg-base', 'chart'); l = await shown(); assert(l.includes('chart-pie') && l.every(n => /^(chart|diagram|viz)-/.test(n)));
+  await p.selectOption('#pg-base', 'own'); eq((await shown()).length, await p.$$eval('#pg-list [data-name]', n => n.length));
+});
+test('playground: color pickers reach the element, the HTML and the share link', async open => {
+  const p = await site(open, 'playground.html');
+  const pick = (sel, v) => p.$eval(sel, (e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+  eq(await p.$('#pg-v-border-spark-border-color'), null, 'the spinning border has no single color');
+  await pick('[aria-label="data-spark-colors color 1"]', '#ff0000');
+  assert(/data-spark-colors="#ff0000\|#\w{6}\|#\w{6}\|#ff0000"/.test(await pgHtml(p)));
+  assert((await p.$eval('#pg-stage button', e => e.style.getPropertyValue('--spark-border-colors'))).startsWith('#ff0000'));
+  await p.selectOption('#pg-c-border', 'spark-border-trace'); await pick('[aria-label="--spark-border-color color"]', '#00ff00');
+  const html = await pgHtml(p); assert(html.includes('--spark-border-color: #00ff00') && !html.includes('data-spark-colors'));
+  const url = await p.inputValue('#pg-share'); await p.goto('about:blank'); await p.goto(url); eq(await pgHtml(p), html);
+});
+test('playground: chart colors can be changed', async open => {
+  const p = await site(open, 'playground.html');
+  await p.selectOption('#pg-base', 'chart'); await p.check('#pg-f-chart-pie');
+  await p.$eval('[aria-label="data-spark-colors color 2"]', e => { e.value = '#123456'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+  await pgHtml(p); await p.waitForFunction(() => document.querySelector('#pg-stage svg') && document.querySelector('#pg-stage svg').outerHTML.includes('#123456')); eq(await p.textContent('#pg-status'), '');
+});
 /* -------------------------------------------------------------------- run */
 (async () => {
   const browsers = process.argv.slice(2).length ? process.argv.slice(2) : ['chromium'];
